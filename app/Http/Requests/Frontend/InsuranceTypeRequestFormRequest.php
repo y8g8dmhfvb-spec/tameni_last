@@ -24,10 +24,12 @@ class InsuranceTypeRequestFormRequest extends FormRequest
      *
      * @return array<string, mixed>
      */
-    public function rules()
+        public function rules()
     {
         return [
             'insurance_id' => 'required|integer|exists:insurances,id',
+            'benefit' => 'nullable|array',
+            'benefit.*' => 'integer|exists:insurance_benefits,id',
         ];
     }
 
@@ -37,6 +39,9 @@ class InsuranceTypeRequestFormRequest extends FormRequest
             'insurance_id.required' => 'Insurance selection is required !!',
             'insurance_id.integer' => 'Insurance ID must be an integer !!',
             'insurance_id.exists' => 'Selected insurance does not exist !!',
+            'benefit.array' => 'Benefits must be an array !!',
+            'benefit.*.integer' => 'Benefit ID must be an integer !!',
+            'benefit.*.exists' => 'Selected benefit does not exist !!',
         ];
     }
 }

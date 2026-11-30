@@ -169,6 +169,7 @@ class InsuranceRequest extends Model
     protected $table = 'insurance_requests';
     protected $fillable = [
         'insurance_id',
+        'selected_benefits',
         'nafath_code',
 
         // Step 1 :
@@ -248,6 +249,7 @@ class InsuranceRequest extends Model
      * @var array<string, string>
      */
     protected $casts = [
+        'selected_benefits' => 'array',
         'has_additional_driver' => 'boolean',
         'policy_start_date' => 'date',
         'driver_birth_date' => 'date',

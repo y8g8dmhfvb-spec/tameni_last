@@ -339,8 +339,8 @@ class HomePageFrontendController extends Controller
                 return redirect()->route('welcome')->with('warning', 'يرجى البدء من صفحة الطلب الرئيسية');
             }
 
-            $thirdPartyInsurances = Insurance::where('status', 1)->where('insurance_type', 1)->get();
-            $fullInsurances = Insurance::where('status', 1)->where('insurance_type', 2)->get();
+            $thirdPartyInsurances = Insurance::with('insuranceBenefits')->where('status', 1)->where('insurance_type', 1)->get();
+            $fullInsurances = Insurance::with('insuranceBenefits')->where('status', 1)->where('insurance_type', 2)->get();
             return view('insuranceType', compact('thirdPartyInsurances', 'fullInsurances'));
         } catch (\Throwable $th) {
             $function_name =  $route->getActionName();
@@ -372,27 +372,66 @@ class HomePageFrontendController extends Controller
     {
         try {
             $allFormData = session('allFormData');
-            
-            if (!$allFormData || !isset($allFormData['id'])) {
+            $sessionRequest = session('insuranceRequest');
+
+            // Resolve ID from allFormData or insuranceRequest session
+            $requestId = null;
+            if (is_array($allFormData) && isset($allFormData['id'])) {
+                $requestId = $allFormData['id'];
+            } elseif (is_object($sessionRequest) && isset($sessionRequest->id)) {
+                $requestId = $sessionRequest->id;
+            } elseif (is_array($sessionRequest) && isset($sessionRequest['id'])) {
+                $requestId = $sessionRequest['id'];
+            }
+
+            if (!$requestId) {
                 return redirect()->route('welcome')->with('danger', 'يرجى البدء من البداية');
             }
 
-            $insuranceRequest = InsuranceRequest::find($allFormData['id']);
+            $insuranceRequest = InsuranceRequest::find($requestId);
             if ($insuranceRequest) {
+                if (!is_array($allFormData)) {
+                    $allFormData = [];
+                }
+                $allFormData['id'] = $requestId;
+
+                // Validate and process selected benefits on server
+                $benefitIds = $request->input('benefit', []);
+                $validBenefits = [];
+                if (!empty($benefitIds) && is_array($benefitIds)) {
+                    $benefitsRecords = \App\Models\InsuranceBenefit::whereIn('id', $benefitIds)
+                        ->where('insurance_id', $request->insurance_id)
+                        ->get();
+
+                    $validBenefits = $benefitsRecords->map(function ($b) {
+                        return [
+                            'id' => $b->id,
+                            'title' => $b->benefit_title,
+                        ];
+                    })->toArray();
+                }
+
                 $updated_data = [
                     'insurance_id' => $request->insurance_id,
                 ];
 
-                session(['insuranceType' => $updated_data]);
+                // If selected_benefits column exists in database, save it
+                if (\Illuminate\Support\Facades\Schema::hasColumn('insurance_requests', 'selected_benefits')) {
+                    $updated_data['selected_benefits'] = $validBenefits;
+                }
+
+                $sessionInsuranceType = array_merge($updated_data, [
+                    'benefits' => $validBenefits,
+                    'benefit_ids' => $benefitIds,
+                ]);
+
+                session(['insuranceType' => $sessionInsuranceType]);
 
                 DB::transaction(function () use ($updated_data, $insuranceRequest) {
                     $insuranceRequest->update($updated_data);
                 });
 
-                $allFormData = session('allFormData');
-                $insuranceType = session('insuranceType');
-                $allFormData = array_merge($allFormData, $insuranceType);
-
+                $allFormData = array_merge($allFormData, $sessionInsuranceType);
                 session(['allFormData' => $allFormData]);
 
                 return redirect()->route('paymentForm')->with('success', 'Record Added Successfully');
