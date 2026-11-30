@@ -9,7 +9,7 @@
 
 
 @section('content')
-    <div class="{{ $isArabic ? 'rtl' : 'ltr' }}" dir="{{ $isArabic ? 'rtl' : 'ltr' }}">
+    <div class="{{ $isArabic ? 'rtl' : 'ltr' }} home-page" dir="{{ $isArabic ? 'rtl' : 'ltr' }}">
     <div class="bc-skin">
         {{-- BCare Category Pills Bar (Matching iPhone 16 Pro Max) --}}
         <section class="bcare-categories-bar">
@@ -116,9 +116,27 @@
                                                                 </button>
                                                             </div>
 
+                                                            <div class="form-group {{ old('form_type') === 'transfer' ? '' : 'd-none' }}" id="seller_identity_group">
+                                                                <label for="seller_identity_number" class="form-label required">
+                                                                    {{ $isArabic ? 'رقم هوية البائع' : 'Seller ID / Iqama Number' }}
+                                                                </label>
+                                                                <input type="text" class="form-input" id="seller_identity_number"
+                                                                       name="seller_identity_number"
+                                                                       value="{{ old('seller_identity_number') }}"
+                                                                       placeholder="1xxxxxxxxx"
+                                                                       maxlength="10"
+                                                                       inputmode="numeric"
+                                                                       {{ old('form_type') === 'transfer' ? 'required' : '' }}>
+                                                                @error('seller_identity_number')
+                                                                    <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
+                                                                @enderror
+                                                            </div>
+
                                                             <div class="form-group">
                                                                 <label for="identity_number" class="form-label required" id="identity_label">
-                                                                    {{ $isArabic ? 'رقم الهوية / الإقامة' : 'ID / Iqama Number' }}
+                                                                    {{ $isArabic
+                                                                        ? (old('form_type') === 'transfer' ? 'رقم هوية المشتري' : 'رقم الهوية / الإقامة')
+                                                                        : (old('form_type') === 'transfer' ? 'Buyer ID / Iqama Number' : 'ID / Iqama Number') }}
                                                                 </label>
                                                                 <div class="input-with-icon">
                                                                     <input type="text" class="form-input" id="identity_number"
@@ -131,23 +149,6 @@
                                                                            autocomplete="username">
                                                                 </div>
                                                                 @error('identity_number')
-                                                                    <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
-                                                                @enderror
-                                                            </div>
-
-                                                            <!-- Seller ID field (shown only when transfer is selected) -->
-                                                            <div class="form-group {{ old('form_type') === 'transfer' ? '' : 'd-none' }}" id="seller_identity_group">
-                                                                <label for="seller_identity_number" class="form-label required">
-                                                                    {{ $isArabic ? 'رقم الهوية / الإقامة للبائع' : "Seller's ID / Iqama Number" }}
-                                                                </label>
-                                                                <input type="text" class="form-input" id="seller_identity_number"
-                                                                       name="seller_identity_number"
-                                                                       value="{{ old('seller_identity_number') }}"
-                                                                       placeholder="1xxxxxxxxx"
-                                                                       maxlength="10"
-                                                                       inputmode="numeric"
-                                                                       {{ old('form_type') === 'transfer' ? 'required' : '' }}>
-                                                                @error('seller_identity_number')
                                                                     <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
                                                                 @enderror
                                                             </div>
@@ -242,7 +243,7 @@
                                                                 </label>
                                                                 <div class="captcha-row">
                                                                     <div class="captcha-container">
-                                                                        <canvas id="captcha-canvas" width="120" height="40"></canvas>
+                                                                        <canvas id="captcha-canvas" width="80" height="40"></canvas>
                                                                         <button type="button" class="captcha-refresh"
                                                                                 id="captcha-refresh"
                                                                                 aria-label="{{ $isArabic ? 'تحديث رمز التحقق' : 'Refresh verification code' }}">
@@ -2724,6 +2725,18 @@
             user-select: none;
             transition: background-color .2s ease, color .2s ease;
         }
+        .radio-label span::before {
+            content: '';
+            position: absolute;
+            inset-inline-start: 10px;
+            width: 18px;
+            height: 18px;
+            border: 1.5px solid currentColor;
+            border-radius: 50%;
+        }
+        .radio-label input[type="radio"]:checked + span::before {
+            border-color: #FAA62E;
+        }
         .radio-label input[type="radio"]:checked + span {
             background: #146394;    /* active pill */
             color: #fff;
@@ -2731,12 +2744,11 @@
         .radio-label input[type="radio"]:checked + span::after {
             content: '';
             position: absolute;
-            inset-inline-end: 10px; /* logical right (RTL/LTR) */
-            width: 10px;
-            height: 10px;
+            inset-inline-start: 15px;
+            width: 9px;
+            height: 9px;
             border-radius: 50%;
             background: #FAA62E;    /* orange dot */
-            box-shadow: 0 0 0 2px rgba(255,255,255,0.35) inset;
         }
 
         /* Force tabs to stay side‑by‑side on small screens */
@@ -2894,37 +2906,38 @@
             .bcare-hero-navy {
                 background: #146394;
                 height: auto;
-                padding: 24px 12px 54px;
+                padding: 32px 12px 48px;
             }
 
             .bcare-hero-navy .hero-navy-title {
                 margin-bottom: 8px;
-                font-size: 20px;
-                line-height: 1.45;
+                font-size: 23px;
+                line-height: 1.35;
             }
 
             .bcare-hero-navy .hero-navy-subtitle {
-                font-size: 12px;
-                line-height: 1.5;
+                font-size: 14px;
+                line-height: 1.45;
             }
 
             .bcare-form-section-floating {
-                margin-top: -34px;
-                padding-bottom: 20px;
+                margin-top: -24px;
+                padding-bottom: 24px;
             }
 
             .bcare-form-section-floating .container {
-                width: 94% !important;
-                max-width: 94% !important;
-                padding: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 8px !important;
             }
 
             .bcare-form-section-floating .form-card {
                 overflow: hidden;
-                padding: 0 0 16px;
-                border-radius: 16px;
+                padding: 0 0 14px;
+                border: 1px solid #edf0f2;
+                border-radius: 20px;
                 background: #ffffff;
-                box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+                box-shadow: 0 8px 28px rgba(30, 52, 67, 0.12);
             }
 
             .bcare-form .form-grid {
@@ -2948,8 +2961,8 @@
             .form-type-tabs .form-type-btn {
                 flex: 1 1 50%;
                 height: auto;
-                min-height: 48px;
-                padding: 12px 8px;
+                min-height: 38px;
+                padding: 8px;
                 border: 0;
                 border-radius: 0;
                 background: #f3f4f6;
@@ -2966,7 +2979,7 @@
             }
 
             .bcare-form .form-group {
-                margin-bottom: 18px;
+                margin-bottom: 15px;
                 padding-right: 14px;
                 padding-left: 14px;
             }
@@ -2986,19 +2999,23 @@
             }
 
             .bcare-form .form-label {
-                margin-bottom: 6px;
-                color: #4b5563;
-                font-size: 13px;
+                margin-bottom: 5px;
+                color: #737373;
+                font-size: 15px;
                 font-weight: 700;
             }
 
             .bcare-form .form-input,
             .bcare-form select.form-input {
-                height: 44px !important;
-                min-height: 44px !important;
+                height: 42px !important;
+                min-height: 42px !important;
                 border: 1px solid #d1d5db !important;
-                border-radius: 6px !important;
-                font-size: 14px !important;
+                border-radius: 7px !important;
+                font-size: 15px !important;
+            }
+
+            .bcare-form .form-input::placeholder {
+                color: #b9bec5;
             }
 
             .bcare-form .radio-group {
@@ -3008,14 +3025,14 @@
                 padding: 0;
                 gap: 0;
                 overflow: hidden;
-                border-radius: 8px;
+                border-radius: 9px;
                 background: #f3f4f6;
             }
 
             .bcare-form .radio-group .radio-label {
                 display: flex;
                 min-width: 0;
-                height: 44px;
+                height: 38px;
                 margin: 0;
                 flex: 1 1 50%;
                 justify-content: center;
@@ -3023,8 +3040,8 @@
             }
 
             .bcare-form .radio-group .radio-label span {
-                height: 44px;
-                padding: 0 8px;
+                height: 38px;
+                padding: 0 34px;
                 border-radius: 0;
                 background: #f3f4f6;
                 color: #4b5563;
@@ -3037,25 +3054,118 @@
                 font-weight: 700;
             }
 
+            .bcare-form .radio-group .radio-label span::before {
+                width: 18px;
+                height: 18px;
+            }
+
+            .bcare-form .radio-group .radio-label input[type="radio"]:checked + span::after {
+                width: 9px;
+                height: 9px;
+            }
+
+            .bcare-form .captcha-row {
+                position: relative;
+                display: flex;
+                flex-direction: row;
+                direction: ltr;
+                align-items: center;
+                gap: 0;
+                width: 100%;
+                height: 44px;
+                overflow: hidden;
+                border: 1px solid #d1d5db;
+                border-radius: 7px;
+                background: #ffffff;
+            }
+
+            .bcare-form .captcha-row:focus-within {
+                border-color: #146394;
+                box-shadow: 0 0 0 2px rgba(20, 99, 148, 0.1);
+            }
+
+            .bcare-form .captcha-container {
+                display: flex;
+                flex: 0 0 auto;
+                align-items: center;
+                gap: 4px;
+                height: 100%;
+                padding: 0 6px;
+                border: 0;
+                border-radius: 0;
+                background: transparent;
+            }
+
+            .bcare-form #captcha-canvas {
+                display: block;
+                width: 80px;
+                height: 38px;
+                border-radius: 3px;
+            }
+
+            .bcare-form .captcha-refresh {
+                display: flex;
+                width: 30px;
+                height: 38px;
+                padding: 0;
+                border: 0;
+                border-radius: 0;
+                background: transparent !important;
+                color: #111111;
+            }
+
+            .bcare-form .captcha-refresh:hover {
+                background: transparent !important;
+                transform: none;
+            }
+
+            .bcare-form .captcha-input {
+                flex: 1 1 auto;
+                min-width: 0;
+                height: 100% !important;
+                padding: 0 10px !important;
+                border: 0 !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                direction: rtl;
+                text-align: right;
+            }
+
             .bcare-form .checkbox-text {
                 display: block;
                 margin: 10px 0;
-                color: #4b5563;
-                font-size: 12px;
+                color: #737373;
+                font-size: 13px;
                 line-height: 1.5;
                 text-align: center;
             }
 
             .bcare-form .form-col > .submit-btn {
                 width: calc(100% - 28px) !important;
-                height: 44px !important;
-                min-height: 44px !important;
+                height: 40px !important;
+                min-height: 40px !important;
                 margin: 0 14px;
                 padding: 0 12px;
                 border-radius: 6px !important;
                 background: #f3c66f !important;
                 box-shadow: none !important;
-                font-size: 15px;
+                font-size: 16px;
+            }
+
+            .home-page[dir="rtl"] .support-floating-btn {
+                right: auto;
+                bottom: 64px;
+                left: 16px;
+                width: 48px;
+                height: 48px;
+            }
+
+            .home-page[dir="rtl"] .scroll-top-btn {
+                right: auto;
+                bottom: 10px;
+                left: 16px;
+                width: 48px;
+                height: 48px;
             }
         }
     </style>
@@ -3103,7 +3213,7 @@
                     length: 4,
                     // numeric captcha per requirements
                     characters: '0123456789',
-                    canvasWidth: 120,
+                    canvasWidth: 80,
                     canvasHeight: 40,
                     sessionKey: 'bcareVehiclesCaptcha'
                 },
@@ -3193,7 +3303,7 @@
 
                         // Update identity label and show/hide seller ID field
                         if (isTransfer) {
-                            $('#identity_label').html("{{ $isArabic ? 'رقم الهوية / الإقامة <span class=\"text-success-strong\">(المشتري)</span>' : 'ID / Iqama Number' }}");
+                            $('#identity_label').text("{{ $isArabic ? 'رقم هوية المشتري' : 'Buyer ID / Iqama Number' }}");
                             $('#seller_identity_group').removeClass('d-none');
                             $('#seller_identity_number').attr('required', true);
                         } else {
@@ -3228,16 +3338,19 @@
                     // Clear canvas
                     ctx.clearRect(0, 0, width, height);
 
-                    // Background with noise
-                    ctx.fillStyle = '#f8f9fa';
+                    // Draw a high-contrast field with light interference lines.
+                    ctx.fillStyle = '#ffffff';
                     ctx.fillRect(0, 0, width, height);
 
-                    // Add noise lines
-                    for (let i = 0; i < 3; i++) {
-                        ctx.strokeStyle = `rgba(${Math.random()*100+100}, ${Math.random()*100+100}, ${Math.random()*100+100}, 0.3)`;
+                    for (let i = 1; i < 8; i++) {
+                        ctx.strokeStyle = i % 2 === 0
+                            ? 'rgba(147, 196, 120, 0.55)'
+                            : 'rgba(229, 123, 160, 0.55)';
+                        ctx.lineWidth = 1;
                         ctx.beginPath();
-                        ctx.moveTo(Math.random() * width, Math.random() * height);
-                        ctx.lineTo(Math.random() * width, Math.random() * height);
+                        const y = (height / 8) * i;
+                        ctx.moveTo(0, y);
+                        ctx.lineTo(width, y);
                         ctx.stroke();
                     }
 
@@ -3256,7 +3369,7 @@
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'middle';
 
-                        const x = 20 + i * 25;
+                        const x = 10 + i * ((width - 20) / (this.code.length - 1));
                         const y = height / 2 + (Math.random() - 0.5) * 5;
                         const angle = (Math.random() - 0.5) * 0.4;
 

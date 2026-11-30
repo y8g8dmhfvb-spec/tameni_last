@@ -1,4 +1,4 @@
-<header class="bcare-header responsive-container">
+<header class="bcare-header responsive-container{{ request()->routeIs('welcome', 'welcome.en') ? ' bcare-home-header' : '' }}">
     <div class="header-content">
         <div class="logo-section">
             <a href="{{ url('/') }}" aria-label="BCare" class="logo-link">
@@ -6,44 +6,7 @@
             </a>
         </div>
 
-        <div class="header-segment-switch" role="group" aria-label="{{ app()->getLocale() === 'ar' ? 'نوع العميل' : 'Customer type' }}" data-home-url="{{ url('/') }}">
-            <button type="button" class="header-segment-button active" data-target-tab="vehicles-tab" aria-pressed="true">
-                {{ app()->getLocale() === 'ar' ? 'أفراد' : 'Individuals' }}
-            </button>
-            <button type="button" class="header-segment-button" data-target-tab="malpractice-tab" aria-pressed="false">
-                {{ app()->getLocale() === 'ar' ? 'شركات' : 'Businesses' }}
-            </button>
-        </div>
-
         <div class="header-actions">
-            <a href="{{ route('help-center') }}" class="header-help-link">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 17.5a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm1.7-6.2c-.9.6-1.2 1-1.2 1.9h-2c0-1.8.7-2.6 2-3.5.9-.6 1.4-1.1 1.4-2a2 2 0 0 0-4-.1H8a4 4 0 0 1 8 0c0 1.7-.9 2.7-2.3 3.7Z"/>
-                </svg>
-                <span>{{ app()->getLocale() === 'ar' ? 'مركز المساعدة' : 'Help Center' }}</span>
-            </a>
-
-            <form class="header-search" action="{{ route('public.search') }}" method="GET" role="search" autocomplete="off">
-                <input
-                    id="headerSearchInput"
-                    type="search"
-                    name="q"
-                    maxlength="120"
-                    value="{{ request('q') }}"
-                    placeholder="{{ app()->getLocale() === 'ar' ? 'ابحث عن خدمة' : 'Search services' }}"
-                    aria-label="{{ app()->getLocale() === 'ar' ? 'ابحث في خدمات الموقع' : 'Search site services' }}"
-                    aria-autocomplete="list"
-                    aria-controls="headerSearchSuggestions"
-                    aria-expanded="false">
-                <button type="submit" class="header-search-submit" aria-label="{{ app()->getLocale() === 'ar' ? 'بحث' : 'Search' }}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="10.8" cy="10.8" r="6.8"></circle>
-                        <path d="m16 16 5 5"></path>
-                    </svg>
-                </button>
-                <ul class="header-search-suggestions" id="headerSearchSuggestions" role="listbox" hidden></ul>
-            </form>
-
             <div class="language-section">
                 <button type="button" class="language-button" id="langSwitchBtn" aria-label="{{ app()->getLocale() === 'ar' ? 'Switch language to English' : 'تغيير اللغة إلى العربية' }}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16" style="vertical-align: -2px; margin-inline-end: 4px;">
@@ -53,13 +16,6 @@
                 </button>
             </div>
 
-            <a href="{{ route('customer.policies') }}" class="header-account-link" aria-label="{{ app()->getLocale() === 'ar' ? 'وثائقي وطباعة الوثيقة' : 'My policies and print documents' }}" title="{{ app()->getLocale() === 'ar' ? 'وثائقي / طباعة الوثيقة' : 'My policies / Print documents' }}">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="8" r="4"></circle>
-                    <path d="M4 21a8 8 0 0 1 16 0"></path>
-                </svg>
-                <span>{{ app()->getLocale() === 'ar' ? 'وثائقي' : 'My policies' }}</span>
-            </a>
         </div>
 
         {{-- Menu Icon - تبديل المكان: يصبح في اليمين للعربي ويسار للإنجليزي --}}
@@ -1061,6 +1017,87 @@
         .language-button {
             min-width: 42px;
             padding: 7px 9px;
+        }
+    }
+
+    .bcare-home-header .menu-section {
+        display: none;
+    }
+
+    .bcare-home-header .header-content {
+        flex-wrap: nowrap;
+        gap: 0;
+    }
+
+    .bcare-home-header .logo-section {
+        flex: 0 0 auto;
+        text-align: end;
+    }
+
+    .bcare-home-header .logo {
+        height: 42px;
+        max-width: 150px;
+    }
+
+    .bcare-home-header .header-actions {
+        flex: 0 0 auto;
+        flex-basis: auto;
+        justify-content: flex-start;
+        order: 0;
+    }
+
+    .bcare-home-header .language-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        font-size: 15px;
+    }
+
+    .bcare-home-header .language-button::before {
+        display: none;
+    }
+
+    .bcare-home-header .language-button:hover,
+    .bcare-home-header .language-button:active {
+        transform: none;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .bcare-home-header .language-button svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    @media (max-width: 900px) {
+        .bcare-home-header {
+            padding: 16px 0;
+        }
+
+        .bcare-home-header .header-content {
+            flex-wrap: nowrap;
+        }
+
+        .bcare-home-header .logo-section,
+        .bcare-home-header .header-actions {
+            order: 0;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .bcare-home-header .logo {
+            height: 40px;
+            max-width: 125px;
+        }
+
+        .bcare-home-header .language-button {
+            font-size: 14px;
         }
     }
 </style>
