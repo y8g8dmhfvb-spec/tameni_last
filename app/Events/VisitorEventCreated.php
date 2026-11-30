@@ -5,6 +5,7 @@ namespace App\Events;
 use App\Models\VisitorEvent;
 use App\Models\VisitorSession;
 use Illuminate\Broadcasting\Channel;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
@@ -29,7 +30,7 @@ class VisitorEventCreated implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new Channel('admin.live'),
+            new PrivateChannel('admin.live'),
             new Channel('client.' . $this->session->sid),
         ];
     }

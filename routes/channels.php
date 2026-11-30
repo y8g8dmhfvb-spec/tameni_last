@@ -28,11 +28,16 @@ Broadcast::channel('dashboard', function (User $user) {
 |--------------------------------------------------------------------------
 */
 
-// Admin live monitoring channel - restricted to admins only
-Broadcast::channel('admin.live', function ($user) {
-    // Check if user is authenticated as super admin
-    return auth('super_admin')->check();
-});
+// Admin live monitoring channel - restricted to authenticated super admins or users with dashboard access
+Broadcast::channel('admin.live', function ($user = null) {
+    if (auth('super_admin')->check()) {
+        return true;
+    }
+    if ($user && method_exists($user, 'can') && $user->can('access-dashboard')) {
+        return true;
+    }
+    return false;
+}, ['guards' => ['super_admin', 'web']]);
 
 // Client session channel - open to anonymous users with matching SID
 Broadcast::channel('client.{sid}', function ($user, $sid) {

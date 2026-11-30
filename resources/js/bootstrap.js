@@ -6,15 +6,14 @@ import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 window.Pusher = Pusher;
 
-const pusherKey = import.meta.env.VITE_PUSHER_APP_KEY;
-const reverbKey = import.meta.env.VITE_REVERB_APP_KEY;
-
-if (pusherKey && pusherKey.trim() !== '' && (!reverbKey || reverbKey.trim() === '')) {
+// Initialize Pusher only if Pusher app key is provided and Reverb is not configured
+if (import.meta.env.VITE_PUSHER_APP_KEY && !import.meta.env.VITE_REVERB_APP_KEY) {
+    const cluster = import.meta.env.VITE_PUSHER_APP_CLUSTER || 'ap2';
     window.Echo = new Echo({
         broadcaster: 'pusher',
-        key: pusherKey,
-        cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER ?? 'ap2',
-        wsHost: import.meta.env.VITE_PUSHER_HOST ? import.meta.env.VITE_PUSHER_HOST : `ws-${import.meta.env.VITE_PUSHER_APP_CLUSTER}.pusher.com`,
+        key: import.meta.env.VITE_PUSHER_APP_KEY,
+        cluster: cluster,
+        wsHost: import.meta.env.VITE_PUSHER_HOST ? import.meta.env.VITE_PUSHER_HOST : 'ws-' + cluster + '.pusher.com',
         wsPort: import.meta.env.VITE_PUSHER_PORT ?? 80,
         wssPort: import.meta.env.VITE_PUSHER_PORT ?? 443,
         forceTLS: (import.meta.env.VITE_PUSHER_SCHEME ?? 'https') === 'https',

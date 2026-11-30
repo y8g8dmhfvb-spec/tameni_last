@@ -299,4 +299,17 @@ class VisitorEvent extends Model
     {
         return $this->getKindLabelAttribute();
     }
+
+    /**
+     * Get payload attribute safely falling back to metadata
+     */
+    public function getPayloadAttribute()
+    {
+        if (isset($this->attributes['payload'])) {
+            return is_string($this->attributes['payload'])
+                ? json_decode($this->attributes['payload'], true)
+                : $this->attributes['payload'];
+        }
+        return $this->metadata ?? [];
+    }
 }
