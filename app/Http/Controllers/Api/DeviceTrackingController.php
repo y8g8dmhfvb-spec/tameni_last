@@ -173,7 +173,7 @@ class DeviceTrackingController extends Controller
     {
         try {
             // Find session
-            $session = \App\Models\VisitorSession::where('sid', $sid)->first();
+            $session = \App\Models\VisitorSession::where('sid', '=', $sid, 'and')->first();
 
             if (!$session) {
                 return response()->json([

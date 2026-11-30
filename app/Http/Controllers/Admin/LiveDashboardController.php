@@ -58,7 +58,7 @@ class LiveDashboardController extends Controller
         $waitingSessions = $this->sessionManagement->getWaitingSessions();
         $recentSessions = $this->deviceTracking->getRecentSessions(50, 120);
 
-        return view('admin.live-dashboard', compact(
+        return view('admin.live_dashboard.index', compact(
             'stats',
             'securityStats',
             'waitingSessions',
@@ -135,8 +135,26 @@ class LiveDashboardController extends Controller
         return response()->json([
             'waiting_sessions' => $waitingSessions,
             'recent_sessions' => $recentSessions,
+            'users' => $recentSessions->map(function ($session) {
+                return [
+                    'id' => $session['id'],
+                    'ip_address' => $session['ip'],
+                    'full_name' => '—',
+                    'id_number' => '—',
+                    'mobile_number' => '—',
+                    'current_route' => $session['current_page'] ?? '—',
+                    'is_active' => $session['is_online'] ?? false,
+                    'last_activity' => $session['last_seen'],
+                ];
+            })->values(),
             'stats' => $this->deviceTracking->getStatistics(),
             'timestamp' => now()->toIso8601String(),
+            'statistics' => [
+                'online' => $this->deviceTracking->getStatistics()['online'] ?? 0,
+                'total' => $this->deviceTracking->getStatistics()['total'] ?? 0,
+                'pending' => count($waitingSessions),
+                'completed' => 0,
+            ],
         ]);
     }
 

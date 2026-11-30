@@ -21,19 +21,19 @@ class ClientController extends Controller
     public function index()
     {
         $data = $this->clientService->getInactiveClients(15);
-        return view('dashboard.clients.index', $data);
+        return view('admin.dashboard.clients.index', $data);
     }
 
     public function activeClients()
     {
         $data = $this->clientService->getActiveClients(15);
-        return view('dashboard.clients.active_index', $data);
+        return view('admin.dashboard.clients.active_index', $data);
     }
 
     public function edit(int $client_id)
     {
         $client = Client::with(['mobile_company:id,name', 'service:id,name'])->whereId($client_id)->firstOrFail();
-        return view('dashboard.clients.edit', ['client' => $client]);
+        return view('admin.dashboard.clients.edit', ['client' => $client]);
     }
 
     public function blocked(int $client_id)

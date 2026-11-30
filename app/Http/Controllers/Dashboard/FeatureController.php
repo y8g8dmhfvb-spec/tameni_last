@@ -18,12 +18,12 @@ class FeatureController extends Controller
     public function index()
     {
         $features = Feature::paginate(10, ['id', 'name']);
-        return view('dashboard.features.index', ['features' => $features]);
+        return view('admin.dashboard.features.index', ['features' => $features]);
     }
 
     public function create()
     {
-        return view('dashboard.features.create');
+        return view('admin.dashboard.features.create');
     }
 
     public function store(FeatureRequest $request)
@@ -45,7 +45,7 @@ class FeatureController extends Controller
     public function edit(Feature $feature)
     {
 
-        return view('dashboard.features.edit', ['feature' => $feature]);
+        return view('admin.dashboard.features.edit', ['feature' => $feature]);
     }
     public function update(FeatureRequest $request, Feature $feature)
     {

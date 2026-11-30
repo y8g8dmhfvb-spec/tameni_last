@@ -96,14 +96,14 @@ class AdminCrudTest extends TestCase
         $response = $this->actingAs($this->admin)->get(route('features.index'));
 
         $response->assertStatus(200);
-        $response->assertViewIs('dashboard.features.index');
+        $response->assertViewIs('admin.dashboard.features.index');
     }
 
     public function test_super_admin_can_create_feature(): void
     {
         $response = $this->actingAs($this->superAdmin)->get(route('features.create'));
         $response->assertStatus(200);
-        $response->assertViewIs('dashboard.features.create');
+        $response->assertViewIs('admin.dashboard.features.create');
     }
 
     public function test_super_admin_can_store_feature(): void
@@ -122,7 +122,7 @@ class AdminCrudTest extends TestCase
 
         $response = $this->actingAs($this->superAdmin)->get(route('features.edit', $feature));
         $response->assertStatus(200);
-        $response->assertViewIs('dashboard.features.edit');
+        $response->assertViewIs('admin.dashboard.features.edit');
     }
 
     public function test_super_admin_can_update_feature(): void
@@ -154,7 +154,7 @@ class AdminCrudTest extends TestCase
         $response = $this->actingAs($this->admin)->get(route('services.index'));
 
         $response->assertStatus(200);
-        $response->assertViewIs('dashboard.services.index');
+        $response->assertViewIs('admin.dashboard.services.index');
     }
 
     public function test_super_admin_can_view_service_create(): void
@@ -162,7 +162,7 @@ class AdminCrudTest extends TestCase
         $response = $this->actingAs($this->superAdmin)->get(route('services.create'));
 
         $response->assertStatus(200);
-        $response->assertViewIs('dashboard.services.create');
+        $response->assertViewIs('admin.dashboard.services.create');
     }
 
     public function test_super_admin_can_edit_service(): void
@@ -171,7 +171,7 @@ class AdminCrudTest extends TestCase
 
         $response = $this->actingAs($this->superAdmin)->get(route('services.edit', $service));
         $response->assertStatus(200);
-        $response->assertViewIs('dashboard.services.edit');
+        $response->assertViewIs('admin.dashboard.services.edit');
     }
 
     // ─── Settings ───────────────────────────────────────────────
@@ -181,7 +181,7 @@ class AdminCrudTest extends TestCase
         $response = $this->actingAs($this->superAdmin)->get(route('settings.index'));
 
         $response->assertStatus(200);
-        $response->assertViewIs('dashboard.settings.index');
+        $response->assertViewIs('admin.dashboard.settings.index');
     }
 
     public function test_admin_cannot_manage_settings(): void
@@ -203,7 +203,7 @@ class AdminCrudTest extends TestCase
         $response = $this->actingAs($this->admin)->get(route('clients.activeClients'));
 
         $response->assertStatus(200);
-        $response->assertViewIs('dashboard.clients.active_index');
+        $response->assertViewIs('admin.dashboard.clients.active_index');
     }
 
     public function test_admin_can_view_inactive_clients(): void
@@ -211,7 +211,7 @@ class AdminCrudTest extends TestCase
         $response = $this->actingAs($this->admin)->get(route('clients.index'));
 
         $response->assertStatus(200);
-        $response->assertViewIs('dashboard.clients.index');
+        $response->assertViewIs('admin.dashboard.clients.index');
     }
 
     public function test_admin_can_edit_client(): void
@@ -221,7 +221,7 @@ class AdminCrudTest extends TestCase
         $response = $this->actingAs($this->admin)->get(route('clients.edit', $client));
 
         $response->assertStatus(200);
-        $response->assertViewIs('dashboard.clients.edit');
+        $response->assertViewIs('admin.dashboard.clients.edit');
     }
 
     public function test_admin_can_toggle_client_blocked(): void
@@ -337,7 +337,7 @@ class AdminCrudTest extends TestCase
         $response = $this->actingAs($this->admin)->get(route('clients.adminControl', $client));
 
         $response->assertStatus(200);
-        $response->assertViewIs('dashboard.clients.admin_control');
+        $response->assertViewIs('admin.dashboard.clients.admin_control');
     }
 
     public function test_admin_can_approve_card(): void

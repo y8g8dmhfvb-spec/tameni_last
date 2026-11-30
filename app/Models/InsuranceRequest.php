@@ -156,6 +156,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @method static \Illuminate\Database\Eloquent\Builder|InsuranceRequest whereInsuranceCategory($value)
  * @method static \Illuminate\Database\Eloquent\Builder|InsuranceRequest active()
  * @method static \Illuminate\Database\Eloquent\Builder|InsuranceRequest inactive()
+ * @method static \Illuminate\Database\Eloquent\Builder|InsuranceRequest find($id, ...$columns)
+ * @method static \Illuminate\Database\Eloquent\Builder|InsuranceRequest findOrFail($id, ...$columns)
+ * @method static \Illuminate\Database\Eloquent\Builder|InsuranceRequest where(...$conditions)
+ * @method static \Illuminate\Database\Eloquent\Builder|InsuranceRequest whereIn($column, $values)
  *
  * @see \App\Http\Requests\Frontend\InsuranceInquiryRequest لتفاصيل قواعد التحقق Validation Rules
  */

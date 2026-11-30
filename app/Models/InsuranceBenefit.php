@@ -5,6 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @method static \Illuminate\Database\Eloquent\Builder|InsuranceBenefit find($id, $columns = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|InsuranceBenefit findOrFail($id, $columns = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|InsuranceBenefit where(...$conditions)
+ * @method static \Illuminate\Database\Eloquent\Builder|InsuranceBenefit whereIn($column, $values)
+ * @method static \Illuminate\Database\Eloquent\Builder|InsuranceBenefit create($attributes)
+ */
 class InsuranceBenefit extends Model
 {
     use HasFactory;

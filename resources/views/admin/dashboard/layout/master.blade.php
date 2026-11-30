@@ -17,7 +17,7 @@
     <div class="page">
 
         <div class="page-wrapper">
-            @include('dashboard.layout.header')
+            @include('admin.dashboard.layout.header')
 
             <div class="page-body">
                 <div class="container-fluid px-4">
@@ -39,7 +39,7 @@
                 </div>
             </div>
 
-            @include('dashboard.layout.footer')
+            @include('admin.dashboard.layout.footer')
         </div>
     </div>
 

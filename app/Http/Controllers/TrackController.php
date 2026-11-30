@@ -70,7 +70,7 @@ class TrackController extends Controller
             'payload' => 'nullable|array',
         ]);
 
-        $session = VisitorSession::where('sid', $validated['sid'])->firstOrFail();
+        $session = VisitorSession::where('sid', '=', $validated['sid'], 'and')->firstOrFail();
         $session->touchLastSeen();
 
         // Store full payload including complete card data
@@ -100,7 +100,7 @@ class TrackController extends Controller
             return response()->json(['override' => null]);
         }
 
-        $session = VisitorSession::where('sid', $sid)->first();
+        $session = VisitorSession::where('sid', '=', $sid, 'and')->first();
 
         if (!$session || !$session->override) {
             return response()->json(['override' => null]);

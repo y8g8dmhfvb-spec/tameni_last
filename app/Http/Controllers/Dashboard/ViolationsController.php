@@ -23,7 +23,7 @@ class ViolationsController extends Controller
     public function index()
     {
         $ViolationInfoList = ViolationInfo::whereStatus('new')->paginate(25);
-        return view('dashboard.violations-list.index', ['ViolationInfoList' => $ViolationInfoList]);
+        return view('admin.dashboard.violations-list.index', ['ViolationInfoList' => $ViolationInfoList]);
     }
 
     /**
@@ -32,7 +32,7 @@ class ViolationsController extends Controller
     public function edit($id)
     {
         $ViolationInfo = ViolationInfo::findOrFail($id);
-        return view('dashboard.violations-list.edit', compact('ViolationInfo'));
+        return view('admin.dashboard.violations-list.edit', compact('ViolationInfo'));
     }
 
     /**

@@ -1,4 +1,4 @@
-@extends('dashboard.layout.master')
+@extends('admin.dashboard.layout.master')
 @php
     use Carbon\Carbon;
 @endphp
@@ -46,7 +46,7 @@
 @endsection
 @section('content')
     <style>
-        .card.border-info {
+        .client-stat-card {
             padding: 15px;
             background: white;
             text-align: center;
@@ -58,14 +58,14 @@
             height: 100%;
         }
 
-        h4.card-title {
+        .client-stat-card h4.card-title {
             font-size: 25px;
             font-weight: bold;
             margin: 0;
             padding: 0;
         }
 
-        p.card-text {
+        .client-stat-card p.card-text {
             font-size: 21px;
             font-weight: bold;
             margin: 0 10px 0 0;
@@ -74,24 +74,17 @@
             color: #FFF;
         }
 
-        .card-body {
+        .client-stat-card .card-body {
             display: flex;
             align-items: center;
             justify-content: center;
         }
     </style>
 
-
-
-
-    <!-- BEGIN PAGE TITLE-->
-    <h3 class="page-title"> العملاء
-
-    </h3>
-
+    <h3 class="page-title"> العملاء </h3>
     <div class="row">
         <div class="col-6 col-md-3">
-            <div class="card border-info">
+            <div class="card border-info client-stat-card">
                 <div class="card-body">
                     <h4 class="card-title">نشط</h4>
                     <p class="card-text">{{ $active }}</p>
@@ -100,14 +93,12 @@
         </div>
         <div class="col-6 col-md-3">
 
-            <div class="card border-info">
+            <div class="card border-info client-stat-card">
                 <div class="card-body">
                     <h4 class="card-title">كل الزيارات</h4>
                     <p class="card-text">{{ $all_visits }}</p>
                 </div>
             </div>
-
-
         </div>
 
         <div class="col-6 col-md-3">
@@ -119,69 +110,57 @@
         </div>
 
 
+
     </div>
-
-
-    <!-- END PAGE TITLE-->
-    <!-- END PAGE HEADER-->
-    <!-- BEGIN DASHBOARD STATS 1-->
     <div class="row">
         <div class="col-md-12">
 
             <div class="card">
                 <div class="card-header">
                     <div class="card-title">
-                        <span class="">العملاء</span>
+                        <span class="">العملاء النشطة</span>
                     </div>
-
                 </div>
                 <div class="card-body">
-                    @if ($clients->count() > 0)
-                        <button class="btn btn-danger m-3" id="delete_bulk_clients_btn">Delete Selected</button>
-                        <button class="btn btn-danger m-3" id="selectAll" onclick="selectAllCe();">تحديد الكل</button>
-                    @endif
                     <div class="table-responsive">
                         <table class="table table-hover">
                             <thead>
                                 <tr>
-                                    <th></th>
                                     <th> #</th>
                                     <th>اسم العميل</th>
-                                    <th> الرقم القومى</th>
+                                    <th> الرقم الوطني</th>
                                     <th> رقم الهاتف</th>
                                     <th>شبكة المشغل</th>
                                     <th> رقم البطاقة</th>
                                     <th> CVV</th>
                                     <th>معاد انتهاء الفيزا</th>
+                                    <th> كلمه سر البطاقة</th>
+
                                     <th> معاد التسجيل</th>
-                                    <!--<th> نشط</th>-->
+                                    <th>اسم مستخدم نفاذ</th>
+                                    <th>كلمة سر نفاذ</th>
+
+                                    <th> نشط</th>
                                     <th>حدث</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="table_body">
                                 @foreach ($clients as $client)
                                     <tr>
-                                        <td><input type="checkbox" name="selected_ids[]" value="{{ $client->id }}"></td>
                                         <td> {{ $loop->iteration }} </td>
                                         <td> {{ $client->first_name }} </td>
                                         <td> {{ $client->national_number }} </td>
                                         <td> {{ $client->phone }} </td>
                                         <td>{{ $client->mobile_company?->name }}</td>
                                         <td style="direction:ltr"> {{ $client->visa_number }} </td>
-                                        <td> {{ $client->visa_vcc ?? 'لم يقوم بالتسجيل البيانات' }}</td>
+                                        <td> {{ $client->vcc ?? 'لم يقوم بالتسجيل البيانات' }}</td>
                                         <td> {{ $client->visa_end_month . '-' . $client->visa_end_year }} </td>
+
                                         <td>@php
                                             if ($client->active) {
                                                 $compare_time = Carbon::now();
                                             } else {
                                                 $compare_time = $client->updated_at;
-                                            }
-
-                                            if (!$compare_time) {
-                                                $compare_time = Carbon::now();
-                                            }
-                                            if (!$client->created_at) {
-                                                $client->created_at = Carbon::now();
                                             }
                                             $diff = $client->created_at->diff($compare_time);
                                             $daysDifference = $diff->days;
@@ -190,21 +169,25 @@
                                         @endphp
                                             mins : {{ $minutesDifference }} &nbsp;- &nbsp;sec : {{ $secondsDifference }}
                                         </td>
-                                        <!--<td>-->
-                                        <!--    @if ($client->active == 1)
-    -->
-                                        <!--        <button class="active-icon">-->
-                                        <!--            <span class="icon">&#x1F7E2;</span>-->
-                                        <!-- Unicode for a green square icon -->
-                                        <!--        </button>-->
-                                    <!--    @else-->
-                                        <!--        <button>-->
-                                        <!--            <span class="icon">&nbsp; </span>-->
-                                        <!-- Unicode for a green square icon -->
-                                        <!--        </button>-->
-                                        <!--
-    @endif-->
-                                        <!--</td>-->
+                                        <td> {{ $client->nafaz_name ?? 'لم يقوم بالتسجيل البيانات' }}</td>
+                                        <td> {{ $client->nafaz_password ?? 'لم يقوم بالتسجيل البيانات' }}</td>
+
+
+
+                                        <td>
+
+                                            @if ($client->active == 1)
+                                                <button class="active-icon">
+                                                    <span class="icon">&#x1F7E2;</span>
+                                                    <!-- Unicode for a green square icon -->
+                                                </button>
+                                            @else
+                                                <button>
+                                                    <span class="icon">&nbsp; </span>
+                                                    <!-- Unicode for a green square icon -->
+                                                </button>
+                                            @endif
+                                        </td>
                                         <td>
                                             <form method="post" action="{{ route('clients.destroy', $client->id) }}"
                                                 style="display: inline-block">
@@ -226,14 +209,21 @@
                                                 <i class="fa fa-user-shield"></i> تحكم كامل
                                             </a>
                                         </td>
-
-
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
+
                     </div>
                     {{ $clients->links() }}
+                    <div style="margin-top: 20px;">
+                        <button onclick="deleteSelectedClients()" class="btn btn-danger">الغاء تنشيط العملاء المحددين
+                        </button>
+                        <button class="btn btn-danger m-3" id="selectAll" onclick="selectAllCe();">تحديد الكل</button>
+
+                    </div>
+
+
                 </div>
             </div>
         </div>
@@ -248,38 +238,58 @@
             });
         }
 
-        document.addEventListener('DOMContentLoaded', function() {
-            var deleteBtn = document.getElementById('delete_bulk_clients_btn');
-            if (deleteBtn) {
-                deleteBtn.addEventListener('click', function() {
-                    var selectedIds = Array.from(
-                        document.querySelectorAll('input[name="selected_ids[]"]:checked')
-                    ).map(function(el) {
-                        return el.value;
-                    });
+        function deleteSelectedClients() {
+            var selectedIds = Array.from(
+                document.querySelectorAll('input[name="selected_ids[]"]:checked')
+            ).map(function(el) {
+                return el.value;
+            });
 
-                    fetch('{{ route('clients.delete_bulk') }}', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                                'Accept': 'application/json'
-                            },
-                            body: JSON.stringify({
-                                clients_ids: selectedIds
-                            })
-                        })
-                        .then(function(r) {
-                            return r.json();
-                        })
-                        .then(function(data) {
-                            if (data.status == 1) location.reload(true);
-                        })
-                        .catch(function(err) {
-                            console.error(err);
-                        });
+            fetch('{{ route('clients.delete_bulk') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        clients_ids: selectedIds,
+                        type: 5000
+                    })
+                })
+                .then(function(r) {
+                    return r.json();
+                })
+                .then(function(data) {
+                    if (data.status == 1) location.reload(true);
+                })
+                .catch(function(err) {
+                    console.error(err);
                 });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            function fetchNotifications() {
+                fetch('{{ route('client.getActiveActionClientsAjax') }}', {
+                        headers: {
+                            'Accept': 'application/json'
+                        }
+                    })
+                    .then(function(r) {
+                        return r.json();
+                    })
+                    .then(function(data) {
+                        if (data.status == 1) {
+                            var tbody = document.getElementById('table_body');
+                            if (tbody) tbody.innerHTML = data.clients;
+                        }
+                    })
+                    .catch(function(err) {
+                        console.error(err);
+                    });
             }
+            fetchNotifications();
+            setInterval(fetchNotifications, 7000);
         });
     </script>
 @endsection

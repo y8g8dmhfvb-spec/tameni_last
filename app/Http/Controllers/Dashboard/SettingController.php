@@ -16,13 +16,13 @@ class SettingController extends Controller
         $settings = Cache::remember('settings.index', 3600, function () {
             return Setting::get(['id', 'logo', 'description', 'website_name', 'footer_desc', 'seo_desc', 'seo_title']);
         });
-        return view('dashboard.settings.index', ['settings' => $settings]);
+        return view('admin.dashboard.settings.index', ['settings' => $settings]);
     }
 
 
     public function edit(Setting $setting)
     {
-        return view('dashboard.settings.edit', compact('setting'));
+        return view('admin.dashboard.settings.edit', compact('setting'));
     }
 
     public function update(UpdateSettingRequest $request, Setting $setting)

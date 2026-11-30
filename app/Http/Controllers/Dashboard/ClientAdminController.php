@@ -29,7 +29,7 @@ class ClientAdminController extends Controller
         $client = Client::findOrFail($client_id);
         $steps = $this->clientService->getStepsMap();
 
-        return view('dashboard.clients.admin_control', compact('client', 'steps'));
+        return view('admin.dashboard.clients.admin_control', compact('client', 'steps'));
     }
 
     /**

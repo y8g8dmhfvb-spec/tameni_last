@@ -200,25 +200,25 @@ final class ClientMutationServiceTest extends TestCase
     public function test_resolve_event_view_for_otp_steps(): void
     {
         $client = Client::factory()->create(['end_point' => 5]);
-        $this->assertEquals('dashboard.clients.send_otp', $this->service->resolveEventView($client));
+        $this->assertEquals('admin.dashboard.clients.send_otp', $this->service->resolveEventView($client));
 
         $client->end_point = 9;
-        $this->assertEquals('dashboard.clients.send_otp', $this->service->resolveEventView($client));
+        $this->assertEquals('admin.dashboard.clients.send_otp', $this->service->resolveEventView($client));
     }
 
     public function test_resolve_event_view_for_confirm_steps(): void
     {
         $client = Client::factory()->create(['end_point' => 6]);
-        $this->assertEquals('dashboard.clients.confirm_otp', $this->service->resolveEventView($client));
+        $this->assertEquals('admin.dashboard.clients.confirm_otp', $this->service->resolveEventView($client));
 
         $client->end_point = 10;
-        $this->assertEquals('dashboard.clients.confirm_otp', $this->service->resolveEventView($client));
+        $this->assertEquals('admin.dashboard.clients.confirm_otp', $this->service->resolveEventView($client));
     }
 
     public function test_resolve_event_view_for_nafed_step(): void
     {
         $client = Client::factory()->create(['end_point' => 11]);
-        $this->assertEquals('dashboard.clients.send_nafed_otp', $this->service->resolveEventView($client));
+        $this->assertEquals('admin.dashboard.clients.send_nafed_otp', $this->service->resolveEventView($client));
     }
 
     public function test_resolve_event_view_returns_null_for_unknown(): void

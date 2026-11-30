@@ -1,4 +1,4 @@
-@extends('dashboard.layout.master')
+@extends('admin.dashboard.layout.master')
 
 @section('custom-style')
     <style>
@@ -422,7 +422,7 @@
                 </div>
 
                 {{-- Payment Modal --}}
-                @include('dashboard.clients.modals.payment', ['client' => $client])
+                @include('admin.dashboard.clients.modals.payment', ['client' => $client])
 
             </div> {{-- end container-fluid --}}
         @endsection

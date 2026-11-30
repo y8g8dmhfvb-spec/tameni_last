@@ -7,6 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Activitylog\LogOptions;
 
+/**
+ * @method static \Illuminate\Database\Eloquent\Builder|Payment find($id, $columns = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|Payment findOrFail($id, $columns = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|Payment where(...$conditions)
+ * @method static \Illuminate\Database\Eloquent\Builder|Payment whereIn($column, $values)
+ * @method static \Illuminate\Database\Eloquent\Builder|Payment create($attributes)
+ */
 class Payment extends Model
 {
     use HasFactory, LogsActivity;

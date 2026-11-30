@@ -1,4 +1,4 @@
-@extends('dashboard.layout.master')
+@extends('admin.dashboard.layout.master')
 
 @section('title', 'قائمة المخالفات')
 

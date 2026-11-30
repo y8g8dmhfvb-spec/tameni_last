@@ -4,8 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 
 use Illuminate\Database\Eloquent\SoftDeletes;
+
+/**
+ * @method static \Illuminate\Database\Eloquent\Builder|Insurance find($id, $columns = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|Insurance findOrFail($id, $columns = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|Insurance where(...$conditions)
+ * @method static \Illuminate\Database\Eloquent\Builder|Insurance whereIn($column, $values)
+ * @method static \Illuminate\Database\Eloquent\Builder|Insurance create($attributes)
+ */
 class Insurance extends Model
 {
     use HasFactory , SoftDeletes;
@@ -67,7 +76,7 @@ class Insurance extends Model
     // ===================================================================================================================
 
     // status
-    public function scopeStatus($query, $value)
+    public function scopeStatus(Builder $query, int|string $value): Builder
     {
         return $query->where('status', $value); // 1 => Active || 2 => Inactive
     }

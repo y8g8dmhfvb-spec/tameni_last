@@ -3,6 +3,8 @@
    ============================================================ */
 
 @import "@tabler/core/dist/css/tabler.min.css";
+@import "./admin-tokens.css";
+@import "./admin-utilities.css";
 
 /* ── RTL fine-tuning ─────────────────────────────────────────── */
 html[dir="rtl"] body {

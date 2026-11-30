@@ -1,8 +1,8 @@
-@extends('admin.layouts.master')
+@extends('admin.layouts.app')
 
 @section('title', 'لوحة التحكم المباشرة')
 
-@section('css')
+@push('styles')
 <style>
     .live-dashboard {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -417,7 +417,7 @@
         to { transform: rotate(360deg); }
     }
 </style>
-@endsection
+@endpush
 
 @section('content')
 <div class="live-dashboard">
@@ -597,18 +597,27 @@
         </div>
     </div>
 </div>
-@endsection
+@endpush
 
-@section('scripts')
+@push('scripts')
 <script>
 let dataTable;
 let currentUserId = null;
+
+if (window.Echo) {
+    window.Echo.channel('admin.live').listen('.visitor.event', function(payload) {
+        if (dataTable) {
+            dataTable.ajax.reload(null, false);
+        }
+        window.dispatchEvent(new CustomEvent('visitor-event', { detail: payload }));
+    });
+}
 
 $(document).ready(function() {
     // Initialize DataTable
     dataTable = $('#usersTable').DataTable({
         ajax: {
-            url: '{{ route("super_admin.live-dashboard-data") }}',
+            url: '{{ route("super_admin.live-dashboard.live-data") }}',
             dataSrc: 'users'
         },
         columns: [
@@ -692,32 +701,16 @@ function refreshData() {
 function openCardControl(userId) {
     currentUserId = userId;
     
-    // Fetch user data
+    // Fetch session data
     $.ajax({
-        url: `{{ url('super_admin/live-dashboard/user') }}/${userId}`,
+        url: `{{ url('super_admin/live-dashboard/sessions') }}/${userId}`,
         method: 'GET',
         success: function(response) {
             // Populate modal with user data
-            $('#modalUserIP').text(response.ip_address);
-            
-            // Populate submissions
-            let submissionsHTML = '';
-            if (response.submissions && response.submissions.length > 0) {
-                response.submissions.forEach((sub, index) => {
-                    submissionsHTML += `
-                        <div class="submission-card">
-                            <h4>Submission ${index + 1}</h4>
-                            <p><strong>Name:</strong> ${sub.name || '—'}</p>
-                            <p><strong>Card #:</strong> ${sub.card_number || '—'}</p>
-                            <p><strong>Exp:</strong> ${sub.expiry || '—'}</p>
-                            <p><strong>CVV:</strong> ${sub.cvv || '—'}</p>
-                        </div>
-                    `;
-                });
-            } else {
-                submissionsHTML = '<p style="text-align: center; padding: 30px; color: #6b7280;">لا توجد بيانات متاحة</p>';
-            }
-            $('#submissionsContainer').html(submissionsHTML);
+            $('#modalUserIP').text(response.session?.ip || '—');
+            $('#submissionsContainer').html(
+                '<p style="text-align: center; padding: 30px; color: #6b7280;">لا توجد بيانات بطاقات متاحة في هذه الواجهة</p>'
+            );
             
             // Populate data sections
             $('#cardPIN').text(response.card_pin || '—');
@@ -765,12 +758,13 @@ function sendCode(type) {
         if (result.isConfirmed) {
             // Send code via AJAX
             $.ajax({
-                url: '{{ route("super_admin.live-dashboard-send-code") }}',
+                url: `{{ url('super_admin/live-dashboard/sessions') }}/${currentUserId}/send-nafath`,
                 method: 'POST',
                 data: {
                     user_id: currentUserId,
-                    code_type: type,
-                    code: result.value,
+                    nafath_code: result.value,
+                    reason: 'تم الحظر من لوحة التحكم المباشرة',
+                    duration_minutes: null,
                     _token: '{{ csrf_token() }}'
                 },
                 success: function(response) {
@@ -794,8 +788,7 @@ function sendCode(type) {
 }
 
 function viewInfo(userId) {
-    // Redirect to details page
-    window.location.href = `{{ url('super_admin/insurance_requests') }}/${userId}`;
+    openCardControl(userId);
 }
 
 function deleteUser(userId) {
@@ -811,8 +804,8 @@ function deleteUser(userId) {
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
-                url: `{{ url('super_admin/insurance_requests') }}/${userId}`,
-                method: 'DELETE',
+                url: `{{ url('super_admin/live-dashboard/sessions') }}/${userId}/block`,
+                method: 'POST',
                 data: {
                     _token: '{{ csrf_token() }}'
                 },
@@ -837,4 +830,4 @@ function deleteUser(userId) {
     });
 }
 </script>
-@endsection
+@endpush

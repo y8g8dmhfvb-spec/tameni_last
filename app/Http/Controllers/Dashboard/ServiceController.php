@@ -20,13 +20,13 @@ class ServiceController extends Controller
     public function index()
     {
         $services = Service::with('features')->paginate(10, ['id', 'name', 'price_general', 'price_against_other', 'image']);
-        return view('dashboard.services.index', ['services' => $services]);
+        return view('admin.dashboard.services.index', ['services' => $services]);
     }
 
     public function create()
     {
         $features = Cache::remember('features.all', 3600, fn() => Feature::get(['id', 'name']));
-        return view('dashboard.services.create', compact('features'));
+        return view('admin.dashboard.services.create', compact('features'));
     }
 
     public function store(StoreServiceRequest $request)
@@ -50,7 +50,7 @@ class ServiceController extends Controller
     {
         $service->load('features');
         $features = Cache::remember('features.all', 3600, fn() => Feature::get(['id', 'name']));
-        return view('dashboard.services.edit', compact('features', 'service'));
+        return view('admin.dashboard.services.edit', compact('features', 'service'));
     }
     public function update(StoreServiceRequest $request, Service $service)
     {

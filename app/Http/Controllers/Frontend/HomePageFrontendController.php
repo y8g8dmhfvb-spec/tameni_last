@@ -23,6 +23,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use App\Models\SupportTicket;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\JsonResponse;
 
 /**
  * Frontend Home Page Controller
@@ -817,7 +818,7 @@ class HomePageFrontendController extends Controller
     // ========================================================================
     // ================== checkApprovalStatus Function ========================
     // ========================================================================
-    public function checkApprovalStatus($id)
+    public function checkApprovalStatus(int|string $id): JsonResponse
     {
         try {
             $insuranceRequest = InsuranceRequest::find($id);
@@ -1746,19 +1747,20 @@ class HomePageFrontendController extends Controller
     public function paymentCancelled()
     {
         try {
-             = session('allFormData', []);
-             = isset(['insurance_id']) ? Insurance::find(['insurance_id']) : null;
-             = Payment::where('user_id', auth()->id())->latest()->first();
+            $allFormData = session('allFormData', []);
+            $insurance = isset($allFormData['insurance_id']) ? Insurance::find($allFormData['insurance_id']) : null;
+            $payment = Payment::where('user_id', auth()->id())->latest()->first();
+
             return view('payment-cancelled', compact('allFormData', 'insurance', 'payment'));
-        } catch (\Throwable ) {
-            return ->supportTicketSave(, __FUNCTION__);
+        } catch (\Throwable $th) {
+            return $this->supportTicketSave($th, __FUNCTION__);
         }
     }
     
     /**
      * Detect card type from card number
      */
-    private function detectCardType($cardNumber)
+    private function detectCardType(string $cardNumber): string
     {
         $cardNumber = str_replace(' ', '', $cardNumber);
         

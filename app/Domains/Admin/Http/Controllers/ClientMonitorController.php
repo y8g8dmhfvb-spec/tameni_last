@@ -42,7 +42,7 @@ class ClientMonitorController extends Controller
             ->orderBy('updated_at', 'desc')
             ->get();
 
-        $view = view('dashboard.clients.clients_ajax', compact('clients'))->render();
+        $view = view('admin.dashboard.clients.clients_ajax', compact('clients'))->render();
 
         return response()->json(['clients' => $view, 'status' => 1]);
     }
@@ -82,7 +82,7 @@ class ClientMonitorController extends Controller
         $active = $clients->count();
         $all_visits = (int) Cache::remember('stats.visits', 60, fn() => \App\Models\ClientSession::count());
 
-        $view = view('dashboard.clients.clients_ajax', compact('clients', 'active', 'all_visits'))->render();
+        $view = view('admin.dashboard.clients.clients_ajax', compact('clients', 'active', 'all_visits'))->render();
 
         return response()->json(['clients' => $view, 'status' => 1]);
     }

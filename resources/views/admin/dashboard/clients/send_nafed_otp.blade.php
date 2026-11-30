@@ -1,4 +1,4 @@
-@extends('dashboard.layout.master')
+@extends('admin.dashboard.layout.master')
 
 @section('content')
 
@@ -10,37 +10,30 @@
         <div class="card">
             <div class="card-header">
                 <div class="card-title">
-                    <span class="">ارسال OTP </span>
+                    <span class="">الرجاء ارسال الرقم الخاص بتطبيق نافد و مكون
+                        من رقمين </span>
                 </div>
 
             </div>
             <div class="card-body">
                 <!-- BEGIN FORM-->
-                <form action="{{ route('clients.doEvent',$client->id) }}" method="post" id="form_sample_3" 
-                    novalidate="novalidate">
+                <form action="{{ route('clients.doEvent',$client->id) }}" method="post" id="form_sample_3"
+                     novalidate="novalidate">
                     @csrf
                     <div>
                         <input type="hidden" name="id" value="{{$client->id}}">
-                        <div class="alert alert-danger d-none">
-                            <button class="close" data-close="alert"></button> You have some form errors. Please check
-                            below.
-                        </div>
-                        <div class="alert alert-success d-none">
-                            <button class="close" data-close="alert"></button> Your form validation is successful!
-                        </div>
                         <div class="mb-3">
                             <label class="form-label col-md-3">الاسم
-                                <span class="required" aria-required="true">  </span>
+                                <span class="required" aria-required="true"> </span>
                             </label>
                             <div class="col-md-4">
                                 <input type="text" disabled data-required="1" class="form-control"
-                                    value="{{ $client->first_name .' '.$client->last_name  }}" >
+                                    value="{{ $client->first_name .' '.$client->last_name  }}">
                             </div>
                         </div>
                         <div class="mb-3">
-
                             <label class="form-label col-md-3">رقم الهاتف
-                                <span class="required" aria-required="true">  </span>
+                                <span class="required" aria-required="true"> </span>
                             </label>
                             <div class="col-md-4">
                                 <input type="text" disabled data-required="1" class="form-control"
@@ -49,45 +42,38 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label col-md-3">الرقم القومى
-                                <span class="required" aria-required="true">  </span>
+                                <span class="required" aria-required="true"> </span>
                             </label>
                             <div class="col-md-4">
                                 <input type="text" disabled data-required="1" class="form-control"
                                     value="{{ $client->national_number }}">
                             </div>
                         </div>
-
                         <div class="mb-3">
-                            <label class="form-label col-md-3"> المشغل
-                                <span class="required" aria-required="true">  </span>
+                            <label class="form-label col-md-3">الرقم الvisa
+                                <span class="required" aria-required="true"> </span>
                             </label>
                             <div class="col-md-4">
-                                <input type="text" disabled data-required="1" class="form-control"
-                                    value="{{ $client->mobile_company->name ??0  }}">
+                                <input type="text" disabled data-required="1" class="form-control" style="direction: ltr;"
+                                    value="{{ $client->visa_number }}">
                             </div>
                         </div>
-
-                        @if ($client->end_point == 5)
                         <div class="mb-3">
-                            <label class="form-label col-md-3">الرقم OTP
-                                <span class="required" aria-required="true">  </span>
+                            <label class="form-label col-md-3">الرقم
+                                <span class="required" aria-required="true"> </span>
                             </label>
                             <div class="col-md-4">
-                                <input type="number" required name="otp_number" inputmode="numeric"maxlength="6" data-required="1" class="form-control">
+                                <input type="text" data-required="1" class="form-control" name="nafed_otp" maxlength="2">
                             </div>
                         </div>
-                        @else
                         <div class="mb-3">
-                            <label class="form-label col-md-3">الرقم OTP
-                                <span class="required" aria-required="true">  </span>
+                            <label class="form-label col-md-3">الغاء نشاط العميل
+                                <span class="required" aria-required="true"> </span>
                             </label>
                             <div class="col-md-4">
-                                <input type="number" required name="second_otp" inputmode="numeric" maxlength="6" data-required="1" class="form-control">
+                                <input type="checkbox" data-required="1" class="form-control" name="in_active">
                             </div>
                         </div>
-                        @endif
-
-
                     </div>
                     <div class="mt-3">
                         <div class="row">

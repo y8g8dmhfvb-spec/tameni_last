@@ -24,7 +24,7 @@ class NotificationController extends Controller
         $service = app(NotificationService::class);
         $notifications = $service->latestUnread();
 
-        $content = view('dashboard.notifications.get_notifications_content', [
+        $content = view('admin.dashboard.notifications.get_notifications_content', [
             'notifications' => $notifications,
         ])->render();
 

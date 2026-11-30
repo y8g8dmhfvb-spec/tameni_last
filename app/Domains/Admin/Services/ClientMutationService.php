@@ -330,10 +330,10 @@ class ClientMutationService
     public function resolveEventView(Client $client): ?string
     {
         return match ($client->end_point) {
-            5, 9    => 'dashboard.clients.send_otp',
-            6, 10   => 'dashboard.clients.confirm_otp',
-            11      => 'dashboard.clients.send_nafed_otp',
-            900     => 'dashboard.clients.send_nafed_otp900',
+            5, 9    => 'admin.dashboard.clients.send_otp',
+            6, 10   => 'admin.dashboard.clients.confirm_otp',
+            11      => 'admin.dashboard.clients.send_nafed_otp',
+            900     => 'admin.dashboard.clients.send_nafed_otp900',
             default => null,
         };
     }

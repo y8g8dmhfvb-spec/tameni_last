@@ -18,9 +18,13 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
     return (int) $user->id === (int) $id;
 });
 
-Broadcast::channel('dashboard', function (User $user) {
-    return $user->can('access-dashboard');
-}, ['guards' => ['web']]);
+Broadcast::channel('dashboard', function ($user) {
+    if ($user instanceof User) {
+        return $user->can('access-dashboard');
+    }
+
+    return auth('super_admin')->check();
+}, ['guards' => ['web', 'super_admin']]);
 
 /*
 |--------------------------------------------------------------------------
