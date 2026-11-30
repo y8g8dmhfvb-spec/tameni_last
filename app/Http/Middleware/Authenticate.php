@@ -3,7 +3,6 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Auth\Middleware\Authenticate as Middleware;
-use Illuminate\Http\Request;
 
 class Authenticate extends Middleware
 {
@@ -12,8 +11,14 @@ class Authenticate extends Middleware
      */
     protected function redirectTo($request)
     {
-        if (! $request->expectsJson()) {
-            return route('welcome');
+        if ($request->expectsJson()) {
+            return;
         }
+
+        if ($request->routeIs('super_admin.*') || $request->is('super_admin/*')) {
+            return route('super_admin.login');
+        }
+
+        return route('welcome');
     }
 }

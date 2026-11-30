@@ -134,7 +134,7 @@ Route::prefix('super_admin')->name('super_admin.')->group(function () {
     Route::post('/captcha/verify', [App\Http\Controllers\Backend\Admin\CaptchaController::class, 'verify'])->name('captcha.verify');
     
     // Public Authentication Routes
-    Route::get('/login', [AdminLoginController::class, 'showLoginForm'])->name('loginUser');
+    Route::get('/login', [AdminLoginController::class, 'showLoginForm'])->name('login');
     Route::post('/loginFormSubmit', [AdminLoginController::class, 'login'])
         ->middleware('throttle:10,1')
         ->name('loginFormSubmit');

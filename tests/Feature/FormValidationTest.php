@@ -2,13 +2,15 @@
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
-use App\Models\User;
+use App\Models\Admin;
 use App\Models\Client;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
+use Tests\TestCase;
 
 /**
  * Form Validation Testing Suite
@@ -93,7 +95,7 @@ class FormValidationTest extends TestCase
      */
     public function test_login_requires_email_and_password()
     {
-        $response = $this->post(route('super_admin.login'), []);
+        $response = $this->post(route('super_admin.loginFormSubmit'), []);
 
         $response->assertSessionHasErrors(['email', 'password']);
     }
@@ -103,7 +105,7 @@ class FormValidationTest extends TestCase
      */
     public function test_login_validates_email_format()
     {
-        $response = $this->post(route('super_admin.login'), [
+        $response = $this->post(route('super_admin.loginFormSubmit'), [
             'email' => 'not-an-email',
             'password' => 'password123',
         ]);
@@ -116,10 +118,13 @@ class FormValidationTest extends TestCase
      */
     public function test_login_rejects_invalid_credentials()
     {
-        $response = $this->post(route('super_admin.login'), [
-            'email' => 'nonexistent@example.com',
-            'password' => 'wrongpassword',
-        ]);
+        $response = $this->withSession($this->captchaSession())
+            ->post(route('super_admin.loginFormSubmit'), [
+                'email' => 'nonexistent@example.com',
+                'password' => 'wrongpassword',
+                'captcha_code' => 'ABC123',
+                'captcha_token' => 'test-captcha-token',
+            ]);
 
         $response->assertSessionHasErrors(['email']);
     }
@@ -129,18 +134,34 @@ class FormValidationTest extends TestCase
      */
     public function test_valid_login_succeeds()
     {
-        $user = User::factory()->create([
+        $admin = Admin::create([
+            'name' => 'Test Admin',
             'email' => 'test@example.com',
-            'password' => bcrypt('password123'),
+            'phone' => '1234567890',
+            'password' => Hash::make('password123'),
+            'status' => 1,
+            'type' => 1,
         ]);
 
-        $response = $this->post(route('super_admin.login'), [
-            'email' => 'test@example.com',
-            'password' => 'password123',
-        ]);
+        $response = $this->withSession($this->captchaSession())
+            ->post(route('super_admin.loginFormSubmit'), [
+                'email' => 'test@example.com',
+                'password' => 'password123',
+                'captcha_code' => 'ABC123',
+                'captcha_token' => 'test-captcha-token',
+            ]);
 
-        $response->assertRedirect('/');
-        $this->assertAuthenticatedAs($user);
+        $response->assertRedirect(route('super_admin.dashboard'));
+        $this->assertAuthenticatedAs($admin, 'super_admin');
+    }
+
+    private function captchaSession(): array
+    {
+        return [
+            'captcha_code' => 'ABC123',
+            'captcha_token' => 'test-captcha-token',
+            'captcha_expires_at' => now()->addMinutes(10),
+        ];
     }
 
     /**
