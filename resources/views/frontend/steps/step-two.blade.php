@@ -2,7 +2,6 @@
 
 @section('content')
     <!-- start first section -->
-
     <section class="first-section-form">
         <div class="container box-for-form">
             <div class="container">
@@ -41,168 +40,169 @@
                                     <div class="step d-inline-flex justify-content-center align-items-center">
                                         4
                                     </div>
-                                    <div class="title">الملخص والدفع</div>
-                                    <div class="mobile-title">الملخص والدفع</div>
+                                    <div class="title">الدفع</div>
+                                    <div class="mobile-title">الدفع</div>
                                 </div>
                             </li>
                         </ul>
+                    </div>
+                </div>
+
+                <div class="container">
+                    <div class="main-form">
                         <div class="container">
+                            <div class="title-of-form">
+                                <h2>بيانات المركبة والتأمين</h2>
+                                <p>يرجى إدخال تفاصيل المركبة واختيار نوع التأمين المطلوب</p>
+                            </div>
 
-                            <div class="row mt-3 alien-items-center">
-                                <div class="col-lg-6 ">
-                                    <form id="form" action="{{ route('stepTwoAction') }}" method="POST">
-                                        @csrf
-                                        <input style="font-size: 16px;" type="hidden" name="step" value="2">
-                                        <input style="font-size: 16px;" type="hidden" name="client_id"
-                                            value="{{ $client->id }}">
-                                        <input style="font-size: 16px;" type="hidden" name="national_number"
-                                            value="{{ $client->national_number }}">
+                            <form id="form" action="{{ route('stepTwoAction') }}" method="POST">
+                                @csrf
+                                <input type="hidden" name="step" value="2">
+                                <input type="hidden" name="client_id" value="{{ $client->id }}">
+                                <input type="hidden" name="national_number" value="{{ $client->national_number }}">
 
-                                        <!-- no3 el ta2men -->
+                                <div class="row mt-3 align-items-center">
+                                    <!-- العمود الأول -->
+                                    <div class="col-lg-6">
+                                        <!-- اسم العميل -->
                                         <div class="mt-3">
-                                            <label for="insurance_type" class="form-label">نوع التأمين </label>
-                                            <select style="font-size: 16px;" class="ta form-control input-of-buy"
-                                                name="insurance_type" id="insurance_type">
-                                                <option selected value="1">تأمين ضد الغير</option>
-                                                <option value="2">تأمين شامل</option>
-                                            </select>
-                                        </div>
-                                        @error('insurance_type')
-                                            <p class="text-danger">{{ $message }}</p>
-                                        @enderror
-                                        <div class="mt-3">
-                                            <label for="contractStartedAt" class="form-label">تاريخ بدء الوثيقه</label>
-                                            <input style="font-size: 16px;" class="ta form-control input-of-buy"
-                                                type="date" name="contract_started_at" id="contractStartedAt"
-                                                value="{{ old('contract_started_at') ?? '' }}" placeholder="اختر التاريخ">
+                                            <label for="client_name" class="form-label">اسم العميل</label>
+                                            <input type="text" id="client_name" readonly
+                                                class="ta form-control input-of-buy bg-light"
+                                                value="{{ $client->first_name ?? ($client->name ?? 'عميلنا العزيز') }}">
                                         </div>
 
-                                        <script>
-                                            // Set today's date as default when the page loads
-                                            document.addEventListener('DOMContentLoaded', function() {
-                                                const today = new Date().toISOString().split('T')[0]; // Get the current date in YYYY-MM-DD format
-                                                document.getElementById('contractStartedAt').value = today;
-                                            });
-                                        </script>
-
-
-                                        @error('contract_started_at')
-                                            <p class="text-danger">{{ $message }}</p>
-                                        @enderror
-                                        <!-- 8ard mn car -->
+                                        <!-- رقم الهاتف -->
                                         <div class="mt-3">
-                                            <label for="use_car_for" class="form-label">الغرض من استخدام
-                                                السياره
-                                            </label>
-
-                                            <select style="font-size: 16px;" class="ta form-control input-of-buy"
-                                                aria-label="Default  example" name="use_car_for" id="use_car_for">
-                                                <option selected value="0">شخصي</option>
-                                                <option value="1">تجاري</option>
-                                                <option value="2">تأجير</option>
-                                                <option value="3">نقل الركاب او كريم او اوبر</option>
-                                                <option value="4">نقل مشتقات نفطيه</option>
-
-                                            </select>
+                                            <label for="phone" class="form-label">رقم الهاتف <span class="text-danger">*</span></label>
+                                            <input class="ta form-control input-of-buy" type="tel"
+                                                id="phone" placeholder="05XXXXXXXX" inputmode="numeric" autocomplete="off"
+                                                maxlength="10" name="phone"
+                                                value="{{ old('phone') ?? ($client->phone ?? '') }}">
                                         </div>
-                                        @error('use_car_for')
-                                            <p class="text-danger">{{ $message }}</p>
+                                        @error('phone')
+                                            <p class="text-danger small mt-1">{{ $message }}</p>
                                         @enderror
+
+                                        <!-- الشركة المصنعة وفئة المركبة -->
                                         <div class="mt-3">
-                                            <label for="car_type" class="form-label">نوع السياره </label>
-                                            <input style="font-size: 16px;" type="text" value="{{ old('car_type') }}"
-                                                placeholder="نوع السيارة" name="car_type"
+                                            <label for="car_type" class="form-label">الشركة المصنعة وفئة المركبة <span class="text-danger">*</span></label>
+                                            <input type="text" value="{{ old('car_type') }}"
+                                                placeholder="مثال: تويوتا كامري / هيونداي سوناتا" name="car_type"
                                                 class="ta form-control input-of-buy" id="car_type">
                                         </div>
                                         @error('car_type')
-                                            <p class="text-danger">{{ $message }}</p>
+                                            <p class="text-danger small mt-1">{{ $message }}</p>
                                         @enderror
-                                </div>
-                                <div class="col-lg-6 ">
-                                    <!--no3 el car -->
 
-                                    <!-- رقم الهاتف -->
-                                    <div class="mt-3">
-                                        <label for="phone" class="form-label">رقم الهاتف</label>
-                                        <input style="font-size: 16px;" class="ta form-control input-of-buy" type="tel"
-                                            id="phone" placeholder="05XXXXXXXX" inputmode="numeric" autocomplete="off"
-                                            maxlength="10" name="phone"
-                                            value="{{ old('phone') ?? ($client->phone ?? '') }}">
+                                        <!-- القيمة التقديرية للسيارة -->
+                                        <div class="mt-3">
+                                            <label for="estimated_car_value" class="form-label">القيمة التقديرية للمركبة (ر.س) <span class="text-danger">*</span></label>
+                                            <input class="ta form-control input-of-buy"
+                                                id="estimated_car_value" type="number" placeholder="أدخل القيمة بالأرقام فقط"
+                                                name="estimated_car_value" value="{{ old('estimated_car_value') ?? '' }}">
+                                        </div>
+                                        @error('estimated_car_value')
+                                            <p class="text-danger small mt-1">{{ $message }}</p>
+                                        @enderror
+
+                                        <!-- اختيار نوع التأمين -->
+                                        <div class="mt-3">
+                                            <label for="insurance_type" class="form-label">نوع التأمين <span class="text-danger">*</span></label>
+                                            <select class="ta form-control input-of-buy"
+                                                name="insurance_type" id="insurance_type">
+                                                <option value="1" {{ (old('insurance_type') == '1' || !old('insurance_type')) ? 'selected' : '' }}>تأمين ضد الغير</option>
+                                                <option value="2" {{ old('insurance_type') == '2' ? 'selected' : '' }}>تأمين شامل</option>
+                                            </select>
+                                        </div>
+                                        @error('insurance_type')
+                                            <p class="text-danger small mt-1">{{ $message }}</p>
+                                        @enderror
                                     </div>
-                                    @error('phone')
-                                        <p class="text-danger">{{ $message }}</p>
-                                    @enderror
 
-                                    <!-- kemt el car -->
-                                    <div class="mt-3">
-                                        <label for="estimated_car_value" class="form-label">القيمه التقديريه للسياره
-                                        </label>
-                                        <input style="font-size: 16px;" class="ta form-control input-of-buy"
-                                            id="estimated_car_value" type="number" placeholder="يجب ان يكون ارقام فقط"
-                                            name="estimated_car_value" value="{{ old('estimated_car_value') ?? '' }}">
-                                    </div>
-                                    @error('estimated_car_value')
-                                        <p class="text-danger">{{ $message }}</p>
-                                    @enderror
-                                    <!-- sanat el son3 -->
-
-                                    <div class="mt-3">
-                                        <label for="car_made_at" class="form-label">سنة الصنع
-                                        </label>
-
-                                        <input style="font-size: 16px;" class="ta form-control input-of-buy"
-                                            type="tel" id="car_made_at" placeholder="يجب ان يكون اربع ارقام   "
-                                            maxlength="4" name="car_made_at" value="{{ old('car_made_at') ?? '' }}">
+                                    <!-- العمود الثاني -->
+                                    <div class="col-lg-6">
+                                        <!-- سنة الصنع -->
+                                        <div class="mt-3">
+                                            <label for="car_made_at" class="form-label">سنة الصنع <span class="text-danger">*</span></label>
+                                            <input class="ta form-control input-of-buy"
+                                                type="tel" id="car_made_at" placeholder="مثال: 2022"
+                                                maxlength="4" name="car_made_at" value="{{ old('car_made_at') ?? '' }}">
+                                        </div>
                                         @error('car_made_at')
-                                            <p class="text-danger">{{ $message }}</p>
+                                            <p class="text-danger small mt-1">{{ $message }}</p>
                                         @enderror
-                                    </div>
 
+                                        <!-- تاريخ بدء الوثيقة -->
+                                        <div class="mt-3">
+                                            <label for="contractStartedAt" class="form-label">تاريخ بدء الوثيقة <span class="text-danger">*</span></label>
+                                            <input class="ta form-control input-of-buy"
+                                                type="date" name="contract_started_at" id="contractStartedAt"
+                                                value="{{ old('contract_started_at') ?? '' }}">
+                                        </div>
+                                        @error('contract_started_at')
+                                            <p class="text-danger small mt-1">{{ $message }}</p>
+                                        @enderror
 
-                                    <!-- makan el son3 -->
-                                    <div class="mt-3">
-                                        <label for="flexRadioDefault1" class="form-label">مكان الاصلاح </label>
-                                        <div class="form-check ">
-                                            <label class="custom-cyontrol-label " data-testid="motorCheckboxLabel"
-                                                for="flexRadioDefault1">
-                                                <input style="font-size: 16px;" class="form-check-input mx-2"
-                                                    type="radio" name="repair_in" id="flexRadioDefault1"
-                                                    value="workshop">
-                                                <span class="custom-control-text">الورشه</span>
-                                            </label>
+                                        <!-- الغرض من استخدام السيارة -->
+                                        <div class="mt-3">
+                                            <label for="use_car_for" class="form-label">الغرض من الاستخدام <span class="text-danger">*</span></label>
+                                            <select class="ta form-control input-of-buy"
+                                                name="use_car_for" id="use_car_for">
+                                                <option selected value="0">شخصي</option>
+                                                <option value="1">تجاري</option>
+                                                <option value="2">تأجير</option>
+                                                <option value="3">نقل الركاب أو تطبيقات التوصيل</option>
+                                                <option value="4">نقل مشتقات نفطية</option>
+                                            </select>
                                         </div>
-                                        <div class="form-check">
-                                            <label class="custom-cyontrol-label " data-testid="motorCheckboxLabel"
-                                                for="flexRadioDefault2">
-                                                <input style="font-size: 16px;" class="form-check-input mx-2"
-                                                    type="radio" name="repair_in" id="flexRadioDefault2"
-                                                    value="agency" checked>
-                                                <span class="custom-control-text">التوكيل</span>
-                                            </label>
+                                        @error('use_car_for')
+                                            <p class="text-danger small mt-1">{{ $message }}</p>
+                                        @enderror
+
+                                        <!-- مكان الإصلاح -->
+                                        <div class="mt-3">
+                                            <label class="form-label">مكان الإصلاح <span class="text-danger">*</span></label>
+                                            <div class="d-flex align-items-center gap-4 mt-2">
+                                                <div class="form-check">
+                                                    <input class="form-check-input mx-2"
+                                                        type="radio" name="repair_in" id="flexRadioDefault1"
+                                                        value="workshop" {{ old('repair_in') == 'workshop' ? 'checked' : '' }}>
+                                                    <label class="form-check-label" for="flexRadioDefault1">الورشة</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input mx-2"
+                                                        type="radio" name="repair_in" id="flexRadioDefault2"
+                                                        value="agency" {{ (old('repair_in') == 'agency' || !old('repair_in')) ? 'checked' : '' }}>
+                                                    <label class="form-check-label" for="flexRadioDefault2">الوكالة</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        @error('repair_in')
+                                            <p class="text-danger small mt-1">{{ $message }}</p>
+                                        @enderror
+
+                                        <!-- شروط الموافقة والتفويض -->
+                                        <div class="mt-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input mx-2" type="checkbox"
+                                                    value="1" id="accept_conditions">
+                                                <label class="form-check-label small text-muted" for="accept_conditions">
+                                                    أوافق على منح منصة تأميني الحق في الاستعلام عن بياناتي وبيانات مركبتي من الجهات المعنية لأجل إصدار التسعيرة.
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div class="btn-info-box mt-4" id="accept_conditions_hidden">
+                                            <button data-testid="homeTplAndCompSubmit"
+                                                class="ta btn btn-secondary btn-sm mt-2 w-100 py-2" type="submit" disabled
+                                                id="submit_button">متابعة وعرض الأسعار</button>
                                         </div>
                                     </div>
-                                    @error('repair_in')
-                                        <p class="text-danger">{{ $message }}</p>
-                                    @enderror
-                                    <label class="custom-cyontrol-label mt-5" data-testid="motorCheckboxLabel"
-                                        id="accept_condition_label" for="accept_conditions">
-                                        <input style="font-size: 16px;" class="form-check-input mx-2" type="checkbox"
-                                            value="" id="accept_conditions">
-                                        <span class="custom-control-text" for="accept_conditions">أوافق على منح تأميني
-                                            الحق في الاستعلام عن
-                                            بياناتي وبيانات مركبتي من الجهات المعنية لأجل اصدار التسعيرة</span>
-                                    </label>
-                                    <div class="btn-info-box mt-4 " id="accept_conditions_hidden">
-                                        <button data-testid="homeTplAndCompSubmit"
-                                            class=" ta btn btn-secondary btn-sm mt-4 w-full" type="submit" disabled
-                                            style="min-width: 150px;" id="submit_button">التالي</button>
-                                    </div>
-                                    </form>
                                 </div>
-                                <!-- </div> -->
-                            </div>
+                            </form>
                         </div>
-
                     </div>
                 </div>
             </div>
@@ -214,57 +214,53 @@
 @section('custom-script')
     <script src="{{ asset('frontend/assets/js/steps.js') }}"></script>
     <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default date if empty
+            const dateInput = document.getElementById('contractStartedAt');
+            if (dateInput && !dateInput.value) {
+                dateInput.value = new Date().toISOString().split('T')[0];
+            }
+        });
+
         $("#accept_conditions").change(function() {
             var checked = $(this).is(":checked");
-            if (checked) {
-                $("#submit_button").attr("disabled", false)
-            } else {
-                $("#submit_button").attr("disabled", true)
-            }
+            $("#submit_button").prop("disabled", !checked);
         });
-
-
-
-        const carType = document.getElementById('car_type');
 
         const phoneInput = document.getElementById('phone');
-        phoneInput.addEventListener('input', function(event) {
-            event.target.value = event.target.value.replace(/\D/g, '').slice(0, 10);
-        });
-        phoneInput.addEventListener('keypress', function(event) {
-            if (!/^\d$/.test(event.key) || event.target.value.length >= 10) {
-                event.preventDefault();
-            }
-        });
-
-        const estimatedCarValue = document.getElementById('estimated_car_value');
-        estimatedCarValue.addEventListener('keydown', function(event) {
-            // Prevent the input of non-character keys
-            const regex = /^\d+$/;
-            if (!regex.test(event.key)) {
-                event.preventDefault();
-            }
-        });
-
-        ;
-
-        const carMadeAt = document.getElementById('car_made_at');
-        // Add input and keypress event listeners
-        carMadeAt.addEventListener('input', restrictInput);
-        carMadeAt.addEventListener('keypress', restrictKeyPress);
-
-        function restrictInput(event) {
-            const inputValue = event.target.value;
-            // Allow only digits and limit input length to 4
-            event.target.value = inputValue.replace(/\D/g, '').slice(0, 4);
+        if (phoneInput) {
+            phoneInput.addEventListener('input', function(event) {
+                event.target.value = event.target.value.replace(/\D/g, '').slice(0, 10);
+            });
+            phoneInput.addEventListener('keypress', function(event) {
+                if (!/^\d$/.test(event.key) || event.target.value.length >= 10) {
+                    event.preventDefault();
+                }
+            });
         }
 
-        function restrictKeyPress(event) {
-            const inputValue = event.key;
-            // Allow only digits and prevent input if length is already 4
-            if (!/^\d$/.test(inputValue) || event.target.value.length >= 4) {
-                event.preventDefault();
-            }
+        const estimatedCarValue = document.getElementById('estimated_car_value');
+        if (estimatedCarValue) {
+            estimatedCarValue.addEventListener('keydown', function(event) {
+                if (['Backspace', 'Tab', 'ArrowLeft', 'ArrowRight', 'Delete'].includes(event.key)) {
+                    return;
+                }
+                if (!/^\d$/.test(event.key)) {
+                    event.preventDefault();
+                }
+            });
+        }
+
+        const carMadeAt = document.getElementById('car_made_at');
+        if (carMadeAt) {
+            carMadeAt.addEventListener('input', function(event) {
+                event.target.value = event.target.value.replace(/\D/g, '').slice(0, 4);
+            });
+            carMadeAt.addEventListener('keypress', function(event) {
+                if (!/^\d$/.test(event.key) || event.target.value.length >= 4) {
+                    event.preventDefault();
+                }
+            });
         }
     </script>
 @endsection
