@@ -2,6 +2,95 @@
 
 @push('styles')
 <style>
+/* ═══════════════════════════════════════════════════════════════
+   BCare Navy Mobile Design System - Driver Data & Payment View
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+    --bcare-navy: #146394;
+    --bcare-amber: #fbb034;
+}
+
+body, * {
+    font-family: 'Cairo', 'Tajawal', sans-serif !important;
+}
+
+.checkout-steps-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 380px;
+    margin: 0 auto;
+    padding: 10px 0;
+}
+
+.step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.step-item .step-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    background: #e2e8f0;
+    color: #64748b;
+}
+
+.step-item.completed .step-circle {
+    background: #10b981;
+    color: #ffffff;
+}
+
+.step-item.active .step-circle {
+    background: #146394;
+    color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(20, 99, 148, 0.2);
+}
+
+.step-item .step-text {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.step-line {
+    flex: 1;
+    height: 2.5px;
+    background: #e2e8f0;
+    margin: 0 12px;
+    margin-bottom: 18px;
+}
+
+.step-line.completed {
+    background: #10b981;
+}
+
+.btn-pay {
+    background: #fbb034 !important;
+    color: #ffffff !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    border-radius: 12px !important;
+    padding: 14px 20px !important;
+    box-shadow: 0 4px 16px rgba(251, 176, 52, 0.4) !important;
+    border: none !important;
+    width: 100% !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+}
+
+.btn-pay:hover {
+    background: #e59e2b !important;
+    transform: translateY(-2px);
+}
+
     /* Discount Popup Modal */
     .discount-modal-overlay {
         display: none;
@@ -895,6 +984,20 @@
             <p class="discount-timer-note">الوقت المتبقي لانتهاء العرض</p>
             
             <button class="discount-continue-btn" onclick="closeDiscountModal()">متابعة</button>
+        </div>
+    </div>
+</div>
+
+<div class="container my-3">
+    <div class="checkout-steps-bar">
+        <div class="step-item completed">
+            <span class="step-circle">✓</span>
+            <span class="step-text">العروض</span>
+        </div>
+        <div class="step-line completed"></div>
+        <div class="step-item active">
+            <span class="step-circle">2</span>
+            <span class="step-text">البيانات والدفع</span>
         </div>
     </div>
 </div>

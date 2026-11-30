@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="BCare Insurance">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#1e40af" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#146394" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0b0f1a" media="(prefers-color-scheme: dark)">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('style_files/frontend/img/Logo.png') }}">
     <link rel="apple-touch-icon" sizes="152x152" href="{{ asset('style_files/frontend/img/Logo.png') }}">
@@ -49,9 +49,9 @@
     {{-- 🎨 Tajawal Font - For Tevnoreest Components --}}
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 
-    @if (request()->routeIs('welcome', 'welcome.en'))
-        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    @endif
+    {{-- 🎨 Cairo Font - Primary Typography --}}
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/bcare-live-styles.css') }}">
     
     {{-- 🎨 Tevnoreest Style - Extracted Components --}}
     <link rel="stylesheet" href="{{ asset('css/tevnoreest-style.css') }}">
@@ -133,7 +133,7 @@
     {{-- 🎨 Inline Critical CSS (Above-the-fold styles) --}}
     <style>
         /* Critical CSS - Inline for fastest FCP */
-        body{margin:0;padding:0;font-family:'Noto Sans Arabic',Cairo,Tajawal,sans-serif;background:#fff;color:#1a1a1a}
+        body{margin:0;padding:0;font-family:'Cairo','Noto Sans Arabic',Tajawal,sans-serif;background:#fff;color:#1a1a1a}
         .bcare-header{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:12px 0;position:sticky;top:0;z-index:1000}
         .bcare-btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 24px;border-radius:8px;font-weight:600;transition:all .3s;cursor:pointer;border:none}
         .bcare-btn-primary{background:linear-gradient(135deg,#1e40af,#3b82f6);color:#fff}

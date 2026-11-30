@@ -85,7 +85,26 @@
     <section class="bcare-insurance-offers">
         <div class="container">
 
-            <div class="insurance-tabs">
+            <div class="bcare-vehicle-summary-banner">
+        <div class="vehicle-summary-chip">
+            <span class="v-icon">🚗</span>
+            <span class="v-title">{{ $isArabic ? 'تويوتا كامري 2024 | أ ب ج 1234' : 'Toyota Camry 2024 | ABC 1234' }}</span>
+            <span class="v-najm-badge">{{ $isArabic ? 'خصم نجم 30%' : 'Najm Discount 30%' }}</span>
+        </div>
+        <div class="filter-pills-bar">
+            <button type="button" class="filter-pill active">
+                <span>⚡ {{ $isArabic ? 'الأقل سعراً' : 'Lowest Price' }}</span>
+            </button>
+            <button type="button" class="filter-pill">
+                <span>🛡️ {{ $isArabic ? 'مبلغ التحمل: 1,500 ر.س' : 'Deductible: 1,500 SAR' }}</span>
+            </button>
+            <button type="button" class="filter-pill">
+                <span>✨ {{ $isArabic ? 'تغطيات إضافية (+ سيارة بديلة)' : 'Add-ons (+ Replacement Car)' }}</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="insurance-tabs">
                 <div class="tabs-navigation">
                     <button class="tab-btn active" data-tab="tab1">
                         <div class="tab-icon">
@@ -551,6 +570,95 @@
 @endsection
 
 <style>
+/* ═══════════════════════════════════════════════════════════════
+   BCare Navy Mobile Design System - Quotes Comparison View
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+    --bcare-navy: #146394;
+    --bcare-navy-dark: #0d4a70;
+    --bcare-amber: #fbb034;
+    --bcare-amber-hover: #e59e2b;
+}
+
+body, * {
+    font-family: 'Cairo', 'Noto Sans Arabic', sans-serif !important;
+}
+
+.bcare-vehicle-summary-banner {
+    margin-bottom: 20px;
+}
+
+.vehicle-summary-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #e6f2f8;
+    border: 1px solid #b8dcec;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 13.5px;
+    color: #146394;
+    font-weight: 700;
+    margin-bottom: 14px;
+    width: 100%;
+    justify-content: space-between;
+}
+
+.v-najm-badge {
+    background: #146394;
+    color: #ffffff;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+
+.filter-pills-bar {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+}
+.filter-pills-bar::-webkit-scrollbar { display: none; }
+
+.filter-pill {
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #4b5563;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.filter-pill.active {
+    background: #146394;
+    border-color: #146394;
+    color: #ffffff;
+}
+
+.tab-btn.active {
+    background: #146394 !important;
+    border-color: #146394 !important;
+}
+
+.submit-package-btn, .btn-select-package {
+    background: #fbb034 !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+    font-weight: 800 !important;
+    border: none !important;
+    transition: all 0.2s ease !important;
+}
+
+.submit-package-btn:hover, .btn-select-package:hover {
+    background: #e59e2b !important;
+    transform: translateY(-2px);
+}
+
 
 
 

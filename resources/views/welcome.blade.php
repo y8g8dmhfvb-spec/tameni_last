@@ -11,82 +11,56 @@
 @section('content')
     <div class="{{ $isArabic ? 'rtl' : 'ltr' }}" dir="{{ $isArabic ? 'rtl' : 'ltr' }}">
     <div class="bc-skin">
-        <!-- slider -->
-        <section class="slider mobile-centered bcare-defender-slider">
-            <div class="defender-promo-container">
-                <div class="defender-content">
-                    <h1 class="defender-main-title">
-                        {{ $isArabic ? 'أمّن سيارتك معنا وادخل السحب على سيارتين ديفيندر' : 'Insure your car with us and enter the raffle for two Defender vehicles' }}
-                    </h1>
-                    
-                    <div class="defender-cars-image">
-                        <img src="{{ asset('style_files/frontend/img/slider/jeeps.png') }}"
-                             alt="{{ $isArabic ? 'سيارتين ديفيندر' : 'Two Defender vehicles' }}"
-                             class="defender-cars-img"
-                             fetchpriority="high">
-                    </div>
+        {{-- BCare Category Pills Bar (Matching iPhone 16 Pro Max) --}}
+        <section class="bcare-categories-bar">
+            <div class="container">
+                <div class="bcare-pills-wrapper">
+                    <ul class="bcare-insurance-tabs" role="tablist">
+                        <li class="bcare-tab-item" role="presentation">
+                            <a class="bcare-tab-link active" id="vehicles-tab" data-bs-toggle="tab"
+                               href="#vehicles-content" role="tab" aria-controls="vehicles-content"
+                               aria-selected="true">
+                                <span class="tab-pill-icon">🚗</span>
+                                <span class="tab-text">{{ $isArabic ? 'المركبات' : 'Vehicles' }}</span>
+                            </a>
+                        </li>
+                        <li class="bcare-tab-item" role="presentation">
+                            <a class="bcare-tab-link" id="malpractice-tab" data-bs-toggle="tab"
+                               href="#malpractice-content" role="tab" aria-controls="malpractice-content"
+                               aria-selected="false">
+                                <span class="tab-pill-icon">🫀</span>
+                                <span class="tab-text">{{ $isArabic ? 'الأخطاء الطبية' : 'Medical Malpractice' }}</span>
+                            </a>
+                        </li>
+                        <li class="bcare-tab-item" role="presentation">
+                            <a class="bcare-tab-link" id="travel-tab" data-bs-toggle="tab"
+                               href="#travel-content" role="tab" aria-controls="travel-content"
+                               aria-selected="false">
+                                <span class="tab-pill-icon">✈️</span>
+                                <span class="tab-text">{{ $isArabic ? 'السفر' : 'Travel' }}</span>
+                            </a>
+                        </li>
+                    </ul>
                 </div>
             </div>
         </section>
 
-    <!-- forms tabs -->
-    <section class="formTabs">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="tabs">
-                        {{-- Navigation Tabs --}}
-                            <section class="tabs-section">
-                                <div class="container">
-                                    <ul class="bcare-insurance-tabs" role="tablist">
-                                        <li class="bcare-tab-item" role="presentation">
-                                            <a class="bcare-tab-link active" id="vehicles-tab" data-bs-toggle="tab"
-                                               href="#vehicles-content" role="tab" aria-controls="vehicles-content"
-                                               aria-selected="true">
-                                                <svg class="tab-icon" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                                                    <path fill="currentColor" d="M135.2 117.4L109.1 192H402.9l-26.1-74.6C372.3 104.6 360.2 96 346.6 96H165.4c-13.6 0-25.7 8.6-30.2 21.4zM39.6 196.8L74.8 96.3C88.3 57.8 124.6 32 165.4 32H346.6c40.8 0 77.1 25.8 90.6 64.3l35.2 100.5c23.2 9.6 39.6 32.5 39.6 59.2V400v48c0 17.7-14.3 32-32 32H448c-17.7 0-32-14.3-32-32V400H96v48c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32V400 256c0-26.7 16.4-49.6 39.6-59.2zM128 288a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zm288 32a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"/>
-                                                </svg>
-                                                <span class="tab-text">{{ $isArabic ? 'مركبات' : 'Vehicles' }}</span>
-                                            </a>
-                                        </li>
-                                        <li class="bcare-tab-item" role="presentation">
-                                            <a class="bcare-tab-link" id="medical-tab" data-bs-toggle="tab"
-                                               href="#medical-content" role="tab" aria-controls="medical-content"
-                                               aria-selected="false">
-                                                <svg class="tab-icon" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                                                    <path fill="currentColor" d="M228.3 469.1L47.6 300.4c-4.2-3.9-8.2-8.1-11.9-12.4h87c22.6 0 43-13.6 51.7-34.5l10.5-25.2 49.3 109.5c3.8 8.5 12.1 14 21.4 14.1s17.8-5 22-13.3L320 253.7l1.7 3.4c9.5 19 28.9 31 50.1 31H476.3c-3.7 4.3-7.7 8.5-11.9 12.4L283.7 469.1c-7.5 7-17.4 10.9-27.7 10.9s-20.2-3.9-27.7-10.9zM503.7 240h-132c-3 0-5.8-1.7-7.2-4.4l-23.2-46.3c-4.1-8.1-12.4-13.3-21.5-13.3s-17.4 5.1-21.5 13.3l-41.4 82.8L205.9 158.2c-3.9-8.7-12.7-14.3-22.2-14.1s-18.1 5.9-21.8 14.8l-31.8 76.3c-1.2 3-4.2 4.9-7.4 4.9H16c-2.6 0-5 .4-7.3 1.1C3 225.2 0 208.2 0 190.9v-5.8c0-69.9 50.5-129.5 119.4-141C165 36.5 211.4 51.4 244 84l12 12 12-12c32.6-32.6 79-47.5 124.6-39.9C461.5 55.6 512 115.2 512 185.1v5.8c0 16.9-2.8 33.5-8.3 49.1z"/>
-                                                </svg>
-                                                <span class="tab-text">{{ $isArabic ? 'طبي' : 'Health' }}</span>
-                                            </a>
-                                        </li>
-                                        <li class="bcare-tab-item" role="presentation">
-                                            <a class="bcare-tab-link" id="malpractice-tab" data-bs-toggle="tab"
-                                               href="#malpractice-content" role="tab" aria-controls="malpractice-content"
-                                               aria-selected="false">
-                                                <svg class="tab-icon" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
-                                                    <path fill="currentColor" d="M142.4 21.9c5.6 16.8-3.5 34.9-20.2 40.5L96 71.1V192c0 53 43 96 96 96s96-43 96-96V71.1l-26.1-8.7c-16.8-5.6-25.8-23.7-20.2-40.5s23.7-25.8 40.5-20.2l26.1 8.7C334.4 19.1 352 43.5 352 71.1V192c0 77.2-54.6 141.6-127.3 156.7C231 404.6 278.4 448 336 448c61.9 0 112-50.1 112-112V265.3c-28.3-12.3-48-40.5-48-73.3c0-44.2 35.8-80 80-80s80 35.8 80 80c0 32.8-19.7 61-48 73.3V336c0 97.2-78.8 176-176 176c-92.9 0-168.9-71.9-175.5-163.1C87.2 334.2 32 269.6 32 192V71.1c0-27.5 17.6-52 43.8-60.7l26.1-8.7c16.8-5.6 34.9 3.5 40.5 20.2zM480 224a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"/>
-                                                </svg>
-                                                <span class="tab-text">{{ $isArabic ? 'أخطاء طبية' : 'Medical' }}</span>
-                                            </a>
-                                        </li>
-                                        <li class="bcare-tab-item" role="presentation">
-                                            <a class="bcare-tab-link" id="travel-tab" data-bs-toggle="tab"
-                                               href="#travel-content" role="tab" aria-controls="travel-content"
-                                               aria-selected="false">
-                                                <svg class="tab-icon" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
-                                                    <path fill="currentColor" d="M482.3 192c34.2 0 93.7 29 93.7 64c0 36-59.5 64-93.7 64l-116.6 0L265.2 495.9c-5.7 10-16.3 16.1-27.8 16.1l-56.2 0c-10.6 0-18.3-10.2-15.4-20.4l49-171.6L112 320 68.8 377.6c-3 4-7.8 6.4-12.8 6.4l-42 0c-7.8 0-14-6.3-14-14c0-1.3 .2-2.6 .5-3.9L32 256 .5 145.9c-.4-1.3-.5-2.6-.5-3.9c0-7.8 6.3-14 14-14l42 0c5 0 9.8 2.4 12.8 6.4L112 192l102.9 0-49-171.6C162.9 10.2 170.6 0 181.2 0l56.2 0c11.5 0 22.1 6.2 27.8 16.1L365.7 192l116.6 0z"/>
-                                                </svg>
-                                                <span class="tab-text">{{ $isArabic ? 'سفر' : 'Travel' }}</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </section>
+        {{-- BCare Navy Hero Banner (#146394) --}}
+        <section class="bcare-hero-navy">
+            <div class="container text-center">
+                <h1 class="hero-navy-title">
+                    {{ $isArabic ? 'المنصة الأذكى لمقارنة عروض تأمين السيارات في السعودية' : 'The Smartest Platform to Compare Car Insurance in Saudi Arabia' }}
+                </h1>
+                <p class="hero-navy-subtitle">
+                    {{ $isArabic ? 'المنصة الأذكى لمقارنة عروض أكثر من 20 شركة تأمين. احصل على أرخص تأمين سيارات مع إصدار فوري وربط مباشر بنجم.' : 'Compare offers from over 20 insurance companies. Get the best rates with instant issuance and direct Najm integration.' }}
+                </p>
+            </div>
+        </section>
 
-                            {{-- Form Section --}}
-                            <section class="form-section">
-                                <div class="container">
-                                    <div class="tab-content" id="bcare-tab-content">
+        {{-- Form Section Overlapping Banner --}}
+        <section class="form-section bcare-form-section-floating">
+            <div class="container">
+                <div class="tab-content" id="bcare-tab-content">
                                         {{-- Vehicles Tab --}}
                                         <div class="tab-pane fade show active" id="vehicles-content" role="tabpanel"
                                              aria-labelledby="vehicles-tab">
@@ -327,6 +301,14 @@
     </section>
 
     {{-- Floating Buttons --}}
+    {{-- Floating Support Button --}}
+    <a href="{{ route('help-center') }}" class="floating-btn support-floating-btn" id="support-floating-btn"
+       aria-label="{{ $isArabic ? 'الدعم والمساعدة' : 'Customer Support' }}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M8 1a5 5 0 0 0-5 5v1h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a6 6 0 1 1 12 0v6a2.5 2.5 0 0 1-2.5 2.5H9.366a1 1 0 0 1-.866.5h-1a1 1 0 1 1 0-2h1a1 1 0 0 1 .866.5H11.5A1.5 1.5 0 0 0 13 12h-1a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h1V6a5 5 0 0 0-5-5z"/>
+        </svg>
+    </a>
+
     <button type="button" class="floating-btn scroll-top-btn" id="scroll-top-btn"
             aria-label="{{ $isArabic ? 'العودة للأعلى' : 'Back to Top' }}">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
@@ -475,6 +457,249 @@
     </div>
 
     <style>
+        /* ═══════════════════════════════════════════════════════════════
+           BCare Navy Blue Design System - iPhone 16 Pro Max Refinements
+           ═══════════════════════════════════════════════════════════════ */
+        :root {
+            --bcare-navy: #146394;
+            --bcare-navy-dark: #0d4a70;
+            --bcare-amber: #fbb034;
+            --bcare-amber-hover: #e59e2b;
+            --bcare-gray-bg: #e9edf0;
+            --bcare-gray-border: #d1d5db;
+        }
+
+        body, .bcare-header, .form-card, input, button, select {
+            font-family: 'Cairo', 'Noto Sans Arabic', sans-serif !important;
+        }
+
+        .bcare-categories-bar {
+            background: #ffffff;
+            padding: 12px 0 8px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .bcare-pills-wrapper {
+            display: flex;
+            justify-content: center;
+        }
+
+        .bcare-insurance-tabs {
+            display: flex;
+            gap: 8px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .bcare-insurance-tabs::-webkit-scrollbar { display: none; }
+
+        .bcare-tab-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            border: 1.5px solid var(--bcare-navy);
+            color: var(--bcare-navy);
+            background: #ffffff;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .bcare-tab-link.active {
+            background: var(--bcare-navy) !important;
+            color: #ffffff !important;
+        }
+
+        .bcare-tab-link .tab-pill-icon {
+            font-size: 15px;
+        }
+
+        .bcare-hero-navy {
+            background: linear-gradient(180deg, #146394 0%, #0d4a70 100%);
+            padding: 28px 16px 54px;
+            color: #ffffff;
+        }
+
+        .hero-navy-title {
+            font-size: 19px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: #ffffff;
+            line-height: 1.4;
+        }
+
+        .hero-navy-subtitle {
+            font-size: 12.5px;
+            color: rgba(255, 255, 255, 0.92);
+            line-height: 1.55;
+            max-width: 580px;
+            margin: 0 auto;
+            font-weight: 400;
+        }
+
+        .bcare-form-section-floating {
+            margin-top: -36px;
+            position: relative;
+            z-index: 10;
+            margin-bottom: 30px;
+        }
+
+        .form-card {
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            padding: 20px 16px;
+            border: 1px solid rgba(20, 99, 148, 0.08);
+        }
+
+        .form-type-tabs {
+            display: flex;
+            background: var(--bcare-gray-bg);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 18px;
+            gap: 4px;
+        }
+
+        .form-type-btn {
+            flex: 1;
+            padding: 10px 12px;
+            border: none;
+            border-radius: 9px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #4b5563;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .form-type-btn.active {
+            background: var(--bcare-navy) !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 8px rgba(20, 99, 148, 0.25);
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            height: 46px;
+            border: 1.5px solid var(--bcare-gray-border);
+            border-radius: 10px;
+            padding: 0 14px;
+            font-size: 14.5px;
+            color: #111827;
+            background: #ffffff;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-input:focus {
+            border-color: var(--bcare-navy);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(20, 99, 148, 0.12);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .radio-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #374151;
+            cursor: pointer;
+        }
+
+        .radio-label input[type="radio"] {
+            accent-color: var(--bcare-amber);
+            width: 18px;
+            height: 18px;
+        }
+
+        .submit-btn {
+            background: var(--bcare-amber) !important;
+            color: #ffffff !important;
+            border-radius: 12px !important;
+            height: 48px !important;
+            font-size: 16px !important;
+            font-weight: 800 !important;
+            box-shadow: 0 4px 14px rgba(251, 176, 52, 0.35) !important;
+            border: none !important;
+            width: 100% !important;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            background: var(--bcare-amber-hover) !important;
+            transform: translateY(-1px);
+        }
+
+        .support-floating-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 20px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--bcare-amber);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(251, 176, 52, 0.4);
+            z-index: 998;
+            text-decoration: none;
+            transition: transform 0.2s;
+        }
+
+        .support-floating-btn:hover {
+            color: #ffffff;
+            transform: scale(1.08);
+        }
+
+        .scroll-top-btn {
+            position: fixed;
+            bottom: 24px;
+            left: 20px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--bcare-navy);
+            color: #ffffff;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(20, 99, 148, 0.3);
+            z-index: 998;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .scroll-top-btn:hover {
+            transform: scale(1.08);
+        }
+
         /* ============================================
            CSS Variables - BCare Brand Colors
            ============================================ */
