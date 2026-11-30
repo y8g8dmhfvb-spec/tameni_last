@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Support\Facades\Broadcast;
 
 /*
@@ -17,6 +18,10 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
     return (int) $user->id === (int) $id;
 });
 
+Broadcast::channel('dashboard', function (User $user) {
+    return $user->can('access-dashboard');
+}, ['guards' => ['web']]);
+
 /*
 |--------------------------------------------------------------------------
 | Live Visitor Tracking Channels
@@ -33,5 +38,6 @@ Broadcast::channel('admin.live', function ($user) {
 Broadcast::channel('client.{sid}', function ($user, $sid) {
     // Allow access if the SID matches the cookie
     $visitorSid = request()->cookie('visitor_sid');
+
     return $visitorSid === $sid;
 });

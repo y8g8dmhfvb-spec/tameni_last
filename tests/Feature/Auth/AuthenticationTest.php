@@ -3,8 +3,11 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\Admin;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -65,6 +68,29 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest('super_admin');
         $response->assertRedirect(route('super_admin.login'));
+    }
+
+    public function test_dashboard_access_user_can_authorize_private_dashboard_channel(): void
+    {
+        $permission = Permission::findOrCreate('access-dashboard', 'web');
+        $user = User::factory()->create();
+        $user->givePermissionTo($permission);
+
+        config([
+            'broadcasting.default' => 'pusher',
+            'broadcasting.connections.pusher.key' => 'test-key',
+            'broadcasting.connections.pusher.secret' => 'test-secret',
+            'broadcasting.connections.pusher.app_id' => 'test-app-id',
+        ]);
+        Broadcast::forgetDrivers();
+
+        $this->actingAs($user, 'web')
+            ->postJson('/broadcasting/auth', [
+                'socket_id' => '123.456',
+                'channel_name' => 'private-dashboard',
+            ])
+            ->assertOk()
+            ->assertJsonStructure(['auth']);
     }
 
     private function createAdmin(): Admin

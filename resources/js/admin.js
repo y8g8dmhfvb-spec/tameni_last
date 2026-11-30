@@ -25,6 +25,12 @@ if ( _reverbKey ) {
         wssPort: Number( import.meta.env.VITE_REVERB_PORT || 8080 ),
         forceTLS: ( import.meta.env.VITE_REVERB_SCHEME || 'http' ) === 'https',
         enabledTransports: [ 'ws', 'wss' ],
+        authEndpoint: '/broadcasting/auth',
+        auth: {
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector( 'meta[name="csrf-token"]' )?.content || '',
+            },
+        },
     } )
 } else {
     console.warn( '[Echo] VITE_REVERB_APP_KEY not set — realtime disabled, using polling fallback.' )
@@ -134,13 +140,13 @@ if ( window.Echo ) {
 }
 
 // ── Echo connection state monitor ────────────────────────────
-// Uses the official Echo connector.onConnectionChange() API (Echo ≥2.x)
-// instead of Pusher internals. Logs a single clean warning when WS is
-// unavailable; resets the flag when connection recovers.
+// Echo's Pusher connector exposes Pusher's connection state events.
 let _wsWarned = false
 
-if ( window.Echo?.connector ) {
-    window.Echo.connector.onConnectionChange( ( status ) => {
+const _connection = window.Echo?.connector?.pusher?.connection
+
+if ( typeof _connection?.bind === 'function' ) {
+    _connection.bind( 'state_change', ( { current: status } ) => {
         if ( import.meta.env.DEV ) {
             console.debug( `[Echo] connection: ${ status }` )
         }
@@ -150,7 +156,7 @@ if ( window.Echo?.connector ) {
         if ( status === 'connected' ) {
             if ( store ) store.wsConnected = true
             _wsWarned = false
-        } else if ( status === 'failed' || status === 'disconnected' ) {
+        } else if ( [ 'failed', 'disconnected', 'unavailable' ].includes( status ) ) {
             if ( store ) store.wsConnected = false
             if ( !_wsWarned ) {
                 console.warn(
