@@ -196,7 +196,7 @@
                                                                 @enderror
                                                             </div>
 
-                                                            <div class="form-group customs-fields-row {{ old('vehicle_registration') === 'customs' ? '' : 'd-none' }}" id="customs_fields_group">
+                                                            <div class="form-group customs-fields-row" id="customs_fields_group">
                                                                 <div class="form-group">
                                                                     <label for="manufacturing_year" class="form-label required">
                                                                         {{ $isArabic ? 'سنة صنع المركبة' : 'Manufacture Year' }}
@@ -2906,29 +2906,29 @@
             .bcare-hero-navy {
                 background: #146394;
                 height: auto;
-                padding: 32px 12px 48px;
+                padding: 40px 12px 16px;
             }
 
             .bcare-hero-navy .hero-navy-title {
                 margin-bottom: 8px;
-                font-size: 23px;
-                line-height: 1.35;
+                font-size: 22px;
+                line-height: 1.3;
             }
 
             .bcare-hero-navy .hero-navy-subtitle {
-                font-size: 14px;
-                line-height: 1.45;
+                font-size: 12px;
+                line-height: 1.4;
             }
 
             .bcare-form-section-floating {
-                margin-top: -24px;
+                margin-top: 0;
                 padding-bottom: 24px;
             }
 
             .bcare-form-section-floating .container {
-                width: 100% !important;
-                max-width: 100% !important;
-                padding: 0 8px !important;
+                width: 92% !important;
+                max-width: 92% !important;
+                padding: 0 !important;
             }
 
             .bcare-form-section-floating .form-card {
@@ -2948,9 +2948,15 @@
                 min-width: 0;
             }
 
+            .bcare-form .form-grid > .form-col:first-child {
+                width: 58%;
+                margin-inline-end: auto;
+            }
+
             .form-type-tabs {
                 display: flex;
                 width: 100%;
+                min-height: 46px;
                 margin: 0 0 16px;
                 padding: 0;
                 gap: 0;
@@ -2961,7 +2967,7 @@
             .form-type-tabs .form-type-btn {
                 flex: 1 1 50%;
                 height: auto;
-                min-height: 38px;
+                min-height: 46px;
                 padding: 8px;
                 border: 0;
                 border-radius: 0;
@@ -3016,6 +3022,12 @@
 
             .bcare-form .form-input::placeholder {
                 color: #b9bec5;
+            }
+
+            .bcare-form .form-input:disabled {
+                background: #ffffff !important;
+                color: #b9bec5;
+                opacity: 1;
             }
 
             .bcare-form .radio-group {
@@ -3087,6 +3099,7 @@
             .bcare-form .captcha-container {
                 display: flex;
                 flex: 0 0 auto;
+                flex-direction: row-reverse;
                 align-items: center;
                 gap: 4px;
                 height: 100%;
@@ -3153,11 +3166,11 @@
             }
 
             .home-page[dir="rtl"] .support-floating-btn {
-                right: auto;
-                bottom: 64px;
-                left: 16px;
-                width: 48px;
-                height: 48px;
+                right: 20px;
+                bottom: 8px;
+                left: auto;
+                width: 56px;
+                height: 56px;
             }
 
             .home-page[dir="rtl"] .scroll-top-btn {
@@ -3423,7 +3436,7 @@
 
                         if (fieldToShow === 'serial_number') {
                             $(CONFIG.selectors.serialNumberGroup).removeClass(CONFIG.classes.dNone);
-                            $(CONFIG.selectors.customsFieldsGroup).addClass(CONFIG.classes.dNone);
+                            $(CONFIG.selectors.customsFieldsGroup).removeClass(CONFIG.classes.dNone);
                             $(CONFIG.selectors.serialNumberInput).attr('required', true).prop('disabled', false);
                             $(CONFIG.selectors.customsNumberInput).removeAttr('required').prop('disabled', true).val('');
                             $(CONFIG.selectors.manufacturingYearInput).removeAttr('required').prop('disabled', true).val('');
