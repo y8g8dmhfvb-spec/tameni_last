@@ -1,0 +1,12 @@
+{
+  "name": "tameni-e2e",
+  "private": true,
+  "description": "اختبارات المتصفح لواجهات الخطوات (مستقلة عن package.json الرئيسي حتى لا تتأثر عملية البناء والنشر)",
+  "scripts": {
+    "test": "playwright test",
+    "install-browsers": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}
