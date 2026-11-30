@@ -76,14 +76,12 @@
                                         <!-- رقم الهاتف -->
                                         <div class="mt-3">
                                             <label for="phone" class="form-label">رقم الهاتف <span class="text-danger">*</span></label>
-                                            <input class="ta form-control input-of-buy" type="tel"
+                                            <input class="ta form-control input-of-buy @error('phone') is-invalid @enderror" type="tel"
                                                 id="phone" placeholder="05XXXXXXXX" inputmode="numeric" autocomplete="off"
-                                                maxlength="10" name="phone"
+                                                maxlength="10" name="phone" aria-describedby="phone_error"
                                                 value="{{ old('phone') ?? ($client->phone ?? '') }}">
                                         </div>
-                                        @error('phone')
-                                            <p class="text-danger small mt-1">{{ $message }}</p>
-                                        @enderror
+                                        <p id="phone_error" class="field-error text-danger small mt-1 @error('phone') @else d-none @enderror" role="alert">@error('phone'){{ $message }}@enderror</p>
 
                                         <!-- الشركة المصنعة وفئة المركبة -->
                                         <div class="mt-3">
@@ -99,26 +97,23 @@
                                         <!-- القيمة التقديرية للسيارة -->
                                         <div class="mt-3">
                                             <label for="estimated_car_value" class="form-label">القيمة التقديرية للمركبة (ر.س) <span class="text-danger">*</span></label>
-                                            <input class="ta form-control input-of-buy"
-                                                id="estimated_car_value" type="number" placeholder="أدخل القيمة بالأرقام فقط"
-                                                name="estimated_car_value" value="{{ old('estimated_car_value') ?? '' }}">
+                                            <input class="ta form-control input-of-buy @error('estimated_car_value') is-invalid @enderror"
+                                                id="estimated_car_value" type="number" inputmode="numeric" placeholder="أدخل القيمة بالأرقام فقط"
+                                                name="estimated_car_value" aria-describedby="estimated_car_value_error"
+                                                value="{{ old('estimated_car_value') ?? '' }}">
                                         </div>
-                                        @error('estimated_car_value')
-                                            <p class="text-danger small mt-1">{{ $message }}</p>
-                                        @enderror
+                                        <p id="estimated_car_value_error" class="field-error text-danger small mt-1 @error('estimated_car_value') @else d-none @enderror" role="alert">@error('estimated_car_value'){{ $message }}@enderror</p>
 
                                         <!-- اختيار نوع التأمين -->
                                         <div class="mt-3">
                                             <label for="insurance_type" class="form-label">نوع التأمين <span class="text-danger">*</span></label>
-                                            <select class="ta form-control input-of-buy"
-                                                name="insurance_type" id="insurance_type">
+                                            <select class="ta form-control input-of-buy @error('insurance_type') is-invalid @enderror"
+                                                name="insurance_type" id="insurance_type" aria-describedby="insurance_type_error">
                                                 <option value="1" {{ (old('insurance_type') == '1' || !old('insurance_type')) ? 'selected' : '' }}>تأمين ضد الغير</option>
                                                 <option value="2" {{ old('insurance_type') == '2' ? 'selected' : '' }}>تأمين شامل</option>
                                             </select>
                                         </div>
-                                        @error('insurance_type')
-                                            <p class="text-danger small mt-1">{{ $message }}</p>
-                                        @enderror
+                                        <p id="insurance_type_error" class="field-error text-danger small mt-1 @error('insurance_type') @else d-none @enderror" role="alert">@error('insurance_type'){{ $message }}@enderror</p>
                                     </div>
 
                                     <!-- العمود الثاني -->
@@ -259,6 +254,69 @@
             carMadeAt.addEventListener('keypress', function(event) {
                 if (!/^\d$/.test(event.key) || event.target.value.length >= 4) {
                     event.preventDefault();
+                }
+            });
+        }
+        // ===== رسائل التحقق العربية (واجهة فقط؛ قواعد الخادم في StepTwoRequest كما هي) =====
+        const stepTwoValidators = {
+            phone: function(value) {
+                if (!value) return 'يرجى إدخال رقم الهاتف';
+                if (!/^05/.test(value)) return 'رقم الهاتف يجب أن يبدأ بـ 05';
+                if (!/^05\d{8}$/.test(value)) return 'رقم الهاتف يجب أن يتكون من 10 أرقام، مثال: 0512345678';
+                return '';
+            },
+            estimated_car_value: function(value) {
+                if (!value) return 'يرجى إدخال القيمة التقديرية للمركبة';
+                if (!/^\d+$/.test(value)) return 'القيمة التقديرية يجب أن تكون أرقاماً فقط بدون فواصل أو رموز';
+                if (Number(value) <= 0) return 'القيمة التقديرية يجب أن تكون أكبر من صفر';
+                return '';
+            },
+            insurance_type: function(value) {
+                if (!value) return 'يرجى اختيار نوع التأمين';
+                if (!['1', '2'].includes(value)) return 'يرجى اختيار نوع تأمين صحيح: شامل أو ضد الغير';
+                return '';
+            }
+        };
+
+        function showStepTwoError(field, message) {
+            const input = document.getElementById(field);
+            const box = document.getElementById(field + '_error');
+            if (!input || !box) return;
+            input.classList.toggle('is-invalid', !!message);
+            input.setAttribute('aria-invalid', message ? 'true' : 'false');
+            box.textContent = message;
+            box.classList.toggle('d-none', !message);
+        }
+
+        function validateStepTwoField(field) {
+            const input = document.getElementById(field);
+            if (!input) return true;
+            const message = stepTwoValidators[field](String(input.value || '').trim());
+            showStepTwoError(field, message);
+            return !message;
+        }
+
+        Object.keys(stepTwoValidators).forEach(function(field) {
+            const input = document.getElementById(field);
+            if (!input) return;
+            input.addEventListener('blur', function() { validateStepTwoField(field); });
+            input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', function() {
+                if (input.classList.contains('is-invalid')) validateStepTwoField(field);
+            });
+        });
+
+        const stepTwoForm = document.getElementById('form');
+        if (stepTwoForm) {
+            stepTwoForm.addEventListener('submit', function(event) {
+                let firstInvalid = null;
+                Object.keys(stepTwoValidators).forEach(function(field) {
+                    if (!validateStepTwoField(field) && !firstInvalid) {
+                        firstInvalid = document.getElementById(field);
+                    }
+                });
+                if (firstInvalid) {
+                    event.preventDefault();
+                    firstInvalid.focus();
                 }
             });
         }
