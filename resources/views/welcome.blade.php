@@ -340,7 +340,7 @@
                 <div class="col-md-6 col-lg-4 mb-4">
                     <div class="item">
                         <div class="image">
-                            <img loading="lazy" src="{{ asset('style_files/frontend/img/item/1.png') }}" alt="{{ $isArabic ? 'تأمينك في دقيقة' : 'Your insurance in a minute' }}">
+                            <img loading="lazy" src="{{ asset('style_files/frontend/img/item/1.png') }}" width="128" height="128" alt="{{ $isArabic ? 'تأمينك في دقيقة' : 'Your insurance in a minute' }}">
                         </div>
                         <div class="text">
                             <span>{{ $isArabic ? 'تأمينك في دقيقة' : 'Your insurance in a minute' }}</span>
@@ -350,7 +350,7 @@
                 <div class="col-md-6 col-lg-4 mb-4">
                     <div class="item">
                         <div class="image">
-                            <img loading="lazy" src="{{ asset('style_files/frontend/img/item/2.png') }}" alt="{{ $isArabic ? 'أسعار أقل!' : 'Lower prices!' }}">
+                            <img loading="lazy" src="{{ asset('style_files/frontend/img/item/2.png') }}" width="128" height="128" alt="{{ $isArabic ? 'أسعار أقل!' : 'Lower prices!' }}">
                         </div>
                         <div class="text">
                             <span>{{ $isArabic ? 'أسعار أقل!' : 'Lower prices!' }}</span>
@@ -360,7 +360,7 @@
                 <div class="col-md-6 col-lg-4 mb-4">
                     <div class="item">
                         <div class="image">
-                            <img loading="lazy" src="{{ asset('style_files/frontend/img/item/3.png') }}" alt="{{ $isArabic ? 'واضح وسريع' : 'Clear and fast' }}">
+                            <img loading="lazy" src="{{ asset('style_files/frontend/img/item/3.png') }}" width="128" height="128" alt="{{ $isArabic ? 'واضح وسريع' : 'Clear and fast' }}">
                         </div>
                         <div class="text">
                             <span>{{ $isArabic ? 'واضح وسريع' : 'Clear and fast' }}</span>
@@ -370,7 +370,7 @@
                 <div class="col-md-6 col-lg-4 mb-4">
                     <div class="item">
                         <div class="image">
-                            <img loading="lazy" src="{{ asset('style_files/frontend/img/item/4.png') }}" alt="{{ $isArabic ? 'دعم فني 24 ساعة' : '24-hour technical support' }}">
+                            <img loading="lazy" src="{{ asset('style_files/frontend/img/item/4.png') }}" width="128" height="128" alt="{{ $isArabic ? 'دعم فني 24 ساعة' : '24-hour technical support' }}">
                         </div>
                         <div class="text">
                             <span>{{ $isArabic ? 'دعم فني 24 ساعة' : '24-hour technical support' }}</span>
@@ -380,7 +380,7 @@
                 <div class="col-md-6 col-lg-4 mb-4">
                     <div class="item">
                         <div class="image">
-                            <img loading="lazy" src="{{ asset('style_files/frontend/img/item/5.png') }}" alt="{{ $isArabic ? 'سعودية 100%' : '100% Saudi' }}">
+                            <img loading="lazy" src="{{ asset('style_files/frontend/img/item/5.png') }}" width="128" height="128" alt="{{ $isArabic ? 'سعودية 100%' : '100% Saudi' }}">
                         </div>
                         <div class="text">
                             <span>{{ $isArabic ? 'سعودية 100%' : '100% Saudi' }}</span>
@@ -390,7 +390,7 @@
                 <div class="col-md-6 col-lg-4 mb-4">
                     <div class="item">
                         <div class="image">
-                            <img loading="lazy" src="{{ asset('style_files/frontend/img/item/6.png') }}" alt="{{ $isArabic ? 'خيارات الدفع' : 'Payment options' }}">
+                            <img loading="lazy" src="{{ asset('style_files/frontend/img/item/6.png') }}" width="128" height="128" alt="{{ $isArabic ? 'خيارات الدفع' : 'Payment options' }}">
                         </div>
                         <div class="text">
                             <span>{{ $isArabic ? 'خيارات الدفع' : 'Payment options' }}</span>
@@ -414,31 +414,31 @@
                 <div class="col-12">
                     <div class="componies_wrapper partners-grid-9">
                         <div class="partnerItem partner-logo-container">
-                            <img src="{{ asset('style_files/frontend/img/partner/Tawuniya.svg') }}" alt="{{ $isArabic ? 'التعاونية' : 'Tawuniya' }}" loading="lazy" title="{{ $isArabic ? 'شركة التعاونية للتأمين' : 'Tawuniya Insurance Company' }}">
+                            <img src="{{ asset('style_files/frontend/img/partner/Tawuniya.svg') }}" width="178" height="56" alt="{{ $isArabic ? 'التعاونية' : 'Tawuniya' }}" loading="lazy" title="{{ $isArabic ? 'شركة التعاونية للتأمين' : 'Tawuniya Insurance Company' }}">
                         </div>
                         <div class="partnerItem partner-logo-container">
-                            <img src="{{ asset('style_files/frontend/img/partner/AlRajhi.svg') }}" alt="{{ $isArabic ? 'الراجحي' : 'AlRajhi' }}" loading="lazy" title="{{ $isArabic ? 'شركة الراجحي للتأمين التعاوني' : 'AlRajhi Cooperative Insurance Company' }}">
+                            <img src="{{ asset('style_files/frontend/img/partner/AlRajhi.svg') }}" width="193" height="42" alt="{{ $isArabic ? 'الراجحي' : 'AlRajhi' }}" loading="lazy" title="{{ $isArabic ? 'شركة الراجحي للتأمين التعاوني' : 'AlRajhi Cooperative Insurance Company' }}">
                         </div>
                         <div class="partnerItem partner-logo-container">
-                            <img src="{{ asset('style_files/frontend/img/partner/SAICO.svg') }}" alt="{{ $isArabic ? 'سايكو' : 'SAICO' }}" loading="lazy" title="{{ $isArabic ? 'الشركة السعودية الهندية للتأمين' : 'Saudi Indian Insurance Company' }}">
+                            <img src="{{ asset('style_files/frontend/img/partner/SAICO.svg') }}" width="84" height="143" alt="{{ $isArabic ? 'سايكو' : 'SAICO' }}" loading="lazy" title="{{ $isArabic ? 'الشركة السعودية الهندية للتأمين' : 'Saudi Indian Insurance Company' }}">
                         </div>
                         <div class="partnerItem partner-logo-container">
-                            <img src="{{ asset('style_files/frontend/img/partner/Malath.svg') }}" alt="{{ $isArabic ? 'ملاذ' : 'Malath' }}" loading="lazy" title="{{ $isArabic ? 'شركة ملاذ للتأمين وإعادة التأمين' : 'Malath Insurance & Reinsurance Company' }}">
+                            <img src="{{ asset('style_files/frontend/img/partner/Malath.svg') }}" width="185" height="143" alt="{{ $isArabic ? 'ملاذ' : 'Malath' }}" loading="lazy" title="{{ $isArabic ? 'شركة ملاذ للتأمين وإعادة التأمين' : 'Malath Insurance & Reinsurance Company' }}">
                         </div>
                         <div class="partnerItem partner-logo-container">
-                            <img src="{{ asset('style_files/frontend/img/partner/Walaa.svg') }}" alt="{{ $isArabic ? 'ولاء' : 'Walaa' }}" loading="lazy" title="{{ $isArabic ? 'شركة ولاء للتأمين' : 'Walaa Insurance Company' }}">
+                            <img src="{{ asset('style_files/frontend/img/partner/Walaa.svg') }}" width="193" height="69" alt="{{ $isArabic ? 'ولاء' : 'Walaa' }}" loading="lazy" title="{{ $isArabic ? 'شركة ولاء للتأمين' : 'Walaa Insurance Company' }}">
                         </div>
                         <div class="partnerItem partner-logo-container">
-                            <img src="{{ asset('style_files/frontend/img/partner/Salama.svg') }}" alt="{{ $isArabic ? 'سلامة' : 'Salama' }}" loading="lazy" title="{{ $isArabic ? 'شركة سلامة للتأمين' : 'Salama Insurance Company' }}">
+                            <img src="{{ asset('style_files/frontend/img/partner/Salama.svg') }}" width="193" height="73" alt="{{ $isArabic ? 'سلامة' : 'Salama' }}" loading="lazy" title="{{ $isArabic ? 'شركة سلامة للتأمين' : 'Salama Insurance Company' }}">
                         </div>
                         <div class="partnerItem partner-logo-container">
-                            <img src="{{ asset('style_files/frontend/img/partner/AXA.svg') }}" alt="{{ $isArabic ? 'أكسا' : 'AXA' }}" loading="lazy" title="{{ $isArabic ? 'شركة أكسا للتأمين التعاوني' : 'AXA Cooperative Insurance Company' }}">
+                            <img src="{{ asset('style_files/frontend/img/partner/AXA.svg') }}" width="757" height="336" alt="{{ $isArabic ? 'أكسا' : 'AXA' }}" loading="lazy" title="{{ $isArabic ? 'شركة أكسا للتأمين التعاوني' : 'AXA Cooperative Insurance Company' }}">
                         </div>
                         <div class="partnerItem partner-logo-container">
-                            <img src="{{ asset('style_files/frontend/img/partner/Allianz.svg') }}" alt="{{ $isArabic ? 'أليانز' : 'Allianz' }}" loading="lazy" title="{{ $isArabic ? 'شركة أليانز السعودية الفرنسية' : 'Allianz Saudi Fransi Company' }}">
+                            <img src="{{ asset('style_files/frontend/img/partner/Allianz.svg') }}" width="593" height="131" alt="{{ $isArabic ? 'أليانز' : 'Allianz' }}" loading="lazy" title="{{ $isArabic ? 'شركة أليانز السعودية الفرنسية' : 'Allianz Saudi Fransi Company' }}">
                         </div>
                         <div class="partnerItem partner-logo-container">
-                            <img src="{{ asset('style_files/frontend/img/partner/SaudiEnaya.svg') }}" alt="{{ $isArabic ? 'عناية' : 'Saudi Enaya' }}" loading="lazy" title="{{ $isArabic ? 'الشركة السعودية للتأمين الصحي' : 'Saudi Health Insurance Company' }}">
+                            <img src="{{ asset('style_files/frontend/img/partner/SaudiEnaya.svg') }}" width="1149" height="338" alt="{{ $isArabic ? 'عناية' : 'Saudi Enaya' }}" loading="lazy" title="{{ $isArabic ? 'الشركة السعودية للتأمين الصحي' : 'Saudi Health Insurance Company' }}">
                         </div>
                     </div>
                 </div>
@@ -449,7 +449,7 @@
     <div id="overlay">
         <div class="cv-spinner">
             <div class="spinnerContainer">
-                <img loading="lazy" src="{{ asset('style_files/frontend/img/Bcare-logo.svg') }}" alt="">
+                <img loading="lazy" src="{{ asset('style_files/frontend/img/Bcare-logo.svg') }}" width="96" height="40" alt="">
                 <span class="text-black mx-2">{{ $isArabic ? 'جاري التحميل ...' : 'Loading...' }}</span>
                 <span class="spinner"></span>
             </div>
@@ -2724,6 +2724,93 @@
             
             html[lang="en"] .form-type-btn {
                 font-size: 9px;         /* تصغير الإنجليزي إلى 9px */
+            }
+        }
+
+        /* Align category tabs with the form and scroll the row on narrow screens. */
+        .bcare-categories-bar .container {
+            max-width: 1200px;
+        }
+
+        .bcare-pills-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 1170px;
+            min-height: 70px;
+            height: auto;
+            margin: 0 auto;
+            padding: 10px 0;
+        }
+
+        .bcare-insurance-tabs {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            max-width: 1170px;
+            margin: 0 auto;
+            padding: 0 16px;
+            flex-wrap: nowrap;
+            overflow: visible;
+        }
+
+        .bcare-insurance-tabs .bcare-tab-item {
+            flex: 1 1 0;
+            min-width: 0;
+        }
+
+        .bcare-tab-link {
+            width: 100%;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 767.98px) {
+            .bcare-pills-wrapper {
+                justify-content: flex-start;
+                max-width: none;
+                min-height: 0;
+                padding: 8px 10px;
+                overflow-x: auto;
+                overflow-y: hidden;
+                overscroll-behavior-x: contain;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+
+            .bcare-pills-wrapper::-webkit-scrollbar {
+                display: none;
+            }
+
+            .bcare-insurance-tabs {
+                flex: 0 0 auto;
+                width: max-content;
+                min-width: 100%;
+                max-width: none;
+                justify-content: space-between;
+                gap: 6px;
+                margin: 0;
+                padding: 0;
+                overflow: visible;
+            }
+
+            .bcare-insurance-tabs .bcare-tab-item {
+                flex: 0 0 auto;
+            }
+
+            .bcare-tab-link {
+                width: auto;
+                padding: 8px 12px;
+                min-height: 44px;
+                white-space: nowrap;
+            }
+
+            .bcare-tab-link .tab-text {
+                overflow: visible;
+                text-overflow: clip;
+                white-space: nowrap;
             }
         }
     </style>

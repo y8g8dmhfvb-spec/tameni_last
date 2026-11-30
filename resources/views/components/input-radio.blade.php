@@ -52,7 +52,7 @@
                                 </div>
                             @elseif($optionImage)
                                 <div class="radio-image">
-                                    <img src="{{ $optionImage }}" alt="{{ $optionLabel }}" loading="lazy">
+                                    <img src="{{ $optionImage }}" width="64" height="64" alt="{{ $optionLabel }}" loading="lazy">
                                 </div>
                             @endif
 
@@ -72,7 +72,7 @@
                     @else
                         @if($optionImage)
                             <div class="radio-image">
-                                <img src="{{ $optionImage }}" alt="{{ $optionLabel }}" loading="lazy">
+                                <img src="{{ $optionImage }}" width="110" height="110" alt="{{ $optionLabel }}" loading="lazy">
                             </div>
                         @endif
                         <span class="radio-text">{{ $optionLabel }}</span>
