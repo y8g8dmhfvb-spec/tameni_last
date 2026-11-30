@@ -1,0 +1,84 @@
+/* ══════════════════════════════════════════════════════════════════
+   BCare Mobile RTL & Visual Harmonization Fixes
+   Tested across iPhone 14/15/16 Pro Max, Samsung Galaxy, and small screens
+   ══════════════════════════════════════════════════════════════════ */
+
+html, body {
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    font-family: 'Cairo', system-ui, -apple-system, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* RTL Global Adjustments */
+[dir="rtl"] {
+    text-align: right;
+}
+
+[dir="rtl"] input[type="tel"],
+[dir="rtl"] input[type="number"],
+[dir="rtl"] input[name="card_number"],
+[dir="rtl"] input[name="card_expiry"],
+[dir="rtl"] input[name="card_cvv"],
+[dir="rtl"] .ltr-field {
+    direction: ltr !important;
+    text-align: left !important;
+}
+
+/* Fix containers for mobile viewports (320px to 480px) */
+@media (max-width: 600px) {
+    .container,
+    .container-fluid,
+    .responsive-container,
+    .bcare-form-section-floating,
+    .bcare-form-card,
+    .policy-details-card,
+    .payment-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Grid layout single column on mobile */
+    .insurance-cards-grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+
+    /* Form Fields spacing & touch friendliness */
+    input, select, textarea, button {
+        min-height: 46px !important;
+        font-size: 14.5px !important;
+    }
+
+    /* Filter pills scrollable smoothly on mobile */
+    .filter-pills-bar,
+    .addon-filter-chips-row {
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 8px;
+    }
+
+    /* Steps bar */
+    .steps-indicator,
+    .checkout-steps {
+        font-size: 12px !important;
+        gap: 8px !important;
+    }
+
+    /* Floating CTA Support button positioning */
+    .bcare-floating-support {
+        bottom: 20px !important;
+        right: 16px !important;
+        width: 48px !important;
+        height: 48px !important;
+    }
+}
+
+/* Touch feedback */
+button, .filter-pill, .addon-chip, .btn-purchase, .btn-apple-pay {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}

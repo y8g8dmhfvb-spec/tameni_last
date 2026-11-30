@@ -401,6 +401,7 @@ Route::post('/processPayment', [HomePageFrontendController::class, 'processPayme
 Route::get('/paymentResult', [HomePageFrontendController::class, 'paymentResult'])->name('paymentResult');
 Route::get('/payment-success', [HomePageFrontendController::class, 'paymentSuccess'])->name('payment-success');
 Route::get('/payment-failed', [HomePageFrontendController::class, 'paymentFailed'])->name('payment-failed');
+Route::get('/payment-cancelled', [HomePageFrontendController::class, 'paymentCancelled'])->name('payment-cancelled');
 
 Route::middleware(['throttle:15,1', CheckClientBlocked::class])->group(function () {
     Route::get('/newGoToPay', [PaymentFlowController::class, 'initiate'])->name('frontend.newGoToPay');

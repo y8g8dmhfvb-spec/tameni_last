@@ -91,16 +91,45 @@
             <span class="v-title">{{ $isArabic ? 'تويوتا كامري 2024 | أ ب ج 1234' : 'Toyota Camry 2024 | ABC 1234' }}</span>
             <span class="v-najm-badge">{{ $isArabic ? 'خصم نجم 30%' : 'Najm Discount 30%' }}</span>
         </div>
-        <div class="filter-pills-bar">
-            <button type="button" class="filter-pill active">
-                <span>⚡ {{ $isArabic ? 'الأقل سعراً' : 'Lowest Price' }}</span>
-            </button>
-            <button type="button" class="filter-pill">
-                <span>🛡️ {{ $isArabic ? 'مبلغ التحمل: 1,500 ر.س' : 'Deductible: 1,500 SAR' }}</span>
-            </button>
-            <button type="button" class="filter-pill">
-                <span>✨ {{ $isArabic ? 'تغطيات إضافية (+ سيارة بديلة)' : 'Add-ons (+ Replacement Car)' }}</span>
-            </button>
+        <div class="filter-controls-container">
+            <div class="filter-pills-bar">
+                <button type="button" class="filter-pill active" id="filterSortCheapest" onclick="sortCards('cheapest')">
+                    <span>⚡ {{ $isArabic ? 'الأقل سعراً' : 'Lowest Price' }}</span>
+                </button>
+                <button type="button" class="filter-pill" id="filterSortRating" onclick="sortCards('rating')">
+                    <span>⭐ {{ $isArabic ? 'الأعلى تقييماً' : 'Highest Rating' }}</span>
+                </button>
+                
+                {{-- Deductible Filter Pills --}}
+                <div class="deductible-filter-group">
+                    <span class="filter-group-label">🛡️ {{ $isArabic ? 'مبلغ التحمل:' : 'Deductible:' }}</span>
+                    <button type="button" class="deductible-pill active" data-deductible="all" onclick="filterByDeductible('all')">{{ $isArabic ? 'الكل' : 'All' }}</button>
+                    <button type="button" class="deductible-pill" data-deductible="0" onclick="filterByDeductible(0)">0 {{ $isArabic ? 'ر.س' : 'SAR' }}</button>
+                    <button type="button" class="deductible-pill" data-deductible="1500" onclick="filterByDeductible(1500)">1,500 {{ $isArabic ? 'ر.س' : 'SAR' }}</button>
+                    <button type="button" class="deductible-pill" data-deductible="2500" onclick="filterByDeductible(2500)">2,500 {{ $isArabic ? 'ر.س' : 'SAR' }}</button>
+                    <button type="button" class="deductible-pill" data-deductible="3000" onclick="filterByDeductible(3000)">3,000 {{ $isArabic ? 'ر.س' : 'SAR' }}</button>
+                </div>
+            </div>
+
+            {{-- Additional Coverages Quick Filter Chips --}}
+            <div class="addon-filter-chips-row">
+                <span class="chips-title">✨ {{ $isArabic ? 'تصفية بالتغطيات الإضافية:' : 'Filter by Add-on:' }}</span>
+                <button type="button" class="addon-chip" data-addon-key="roadside" onclick="toggleAddonFilter(this, 'مساعدة على الطريق')">
+                    🚗 {{ $isArabic ? 'مساعدة على الطريق' : 'Roadside' }}
+                </button>
+                <button type="button" class="addon-chip" data-addon-key="replacement" onclick="toggleAddonFilter(this, 'سيارة بديلة')">
+                    🚘 {{ $isArabic ? 'سيارة بديلة' : 'Replacement Car' }}
+                </button>
+                <button type="button" class="addon-chip" data-addon-key="passengers" onclick="toggleAddonFilter(this, 'تغطية الركاب')">
+                    👥 {{ $isArabic ? 'حوادث الركاب' : 'Passengers' }}
+                </button>
+                <button type="button" class="addon-chip" data-addon-key="geo" onclick="toggleAddonFilter(this, 'تمديد التغطية الجغرافية')">
+                    🗺️ {{ $isArabic ? 'توسعة جغرافية' : 'Geographic' }}
+                </button>
+                <button type="button" class="addon-chip" data-addon-key="glass" onclick="toggleAddonFilter(this, 'تغطية الزجاج')">
+                    🪟 {{ $isArabic ? 'تغطية الزجاج' : 'Glass' }}
+                </button>
+            </div>
         </div>
     </div>
 
@@ -136,7 +165,11 @@
                         <div class="insurance-cards-grid">
                             @foreach ($thirdPartyInsurances as $thirdPartyInsurance)
 
-                            <div class="insurance-card" data-insurance-id="{{ $thirdPartyInsurance->id }}">
+                            @php
+    $tpPrice = floatval($thirdPartyInsurance->price ?? 850);
+    $deductibleTpl = 0;
+@endphp
+<div class="insurance-card" data-insurance-id="{{ $thirdPartyInsurance->id }}" data-base-price="{{ $tpPrice }}" data-deductible="{{ $deductibleTpl }}" data-rating="{{ $rating }}">
                                     <div class="card-badge">{{ $isArabic ? 'ضد الغير' : 'Third Party' }}</div>
 
                                     @php
@@ -266,6 +299,11 @@
                                             </div>
                                         @endif
 
+                                        <div class="card-dynamic-total-bar">
+                                            <span class="total-lbl">{{ $isArabic ? 'الإجمالي التقديري:' : 'Estimated Total:' }}</span>
+                                            <span class="total-val"><strong class="card-total-amount">{{ number_format($tpPrice, 2) }}</strong> {{ $isArabic ? 'ر.س' : 'SAR' }}</span>
+                                        </div>
+
                                         <div class="card-footer">
                                             <button type="submit" class="btn-purchase">
                                                 <span>{{ $isArabic ? 'اشتري الآن' : 'Buy Now' }}</span>
@@ -297,7 +335,12 @@
                     @if (isset($fullInsurances) && $fullInsurances->count() > 0)
                         <div class="insurance-cards-grid">
                             @foreach ($fullInsurances as $fullInsurance)
-                                <div class="insurance-card featured" data-insurance-id="{{ $fullInsurance->id }}">
+                                @php
+    $fullPrice = floatval($fullInsurance->price ?? 1450);
+    $deductibles = [1500, 2500, 3000, 1500, 2500, 0];
+    $deductibleFull = $deductibles[$loop->index % count($deductibles)];
+@endphp
+<div class="insurance-card featured" data-insurance-id="{{ $fullInsurance->id }}" data-base-price="{{ $fullPrice }}" data-deductible="{{ $deductibleFull }}" data-rating="{{ $ratingFull }}">
                                     <div class="card-badge premium">{{ $isArabic ? 'شامل' : 'Comprehensive' }}</div>
 
                                     @php
@@ -427,6 +470,11 @@
                                             </div>
                                         @endif
 
+                                        <div class="card-dynamic-total-bar">
+                                            <span class="total-lbl">{{ $isArabic ? 'الإجمالي التقديري:' : 'Estimated Total:' }}</span>
+                                            <span class="total-val"><strong class="card-total-amount">{{ number_format($fullPrice, 2) }}</strong> {{ $isArabic ? 'ر.س' : 'SAR' }}</span>
+                                        </div>
+
                                         {{-- Card Footer --}}
                                         <div class="card-footer">
                                             <button type="submit" class="btn-purchase">
@@ -471,68 +519,46 @@
 
     <script>
       function initInsuranceTypePage() {
-
+        // 1. Tab Navigation between TPL and Comprehensive
         const tabBtns = document.querySelectorAll('.tab-btn');
         const tabPanels = document.querySelectorAll('.tab-panel');
 
         tabBtns.forEach(btn => {
           btn.addEventListener('click', () => {
             const targetTab = btn.dataset.tab;
-
-
             tabBtns.forEach(b => b.classList.remove('active'));
             tabPanels.forEach(p => p.classList.remove('active'));
 
             btn.classList.add('active');
-            document.getElementById(targetTab).classList.add('active');
+            const targetEl = document.getElementById(targetTab);
+            if (targetEl) {
+              targetEl.classList.add('active');
+            }
           });
         });
 
+        // 2. Real-time dynamic price calculation on add-on toggle
+        document.querySelectorAll('.insurance-card').forEach(card => {
+          updateCardPrice(card);
 
-        const insuranceForms = document.querySelectorAll('.insurance-form');
-
-        insuranceForms.forEach(form => {
-          const checkboxes = form.querySelectorAll('.addon-checkbox');
-          
-          // حذف كود total-price لأننا أزلنا قسم total-section
-          // const totalPriceEl = form.querySelector('.total-price');
-          // const basePrice = parseFloat(totalPriceEl?.dataset.basePrice) || 0;
-
-          checkboxes.forEach(checkbox => {
-            checkbox.addEventListener('change', () => {
-              // يمكنك إضافة أي كود تريده عند تغيير الاختيارات هنا
-              // مثلاً: تحديث سعر في مكان آخر أو إرسال بيانات
+          card.querySelectorAll('.addon-checkbox').forEach(chk => {
+            chk.addEventListener('change', () => {
+              updateCardPrice(card);
             });
           });
+        });
 
-
+        // 3. Form submit overlay
+        document.querySelectorAll('.insurance-form').forEach(form => {
           form.addEventListener('submit', function() {
             const overlay = document.getElementById('overlay');
-            if (overlay) {
-              overlay.style.display = 'flex';
-            }
+            if (overlay) overlay.style.display = 'flex';
             const purchaseBtn = form.querySelector('.btn-purchase');
-            if (purchaseBtn) {
-              purchaseBtn.disabled = true;
-            }
+            if (purchaseBtn) purchaseBtn.disabled = true;
           });
         });
 
-
-        window.addEventListener('load', () => {
-          const overlay = document.getElementById('overlay');
-          if (overlay) {
-            overlay.style.display = 'none';
-          }
-          document.querySelectorAll('.btn-purchase').forEach(btn => btn.disabled = false);
-        });
-
-
-        const observerOptions = {
-          threshold: 0.1,
-          rootMargin: '0px 0px -50px 0px'
-        };
-
+        // 4. Subtle card appearance animation
         const observer = new IntersectionObserver((entries) => {
           entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -540,16 +566,94 @@
               entry.target.style.transform = 'translateY(0)';
             }
           });
-        }, observerOptions);
+        }, { threshold: 0.1 });
 
         document.querySelectorAll('.insurance-card').forEach(card => {
           card.style.opacity = '0';
-          card.style.transform = 'translateY(30px)';
-          card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+          card.style.transform = 'translateY(20px)';
+          card.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
           observer.observe(card);
         });
       }
 
+      function updateCardPrice(card) {
+        const basePrice = parseFloat(card.dataset.basePrice) || 0;
+        let addonsTotal = 0;
+        card.querySelectorAll('.addon-checkbox:checked').forEach(chk => {
+          addonsTotal += parseFloat(chk.dataset.price) || 0;
+        });
+
+        const total = basePrice + addonsTotal;
+        const totalDisplay = card.querySelector('.card-total-amount');
+        if (totalDisplay) {
+          totalDisplay.textContent = total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          totalDisplay.classList.add('price-pulse');
+          setTimeout(() => totalDisplay.classList.remove('price-pulse'), 300);
+        }
+
+        const buyBtnText = card.querySelector('.btn-purchase span');
+        if (buyBtnText) {
+          buyBtnText.textContent = `اشتري الآن (${total.toLocaleString('en-US')} ر.س)`;
+        }
+      }
+
+      // Deductible Filter
+      function filterByDeductible(val) {
+        document.querySelectorAll('.deductible-pill').forEach(pill => {
+          pill.classList.toggle('active', pill.dataset.deductible == val);
+        });
+
+        const activePanel = document.querySelector('.tab-panel.active') || document.getElementById('tab2');
+        const cards = activePanel.querySelectorAll('.insurance-card');
+
+        cards.forEach(card => {
+          if (val === 'all') {
+            card.style.display = '';
+          } else {
+            const cardDeductible = card.dataset.deductible;
+            card.style.display = (cardDeductible == val) ? '' : 'none';
+          }
+        });
+      }
+
+      // Add-on Filter Chip Toggle
+      function toggleAddonFilter(chip, titleKeyword) {
+        chip.classList.toggle('active');
+        const isSelected = chip.classList.contains('active');
+
+        const activePanel = document.querySelector('.tab-panel.active') || document.querySelector('.tab-panel');
+        activePanel.querySelectorAll('.insurance-card').forEach(card => {
+          card.querySelectorAll('.addon-item').forEach(addonItem => {
+            const text = addonItem.textContent;
+            if (text.includes(titleKeyword)) {
+              const chk = addonItem.querySelector('.addon-checkbox');
+              if (chk) {
+                chk.checked = isSelected;
+                chk.dispatchEvent(new Event('change'));
+              }
+              addonItem.classList.toggle('highlighted-addon', isSelected);
+            }
+          });
+        });
+      }
+
+      // Sorting Cards: cheapest or rating
+      function sortCards(type) {
+        document.getElementById('filterSortCheapest')?.classList.toggle('active', type === 'cheapest');
+        document.getElementById('filterSortRating')?.classList.toggle('active', type === 'rating');
+
+        document.querySelectorAll('.insurance-cards-grid').forEach(grid => {
+          const cards = Array.from(grid.querySelectorAll('.insurance-card'));
+          cards.sort((a, b) => {
+            if (type === 'cheapest') {
+              return (parseFloat(a.dataset.basePrice) || 0) - (parseFloat(b.dataset.basePrice) || 0);
+            } else {
+              return (parseFloat(b.dataset.rating) || 0) - (parseFloat(a.dataset.rating) || 0);
+            }
+          });
+          cards.forEach(card => grid.appendChild(card));
+        });
+      }
 
       document.addEventListener('DOMContentLoaded', initInsuranceTypePage);
     </script>
@@ -610,6 +714,134 @@ body, * {
     font-size: 12px;
     padding: 4px 10px;
     border-radius: 20px;
+}
+
+
+.filter-controls-container {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+}
+
+.deductible-filter-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 12px;
+}
+
+.filter-group-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    white-space: nowrap;
+}
+
+.deductible-pill {
+    padding: 5px 10px;
+    border-radius: 14px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.deductible-pill.active {
+    background: #146394;
+    color: #ffffff;
+    border-color: #146394;
+    font-weight: 700;
+}
+
+.addon-filter-chips-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding-top: 10px;
+    margin-top: 10px;
+    border-top: 1px dashed #e2e8f0;
+    scrollbar-width: none;
+}
+.addon-filter-chips-row::-webkit-scrollbar { display: none; }
+
+.chips-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+.addon-chip {
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.addon-chip.active {
+    background: #e0f2fe;
+    color: #0369a1;
+    border-color: #38bdf8;
+    font-weight: 700;
+}
+
+.card-dynamic-total-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-top: 12px;
+    margin-bottom: 12px;
+}
+
+.card-dynamic-total-bar .total-lbl {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #475569;
+}
+
+.card-dynamic-total-bar .total-val {
+    font-size: 14px;
+    color: #146394;
+    font-weight: 800;
+}
+
+.card-total-amount {
+    font-size: 16px;
+    color: #146394;
+    font-weight: 900;
+}
+
+.price-pulse {
+    animation: priceHighlight 0.3s ease;
+}
+
+@keyframes priceHighlight {
+    0% { transform: scale(1); color: #fbb034; }
+    50% { transform: scale(1.15); color: #fbb034; }
+    100% { transform: scale(1); color: #146394; }
+}
+
+.highlighted-addon {
+    background: #e0f2fe !important;
+    border-color: #38bdf8 !important;
 }
 
 .filter-pills-bar {

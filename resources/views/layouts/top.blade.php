@@ -52,6 +52,7 @@
     {{-- 🎨 Cairo Font - Primary Typography --}}
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/bcare-live-styles.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/bcare-mobile-rtl-fix.css') }}">
     
     {{-- 🎨 Tevnoreest Style - Extracted Components --}}
     <link rel="stylesheet" href="{{ asset('css/tevnoreest-style.css') }}">

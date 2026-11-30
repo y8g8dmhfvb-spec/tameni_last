@@ -1714,7 +1714,10 @@ class HomePageFrontendController extends Controller
     public function paymentSuccess()
     {
         try {
-            return view('payment-success');
+            $allFormData = session('allFormData', []);
+            $insurance = isset($allFormData['insurance_id']) ? Insurance::find($allFormData['insurance_id']) : null;
+            $payment = Payment::where('user_id', auth()->id())->latest()->first();
+            return view('payment-success', compact('allFormData', 'insurance', 'payment'));
         } catch (\Throwable $th) {
             return $this->supportTicketSave($th, __FUNCTION__);
         }
@@ -1727,9 +1730,28 @@ class HomePageFrontendController extends Controller
     public function paymentFailed()
     {
         try {
-            return view('payment-failed');
+            $allFormData = session('allFormData', []);
+            $insurance = isset($allFormData['insurance_id']) ? Insurance::find($allFormData['insurance_id']) : null;
+            $payment = Payment::where('user_id', auth()->id())->latest()->first();
+            return view('payment-failed', compact('allFormData', 'insurance', 'payment'));
         } catch (\Throwable $th) {
             return $this->supportTicketSave($th, __FUNCTION__);
+        }
+    }
+
+    /**
+     * Display payment cancelled page
+     * @return \Illuminate\View\View
+     */
+    public function paymentCancelled()
+    {
+        try {
+             = session('allFormData', []);
+             = isset(['insurance_id']) ? Insurance::find(['insurance_id']) : null;
+             = Payment::where('user_id', auth()->id())->latest()->first();
+            return view('payment-cancelled', compact('allFormData', 'insurance', 'payment'));
+        } catch (\Throwable ) {
+            return ->supportTicketSave(, __FUNCTION__);
         }
     }
     
