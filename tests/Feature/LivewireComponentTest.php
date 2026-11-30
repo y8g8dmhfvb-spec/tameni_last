@@ -2,12 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Events\ClientUpdated;
+use App\Domains\Admin\Services\ClientQueryService;
 use App\Livewire\LiveClientsTable;
 use App\Livewire\LiveDashboardStats;
 use App\Livewire\LiveNotifications;
 use App\Models\Client;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -141,5 +145,77 @@ class LivewireComponentTest extends TestCase
             ->test(LiveClientsTable::class)
             ->call('handleTableEvent')
             ->assertSet('filter', 'all');
+    }
+
+    public function test_clients_table_includes_old_inactive_clients_beyond_previous_limit(): void
+    {
+        Event::fake();
+
+        Client::factory()->count(201)->create([
+            'active' => 0,
+            'last_activity' => now()->subDays(2),
+        ]);
+
+        Livewire::actingAs($this->admin)
+            ->test(LiveClientsTable::class)
+            ->assertSee('201');
+    }
+
+    public function test_clients_table_orders_equal_update_times_by_id_descending(): void
+    {
+        Event::fake();
+
+        $first = Client::factory()->create();
+        $second = Client::factory()->create();
+        $sameTimestamp = now()->startOfSecond();
+
+        Client::whereKey([$first->id, $second->id])->update([
+            'updated_at' => $sameTimestamp,
+        ]);
+
+        $clients = app(ClientQueryService::class)->getFilteredClients(
+            filter: 'all',
+            perPage: 15,
+        );
+
+        $this->assertSame(
+            [$second->id, $first->id],
+            $clients->pluck('id')->all(),
+        );
+    }
+
+    public function test_clients_table_refreshes_cached_rows_after_a_client_update(): void
+    {
+        Cache::flush();
+        Event::fake();
+
+        $client = Client::factory()->create([
+            'first_name' => 'CLIENT_BEFORE_REFRESH',
+        ]);
+
+        $table = Livewire::actingAs($this->admin)
+            ->test(LiveClientsTable::class)
+            ->assertSee('CLIENT_BEFORE_REFRESH');
+
+        $client->update(['first_name' => 'CLIENT_AFTER_REFRESH']);
+
+        $table->call('handleTableEvent')
+            ->assertSee('CLIENT_AFTER_REFRESH')
+            ->assertDontSee('CLIENT_BEFORE_REFRESH');
+    }
+
+    public function test_client_observer_broadcasts_created_and_updated_events(): void
+    {
+        Event::fake();
+
+        $client = Client::factory()->create();
+        Event::assertDispatched(ClientUpdated::class, fn (ClientUpdated $event) =>
+            $event->clientId === $client->id && $event->action === 'created'
+        );
+
+        $client->update(['first_name' => 'UPDATED_CLIENT']);
+        Event::assertDispatched(ClientUpdated::class, fn (ClientUpdated $event) =>
+            $event->clientId === $client->id && $event->action === 'updated'
+        );
     }
 }

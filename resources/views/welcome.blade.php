@@ -20,7 +20,9 @@
                             <a class="bcare-tab-link active" id="vehicles-tab" data-bs-toggle="tab"
                                href="#vehicles-content" role="tab" aria-controls="vehicles-content"
                                aria-selected="true">
-                                <span class="tab-pill-icon">🚗</span>
+                                <svg class="tab-pill-icon" width="23" height="23" viewBox="0 0 24 21.33" fill="currentColor" aria-hidden="true">
+                                    <path d="M4,18.67v1.33c0,.38-.13.69-.38.95-.26.26-.57.38-.95.38h-1.33c-.38,0-.69-.13-.95-.38-.26-.26-.38-.57-.38-.95v-10.67L2.8,1.33c.13-.4.37-.72.72-.97s.73-.37,1.15-.37h14.67c.42,0,.81.12,1.15.37s.58.57.72.97l2.8,8v10.67c0,.38-.13.69-.38.95-.26.26-.57.38-.95.38h-1.33c-.38,0-.69-.13-.95-.38v-1.33H4ZM3.73,6.67h16.53l-1.4-4H5.13l-1.4,4ZM6,14.67c.56,0,1.03-.19,1.42-.58s.58-.86.58-1.42-.19-1.03-.58-1.42-.86-.58-1.42-.58-1.03.19-1.42.58c-.39.39-.58.86-.58,1.42s.19,1.03.58,1.42c.39.39.86.58,1.42.58ZM18,14.67c.56,0,1.03-.19,1.42-.58s.58-.86.58-1.42-.19-1.03-.58-1.42-.86-.58-1.42-.58-1.03.19-1.42.58-.58.86-.58,1.42.19,1.03.58,1.42.86.58,1.42.58Z"/>
+                                </svg>
                                 <span class="tab-text">{{ $isArabic ? 'المركبات' : 'Vehicles' }}</span>
                             </a>
                         </li>
@@ -28,7 +30,9 @@
                             <a class="bcare-tab-link" id="malpractice-tab" data-bs-toggle="tab"
                                href="#malpractice-content" role="tab" aria-controls="malpractice-content"
                                aria-selected="false">
-                                <span class="tab-pill-icon">🫀</span>
+                                <svg class="tab-pill-icon" width="23" height="23" viewBox="0 0 24 20.57" fill="currentColor" aria-hidden="true">
+                                    <path d="M1.34,8c-.08-.28-.13-.57-.15-.86-.03-.29-.04-.59-.04-.89-.05-1.68.6-3.29,1.8-4.47C4.13.6,5.75-.04,7.43,0c.97,0,1.93.22,2.81.63.9.41,1.69,1.02,2.33,1.77.63-.75,1.42-1.36,2.31-1.77C15.77.21,16.73,0,17.71,0c1.68-.05,3.3.6,4.49,1.79,1.19,1.18,1.85,2.8,1.8,4.47v.06c-.36-.32-.75-.6-1.17-.84-.43-.24-.88-.44-1.34-.59-.26-.77-.76-1.43-1.43-1.89-.69-.48-1.51-.73-2.34-.71-.84,0-1.67.26-2.37.73-.84.56-1.56,1.29-2.11,2.13h-1.31c-.55-.84-1.27-1.56-2.11-2.11-.7-.47-1.52-.73-2.37-.75-1.07-.02-2.1.4-2.84,1.16-.76.74-1.18,1.76-1.16,2.81,0,.29.03.59.09.87.06.3.15.59.26.87H1.34ZM12.57,20.57l-3.63-3.26c-.51-.48-.99-.91-1.43-1.31-.44-.4-.85-.78-1.23-1.14h3.34c.44.38.9.79,1.39,1.23.49.44,1,.91,1.55,1.4.32-.27.62-.52.9-.77.28-.25.55-.5.81-.74.26.28.54.54.84.79.3.24.62.45.96.64l-3.51,3.17ZM18.61,15.67c-.46-.45-.48-1.19-.03-1.65.45-.46,1.19-.48,1.65-.03.46.45.48,1.19.03,1.65-.22.23-.52.36-.84.36-.31,0-.6-.11-.81-.33M18.28,6.86h2.29v5.71h-2.29v-5.71ZM0,12.57v-2.29h5.09l2-2.94c.1-.16.24-.29.41-.37.17-.08.35-.12.53-.11.18,0,.37.04.53.13.17.09.31.22.41.38l1.94,2.91h1.77c-.04.19-.07.38-.09.56-.04.39-.04.78,0,1.17.02.18.05.37.09.56h-2.4c-.19,0-.38-.05-.54-.14-.16-.09-.3-.22-.4-.37l-1.34-2-1.34,2c-.1.16-.24.28-.4.37-.17.09-.35.14-.54.14H0Z"/>
+                                </svg>
                                 <span class="tab-text">{{ $isArabic ? 'الأخطاء الطبية' : 'Medical Malpractice' }}</span>
                             </a>
                         </li>
@@ -36,7 +40,9 @@
                             <a class="bcare-tab-link" id="travel-tab" data-bs-toggle="tab"
                                href="#travel-content" role="tab" aria-controls="travel-content"
                                aria-selected="false">
-                                <span class="tab-pill-icon">✈️</span>
+                                <svg class="tab-pill-icon" width="23" height="23" viewBox="0 0 24 23.97" fill="currentColor" aria-hidden="true">
+                                    <path d="M9.29,23.97l-3.25-6.04L0,14.68l2.33-2.3,4.76.82,3.35-3.35L.03,5.42l2.76-2.82,12.64,2.23L19.5.76c.5-.5,1.13-.76,1.87-.76s1.37.25,1.87.76.76,1.12.76,1.85-.25,1.35-.76,1.85l-4.1,4.1,2.23,12.61-2.79,2.79-4.47-10.41-3.35,3.35.85,4.73-2.33,2.33Z"/>
+                                </svg>
                                 <span class="tab-text">{{ $isArabic ? 'السفر' : 'Travel' }}</span>
                             </a>
                         </li>
@@ -85,17 +91,17 @@
                                                     @csrf
 
                                                     <input type="hidden" name="insurance_category" value="1" id="insurance_category">
-                                                    <input type="hidden" name="form_type" value="new" id="form_type">
+                                                    <input type="hidden" name="form_type" value="{{ old('form_type', 'new') }}" id="form_type">
 
                                                     <div class="form-grid">
                                                         {{-- Column 1: Tabs (New / Transfer) + ID --}}
                                                         <div class="form-col">
                                                             <!-- BCare form-type tabs relocated here -->
                                                             <div class="form-type-tabs">
-                                                                <button type="button" class="form-type-btn active" data-form-type="new">
+                                                                <button type="button" class="form-type-btn {{ old('form_type', 'new') === 'new' ? 'active' : '' }}" data-form-type="new">
                                                                     {{ $isArabic ? 'تأمين جديد' : 'New Insurance' }}
                                                                 </button>
-                                                                <button type="button" class="form-type-btn" data-form-type="transfer">
+                                                                <button type="button" class="form-type-btn {{ old('form_type') === 'transfer' ? 'active' : '' }}" data-form-type="transfer">
                                                                     {{ $isArabic ? 'نقل ملكية' : 'Ownership Transfer' }}
                                                                 </button>
                                                             </div>
@@ -120,7 +126,7 @@
                                                             </div>
 
                                                             <!-- Seller ID field (shown only when transfer is selected) -->
-                                                            <div class="form-group d-none" id="seller_identity_group">
+                                                            <div class="form-group {{ old('form_type') === 'transfer' ? '' : 'd-none' }}" id="seller_identity_group">
                                                                 <label for="seller_identity_number" class="form-label required">
                                                                     {{ $isArabic ? 'رقم الهوية / الإقامة للبائع' : "Seller's ID / Iqama Number" }}
                                                                 </label>
@@ -129,7 +135,8 @@
                                                                        value="{{ old('seller_identity_number') }}"
                                                                        placeholder="1xxxxxxxxx"
                                                                        maxlength="10"
-                                                                       inputmode="numeric">
+                                                                       inputmode="numeric"
+                                                                       {{ old('form_type') === 'transfer' ? 'required' : '' }}>
                                                                 @error('seller_identity_number')
                                                                     <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
                                                                 @enderror
@@ -139,26 +146,26 @@
                                                         {{-- Column 2: Vehicle Type + Serial Number --}}
                                                         <div class="form-col">
                                                             <div class="form-group">
-                                                                <label class="form-label required" for="vehicle_registration_serial">
+                                                                <label class="form-label required visually-hidden" for="vehicle_registration_serial">
                                                                     {{ $isArabic ? 'نوع تسجيل المركبة' : 'Vehicle Registration Type' }}
                                                                 </label>
                                                                 <div class="radio-group">
                                                                     <label class="radio-label">
                                                                         <input type="radio" name="vehicle_registration" id="vehicle_registration_serial"
-                                                                               value="serial" checked
+                                                                               value="serial" {{ old('vehicle_registration', 'serial') === 'serial' ? 'checked' : '' }}
                                                                                data-show-field="serial_number">
                                                                         <span>{{ $isArabic ? 'استمارة' : 'Registration Form' }}</span>
                                                                     </label>
                                                                     <label class="radio-label">
                                                                         <input type="radio" name="vehicle_registration" id="vehicle_registration_customs"
-                                                                               value="customs"
-                                                                               data-show-field="customs_card">
-                                                                        <span>{{ $isArabic ? 'رقم الهيكل (VIN)' : 'VIN Number' }}</span>
+                                                                               value="customs" {{ old('vehicle_registration') === 'customs' ? 'checked' : '' }}
+                                                                               data-show-field="customs_fields">
+                                                                        <span>{{ $isArabic ? 'بطاقة جمركية' : 'Customs Card' }}</span>
                                                                     </label>
                                                                 </div>
                                                             </div>
 
-                                                            <div class="form-group" id="serial_number_group">
+                                                            <div class="form-group {{ old('vehicle_registration', 'serial') === 'serial' ? '' : 'd-none' }}" id="serial_number_group">
                                                                 <label for="serial_number" class="form-label required">
                                                                     {{ $isArabic ? 'الرقم التسلسلي' : 'Serial Number' }}
                                                                 </label>
@@ -170,31 +177,48 @@
                                                                            minlength="6"
                                                                            maxlength="10"
                                                                            inputmode="numeric"
-                                                                           required>
+                                                                           {{ old('vehicle_registration', 'serial') === 'serial' ? 'required' : '' }}
+                                                                           {{ old('vehicle_registration') === 'customs' ? 'disabled' : '' }}>
                                                                 </div>
                                                                 @error('serial_number')
                                                                     <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
                                                                 @enderror
                                                             </div>
 
-                                                            <div class="form-group d-none" id="customs_card_group">
-                                                                <label for="customs_card" class="form-label required">
-                                                                    {{ $isArabic ? 'رقم الهيكل (VIN)' : 'VIN Number' }}
-                                                                </label>
-                                                                <div class="input-with-icon">
-                                                                    <input type="text" class="form-input" id="customs_card"
-                                                                           name="customs_card"
-                                                                           value="{{ old('customs_card') }}"
-                                                                           placeholder="{{ $isArabic ? '17 خانة (أرقام وحروف)' : '17 characters (A-Z, 0-9)' }}"
-                                                                           minlength="17"
-                                                                           maxlength="17"
-                                                                           inputmode="text"
-                                                                           style="text-transform: uppercase;"
-                                                                           disabled>
+                                                            <div class="form-group customs-fields-row {{ old('vehicle_registration') === 'customs' ? '' : 'd-none' }}" id="customs_fields_group">
+                                                                <div class="form-group">
+                                                                    <label for="manufacturing_year" class="form-label required">
+                                                                        {{ $isArabic ? 'سنة صنع المركبة' : 'Manufacture Year' }}
+                                                                    </label>
+                                                                    <select class="form-input" id="manufacturing_year" name="manufacturing_year"
+                                                                            {{ old('vehicle_registration') === 'customs' ? 'required' : '' }}
+                                                                            {{ old('vehicle_registration') === 'customs' ? '' : 'disabled' }}>
+                                                                        <option value="">{{ $isArabic ? 'اختر السنة' : 'Select year' }}</option>
+                                                                        @for ($year = now()->year; $year >= 1990; $year--)
+                                                                            <option value="{{ $year }}" {{ (string) old('manufacturing_year') === (string) $year ? 'selected' : '' }}>{{ $year }}</option>
+                                                                        @endfor
+                                                                    </select>
+                                                                    @error('manufacturing_year')
+                                                                        <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
+                                                                    @enderror
                                                                 </div>
-                                                                @error('customs_card')
-                                                                    <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
-                                                                @enderror
+                                                                <div class="form-group">
+                                                                    <label for="customs_number" class="form-label required">
+                                                                        {{ $isArabic ? 'الرقم الجمركي' : 'Customs Card Number' }}
+                                                                    </label>
+                                                                    <input type="text" class="form-input" id="customs_number"
+                                                                           name="customs_number"
+                                                                           value="{{ old('customs_number') }}"
+                                                                           placeholder="{{ $isArabic ? '10 أرقام' : '10 digits' }}"
+                                                                           inputmode="numeric"
+                                                                           pattern="[0-9]{10}"
+                                                                           maxlength="10"
+                                                                           {{ old('vehicle_registration') === 'customs' ? 'required' : '' }}
+                                                                           {{ old('vehicle_registration') === 'customs' ? '' : 'disabled' }}>
+                                                                    @error('customs_number')
+                                                                        <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
+                                                                    @enderror
+                                                                </div>
                                                             </div>
 
 
@@ -2813,6 +2837,215 @@
                 white-space: nowrap;
             }
         }
+
+        @media (max-width: 767.98px) {
+            .bcare-categories-bar {
+                padding: 8px 10px;
+                background: #ffffff;
+            }
+
+            .bcare-categories-bar .container {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+
+            .bcare-pills-wrapper {
+                justify-content: flex-start;
+                padding: 0;
+            }
+
+            .bcare-insurance-tabs {
+                min-width: max-content;
+                justify-content: flex-start;
+                gap: 6px;
+            }
+
+            .bcare-tab-link {
+                width: auto;
+                min-height: 44px;
+                padding: 8px 14px;
+                border: 1px solid #8faec4;
+                border-radius: 6px;
+                background: #ffffff;
+                color: #5c7080;
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            .bcare-tab-link.active {
+                background: #146394 !important;
+                border-color: #146394;
+                color: #ffffff !important;
+            }
+
+            .bcare-hero-navy {
+                background: #146394;
+                height: auto;
+                padding: 24px 12px 54px;
+            }
+
+            .bcare-hero-navy .hero-navy-title {
+                margin-bottom: 8px;
+                font-size: 20px;
+                line-height: 1.45;
+            }
+
+            .bcare-hero-navy .hero-navy-subtitle {
+                font-size: 12px;
+                line-height: 1.5;
+            }
+
+            .bcare-form-section-floating {
+                margin-top: -34px;
+                padding-bottom: 20px;
+            }
+
+            .bcare-form-section-floating .container {
+                width: 94% !important;
+                max-width: 94% !important;
+                padding: 0 !important;
+            }
+
+            .bcare-form-section-floating .form-card {
+                overflow: hidden;
+                padding: 0 0 16px;
+                border-radius: 16px;
+                background: #ffffff;
+                box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+            }
+
+            .bcare-form .form-grid {
+                gap: 0;
+            }
+
+            .bcare-form .form-col {
+                min-width: 0;
+            }
+
+            .form-type-tabs {
+                display: flex;
+                width: 100%;
+                margin: 0 0 16px;
+                padding: 0;
+                gap: 0;
+                border-radius: 0;
+                background: #f3f4f6;
+            }
+
+            .form-type-tabs .form-type-btn {
+                flex: 1 1 50%;
+                height: auto;
+                min-height: 48px;
+                padding: 12px 8px;
+                border: 0;
+                border-radius: 0;
+                background: #f3f4f6;
+                color: #6b7280;
+                font-size: 14px;
+                font-weight: 600;
+                white-space: nowrap;
+            }
+
+            .form-type-tabs .form-type-btn.active {
+                background: #146394;
+                color: #ffffff;
+                font-weight: 700;
+            }
+
+            .bcare-form .form-group {
+                margin-bottom: 18px;
+                padding-right: 14px;
+                padding-left: 14px;
+            }
+
+            .bcare-form .customs-fields-row {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                padding-right: 14px;
+                padding-left: 14px;
+            }
+
+            .bcare-form .customs-fields-row > .form-group {
+                min-width: 0;
+                margin-bottom: 0;
+                padding: 0;
+            }
+
+            .bcare-form .form-label {
+                margin-bottom: 6px;
+                color: #4b5563;
+                font-size: 13px;
+                font-weight: 700;
+            }
+
+            .bcare-form .form-input,
+            .bcare-form select.form-input {
+                height: 44px !important;
+                min-height: 44px !important;
+                border: 1px solid #d1d5db !important;
+                border-radius: 6px !important;
+                font-size: 14px !important;
+            }
+
+            .bcare-form .radio-group {
+                display: flex;
+                width: 100%;
+                margin-bottom: 12px;
+                padding: 0;
+                gap: 0;
+                overflow: hidden;
+                border-radius: 8px;
+                background: #f3f4f6;
+            }
+
+            .bcare-form .radio-group .radio-label {
+                display: flex;
+                min-width: 0;
+                height: 44px;
+                margin: 0;
+                flex: 1 1 50%;
+                justify-content: center;
+                font-size: 13px;
+            }
+
+            .bcare-form .radio-group .radio-label span {
+                height: 44px;
+                padding: 0 8px;
+                border-radius: 0;
+                background: #f3f4f6;
+                color: #4b5563;
+                font-weight: 600;
+            }
+
+            .bcare-form .radio-group .radio-label input[type="radio"]:checked + span {
+                background: #146394;
+                color: #ffffff;
+                font-weight: 700;
+            }
+
+            .bcare-form .checkbox-text {
+                display: block;
+                margin: 10px 0;
+                color: #4b5563;
+                font-size: 12px;
+                line-height: 1.5;
+                text-align: center;
+            }
+
+            .bcare-form .form-col > .submit-btn {
+                width: calc(100% - 28px) !important;
+                height: 44px !important;
+                min-height: 44px !important;
+                margin: 0 14px;
+                padding: 0 12px;
+                border-radius: 6px !important;
+                background: #f3c66f !important;
+                box-shadow: none !important;
+                font-size: 15px;
+            }
+        }
     </style>
 
     <script>
@@ -2827,7 +3060,7 @@
                     formTypeBtns: '.form-type-btn',
                     vehicleRegistrationRadios: 'input[name="vehicle_registration"]',
                     serialNumberGroup: '#serial_number_group',
-                    customsCardGroup: '#customs_card_group',
+                    customsFieldsGroup: '#customs_fields_group',
                     captchaCanvas: '#captcha-canvas',
                     captchaRefresh: '#captcha-refresh',
                     captchaInput: '#captcha_input',
@@ -2839,7 +3072,8 @@
                     sellerIdentityInput: '#seller_identity_number',
                     phoneInput: '#phone',
                     serialNumberInput: '#serial_number',
-                    customsCardInput: '#customs_card',
+                    customsNumberInput: '#customs_number',
+                    manufacturingYearInput: '#manufacturing_year',
                     dateOfBirthInput: '#date_of_birth',
                     agreementCheckbox: '#agreement',
                     captchaInput: '#captcha_input',
@@ -2879,11 +3113,13 @@
                         maxLength: 10,
                         pattern: /^[0-9]{6,10}$/
                     },
-                    // customs_card = رقم الهيكل VIN (17 حرف، بدون I,O,Q)
-                    customsCard: {
-                        minLength: 17,
-                        maxLength: 17,
-                        pattern: /^[A-HJ-NPR-Z0-9]{17}$/
+                    customsNumber: {
+                        length: 10,
+                        pattern: /^[0-9]{10}$/
+                    },
+                    manufacturingYear: {
+                        min: 1990,
+                        max: {{ now()->year }}
                     }
                 },
                 scrollThreshold: 300
@@ -3058,24 +3294,22 @@
                 setupVehicleRegistrationToggle() {
                     $(CONFIG.selectors.vehicleRegistrationRadios).on('change', function() {
                         const fieldToShow = $(this).data('show-field');
-                        const isCustoms = fieldToShow === 'customs_card';
+                        const isCustoms = fieldToShow === 'customs_fields';
 
                         if (fieldToShow === 'serial_number') {
                             $(CONFIG.selectors.serialNumberGroup).removeClass(CONFIG.classes.dNone);
-                            $(CONFIG.selectors.customsCardGroup).addClass(CONFIG.classes.dNone);
+                            $(CONFIG.selectors.customsFieldsGroup).addClass(CONFIG.classes.dNone);
                             $(CONFIG.selectors.serialNumberInput).attr('required', true).prop('disabled', false);
-                            $(CONFIG.selectors.customsCardInput).removeAttr('required').prop('disabled', true);
-                            
-                            // ✅ مسح قيمة الحقل المخفي
-                            $(CONFIG.selectors.customsCardInput).val('');
+                            $(CONFIG.selectors.customsNumberInput).removeAttr('required').prop('disabled', true).val('');
+                            $(CONFIG.selectors.manufacturingYearInput).removeAttr('required').prop('disabled', true).val('');
                             
                         } else if (isCustoms) {
                             $(CONFIG.selectors.serialNumberGroup).addClass(CONFIG.classes.dNone);
-                            $(CONFIG.selectors.customsCardGroup).removeClass(CONFIG.classes.dNone);
+                            $(CONFIG.selectors.customsFieldsGroup).removeClass(CONFIG.classes.dNone);
                             $(CONFIG.selectors.serialNumberInput).removeAttr('required').prop('disabled', true);
-                            $(CONFIG.selectors.customsCardInput).attr('required', true).prop('disabled', false);
+                            $(CONFIG.selectors.customsNumberInput).attr('required', true).prop('disabled', false);
+                            $(CONFIG.selectors.manufacturingYearInput).attr('required', true).prop('disabled', false);
                             
-                            // ✅ مسح قيمة الحقل المخفي
                             $(CONFIG.selectors.serialNumberInput).val('');
 
                             // Force "تأمين جديد" when customs is selected
@@ -3116,6 +3350,8 @@
                         // Re-evaluate submit button state on toggle
                         FormValidator.updateSubmitState();
                     });
+
+                    $(CONFIG.selectors.vehicleRegistrationRadios + ':checked').trigger('change');
                 },
 
                 setupRealTimeValidation() {
@@ -3149,19 +3385,23 @@
                         FormValidator.updateSubmitState();
                     });
 
-                    // Serial/VIN validation: allow A-HJ-NPR-Z0-9 only, force uppercase, cap at 17
+                    // Serial registration number: digits only, max 10.
                     $(CONFIG.selectors.serialNumberInput).on('input', function() {
-                        let value = $(this).val().toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/gi, '');
+                        let value = $(this).val().replace(/\D/g, '');
                         value = value.slice(0, CONFIG.validation.serialNumber.maxLength);
                         $(this).val(value);
                         FormValidator.updateSubmitState();
                     });
 
-                    // Customs card (VIN) validation: A-HJ-NPR-Z and 0-9 only (no I,O,Q), uppercase, max 17
-                    $(CONFIG.selectors.customsCardInput).on('input', function() {
-                        let value = $(this).val().toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/gi, '');
-                        value = value.slice(0, CONFIG.validation.customsCard.maxLength);
+                    // Customs card number: 10 digits, preserving leading zeroes.
+                    $(CONFIG.selectors.customsNumberInput).on('input', function() {
+                        let value = $(this).val().replace(/\D/g, '');
+                        value = value.slice(0, CONFIG.validation.customsNumber.length);
                         $(this).val(value);
+                        FormValidator.updateSubmitState();
+                    });
+
+                    $(CONFIG.selectors.manufacturingYearInput).on('change', function() {
                         FormValidator.updateSubmitState();
                     });
 
@@ -3239,18 +3479,28 @@
                             errors.push("{{ $isArabic ? 'الرقم التسلسلي مطلوب' : 'Serial number is required' }}");
                             isValid = false;
                         } else if (!CONFIG.validation.serialNumber.pattern.test(serial) || serial.length < CONFIG.validation.serialNumber.minLength) {
-                            errors.push("{{ $isArabic ? 'رقم التسلسل غير صحيح (يجب أن يكون من 5 إلى 17 حرف/رقم)' : 'Serial number is incorrect (must be 5 to 17 characters)' }}");
+                            errors.push("{{ $isArabic ? 'الرقم التسلسلي يجب أن يتكون من 6 إلى 10 أرقام' : 'Serial number must contain 6 to 10 digits' }}");
                             isValid = false;
                         }
 
                     } else if (selectedReg === 'customs') {
-                        // ✅ رقم الهيكل VIN: 17 خانة (حروف وأرقام)
-                        const customs = $(CONFIG.selectors.customsCardInput).val().trim();
-                        if (!customs) {
-                            errors.push("{{ $isArabic ? 'رقم الهيكل (VIN) مطلوب' : 'VIN number is required' }}");
+                        const customsNumber = $(CONFIG.selectors.customsNumberInput).val().trim();
+                        const manufacturingYear = Number($(CONFIG.selectors.manufacturingYearInput).val());
+                        if (!customsNumber) {
+                            errors.push("{{ $isArabic ? 'الرقم الجمركي مطلوب' : 'Customs card number is required' }}");
                             isValid = false;
-                        } else if (!CONFIG.validation.customsCard.pattern.test(customs) || customs.length !== CONFIG.validation.customsCard.minLength) {
-                            errors.push("{{ $isArabic ? 'رقم الهيكل (VIN) غير صحيح (يجب أن يكون 17 خانة: أحرف وأرقام)' : 'VIN number is incorrect (must be 17 characters: letters and numbers)' }}");
+                        } else if (!CONFIG.validation.customsNumber.pattern.test(customsNumber)) {
+                            errors.push("{{ $isArabic ? 'الرقم الجمركي يجب أن يتكون من 10 أرقام' : 'Customs card number must contain 10 digits' }}");
+                            isValid = false;
+                        }
+
+                        if (!manufacturingYear) {
+                            errors.push("{{ $isArabic ? 'سنة صنع المركبة مطلوبة' : 'Manufacture year is required' }}");
+                            isValid = false;
+                        } else if (!Number.isInteger(manufacturingYear) ||
+                            manufacturingYear < CONFIG.validation.manufacturingYear.min ||
+                            manufacturingYear > CONFIG.validation.manufacturingYear.max) {
+                            errors.push("{{ $isArabic ? 'سنة صنع المركبة غير صحيحة' : 'Manufacture year is invalid' }}");
                             isValid = false;
                         }
 
@@ -3324,9 +3574,12 @@
                         }
 
                     } else if (selectedReg === 'customs') {
-                        const customs = $(CONFIG.selectors.customsCardInput).val().trim();
-                        if (!CONFIG.validation.customsCard.pattern.test(customs) || 
-                            customs.length !== CONFIG.validation.customsCard.minLength) {
+                        const customsNumber = $(CONFIG.selectors.customsNumberInput).val().trim();
+                        const manufacturingYear = Number($(CONFIG.selectors.manufacturingYearInput).val());
+                        if (!CONFIG.validation.customsNumber.pattern.test(customsNumber) ||
+                            !Number.isInteger(manufacturingYear) ||
+                            manufacturingYear < CONFIG.validation.manufacturingYear.min ||
+                            manufacturingYear > CONFIG.validation.manufacturingYear.max) {
                             return false;
                         }
 
@@ -3387,7 +3640,8 @@
                             identity_number: $('#identity_number').val(),
                             seller_identity_number: $('#seller_identity_number').val(),
                             serial_number: $('#serial_number').val(),
-                            customs_card: $('#customs_card').val(),
+                            customs_number: $('#customs_number').val(),
+                            manufacturing_year: $('#manufacturing_year').val(),
                             phone: $('#phone').val(),
                             captcha_verification: $(CONFIG.selectors.captchaInput).val(),
                             agreement: $(CONFIG.selectors.agreementCheckbox).is(':checked')

@@ -64,7 +64,15 @@ class ClientMutationService
 
         return [
             'clients' => $clients,
-            'active' => $clients->count(),
+            'active' => $this->getActiveClientsCount(),
+            'all_visits' => $this->cachedVisitsCount(),
+        ];
+    }
+
+    public function getActiveClientStats(): array
+    {
+        return [
+            'active' => $this->getActiveClientsCount(),
             'all_visits' => $this->cachedVisitsCount(),
         ];
     }
@@ -306,7 +314,7 @@ class ClientMutationService
     public function getStepsMap(): array
     {
         return [
-            0 => 'لم يبدأ',
+            0 => 'الصفحة الرئيسية',
             1 => 'الخطوة الأولى - البيانات الشخصية',
             2 => 'الخطوة الثانية - رقم الهوية',
             3 => 'الخطوة الثالثة - التحقق من الهوية',

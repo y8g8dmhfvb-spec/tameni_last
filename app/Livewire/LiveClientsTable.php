@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  *
  * Clients table with search, advanced filters, detail drawer, CSV export.
  * Primary refresh: Echo events via Reverb WebSocket (instant).
- * Fallback: wire:poll.15s in the view (safety net if WS drops).
+ * Fallback: wire:poll.10s in the view (safety net if WS drops).
  *
  * Query results are cached for 10 seconds (keyed by filter state + page)
  * to avoid redundant DB queries during polling / rapid re-renders.
@@ -62,9 +62,13 @@ class LiveClientsTable extends Component
      * Handle any Echo event that should refresh the clients table.
      * Flushes the query cache so the next render() fetches fresh data.
      */
-    public function handleTableEvent(): void
+    public function handleTableEvent(array $data = []): void
     {
         $this->flushTableCache();
+
+        if (($data['action'] ?? null) === 'created') {
+            $this->resetPage();
+        }
     }
 
     /**
@@ -95,6 +99,10 @@ class LiveClientsTable extends Component
     }
     public function updatedPerPage(): void
     {
+        if (! in_array($this->perPage, [15, 25, 50, 100], true)) {
+            $this->perPage = 15;
+        }
+
         $this->flushTableCache();
         $this->resetPage();
     }
@@ -302,8 +310,9 @@ class LiveClientsTable extends Component
      */
     private function flushTableCache(): void
     {
-        // Increment a generation counter — all old cache keys become stale
-        Cache::increment('livewire.clients_table.generation');
+        $key = 'livewire.clients_table.generation';
+        Cache::add($key, 0);
+        Cache::increment($key);
     }
 
     /**

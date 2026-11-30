@@ -292,6 +292,15 @@
                                                             </strong>
                                                         </td>
                                                     </tr>
+                                                     {{-- customs_number --}}
+                                                     <tr>
+                                                        <th style="background-color:aliceblue">الرقم الجمركي :</th>
+                                                        <td>
+                                                            <strong>
+                                                                {{ $insuranceRequest->customs_number ?: '----' }}
+                                                            </strong>
+                                                        </td>
+                                                    </tr>
                                                      {{-- repair_location --}}
                                                      <tr>
                                                         <th style="background-color:aliceblue">مكان الاصلاح :</th>

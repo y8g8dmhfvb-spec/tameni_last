@@ -26,7 +26,7 @@ class ClientController extends Controller
 
     public function activeClients()
     {
-        $data = $this->clientService->getActiveClients(15);
+        $data = $this->clientService->getActiveClientStats();
         return view('admin.dashboard.clients.active_index', $data);
     }
 

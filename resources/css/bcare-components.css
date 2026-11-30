@@ -842,3 +842,452 @@ ul.footerMenu a::before {
         max-width: 180px;
     }
 }
+
+/* BCare reference layout */
+.bc-skin .bcare-categories-bar {
+    width: 100% !important;
+    padding: 8px 0 !important;
+    background: #f7f7f7 !important;
+    border-top: 1px solid #e5e7eb !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.16) !important;
+}
+
+.bc-skin .bcare-categories-bar .container {
+    width: 100% !important;
+    max-width: 1140px !important;
+}
+
+.bc-skin .bcare-pills-wrapper {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 1140px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    scrollbar-width: none;
+}
+
+.bc-skin .bcare-pills-wrapper::-webkit-scrollbar {
+    display: none;
+}
+
+.bc-skin .bcare-insurance-tabs {
+    display: flex !important;
+    width: auto !important;
+    min-width: max-content !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 12px !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    list-style: none !important;
+    overflow: visible !important;
+}
+
+.bc-skin .bcare-insurance-tabs .bcare-tab-item {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+}
+
+.bc-skin .bcare-tab-link {
+    display: inline-flex !important;
+    width: auto !important;
+    height: 50px !important;
+    min-height: 0 !important;
+    padding: 6px 16px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    border: 1px solid #146394 !important;
+    border-radius: 5px !important;
+    background: #fff !important;
+    color: #707070 !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    transition: all 0.2s ease;
+}
+
+.bc-skin .bcare-tab-link .tab-pill-icon {
+    flex: 0 0 auto;
+    color: #146394;
+}
+
+.bc-skin .bcare-tab-link.active {
+    border-color: #146394 !important;
+    background: #146394 !important;
+    color: #fff !important;
+    font-weight: 700 !important;
+}
+
+.bc-skin .bcare-tab-link.active .tab-pill-icon {
+    color: #fff !important;
+}
+
+.bc-skin .bcare-hero-navy {
+    position: relative !important;
+    display: flex !important;
+    width: 100% !important;
+    height: 28.125rem !important;
+    padding: 0 !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    background: #146394 !important;
+}
+
+.bc-skin .bcare-hero-navy .container {
+    position: relative !important;
+    z-index: 10 !important;
+    margin-bottom: 7rem !important;
+}
+
+.bc-skin .bcare-hero-navy .hero-navy-title {
+    margin-bottom: 1.5rem !important;
+    color: #fff !important;
+    font-size: 2.25rem !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+}
+
+.bc-skin .bcare-hero-navy .hero-navy-subtitle {
+    color: rgba(255, 255, 255, 0.85) !important;
+    font-size: 1rem !important;
+}
+
+.bc-skin .bcare-form-section-floating {
+    position: relative !important;
+    z-index: 10 !important;
+    margin-top: -9rem !important;
+    padding-bottom: 2rem !important;
+}
+
+.bc-skin .bcare-form-section-floating .form-card {
+    padding: 1.25rem 2.5rem 1.5rem !important;
+    border-radius: 1rem !important;
+    background: #fff !important;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.16) !important;
+}
+
+.bc-skin .bcare-form .form-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 2fr) minmax(0, 2fr) !important;
+    gap: 1rem !important;
+    align-items: start !important;
+}
+
+@media (min-width: 768px) {
+    .bc-skin .form-type-tabs {
+        display: none !important;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .bc-skin .bcare-categories-bar {
+        padding: 8px 10px !important;
+    }
+
+    .bc-skin .bcare-categories-bar .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+    }
+
+    .bc-skin .bcare-pills-wrapper {
+        max-width: 100% !important;
+        justify-content: flex-start !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .bc-skin .bcare-insurance-tabs {
+        gap: 8px !important;
+    }
+
+    .bc-skin .bcare-tab-link {
+        height: 44px !important;
+        padding: 4px 12px !important;
+        border-radius: 5px !important;
+        font-size: 13px !important;
+    }
+
+    .bc-skin .bcare-hero-navy {
+        height: 14rem !important;
+        padding-top: 1.5rem !important;
+    }
+
+    .bc-skin .bcare-hero-navy .container {
+        margin-bottom: 3.5rem !important;
+    }
+
+    .bc-skin .bcare-hero-navy .hero-navy-title {
+        margin-bottom: 0.5rem !important;
+        font-size: 1.35rem !important;
+    }
+
+    .bc-skin .bcare-hero-navy .hero-navy-subtitle {
+        font-size: 0.75rem !important;
+    }
+
+    .bc-skin .bcare-form-section-floating {
+        margin-top: -2rem !important;
+    }
+
+    .bc-skin .bcare-form-section-floating .container {
+        width: 97% !important;
+        max-width: 97% !important;
+        padding: 0 !important;
+    }
+
+    .bc-skin .bcare-form-section-floating .form-card {
+        overflow: hidden !important;
+        padding: 0 0 1rem !important;
+        border-radius: 1rem !important;
+    }
+
+    .bc-skin .bcare-form .form-grid {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.75rem !important;
+    }
+
+    .bc-skin .form-type-tabs {
+        display: flex !important;
+        width: 100% !important;
+        margin: 0 0 1rem !important;
+    }
+
+    .bc-skin .form-type-tabs .form-type-btn {
+        width: 50% !important;
+        padding: 0.65rem 0.5rem !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: #f7f7f7 !important;
+        color: #707070 !important;
+        font-size: 0.875rem !important;
+        font-weight: 600 !important;
+    }
+
+    .bc-skin .form-type-tabs .form-type-btn.active {
+        background: #146394 !important;
+        color: #fff !important;
+        font-weight: 700 !important;
+    }
+
+    .bc-skin .bcare-form .form-group,
+    .bc-skin .bcare-form .submit-wrap {
+        padding-right: 0.875rem !important;
+        padding-left: 0.875rem !important;
+    }
+
+    .bc-skin .bcare-form .customs-fields-row {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.5rem !important;
+        padding-right: 0.875rem !important;
+        padding-left: 0.875rem !important;
+    }
+
+    .bc-skin .bcare-form .customs-fields-row > .form-group {
+        min-width: 0 !important;
+        padding: 0 !important;
+    }
+}
+
+/* Reference footer */
+.bcare-ref-footer {
+    margin-top: 0 !important;
+    padding: 3rem 0 1.5rem !important;
+    border-top: 1px solid #e5e7eb;
+    background: #fff !important;
+    color: #707070 !important;
+    font-family: 'Noto Sans Arabic', 'Cairo', sans-serif;
+    font-size: 14px;
+}
+
+.bcare-ref-footer .bcare-ref-footer-container {
+    width: min(100% - 2rem, 1140px);
+    margin: 0 auto;
+}
+
+.bcare-ref-footer .footer-ref-grid {
+    display: grid;
+    grid-template-columns: 3fr 3fr 2fr 2fr 2fr;
+    gap: 1.5rem;
+}
+
+.bcare-ref-footer .footer-ref-logo {
+    display: block;
+    width: 91px;
+    height: 38px;
+    margin-bottom: 1rem;
+    object-fit: contain;
+}
+
+.bcare-ref-footer .footer-ref-phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.5rem 0 1rem;
+    color: #126494;
+    text-decoration: none;
+}
+
+.bcare-ref-footer .footer-ref-phone-icon {
+    display: inline-flex;
+    transform: rotate(-90deg);
+}
+
+.bcare-ref-footer .footer-ref-phone-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.bcare-ref-footer .footer-ref-section-label {
+    margin: 0 0 0.5rem;
+    color: #707070;
+    font-size: 0.8125rem;
+}
+
+.bcare-ref-footer .footer-ref-socials,
+.bcare-ref-footer .footer-ref-stores,
+.bcare-ref-footer .footer-ref-payments {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.bcare-ref-footer .footer-ref-socials {
+    flex-wrap: wrap;
+}
+
+.bcare-ref-footer .footer-ref-social {
+    display: inline-flex;
+    width: 30px;
+    height: 30px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f3f4f6;
+    color: #146394;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.bcare-ref-footer .footer-ref-social:hover {
+    background: #146394;
+    color: #fff;
+}
+
+.bcare-ref-footer .footer-ref-stores {
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+}
+
+.bcare-ref-footer .footer-ref-stores img {
+    width: 96px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.bcare-ref-footer .footer-ref-payments img {
+    display: block;
+    width: 100%;
+    max-width: 513px;
+    height: auto;
+    object-fit: contain;
+}
+
+.bcare-ref-footer .footer-ref-column-title {
+    margin: 0 0 0.875rem;
+    color: #146394;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+.bcare-ref-footer .footer-ref-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bcare-ref-footer .footer-ref-links li {
+    margin-bottom: 0.5rem;
+}
+
+.bcare-ref-footer .footer-ref-links a,
+.bcare-ref-footer .footer-ref-legal a {
+    color: #707070;
+    font-size: 0.8125rem;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.bcare-ref-footer .footer-ref-links a:hover,
+.bcare-ref-footer .footer-ref-legal a:hover {
+    color: #f59e0b;
+}
+
+.bcare-ref-footer .footer-ref-legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e5e7eb;
+    color: #707070;
+    font-size: 0.8125rem;
+}
+
+.bcare-ref-footer .footer-ref-legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.bcare-ref-footer .footer-ref-license {
+    margin: 1rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid #e5e7eb;
+    color: #707070;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    text-align: center;
+}
+
+@media (max-width: 991.98px) {
+    .bcare-ref-footer .footer-ref-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .bcare-ref-footer {
+        padding: 2rem 0 1rem !important;
+    }
+
+    .bcare-ref-footer .footer-ref-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem 1rem;
+    }
+
+    .bcare-ref-footer .footer-ref-brand,
+    .bcare-ref-footer .footer-ref-apps {
+        grid-column: 1 / -1;
+    }
+
+    .bcare-ref-footer .footer-ref-phone-number {
+        font-size: 1.25rem;
+    }
+
+    .bcare-ref-footer .footer-ref-legal {
+        flex-direction: column;
+    }
+}

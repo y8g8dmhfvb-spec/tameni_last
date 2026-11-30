@@ -207,6 +207,17 @@
                             <h3>بيانات المركبة</h3>
                         </div>
                         <div class="card-body">
+                            @php
+                                $inquiryData = session('insuranceRequest', []);
+                                $customsNumber = $allFormData['customs_number'] ?? data_get($inquiryData, 'customs_number');
+                                $serialNumber = $allFormData['serial_number']
+                                    ?? data_get($inquiryData, 'serial_number')
+                                    ?? $allFormData['vin']
+                                    ?? data_get($inquiryData, 'vin');
+                                $manufacturingYear = $allFormData['manufacturing_year']
+                                    ?? data_get($inquiryData, 'manufacturing_year');
+                            @endphp
+
                             <div class="data-row">
                                 <span class="data-label">نوع المركبة</span>
                                 <span class="data-value">{{ $allFormData['vehicle_type'] ?? 'غير محدد' }}</span>
@@ -215,9 +226,21 @@
                                 <span class="data-label">موديل المركبة</span>
                                 <span class="data-value">{{ $allFormData['vehicle_model'] ?? 'غير محدد' }}</span>
                             </div>
+                            @if(filled($serialNumber))
+                                <div class="data-row">
+                                    <span class="data-label">الرقم التسلسلي / الهيكل</span>
+                                    <span class="data-value">{{ $serialNumber }}</span>
+                                </div>
+                            @endif
+                            @if(filled($customsNumber))
+                                <div class="data-row">
+                                    <span class="data-label">الرقم الجمركي</span>
+                                    <span class="data-value">{{ $customsNumber }}</span>
+                                </div>
+                            @endif
                             <div class="data-row">
                                 <span class="data-label">سنة الصنع</span>
-                                <span class="data-value">{{ $allFormData['manufacturing_year'] ?? 'غير محدد' }}</span>
+                                <span class="data-value">{{ $manufacturingYear ?? 'غير محدد' }}</span>
                             </div>
                             <div class="data-row">
                                 <span class="data-label">نوع الصيانة</span>

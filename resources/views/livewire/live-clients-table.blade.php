@@ -119,7 +119,7 @@
                 <span class="badge bg-primary-lt"
                     style="border-radius: 20px; font-size: 0.75rem;">{{ $clients->total() }}</span>
                 <span class="text-muted" style="font-size: 0.75rem; font-weight: 400;">
-                    — تحديث تلقائي كل 10 ثوانٍ
+                    — تحديث لحظي، مع تحقق احتياطي كل 10 ثوانٍ
                 </span>
             </h3>
             <div class="d-flex align-items-center gap-2">
@@ -223,6 +223,10 @@
                                     <a href="{{ route('clients.edit', $client->id) }}"
                                         class="btn btn-outline-primary btn-sm">
                                         تعديل
+                                    </a>
+                                    <a href="{{ route('clients.adminControl', $client->id) }}"
+                                        class="btn btn-outline-success btn-sm">
+                                        تحكم كامل
                                     </a>
 
                                     @can('manage-clients')

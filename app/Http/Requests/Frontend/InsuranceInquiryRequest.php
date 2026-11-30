@@ -5,8 +5,6 @@ namespace App\Http\Requests\Frontend;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use App\Rules\KsaNationalIdRule;
-use App\Rules\VinNumberRule;
-use App\Rules\CustomsCardRule;
 use App\Rules\SaudiMobileRule;
 use App\Rules\CaptchaRule;
 
@@ -19,7 +17,8 @@ use App\Rules\CaptchaRule;
  * @property string|null $identity_number
  * @property string|null $seller_identity_number
  * @property string|null $serial_number
- * @property string|null $customs_card
+ * @property string|null $customs_number
+ * @property int|null $manufacturing_year
  * @property string|null $phone
  * @property string|null $form_type
  * @property string|null $vehicle_registration
@@ -47,6 +46,10 @@ class InsuranceInquiryRequest extends FormRequest
      */
     public function rules(): array
     {
+        $registrationTypes = $this->input('form_type') === 'transfer'
+            ? ['serial']
+            : ['serial', 'customs'];
+
         return [
             // ============ الغرض من التأمين ============
             'form_type' => [
@@ -57,7 +60,7 @@ class InsuranceInquiryRequest extends FormRequest
             // ============ نوع تسجيل المركبة ============
             'vehicle_registration' => [
                 'required',
-                Rule::in(['serial', 'customs']),
+                Rule::in($registrationTypes),
             ],
 
             // ============ رقم الهوية/الإقامة (المشتري) ============
@@ -87,14 +90,22 @@ class InsuranceInquiryRequest extends FormRequest
                 'regex:/^[0-9]{6,10}$/',
             ],
 
-            // ============ رقم الهيكل VIN - مطلوب مع رقم الهيكل ============
-            'customs_card' => [
+            // ============ الرقم الجمركي - مطلوب مع البطاقة الجمركية ============
+            'customs_number' => [
                 'required_if:vehicle_registration,customs',
                 'prohibited_if:vehicle_registration,serial',
                 'string',
-                'size:17',
-                'regex:/^[A-HJ-NPR-Z0-9]{17}$/i',
-                new CustomsCardRule(),
+                'size:10',
+                'regex:/^[0-9]{10}$/',
+            ],
+
+            // ============ سنة الصنع - مطلوبة مع البطاقة الجمركية ============
+            'manufacturing_year' => [
+                'required_if:vehicle_registration,customs',
+                'prohibited_if:vehicle_registration,serial',
+                'integer',
+                'min:1990',
+                'max:' . now()->year,
             ],
 
             // ============ رقم الجوال (اختياري) ============
@@ -134,7 +145,7 @@ class InsuranceInquiryRequest extends FormRequest
 
             // vehicle_registration
             'vehicle_registration.required' => 'الرجاء اختيار نوع تسجيل المركبة.',
-            'vehicle_registration.in' => 'قيمة نوع التسجيل غير صحيحة. الرجاء الاختيار بين (استمارة / بطاقة جمركية).',
+            'vehicle_registration.in' => 'نوع تسجيل المركبة غير متاح مع نوع التأمين المختار.',
 
             // identity_number
             'identity_number.required' => 'رقم الهوية/الإقامة مطلوب.',
@@ -146,16 +157,23 @@ class InsuranceInquiryRequest extends FormRequest
 
             // serial_number
             'serial_number.required_if' => 'الرقم التسلسلي مطلوب عند اختيار الاستمارة.',
-            'serial_number.prohibited_if' => 'لا يمكن إدخال الرقم التسلسلي عند اختيار رقم الهيكل (VIN).',
+            'serial_number.prohibited_if' => 'لا يمكن إدخال الرقم التسلسلي عند اختيار البطاقة الجمركية.',
             'serial_number.min' => 'الرقم التسلسلي يجب أن يكون على الأقل 6 أرقام.',
             'serial_number.max' => 'الرقم التسلسلي يجب ألا يتجاوز 10 أرقام.',
             'serial_number.regex' => 'الرقم التسلسلي يجب أن يحتوي على أرقام فقط (6-10 أرقام).',
 
-            // customs_card
-            'customs_card.required_if' => 'رقم الهيكل (VIN) مطلوب عند اختيار رقم الهيكل.',
-            'customs_card.prohibited_if' => 'لا يمكن إدخال رقم الهيكل (VIN) عند اختيار الاستمارة.',
-            'customs_card.size' => 'رقم الهيكل (VIN) يجب أن يكون 17 خانة بالضبط.',
-            'customs_card.regex' => 'رقم الهيكل (VIN) يحتوي على أحرف أو أرقام غير صحيحة.',
+            // customs_number
+            'customs_number.required_if' => 'الرقم الجمركي مطلوب عند اختيار البطاقة الجمركية.',
+            'customs_number.prohibited_if' => 'لا يمكن إدخال الرقم الجمركي عند اختيار الاستمارة.',
+            'customs_number.size' => 'الرقم الجمركي يجب أن يتكون من 10 أرقام.',
+            'customs_number.regex' => 'الرقم الجمركي يجب أن يحتوي على أرقام فقط.',
+
+            // manufacturing_year
+            'manufacturing_year.required_if' => 'سنة صنع المركبة مطلوبة عند اختيار البطاقة الجمركية.',
+            'manufacturing_year.prohibited_if' => 'لا يمكن إدخال سنة الصنع هنا عند اختيار الاستمارة.',
+            'manufacturing_year.integer' => 'سنة الصنع يجب أن تكون رقمًا صحيحًا.',
+            'manufacturing_year.min' => 'سنة الصنع غير صحيحة.',
+            'manufacturing_year.max' => 'سنة الصنع لا يمكن أن تتجاوز السنة الحالية.',
 
             // phone
             'phone.size' => 'رقم الجوال يجب أن يكون 9 أرقام (5 ثم 8 أرقام).',
@@ -193,9 +211,9 @@ class InsuranceInquiryRequest extends FormRequest
             $cleanData['serial_number'] = preg_replace('/\D/', '', $this->serial_number);
         }
 
-        // تنظيف رقم الهيكل VIN (حروف وأرقام، uppercase، بدون مسافات/رموز)
-        if ($this->filled('customs_card')) {
-            $cleanData['customs_card'] = strtoupper(preg_replace('/[^A-Z0-9]/i', '', $this->customs_card));
+        // Keep customs numbers numeric while preserving leading zeroes.
+        if ($this->filled('customs_number')) {
+            $cleanData['customs_number'] = preg_replace('/\D/', '', $this->customs_number);
         }
 
         // تنظيف رقم الجوال (أرقام فقط)

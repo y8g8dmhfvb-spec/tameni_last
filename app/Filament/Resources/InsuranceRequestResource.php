@@ -90,7 +90,7 @@ class InsuranceRequestResource extends Resource
 
                 Forms\Components\Section::make('معلومات المركبة')
                     ->schema([
-                        Forms\Components\Grid::make(3)
+                        Forms\Components\Grid::make(4)
                             ->schema([
                                 Forms\Components\TextInput::make('vehicle_type')
                                     ->label('نوع المركبة')
@@ -103,6 +103,10 @@ class InsuranceRequestResource extends Resource
                                 Forms\Components\TextInput::make('manufacturing_year')
                                     ->label('سنة الصنع')
                                     ->numeric(),
+
+                                Forms\Components\TextInput::make('customs_number')
+                                    ->label('الرقم الجمركي')
+                                    ->maxLength(10),
                             ]),
 
                         Forms\Components\Grid::make(2)

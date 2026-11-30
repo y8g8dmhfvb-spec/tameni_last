@@ -67,7 +67,7 @@ class InsurancStatementsRequestFormRequest extends FormRequest
             // Vehicle Information
             'vehicle_type' => 'required|string',
             'vehicle_model' => 'required|string|max:255',
-            'manufacturing_year' => 'required|integer|min:1990|max:2026',
+            'manufacturing_year' => 'required|integer|min:1990|max:' . now()->year,
             'maintenance_type' => 'required|string|in:agency,workshop',
             'approximate_price' => 'required|numeric|min:1000|max:99999999',
             

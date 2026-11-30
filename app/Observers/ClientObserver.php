@@ -52,7 +52,8 @@ class ClientObserver
     public function updated(Client $client): void
     {
         $statsChanged = $client->wasChanged(self::STATS_FIELDS);
-        $tableChanged = $client->wasChanged(self::TABLE_FIELDS);
+        $tableChanged = $client->wasChanged(self::TABLE_FIELDS)
+            || $client->wasChanged('updated_at');
 
         // Nothing visible on the dashboard changed → silent return
         if (! $statsChanged && ! $tableChanged) {

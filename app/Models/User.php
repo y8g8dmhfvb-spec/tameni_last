@@ -10,8 +10,10 @@ use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Hash;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     use HasApiTokens, HasFactory, Notifiable, HasRoles, SoftDeletes;
 
@@ -60,6 +62,12 @@ class User extends Authenticatable
         'gender'            => 'integer',
         'marital_status'    => 'integer',
     ];
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return (int) $this->status === 1
+            && ($this->hasRole('super_admin') || $this->can('access-dashboard'));
+    }
 
     // لو عندك Guards متعددة (اختياري):
     // protected $guard_name = 'web';

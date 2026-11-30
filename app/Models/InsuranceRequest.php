@@ -28,6 +28,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  *      نوع الطلب: 1 = جديد، 2 = نقل ملكية
  * @property int|null $new_insurance_category
  *      نوع تسجيل المركبة: 1 = الرقم التسلسلي، 2 = بطاقة جمركية
+ * @property string|null $serial_number
+ *      الرقم التسلسلي للمركبة، منفصل عن الرقم الجمركي
+ * @property string|null $customs_number
+ *      الرقم الجمركي (10 أرقام) عند اختيار البطاقة الجمركية
  * @property string|null $identity_number
  *      رقم هوية أو إقامة مقدم الطلب (10 أرقام)
  * @property string|null $seller_identity_number
@@ -179,6 +183,8 @@ class InsuranceRequest extends Model
         // Step 1 :
         'insurance_category',
         'new_insurance_category',
+        'serial_number',
+        'customs_number',
         'identity_number',
         'seller_identity_number',
         'applicant_name',

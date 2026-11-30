@@ -6,7 +6,7 @@
 
 @foreach ($clients as $client)
     <tr>
-        <td> {{ $loop->iteration }} </td>
+        <td> {{ $loop->iteration + ($clients->currentPage() - 1) * $clients->perPage() }} </td>
         <td> {{ $client->first_name }} </td>
         <td> {{ $client->national_number }} </td>
         <td> {{ $client->phone }} </td>

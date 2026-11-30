@@ -30,7 +30,7 @@
         <link rel="preconnect" href="https://cdn.jsdelivr.net">
 
         <!-- Favicon -->
-        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+        <link rel="icon" type="image/svg+xml" href="{{ asset('style_files/frontend/img/Bcare-logo.svg') }}">
         <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
 
         <!-- Modern CSS Framework - Defer non-critical CSS -->

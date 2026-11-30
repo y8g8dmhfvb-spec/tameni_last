@@ -154,6 +154,9 @@ class HomePageFrontendController extends Controller
             'new_insurance_category'  => $newInsuranceCategory,
             'identity_number'         => $data['identity_number'],
             'seller_identity_number'  => $data['seller_identity_number'] ?? null,
+            'serial_number'           => $data['serial_number'] ?? null,
+            'customs_number'          => $data['customs_number'] ?? null,
+            'manufacturing_year'      => $data['manufacturing_year'] ?? null,
             'applicant_name'          => $data['applicant_name'] ?? null,
             'phone'                   => $data['phone'] ?? null,
             'date_of_birth'           => $data['date_of_birth'] ?? null,
@@ -167,7 +170,6 @@ class HomePageFrontendController extends Controller
             $sessionSeed = array_merge($created_data, [
                 'id' => $insuranceRequest->id,
                 'vin' => $data['serial_number'] ?? null,
-                'customs_card' => $data['customs_card'] ?? null,
             ]);
 
             session(['insuranceRequest' => $sessionSeed]);

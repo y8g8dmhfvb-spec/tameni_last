@@ -1,0 +1,82 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Requests\Frontend\InsuranceInquiryRequest;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Validator as ValidationValidator;
+use Tests\TestCase;
+
+class InsuranceInquiryRegistrationValidationTest extends TestCase
+{
+    public function test_customs_registration_requires_a_ten_digit_number_and_manufacturing_year(): void
+    {
+        $valid = $this->validateRegistration([
+            'form_type' => 'new',
+            'vehicle_registration' => 'customs',
+            'customs_number' => '0123456789',
+            'manufacturing_year' => now()->year,
+        ]);
+
+        $this->assertTrue($valid->passes(), $valid->errors()->toJson());
+
+        foreach ([
+            ['customs_number' => '123456789', 'manufacturing_year' => now()->year],
+            ['customs_number' => '0123456789', 'manufacturing_year' => null],
+            ['customs_number' => '0123456789', 'manufacturing_year' => now()->year + 1],
+        ] as $invalidFields) {
+            $invalid = $this->validateRegistration(array_merge(
+                ['form_type' => 'new', 'vehicle_registration' => 'customs'],
+                $invalidFields
+            ));
+
+            $this->assertFalse($invalid->passes());
+        }
+    }
+
+    public function test_serial_registration_rejects_customs_number_and_manufacturing_year(): void
+    {
+        $valid = $this->validateRegistration([
+            'form_type' => 'new',
+            'vehicle_registration' => 'serial',
+            'serial_number' => '123456',
+        ]);
+
+        $this->assertTrue($valid->passes(), $valid->errors()->toJson());
+
+        $invalid = $this->validateRegistration([
+            'form_type' => 'new',
+            'vehicle_registration' => 'serial',
+            'serial_number' => '123456',
+            'customs_number' => '0123456789',
+            'manufacturing_year' => now()->year,
+        ]);
+
+        $this->assertFalse($invalid->passes());
+
+        $unsupportedTransfer = $this->validateRegistration([
+            'form_type' => 'transfer',
+            'vehicle_registration' => 'customs',
+            'customs_number' => '0123456789',
+            'manufacturing_year' => now()->year,
+        ]);
+
+        $this->assertFalse($unsupportedTransfer->passes());
+    }
+
+    private function validateRegistration(array $data): ValidationValidator
+    {
+        $request = new InsuranceInquiryRequest();
+        $request->merge($data);
+        $rules = $request->rules();
+
+        return Validator::make($data, Arr::only($rules, [
+            'form_type',
+            'vehicle_registration',
+            'serial_number',
+            'customs_number',
+            'manufacturing_year',
+        ]));
+    }
+}

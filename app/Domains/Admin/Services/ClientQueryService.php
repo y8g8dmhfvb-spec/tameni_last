@@ -94,7 +94,9 @@ class ClientQueryService
         $this->applyCardStatus($query, $cardStatus);
         $this->applyDateRange($query, $dateFrom, $dateTo);
 
-        return $query->orderBy('updated_at', 'desc')->paginate($perPage);
+        return $query->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->paginate($perPage);
     }
 
     /**
