@@ -417,5 +417,21 @@ class InsuranceRequest extends Model
         return $query->where('status', 0);
     }
 
-}
 
+    /**
+     * Accessor to return selected benefits as a collection compatible with admin view
+     */
+    public function getInsuranceBenefitsAttribute()
+    {
+        if (!empty($this->selected_benefits) && is_array($this->selected_benefits)) {
+            return collect($this->selected_benefits)->map(function ($b) {
+                return (object) [
+                    'id' => $b['id'] ?? null,
+                    'benefit_title' => $b['title'] ?? ($b['benefit_title'] ?? ''),
+                ];
+            });
+        }
+        return collect();
+    }
+
+}
