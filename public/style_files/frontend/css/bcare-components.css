@@ -366,9 +366,9 @@ header.siteHeader {
 }
 
 /* Tab Content */
-.tab-content,
-.tab-content-nested,
-.tab-content-nested-child {
+.formTabs .tab-content,
+.formTabs .tab-content-nested,
+.formTabs .tab-content-nested-child {
     display: none;
 }
 
@@ -866,7 +866,7 @@ ul.footerMenu a::before {
     min-height: 0 !important;
     margin: 0 auto !important;
     padding: 0 !important;
-    justify-content: flex-start !important;
+    justify-content: center !important;
     overflow-x: auto !important;
     scrollbar-width: none;
 }
@@ -883,8 +883,8 @@ ul.footerMenu a::before {
     margin: 0 !important;
     padding: 0 12px !important;
     align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 8px !important;
+    justify-content: center !important;
+    gap: 12px !important;
     list-style: none !important;
     overflow: visible !important;
 }
@@ -896,6 +896,7 @@ ul.footerMenu a::before {
 
 .bc-skin .bcare-tab-link {
     display: inline-flex !important;
+    flex-direction: row !important;
     width: auto !important;
     height: 50px !important;
     min-height: 0 !important;
@@ -912,6 +913,10 @@ ul.footerMenu a::before {
     text-decoration: none !important;
     white-space: nowrap !important;
     transition: all 0.2s ease;
+}
+
+.bc-skin .bcare-tab-link.active .tab-text {
+    color: #fff !important;
 }
 
 .bc-skin .bcare-tab-link .tab-pill-icon {
@@ -963,17 +968,35 @@ ul.footerMenu a::before {
 }
 
 .bc-skin .bcare-form-section-floating {
+    display: block !important;
     position: relative !important;
-    z-index: 10 !important;
+    z-index: 20 !important;
     margin-top: -9rem !important;
     padding-bottom: 2rem !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.bc-skin .bcare-form-section-floating #bcare-tab-content {
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.bc-skin .bcare-form-section-floating #vehicles-content.show.active {
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
 }
 
 .bc-skin .bcare-form-section-floating .form-card {
+    display: block !important;
     padding: 1.25rem 2.5rem 1.5rem !important;
     border-radius: 1rem !important;
     background: #fff !important;
     box-shadow: 0 0 30px rgba(0, 0, 0, 0.16) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
 }
 
 .bc-skin .bcare-form .form-grid {
@@ -1008,6 +1031,7 @@ ul.footerMenu a::before {
 
     .bc-skin .bcare-insurance-tabs {
         gap: 8px !important;
+        justify-content: flex-start !important;
     }
 
     .bc-skin .bcare-tab-link {

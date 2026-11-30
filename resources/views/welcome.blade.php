@@ -836,7 +836,7 @@
         .bcare-insurance-tabs {
             display: flex;
             justify-content: center;
-            gap: 40px;                   /* زيادة المسافة بين الأيقونات */
+            gap: 12px;
             border-bottom: 2px solid #EBEBEB;
             padding: 0 40px;
             margin: 0 auto;
@@ -849,17 +849,15 @@
         .bcare-insurance-tabs .bcare-tab-item {
             margin: 0;
             padding: 0;
-            flex: 1;                     /* Equal width distribution */
-            flex-shrink: 0;              /* Prevent items from shrinking */
-            min-width: 0;                /* Allow flex items to shrink if needed */
+            flex: 0 0 auto;
         }
 
         .bcare-tab-link {
             display: flex;
-            flex-direction: column;
+            flex-direction: row;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 8px;
             padding: 15px 10px 12px 10px;
             text-decoration: none;
             color: inherit;
@@ -869,7 +867,7 @@
             background: transparent;
             position: relative;
             transition: all 0.3s ease;
-            width: 100%;
+            width: auto;
         }
 
         .bcare-tab-link:hover {
@@ -924,7 +922,7 @@
         }
 
         .bcare-tab-link.active .tab-text {
-            color: #146394; /* active text blue */
+            color: #ffffff;
         }
 
         /* Form Section */
