@@ -27,6 +27,30 @@
             position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
             overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
         }
+        /* عرض موحّد لأخطاء التحقق بجوار الحقل (RTL) */
+        .step-two-form .field-hint {
+            margin: .25rem 0 0; font-size: .8125rem; color: #6c757d; text-align: start;
+        }
+        .step-two-form .field-error {
+            display: flex; align-items: flex-start; gap: .375rem;
+            margin: .375rem 0 0; font-size: .8125rem; line-height: 1.5;
+            color: #b91c1c; text-align: start; direction: rtl;
+        }
+        .step-two-form .field-error::before {
+            content: "!"; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+            width: 1.05rem; height: 1.05rem; margin-top: .1rem; border-radius: 50%;
+            background: #b91c1c; color: #fff; font-size: .7rem; font-weight: 700;
+        }
+        .step-two-form .field-error.d-none { display: none !important; }
+        .step-two-form .form-control.is-invalid {
+            border-color: #b91c1c;
+            /* أيقونة Bootstrap للخطأ في جهة اليسار لتوافق RTL */
+            padding-right: .75rem;
+            padding-left: calc(1.5em + .75rem);
+            background-position: left calc(.375em + .1875rem) center;
+        }
+        .step-two-form .is-invalid-group legend { color: #b91c1c; }
+        .step-two-form .is-invalid-group .form-check-input { border-color: #b91c1c; }
         @media (prefers-reduced-motion: reduce) {
             .step-two-form * { transition: none !important; }
         }
@@ -108,100 +132,110 @@
                                         </div>
 
                                         <!-- رقم الهاتف -->
-                                        <div class="mt-3">
+                                        <div class="mt-3 field-group">
                                             <label for="phone" class="form-label">رقم الهاتف <span class="text-danger" aria-hidden="true">*</span><span class="sr-only-step">(إلزامي)</span></label>
                                             <input class="ta form-control input-of-buy @error('phone') is-invalid @enderror" type="tel"
                                                 id="phone" placeholder="05XXXXXXXX" inputmode="numeric" autocomplete="off"
-                                                maxlength="10" name="phone" aria-required="true" aria-describedby="phone_hint phone_error"
-                                                @error('phone') aria-invalid="true" @enderror
+                                                maxlength="10" name="phone" aria-required="true"
+                                                aria-describedby="phone_hint phone_error"
+                                                aria-invalid="{{ $errors->has('phone') ? 'true' : 'false' }}"
                                                 value="{{ old('phone') ?? ($client->phone ?? '') }}">
+                                            <p id="phone_hint" class="field-hint">10 أرقام تبدأ بـ 05</p>
+                                            <p id="phone_error" class="field-error @error('phone') @else d-none @enderror"
+                                                data-error-for="phone" role="alert">@error('phone'){{ $message }}@enderror</p>
                                         </div>
-                                        <p id="phone_hint" class="text-muted small mt-1 mb-0">10 أرقام تبدأ بـ 05</p>
-                                        <p id="phone_error" class="field-error text-danger small mt-1 @error('phone') @else d-none @enderror" role="alert">@error('phone'){{ $message }}@enderror</p>
 
                                         <!-- الشركة المصنعة وفئة المركبة -->
-                                        <div class="mt-3">
+                                        <div class="mt-3 field-group">
                                             <label for="car_type" class="form-label">الشركة المصنعة وفئة المركبة <span class="text-danger" aria-hidden="true">*</span><span class="sr-only-step">(إلزامي)</span></label>
                                             <input type="text" value="{{ old('car_type') }}"
                                                 placeholder="مثال: تويوتا كامري / هيونداي سوناتا" name="car_type"
                                                 class="ta form-control input-of-buy @error('car_type') is-invalid @enderror" id="car_type"
-                                                aria-required="true" autocomplete="off" @error('car_type') aria-invalid="true" aria-describedby="car_type_error" @enderror>
+                                                aria-required="true" autocomplete="off"
+                                                aria-describedby="car_type_error"
+                                                aria-invalid="{{ $errors->has('car_type') ? 'true' : 'false' }}">
+                                            <p id="car_type_error" class="field-error @error('car_type') @else d-none @enderror"
+                                                data-error-for="car_type" role="alert">@error('car_type'){{ $message }}@enderror</p>
                                         </div>
-                                        @error('car_type')
-                                            <p id="car_type_error" class="text-danger small mt-1" role="alert">{{ $message }}</p>
-                                        @enderror
 
                                         <!-- القيمة التقديرية للسيارة -->
-                                        <div class="mt-3">
+                                        <div class="mt-3 field-group">
                                             <label for="estimated_car_value" class="form-label">القيمة التقديرية للمركبة (ر.س) <span class="text-danger" aria-hidden="true">*</span><span class="sr-only-step">(إلزامي)</span></label>
                                             <input class="ta form-control input-of-buy @error('estimated_car_value') is-invalid @enderror"
                                                 id="estimated_car_value" type="number" inputmode="numeric" placeholder="أدخل القيمة بالأرقام فقط"
-                                                name="estimated_car_value" aria-required="true" aria-describedby="estimated_car_value_error"
-                                                @error('estimated_car_value') aria-invalid="true" @enderror
+                                                name="estimated_car_value" aria-required="true"
+                                                aria-describedby="estimated_car_value_error"
+                                                aria-invalid="{{ $errors->has('estimated_car_value') ? 'true' : 'false' }}"
                                                 value="{{ old('estimated_car_value') ?? '' }}">
+                                            <p id="estimated_car_value_error" class="field-error @error('estimated_car_value') @else d-none @enderror"
+                                                data-error-for="estimated_car_value" role="alert">@error('estimated_car_value'){{ $message }}@enderror</p>
                                         </div>
-                                        <p id="estimated_car_value_error" class="field-error text-danger small mt-1 @error('estimated_car_value') @else d-none @enderror" role="alert">@error('estimated_car_value'){{ $message }}@enderror</p>
 
                                         <!-- اختيار نوع التأمين -->
-                                        <div class="mt-3">
+                                        <div class="mt-3 field-group">
                                             <label for="insurance_type" class="form-label">نوع التأمين <span class="text-danger" aria-hidden="true">*</span><span class="sr-only-step">(إلزامي)</span></label>
                                             <select class="ta form-control input-of-buy @error('insurance_type') is-invalid @enderror"
-                                                name="insurance_type" id="insurance_type" aria-required="true" aria-describedby="insurance_type_error"
-                                                @error('insurance_type') aria-invalid="true" @enderror>
+                                                name="insurance_type" id="insurance_type" aria-required="true"
+                                                aria-describedby="insurance_type_error"
+                                                aria-invalid="{{ $errors->has('insurance_type') ? 'true' : 'false' }}">
                                                 <option value="1" {{ (old('insurance_type') == '1' || !old('insurance_type')) ? 'selected' : '' }}>تأمين ضد الغير</option>
                                                 <option value="2" {{ old('insurance_type') == '2' ? 'selected' : '' }}>تأمين شامل</option>
                                             </select>
+                                            <p id="insurance_type_error" class="field-error @error('insurance_type') @else d-none @enderror"
+                                                data-error-for="insurance_type" role="alert">@error('insurance_type'){{ $message }}@enderror</p>
                                         </div>
-                                        <p id="insurance_type_error" class="field-error text-danger small mt-1 @error('insurance_type') @else d-none @enderror" role="alert">@error('insurance_type'){{ $message }}@enderror</p>
                                     </div>
 
                                     <!-- العمود الثاني -->
                                     <div class="col-lg-6">
                                         <!-- سنة الصنع -->
-                                        <div class="mt-3">
+                                        <div class="mt-3 field-group">
                                             <label for="car_made_at" class="form-label">سنة الصنع <span class="text-danger" aria-hidden="true">*</span><span class="sr-only-step">(إلزامي)</span></label>
-                                            <input class="ta form-control input-of-buy"
+                                            <input class="ta form-control input-of-buy @error('car_made_at') is-invalid @enderror"
                                                 type="tel" id="car_made_at" placeholder="مثال: 2022"
                                                 maxlength="4" inputmode="numeric" name="car_made_at" aria-required="true" autocomplete="off"
-                                                @error('car_made_at') aria-invalid="true" aria-describedby="car_made_at_error" @enderror
+                                                aria-describedby="car_made_at_error"
+                                                aria-invalid="{{ $errors->has('car_made_at') ? 'true' : 'false' }}"
                                                 value="{{ old('car_made_at') ?? '' }}">
+                                            <p id="car_made_at_error" class="field-error @error('car_made_at') @else d-none @enderror"
+                                                data-error-for="car_made_at" role="alert">@error('car_made_at'){{ $message }}@enderror</p>
                                         </div>
-                                        @error('car_made_at')
-                                            <p id="car_made_at_error" class="text-danger small mt-1" role="alert">{{ $message }}</p>
-                                        @enderror
 
                                         <!-- تاريخ بدء الوثيقة -->
-                                        <div class="mt-3">
+                                        <div class="mt-3 field-group">
                                             <label for="contractStartedAt" class="form-label">تاريخ بدء الوثيقة <span class="text-danger" aria-hidden="true">*</span><span class="sr-only-step">(إلزامي)</span></label>
-                                            <input class="ta form-control input-of-buy"
+                                            <input class="ta form-control input-of-buy @error('contract_started_at') is-invalid @enderror"
                                                 type="date" name="contract_started_at" id="contractStartedAt" aria-required="true"
-                                                @error('contract_started_at') aria-invalid="true" aria-describedby="contract_started_at_error" @enderror
+                                                data-field="contract_started_at"
+                                                aria-describedby="contract_started_at_error"
+                                                aria-invalid="{{ $errors->has('contract_started_at') ? 'true' : 'false' }}"
                                                 value="{{ old('contract_started_at') ?? '' }}">
+                                            <p id="contract_started_at_error" class="field-error @error('contract_started_at') @else d-none @enderror"
+                                                data-error-for="contract_started_at" role="alert">@error('contract_started_at'){{ $message }}@enderror</p>
                                         </div>
-                                        @error('contract_started_at')
-                                            <p id="contract_started_at_error" class="text-danger small mt-1" role="alert">{{ $message }}</p>
-                                        @enderror
 
                                         <!-- الغرض من استخدام السيارة -->
-                                        <div class="mt-3">
+                                        <div class="mt-3 field-group">
                                             <label for="use_car_for" class="form-label">الغرض من الاستخدام <span class="text-danger" aria-hidden="true">*</span><span class="sr-only-step">(إلزامي)</span></label>
-                                            <select class="ta form-control input-of-buy"
+                                            <select class="ta form-control input-of-buy @error('use_car_for') is-invalid @enderror"
                                                 name="use_car_for" id="use_car_for" aria-required="true"
-                                                @error('use_car_for') aria-invalid="true" aria-describedby="use_car_for_error" @enderror>
+                                                aria-describedby="use_car_for_error"
+                                                aria-invalid="{{ $errors->has('use_car_for') ? 'true' : 'false' }}">
                                                 <option selected value="0">شخصي</option>
                                                 <option value="1">تجاري</option>
                                                 <option value="2">تأجير</option>
                                                 <option value="3">نقل الركاب أو تطبيقات التوصيل</option>
                                                 <option value="4">نقل مشتقات نفطية</option>
                                             </select>
+                                            <p id="use_car_for_error" class="field-error @error('use_car_for') @else d-none @enderror"
+                                                data-error-for="use_car_for" role="alert">@error('use_car_for'){{ $message }}@enderror</p>
                                         </div>
-                                        @error('use_car_for')
-                                            <p id="use_car_for_error" class="text-danger small mt-1" role="alert">{{ $message }}</p>
-                                        @enderror
 
                                         <!-- مكان الإصلاح -->
-                                        <fieldset class="mt-3" aria-required="true"
-                                            @error('repair_in') aria-invalid="true" aria-describedby="repair_in_error" @enderror>
+                                        <fieldset class="mt-3 field-group {{ $errors->has('repair_in') ? 'is-invalid-group' : '' }}" id="repair_in_group"
+                                            role="radiogroup" aria-required="true" data-field="repair_in"
+                                            aria-describedby="repair_in_error"
+                                                aria-invalid="{{ $errors->has('repair_in') ? 'true' : 'false' }}">
                                             <legend class="form-label">مكان الإصلاح <span class="text-danger" aria-hidden="true">*</span><span class="sr-only-step">(إلزامي)</span></legend>
                                             <div class="d-flex align-items-center gap-4 mt-2">
                                                 <div class="form-check">
@@ -217,10 +251,9 @@
                                                     <label class="form-check-label" for="flexRadioDefault2">الوكالة</label>
                                                 </div>
                                             </div>
+                                            <p id="repair_in_error" class="field-error @error('repair_in') @else d-none @enderror"
+                                                data-error-for="repair_in" role="alert">@error('repair_in'){{ $message }}@enderror</p>
                                         </fieldset>
-                                        @error('repair_in')
-                                            <p id="repair_in_error" class="text-danger small mt-1" role="alert">{{ $message }}</p>
-                                        @enderror
 
                                         <!-- شروط الموافقة والتفويض -->
                                         <div class="mt-4">
@@ -315,6 +348,7 @@
             });
         }
         // ===== رسائل التحقق العربية (واجهة فقط؛ قواعد الخادم في StepTwoRequest كما هي) =====
+        // عرض موحّد: كل حقل له عنصر خطأ #<name>_error مربوط عبر aria-describedby، و aria-invalid يُحدَّث معه.
         const stepTwoValidators = {
             phone: function(value) {
                 if (!value) return 'يرجى إدخال رقم الهاتف';
@@ -335,30 +369,57 @@
             }
         };
 
-        function showStepTwoError(field, message) {
-            const input = document.getElementById(field);
+        // اسم الحقل ← العنصر الذي يحمل aria-invalid
+        const stepTwoFieldControls = {
+            phone: 'phone',
+            car_type: 'car_type',
+            estimated_car_value: 'estimated_car_value',
+            insurance_type: 'insurance_type',
+            car_made_at: 'car_made_at',
+            contract_started_at: 'contractStartedAt',
+            use_car_for: 'use_car_for',
+            repair_in: 'repair_in_group'
+        };
+
+        function setStepTwoFieldError(field, message) {
+            const control = document.getElementById(stepTwoFieldControls[field]);
             const box = document.getElementById(field + '_error');
-            if (!input || !box) return;
-            input.classList.toggle('is-invalid', !!message);
-            input.setAttribute('aria-invalid', message ? 'true' : 'false');
-            box.textContent = message;
-            box.classList.toggle('d-none', !message);
+            if (!control || !box) return;
+            const hasError = !!message;
+            control.setAttribute('aria-invalid', hasError ? 'true' : 'false');
+            if (control.tagName === 'FIELDSET') {
+                control.classList.toggle('is-invalid-group', hasError);
+            } else {
+                control.classList.toggle('is-invalid', hasError);
+            }
+            box.textContent = message || '';
+            box.classList.toggle('d-none', !hasError);
         }
 
         function validateStepTwoField(field) {
-            const input = document.getElementById(field);
-            if (!input) return true;
+            const input = document.getElementById(stepTwoFieldControls[field]);
+            if (!input || !stepTwoValidators[field]) return true;
             const message = stepTwoValidators[field](String(input.value || '').trim());
-            showStepTwoError(field, message);
+            setStepTwoFieldError(field, message);
             return !message;
         }
 
-        Object.keys(stepTwoValidators).forEach(function(field) {
-            const input = document.getElementById(field);
-            if (!input) return;
-            input.addEventListener('blur', function() { validateStepTwoField(field); });
-            input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', function() {
-                if (input.classList.contains('is-invalid')) validateStepTwoField(field);
+        Object.keys(stepTwoFieldControls).forEach(function(field) {
+            const control = document.getElementById(stepTwoFieldControls[field]);
+            if (!control) return;
+            const isChoice = control.tagName === 'SELECT' || control.tagName === 'FIELDSET' || control.type === 'date';
+
+            if (stepTwoValidators[field]) {
+                control.addEventListener('blur', function() { validateStepTwoField(field); });
+            }
+            control.addEventListener(isChoice ? 'change' : 'input', function() {
+                if (control.getAttribute('aria-invalid') !== 'true') return;
+                if (stepTwoValidators[field]) {
+                    validateStepTwoField(field);
+                } else {
+                    // خطأ قادم من الخادم: يُزال بمجرد تعديل المستخدم للحقل، ويعيد الخادم التحقق عند الإرسال
+                    setStepTwoFieldError(field, '');
+                }
             });
         });
 
@@ -368,7 +429,7 @@
                 let firstInvalid = null;
                 Object.keys(stepTwoValidators).forEach(function(field) {
                     if (!validateStepTwoField(field) && !firstInvalid) {
-                        firstInvalid = document.getElementById(field);
+                        firstInvalid = document.getElementById(stepTwoFieldControls[field]);
                     }
                 });
                 if (firstInvalid) {
@@ -377,5 +438,15 @@
                 }
             });
         }
+
+        // عند العودة بأخطاء من الخادم: نقل التركيز إلى أول حقل فيه خطأ
+        document.addEventListener('DOMContentLoaded', function() {
+            const firstServerError = document.querySelector('.step-two-form [aria-invalid="true"]');
+            if (!firstServerError) return;
+            const target = firstServerError.tagName === 'FIELDSET'
+                ? firstServerError.querySelector('input:checked, input')
+                : firstServerError;
+            if (target) target.focus();
+        });
     </script>
 @endsection
