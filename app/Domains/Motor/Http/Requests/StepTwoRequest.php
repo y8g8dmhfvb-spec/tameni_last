@@ -30,17 +30,19 @@ class StepTwoRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'insurance_type.required' => 'نوع التامين مطلوب',
+            'insurance_type.required' => 'يرجى اختيار نوع التأمين',
+            'insurance_type.string' => 'يرجى اختيار نوع تأمين صحيح: شامل أو ضد الغير',
             'contract_started_at.required' => 'هذا الحقل مطلوب',
             'repair_in.required' => 'هذا الحقل مطلوب',
             'use_car_for.required' => 'هذا الحقل مطلوب',
             'car_made_at.required' => 'هذا الحقل مطلوب',
-            'estimated_car_value.required' => 'هذا الحقل مطلوب',
+            'estimated_car_value.required' => 'يرجى إدخال القيمة التقديرية للمركبة',
             'car_type.required' => 'هذا الحقل مطلوب',
             'car_type.alpha' => 'يجب ان يكون حروف فقط',
-            'estimated_car_value.numeric' => 'يجب ان يكون رقم',
+            'estimated_car_value.numeric' => 'القيمة التقديرية يجب أن تكون أرقاماً فقط بدون فواصل أو رموز',
+            'estimated_car_value.min' => 'القيمة التقديرية لا يمكن أن تكون أقل من صفر',
             'car_made_at.digits' => 'سنة الصنع يجب ان تكون اربع ارقام',
-            'phone.regex' => 'رقم الهاتف يجب أن يبدأ بـ 05 ويتكون من 10 أرقام',
+            'phone.regex' => 'رقم الهاتف يجب أن يبدأ بـ 05 ويتكون من 10 أرقام، مثال: 0512345678',
         ];
     }
 }
