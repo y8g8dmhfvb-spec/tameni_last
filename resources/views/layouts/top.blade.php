@@ -143,6 +143,3 @@
 </head>
 
 <body>
-</body>
-
-</html>

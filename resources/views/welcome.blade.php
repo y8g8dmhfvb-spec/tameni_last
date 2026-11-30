@@ -2853,12 +2853,16 @@
             .bcare-pills-wrapper {
                 justify-content: flex-start;
                 padding: 0;
+                padding-inline: 12px;
+                scroll-padding-inline-start: 12px;
+                scroll-padding-inline-end: 12px;
             }
 
             .bcare-insurance-tabs {
                 min-width: max-content;
                 justify-content: flex-start;
                 gap: 6px;
+                direction: inherit;
             }
 
             .bcare-tab-link {

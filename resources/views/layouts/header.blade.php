@@ -178,7 +178,7 @@
         background: #ffffff;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
         padding: 16px 0;
-        position: fixed;
+        position: sticky;
         top: 0;
         width: 100%;
         z-index: 1000;
