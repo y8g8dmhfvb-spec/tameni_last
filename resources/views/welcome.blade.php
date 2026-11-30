@@ -46,6 +46,16 @@
                                 <span class="tab-text">{{ $isArabic ? 'السفر' : 'Travel' }}</span>
                             </a>
                         </li>
+                        <li class="bcare-tab-item" role="presentation">
+                            <a class="bcare-tab-link" id="domestic-tab" data-bs-toggle="tab"
+                               href="#domestic-content" role="tab" aria-controls="domestic-content"
+                               aria-selected="false">
+                                <svg class="tab-pill-icon" width="23" height="23" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true">
+                                    <path d="M12 0 24 9l-1.2 1.6-1.8-1.35V20H3V9.25L1.2 10.6 0 9l12-9Zm-5.3 8.5a4.2 4.2 0 0 0 1.1 2.8c.9 1 2.3 2.2 4.2 3.9 1.9-1.7 3.3-2.9 4.2-3.9a4.2 4.2 0 0 0 1.1-2.8 2.6 2.6 0 0 0-4.5-1.8L12 7.4l-.8-.7a2.6 2.6 0 0 0-4.5 1.8Z"/>
+                                </svg>
+                                <span class="tab-text">{{ $isArabic ? 'العمالة المنزلية' : 'Domestic Workers' }}</span>
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </div>

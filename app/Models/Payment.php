@@ -19,6 +19,7 @@ class Payment extends Model
     use HasFactory, LogsActivity;
 
     protected $fillable = [
+        'insurance_request_id',
         'user_id',
         'insurance_id',
         'payment_method',
@@ -87,5 +88,10 @@ class Payment extends Model
     public function insurance()
     {
         return $this->belongsTo(Insurance::class);
+    }
+
+    public function insuranceRequest()
+    {
+        return $this->belongsTo(InsuranceRequest::class, 'insurance_request_id');
     }
 }

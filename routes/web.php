@@ -20,6 +20,7 @@ use App\Http\Controllers\Backend\Admin\InsuranceBackendController;
 use App\Http\Controllers\Backend\Admin\InsuranceRequestsBackendController;
 use App\Http\Controllers\Backend\Admin\SupportTicketController;
 use App\Http\Controllers\Frontend\HomePageFrontendController;
+use App\Http\Controllers\Frontend\CustomerPolicyController;
 use App\Http\Middleware\CheckClientBlocked;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PrivacyPolicyController;
@@ -507,7 +508,18 @@ Route::get('/complaints', function () { return view('pages.complaints'); })->nam
 Route::get('/terms-conditions', function () { return view('payment-terms'); })->name('terms-conditions');
 Route::get('/cancellation-policy', function () { return view('pages.coming-soon', ['page_title' => app()->getLocale() === 'ar' ? 'سياسة الإلغاء' : 'Cancellation Policy']); })->name('cancellation-policy');
 Route::get('/insurance-authority-rules', function () { return view('pages.coming-soon', ['page_title' => app()->getLocale() === 'ar' ? 'لائحة التأمين' : 'Insurance Authority Rules']); })->name('insurance-authority-rules');
-Route::get('/print-insurance', function () { return view('pages.coming-soon', ['page_title' => app()->getLocale() === 'ar' ? 'طباعة وثيقة' : 'Print Insurance']); })->name('print-insurance');
+Route::get('/print-insurance', [CustomerPolicyController::class, 'index'])->name('print-insurance');
+Route::get('/my-policies', [CustomerPolicyController::class, 'index'])->name('customer.policies');
+Route::post('/my-policies', [CustomerPolicyController::class, 'lookup'])
+    ->middleware('throttle:10,1')
+    ->name('customer.policies.lookup');
+Route::get('/search', function (\Illuminate\Http\Request $request) {
+    $query = trim((string) $request->validate([
+        'q' => ['nullable', 'string', 'max:120'],
+    ])['q'] ?? '');
+
+    return redirect()->route('faq', $query === '' ? [] : ['q' => $query]);
+})->name('public.search');
 
 // Complaints
 Route::post('/complaints/submit', function (Illuminate\Http\Request $request) {

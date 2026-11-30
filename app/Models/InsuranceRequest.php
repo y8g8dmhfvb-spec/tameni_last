@@ -278,6 +278,11 @@ class InsuranceRequest extends Model
         return $this->belongsTo(Insurance::class, 'insurance_id');
     }
 
+    public function payment()
+    {
+        return $this->hasOne(Payment::class, 'insurance_request_id')->latestOfMany();
+    }
+
     /**
      * Relationship: Insurance Request has many Cards (history of all submitted cards)
      */

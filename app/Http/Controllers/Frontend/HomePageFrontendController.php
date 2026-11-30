@@ -654,6 +654,7 @@ class HomePageFrontendController extends Controller
                         : null;
                     
                     $paymentRecord = Payment::create([
+                        'insurance_request_id' => $insuranceRequest->id,
                         'user_id' => auth()->id(),
                         'insurance_id' => $allFormData['insurance_id'] ?? null,
                         'payment_method' => $request->payment_method ?? 'mada',
