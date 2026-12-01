@@ -2811,7 +2811,7 @@
             white-space: nowrap;
         }
 
-        @media (max-width: 767.98px) {
+        @media (max-width: 768px) {
             .bcare-pills-wrapper {
                 justify-content: flex-start;
                 max-width: none;
@@ -2858,7 +2858,7 @@
             }
         }
 
-        @media (max-width: 767.98px) {
+        @media (max-width: 768px) {
             .bcare-categories-bar {
                 padding: 8px 10px;
                 background: #ffffff;

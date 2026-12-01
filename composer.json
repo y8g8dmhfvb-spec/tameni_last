@@ -27,7 +27,8 @@
         "pxlrbt/filament-excel": "^2.5",
         "realrashid/sweet-alert": "^7.3",
         "spatie/laravel-activitylog": "^4.10",
-        "spatie/laravel-permission": "^5.10"
+        "spatie/laravel-permission": "^5.10",
+        "symfony/css-selector": "^7.0"
     },
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^3.1",
