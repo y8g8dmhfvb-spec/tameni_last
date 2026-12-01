@@ -21,6 +21,7 @@ class InsuranceStatementsPageTest extends TestCase
             ->assertSee('value="1234567890"', false)
             ->assertSee('name="insurance_type"', false)
             ->assertSee('name="car_plate_number_ar"', false)
+            ->assertSee('name="car_plate_text_ar"', false)
             ->assertSee('class="bcare-ref-footer"', false);
     }
 }

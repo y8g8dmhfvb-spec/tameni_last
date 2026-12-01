@@ -1720,9 +1720,6 @@
 
     <div class="bcare-breadcrumb">
         <div class="breadcrumb-content">
-            <div class="breadcrumb-icon">
-                <img src="{{ asset('build/assets/png/loading-BfnjevCH.png') }}" alt="Insurance" style="width: 60px; height: 60px; object-fit: contain;">
-            </div>
             <h1 class="breadcrumb-title" style="color: white;">بيانات التأمين</h1>
             <p class="breadcrumb-subtitle" style="color: #ff8c00; font-weight: 600;">أدخل بيانات مركبتك للحصول على أفضل العروض</p>
         </div>
@@ -2052,21 +2049,56 @@
                             </div>
                         </div>
 
-                        {{-- Car Number Plate - مكون جديد --}}
                         <div class="form-row">
                             <fieldset class="form-group car-plate-fieldset" style="grid-column: 1 / -1;">
                                 <legend class="form-label required">رقم لوحة السيارة</legend>
                                 <label class="visually-hidden" for="car_plate_number_ar">أرقام لوحة السيارة بالعربية</label>
                                 <label class="visually-hidden" for="car_plate_text_ar">أحرف لوحة السيارة بالعربية</label>
-                                <x-car-number-plate
-                                    name="car_plate"
-                                    label=""
-                                    :required="true"
-                                    :plateNumberAr="old('car_plate_number_ar', '')"
-                                    :plateTextAr="old('car_plate_text_ar', '')"
-                                    :plateNumberEn="old('car_plate_number_en', '')"
-                                    :plateTextEn="old('car_plate_text_en', '')"
-                                />
+                                <div class="bcare-car-plate-wrapper">
+                                    <div class="bcare-car-plate-container" dir="rtl">
+                                        <div class="plate-section">
+                                            <input type="text"
+                                                   name="car_plate_number_ar"
+                                                   id="car_plate_number_ar"
+                                                   class="plate-input plate-number-ar"
+                                                   placeholder="١٢٣٤"
+                                                   value="{{ old('car_plate_number_ar', '') }}"
+                                                   maxlength="4"
+                                                   pattern="[٠-٩]{1,4}"
+                                                   inputmode="numeric"
+                                                   autocomplete="off"
+                                                   required
+                                                   data-plate-part="number-ar">
+                                            <span class="plate-label">أرقام</span>
+                                        </div>
+                                        <div class="plate-section">
+                                            <input type="text"
+                                                   name="car_plate_text_ar"
+                                                   id="car_plate_text_ar"
+                                                   class="plate-input plate-text-ar"
+                                                   placeholder="أ ب ج"
+                                                   value="{{ old('car_plate_text_ar', '') }}"
+                                                   maxlength="5"
+                                                   pattern="[أ-ي\s]{1,5}"
+                                                   autocomplete="off"
+                                                   required
+                                                   data-plate-part="text-ar">
+                                            <span class="plate-label">أحرف</span>
+                                        </div>
+                                    </div>
+                                    @if($errors->has('car_plate_number_ar') || $errors->has('car_plate_text_ar'))
+                                        <div class="invalid-feedback d-block mt-2">
+                                            {{ $errors->first('car_plate_number_ar') ?: $errors->first('car_plate_text_ar') }}
+                                        </div>
+                                    @endif
+                                    <small class="form-text text-muted d-block mt-2">
+                                        <svg width="14" height="14" fill="currentColor" class="me-1" viewBox="0 0 16 16" aria-hidden="true">
+                                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
+                                            <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"></path>
+                                        </svg>
+                                        مثال: ١٢٣٤ - أ ب ج
+                                    </small>
+                                </div>
                             </fieldset>
                         </div>
 
@@ -4628,7 +4660,26 @@
         margin: 0 !important;
     }
 
+    .bcare-statements-page .plate-section {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-width: 0;
+        max-width: 180px;
+    }
+
+    .bcare-statements-page .plate-label {
+        color: #64748b;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-align: center;
+    }
+
     .bcare-statements-page .bcare-car-plate-container {
+        display: flex;
+        gap: 12px;
+        align-items: stretch;
         width: min(100%, 520px);
         max-width: none;
         justify-content: flex-start;
@@ -4641,8 +4692,15 @@
     }
 
     .bcare-statements-page .plate-input {
+        display: block;
+        width: 100%;
+        padding: 14px 10px;
         border: 1px solid #d7e0e8;
         border-radius: 10px;
+        background: #fff;
+        font-size: 1.4rem;
+        font-weight: 700;
+        text-align: center;
         box-shadow: none;
         font-family: 'Cairo', sans-serif;
         transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -4724,6 +4782,28 @@
 
             // Check on page load (for old values)
             toggleDriverDetails();
+        }
+
+        const plateNumberInput = document.getElementById('car_plate_number_ar');
+        const plateTextInput = document.getElementById('car_plate_text_ar');
+
+        if (plateNumberInput) {
+            plateNumberInput.addEventListener('input', function() {
+                this.value = this.value
+                    .replace(/[0-9]/g, digit => String.fromCharCode(digit.charCodeAt(0) + 1584))
+                    .replace(/[^٠-٩]/g, '')
+                    .slice(0, 4);
+
+                if (this.value.length === 4 && plateTextInput) {
+                    plateTextInput.focus();
+                }
+            });
+        }
+
+        if (plateTextInput) {
+            plateTextInput.addEventListener('input', function() {
+                this.value = this.value.replace(/[^أ-ي\s]/g, '').slice(0, 5);
+            });
         }
 
         // Date Input - Prevent Past Dates
