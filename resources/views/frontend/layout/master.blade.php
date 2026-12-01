@@ -5,7 +5,6 @@
     @endif
     @include('frontend.layout.header')
 </div>
-@include('frontend.layout.sidebar')
 @yield('content')
 @include('frontend.layout.footer')
 @include('frontend.layout.foot')

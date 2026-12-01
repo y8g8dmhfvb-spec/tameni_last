@@ -41,6 +41,19 @@ class QuoteWizardTest extends TestCase
         $response->assertStatus(200);
         $response->assertViewIs('frontend.steps.step-one');
         $response->assertViewHas('client');
+        $response->assertSee('id="burgerMenuBtn"', false);
+        $response->assertSee('id="burgerSidebar"', false);
+        $response->assertSee('id="langSwitchBtn"', false);
+    }
+
+    public function test_privacy_policy_uses_shared_header_and_keeps_document_actions(): void
+    {
+        $response = $this->get(route('privacy-policy'));
+
+        $response->assertOk();
+        $response->assertSee('id="burgerMenuBtn"', false);
+        $response->assertSee('onclick="window.print()"', false);
+        $response->assertSee('onclick="downloadPDF()"', false);
     }
 
     public function test_step_two_view_loads(): void

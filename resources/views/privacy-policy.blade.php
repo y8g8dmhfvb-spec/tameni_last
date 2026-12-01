@@ -337,6 +337,7 @@
     </style>
 </head>
 <body class="bg-gray-50">
+    @include('layouts.header')
     
     {{-- Alert Banner --}}
     <div class="no-print bg-gradient-primary text-white py-4 px-4 shadow-lg">
@@ -352,7 +353,7 @@
     </div>
 
     {{-- Header --}}
-    <header class="bg-white shadow-lg sticky top-0 z-40 no-print border-b-4 border-primary">
+    <section class="bg-white shadow-lg no-print border-b-4 border-primary" aria-label="أدوات سياسة الخصوصية">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-4">
@@ -376,7 +377,7 @@
                 </div>
             </div>
         </div>
-    </header>
+    </section>
 
     {{-- Main Content --}}
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
