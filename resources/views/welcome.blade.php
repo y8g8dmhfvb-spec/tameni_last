@@ -233,11 +233,16 @@
                                                                 </label>
                                                                 <div class="captcha-row">
                                                                     <div class="captcha-container">
-                                                                        <canvas id="captcha-canvas" width="80" height="40"></canvas>
+                                                                        <img id="captcha-image"
+                                                                             src="{{ route('insurance-inquiry.captcha') }}"
+                                                                             data-refresh-url="{{ route('insurance-inquiry.captcha') }}"
+                                                                             width="80"
+                                                                             height="40"
+                                                                             alt="{{ $isArabic ? 'رمز تحقق مرئي' : 'Visual verification code' }}">
                                                                         <button type="button" class="captcha-refresh"
                                                                                 id="captcha-refresh"
                                                                                 aria-label="{{ $isArabic ? 'تحديث رمز التحقق' : 'Refresh verification code' }}">
-                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
                                                                                 <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
                                                                                 <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/>
                                                                             </svg>
@@ -247,13 +252,14 @@
                                                                            name="captcha_verification"
                                                                            placeholder="{{ $isArabic ? 'أدخل الرمز' : 'Enter the code' }}"
                                                                            maxlength="4"
+                                                                           inputmode="numeric"
+                                                                           pattern="[0-9]{4}"
                                                                            required
-                                                                           aria-describedby="captcha-error captcha-expire-error"
+                                                                           aria-describedby="captcha-error"
                                                                            aria-invalid="{{ $errors->has('captcha_verification') ? 'true' : 'false' }}"
                                                                            autocomplete="off">
                                                                 </div>
                                                                 <div class="custom-input-error" id="captcha-error" role="alert" aria-live="polite" @if(!$errors->has('captcha_verification')) hidden @endif>{{ $errors->first('captcha_verification') }}</div>
-                                                                <div class="captchaExpireError mb-4" id="captcha-expire-error" role="alert" aria-live="polite" hidden>{{ $isArabic ? 'انتهت صلاحية رمز التحقق' : 'Verification code has expired' }}</div>
                                                             </div>
 
 
@@ -330,14 +336,14 @@
     {{-- Floating Support Button --}}
     <a href="{{ route('help-center') }}" class="floating-btn support-floating-btn" id="support-floating-btn"
        aria-label="{{ $isArabic ? 'الدعم والمساعدة' : 'Customer Support' }}">
-        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M8 1a5 5 0 0 0-5 5v1h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a6 6 0 1 1 12 0v6a2.5 2.5 0 0 1-2.5 2.5H9.366a1 1 0 0 1-.866.5h-1a1 1 0 1 1 0-2h1a1 1 0 0 1 .866.5H11.5A1.5 1.5 0 0 0 13 12h-1a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h1V6a5 5 0 0 0-5-5z"/>
         </svg>
     </a>
 
     <button type="button" class="floating-btn scroll-top-btn" id="scroll-top-btn"
             aria-label="{{ $isArabic ? 'العودة للأعلى' : 'Back to Top' }}">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
             <path fill-rule="evenodd" d="M8 12a.5.5 0 0 0 .5-.5V5.707l2.146 2.147a.5.5 0 0 0 .708-.708l-3-3a.5.5 0 0 0-.708 0l-3 3a.5.5 0 1 0 .708.708L7.5 5.707V11.5a.5.5 0 0 0 .5.5z"/>
         </svg>
     </button>
@@ -347,7 +353,9 @@
         <div class="loading-content">
             <img src="{{ asset('style_files/frontend/img/Logo.png') }}"
                  alt="BCare"
-                 class="loading-logo">
+                 class="loading-logo"
+                 width="120"
+                 height="40">
             <div class="loading-text">{{ $isArabic ? 'جاري التحميل...' : 'Loading...' }}</div>
             <div class="loading-spinner"></div>
         </div>
@@ -533,7 +541,7 @@
             color: var(--bcare-navy);
             background: #ffffff;
             text-decoration: none;
-            transition: all 0.2s ease;
+            transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
             white-space: nowrap;
         }
 
@@ -603,7 +611,7 @@
             color: #4b5563;
             background: transparent;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
             text-align: center;
         }
 
@@ -672,7 +680,7 @@
             border: none !important;
             width: 100% !important;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
         }
 
         .submit-btn:hover:not(:disabled) {
@@ -868,7 +876,7 @@
             border: none;
             background: transparent;
             position: relative;
-            transition: all 0.3s ease;
+            transition: color 0.3s ease;
             width: auto;
         }
 
@@ -901,7 +909,7 @@
             .bcare-tab-link .tab-icon {
                 width: 32px;
                 height: 32px;
-                transition: all 0.3s ease;
+                transition: color 0.3s ease, transform 0.3s ease;
                 color: #9CA3AF; /* default icon color */
             }
 
@@ -964,7 +972,7 @@
             font-weight: 700;
             border-radius: 16px;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
             min-width: 120px;            /* تصغير العرض الأدنى */
             white-space: nowrap;         /* منع كسر النص */
             overflow: hidden;
@@ -1062,7 +1070,7 @@
             border-radius: 50%;
             cursor: help;
             position: relative;
-            transition: all 0.3s ease;
+            transition: background-color 0.3s ease, transform 0.3s ease;
         }
 
         .info-icon:hover {
@@ -1093,7 +1101,7 @@
             border-radius: 6px;
             white-space: nowrap;
             z-index: 1000;
-            transition: all 0.3s ease;
+            transition: visibility 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
 
@@ -1138,7 +1146,7 @@
             background: rgba(21, 101, 149, 0.1);
             border-radius: 50%;
             cursor: help;
-            transition: all 0.3s ease;
+            transition: background-color 0.3s ease, transform 0.3s ease;
             z-index: 10;
         }
 
@@ -1169,7 +1177,7 @@
             border-radius: 6px;
             white-space: nowrap;
             z-index: 1000;
-            transition: all 0.3s ease;
+            transition: visibility 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
             pointer-events: none;
         }
@@ -1222,7 +1230,7 @@
             border-radius: 8px;
             font-size: 14px;
             color: #1F2937;
-            transition: all 0.3s ease;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, transform 0.3s ease;
             background: #fff;
         }
 
@@ -1267,7 +1275,10 @@
             height: 48px;
         }
 
-        #captcha-canvas {
+        #captcha-image {
+            display: block;
+            width: 80px;
+            height: 40px;
             border-radius: 6px;
             background: #fff;
         }
@@ -1282,7 +1293,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.3s ease;
+            transition: background-color 0.3s ease, transform 0.3s ease;
             flex-shrink: 0;
         }
 
@@ -1353,7 +1364,7 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            transition: all 0.3s ease;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
             margin-top: 15px;
         }
 
@@ -1400,21 +1411,7 @@
 
 
         .custom-input-error,
-        .captchaExpireError {
-            display: block;
-            width: 100%;
-            border: 0;
-            border-radius: 0 0 5px 5px;
-            padding: 5px 8px;
-            color: #DC2626 !important;
-            background-color: #ffd9d9 !important;
-            font-size: 12px !important;
-            line-height: 16px !important;
-            font-weight: 600 !important;
-        }
-
-        .custom-input-error[hidden],
-        .captchaExpireError[hidden] {
+        .custom-input-error[hidden] {
             display: none !important;
         }
 
@@ -1462,7 +1459,7 @@
             border: 2px solid #e1e8ed;
             border-radius: 12px;
             font-size: 15px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             background: #ffffff;
             font-family: inherit;
         }
@@ -1516,7 +1513,7 @@
             background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%);
             border: 2px solid transparent;
             border-radius: 16px;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1), color 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             text-decoration: none;
             color: #146394;
             font-weight: 600;
@@ -1543,7 +1540,7 @@
         .formTabs .tab-links a span {
             position: relative;
             z-index: 1;
-            transition: all 0.3s ease;
+            transition: color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
         }
 
         .formTabs .tab-links a:hover {
@@ -1609,7 +1606,7 @@
             border-radius: 12px;
             font-weight: 700;
             font-size: 15px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             text-decoration: none;
             color: #146394;
             position: relative;
@@ -1665,7 +1662,7 @@
             font-weight: 800;
             border-radius: 14px;
             cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             width: 100%;
             max-width: 350px;
             margin: 30px auto 10px;
@@ -1725,7 +1722,7 @@
             border: none;
             border-radius: 10px;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease, color 0.3s ease, transform 0.3s ease;
             margin-inline-end: 12px; /* يعمل مع RTL/LTR */
             font-weight: 600;
             box-shadow: 0 3px 10px rgba(20, 99, 148, 0.25);
@@ -2426,7 +2423,7 @@
             justify-content: center;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
             z-index: 1000;
             border: none;
         }
@@ -2443,7 +2440,7 @@
             color: #fff;
             opacity: 0;
             visibility: hidden;
-            transition: all 0.3s ease;
+            transition: background-color 0.3s ease, opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
         }
 
         .scroll-top-btn.show {
@@ -3107,7 +3104,7 @@
                 background: transparent;
             }
 
-            .bcare-form #captcha-canvas {
+            .bcare-form #captcha-image {
                 display: block;
                 width: 80px;
                 height: 38px;
@@ -3195,11 +3192,10 @@
                     vehicleRegistrationError: '#vehicle-registration-error',
                     serialNumberGroup: '#serial_number_group',
                     customsFieldsGroup: '#customs_fields_group',
-                    captchaCanvas: '#captcha-canvas',
+                    captchaImage: '#captcha-image',
                     captchaRefresh: '#captcha-refresh',
                     captchaInput: '#captcha_input',
                     captchaError: '#captcha-error',
-                    captchaExpireError: '#captcha-expire-error',
                     submitBtn: '#submit-btn',
                     scrollTopBtn: '#scroll-top-btn',
                     loadingOverlay: '#loading-overlay',
@@ -3227,14 +3223,7 @@
                     disabled: 'disabled'
                 },
                 captcha: {
-                    length: 4,
-                    // numeric captcha per requirements
-                    characters: '0123456789',
-                    canvasWidth: 80,
-                    canvasHeight: 40,
-                    sessionKey: 'bcareVehiclesCaptcha',
-                    expirySessionKey: 'bcareVehiclesCaptchaExpiresAt',
-                    expiresInMilliseconds: 600000
+                    length: 4
                 },
                 validation: {
                     identity: {
@@ -3339,80 +3328,18 @@
 
             // ========== Captcha Manager Module ==========
             const CaptchaManager = {
-                code: '',
-                expiryTimer: null,
-
                 init() {
-                    this.generate();
                     this.setupRefresh();
                     console.log('✅ Captcha Manager initialized');
                 },
 
                 generate() {
-                    const canvas = document.querySelector(CONFIG.selectors.captchaCanvas);
-                    if (!canvas) return;
+                    const image = document.querySelector(CONFIG.selectors.captchaImage);
+                    if (!image) return;
 
-                    const ctx = canvas.getContext('2d');
-                    const { width, height } = canvas;
-
-                    // Clear canvas
-                    ctx.clearRect(0, 0, width, height);
-
-                    // Draw a high-contrast field with light interference lines.
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(0, 0, width, height);
-
-                    for (let i = 1; i < 8; i++) {
-                        ctx.strokeStyle = i % 2 === 0
-                            ? 'rgba(147, 196, 120, 0.55)'
-                            : 'rgba(229, 123, 160, 0.55)';
-                        ctx.lineWidth = 1;
-                        ctx.beginPath();
-                        const y = (height / 8) * i;
-                        ctx.moveTo(0, y);
-                        ctx.lineTo(width, y);
-                        ctx.stroke();
-                    }
-
-                    // Generate code
-                    this.code = '';
-                    for (let i = 0; i < CONFIG.captcha.length; i++) {
-                        this.code += CONFIG.captcha.characters.charAt(
-                            Math.floor(Math.random() * CONFIG.captcha.characters.length)
-                        );
-                    }
-
-                    // Draw characters
-                    for (let i = 0; i < this.code.length; i++) {
-                        ctx.font = `${20 + Math.random() * 5}px Arial`;
-                        ctx.fillStyle = `rgb(${Math.floor(Math.random() * 100)}, ${Math.floor(Math.random() * 100)}, ${Math.floor(Math.random() * 100)})`;
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-
-                        const x = 10 + i * ((width - 20) / (this.code.length - 1));
-                        const y = height / 2 + (Math.random() - 0.5) * 5;
-                        const angle = (Math.random() - 0.5) * 0.4;
-
-                        ctx.save();
-                        ctx.translate(x, y);
-                        ctx.rotate(angle);
-                        ctx.fillText(this.code[i], 0, 0);
-                        ctx.restore();
-                    }
-
-                    // Store in session
-                    sessionStorage.setItem(CONFIG.captcha.sessionKey, this.code);
-                    const expiresAt = Date.now() + CONFIG.captcha.expiresInMilliseconds;
-                    sessionStorage.setItem(CONFIG.captcha.expirySessionKey, String(expiresAt));
-
-                    if (this.expiryTimer) {
-                        window.clearTimeout(this.expiryTimer);
-                    }
-                    this.expiryTimer = window.setTimeout(() => {
-                        FormValidator.showCaptchaExpired();
-                        FormValidator.updateSubmitState();
-                    }, CONFIG.captcha.expiresInMilliseconds);
-                    console.log('✅ Captcha generated');
+                    const imageUrl = new URL(image.dataset.refreshUrl, document.baseURI);
+                    imageUrl.searchParams.set('_', String(Date.now()));
+                    image.src = imageUrl.toString();
                 },
 
                 setupRefresh() {
@@ -3424,7 +3351,6 @@
                             CONFIG.selectors.captchaError,
                             ''
                         );
-                        $(CONFIG.selectors.captchaExpireError).prop('hidden', true);
                         FormValidator.updateSubmitState();
 
                         // Animation
@@ -3436,20 +3362,9 @@
                 },
 
                 status(input) {
-                    const storedCode = sessionStorage.getItem(CONFIG.captcha.sessionKey);
-                    const expiresAt = Number(sessionStorage.getItem(CONFIG.captcha.expirySessionKey));
-
-                    if (!storedCode || !Number.isFinite(expiresAt) || Date.now() >= expiresAt) {
-                        return 'expired';
-                    }
-
-                    return String(input || '').toUpperCase() === storedCode.toUpperCase()
+                    return new RegExp(`^[0-9]{${CONFIG.captcha.length}}$`).test(String(input || ''))
                         ? 'valid'
                         : 'invalid';
-                },
-
-                verify(input) {
-                    return this.status(input) === 'valid';
                 }
             };
 
@@ -3493,18 +3408,10 @@
                 validateCaptchaField() {
                     const value = ($(CONFIG.selectors.captchaInput).val() || '').trim();
                     const status = CaptchaManager.status(value);
-                    const expiredMessage = "{{ $isArabic ? 'انتهت صلاحية رمز التحقق' : 'Verification code has expired' }}";
-
-                    if (status === 'expired') {
-                        this.showCaptchaExpired();
-                        return expiredMessage;
-                    }
-
-                    $(CONFIG.selectors.captchaExpireError).prop('hidden', true);
                     const message = !value
                         ? "{{ $isArabic ? 'رمز التحقق مطلوب' : 'Verification code is required' }}"
                         : (status === 'invalid'
-                            ? "{{ $isArabic ? 'رمز التحقق غير صحيح' : 'Verification code is incorrect' }}"
+                            ? "{{ $isArabic ? 'رمز التحقق يجب أن يتكون من 4 أرقام' : 'The verification code must contain 4 digits' }}"
                             : '');
 
                     this.setFieldError(
@@ -3513,18 +3420,6 @@
                         message
                     );
                     return message;
-                },
-
-                showCaptchaExpired() {
-                    this.setFieldError(
-                        CONFIG.selectors.captchaInput,
-                        CONFIG.selectors.captchaError,
-                        ''
-                    );
-                    $(CONFIG.selectors.captchaExpireError).prop('hidden', false);
-                    $(CONFIG.selectors.captchaInput)
-                        .addClass('is-invalid')
-                        .attr('aria-invalid', 'true');
                 },
 
                 init() {
@@ -3986,20 +3881,6 @@
                         console.log('✅ Form validated - Showing loading overlay');
                         $(CONFIG.selectors.loadingOverlay).addClass(CONFIG.classes.show);
                         $(CONFIG.selectors.submitBtn).prop('disabled', true);
-
-                        // طباعة بيانات النموذج قبل الإرسال للتحقق
-                        console.log('📤 Form data being submitted:', {
-                            form_type: $('#form_type').val(),
-                            vehicle_registration: $(CONFIG.selectors.vehicleRegistrationRadios + ':checked').val(),
-                            identity_number: $('#identity_number').val(),
-                            seller_identity_number: $('#seller_identity_number').val(),
-                            serial_number: $('#serial_number').val(),
-                            customs_number: $('#customs_number').val(),
-                            manufacturing_year: $('#manufacturing_year').val(),
-                            phone: $('#phone').val(),
-                            captcha_verification: $(CONFIG.selectors.captchaInput).val(),
-                            agreement: $(CONFIG.selectors.agreementCheckbox).is(':checked')
-                        });
 
                         // Submit form
                         console.log('✅ Submitting form to server:', $(CONFIG.selectors.form).attr('action'));

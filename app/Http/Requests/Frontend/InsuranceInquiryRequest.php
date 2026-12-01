@@ -4,6 +4,7 @@ namespace App\Http\Requests\Frontend;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 use App\Rules\KsaNationalIdRule;
 use App\Rules\SaudiMobileRule;
 use App\Rules\CaptchaRule;
@@ -37,6 +38,13 @@ class InsuranceInquiryRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (): void {
+            $this->session()->forget(CaptchaRule::SESSION_KEY);
+        });
     }
 
     /**

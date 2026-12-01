@@ -340,6 +340,9 @@ Route::post('/insuranceRequest', [HomePageFrontendController::class, 'insuranceR
 Route::get('/insuranceStatements', [HomePageFrontendController::class, 'insuranceStatements'])->name('insuranceStatements');
 Route::post('/insuranceStatements', [HomePageFrontendController::class, 'insuranceStatementsRequest'])->name('insuranceStatementsRequest');
 Route::post('/insuranceInquiryRequest', [HomePageFrontendController::class, 'insuranceInquiryRequest'])->name('insuranceInquiryRequest');
+Route::get('/insurance-inquiry/captcha', [App\Http\Controllers\Backend\Admin\CaptchaController::class, 'generateInsuranceInquiry'])
+    ->middleware('throttle:30,1')
+    ->name('insurance-inquiry.captcha');
 Route::get('/insuranceType', [HomePageFrontendController::class, 'insuranceType'])->name('insuranceType');
 Route::post('/insuranceTypeRequest', [HomePageFrontendController::class, 'insuranceTypeRequest'])->name('insuranceTypeRequest');
 Route::get('/insuranceInformation', [HomePageFrontendController::class, 'insuranceInformation'])->name('insuranceInformation');

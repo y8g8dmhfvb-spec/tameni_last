@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Backend\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Rules\CaptchaRule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
@@ -34,6 +35,29 @@ class CaptchaController extends Controller
             ],
             'errors' => null,
             'totalCount' => 0
+        ]);
+    }
+
+    /**
+     * Generate a session-bound CAPTCHA image for the public insurance inquiry form.
+     */
+    public function generateInsuranceInquiry(Request $request)
+    {
+        $code = $this->generateCode(4, '0123456789');
+
+        $request->session()->put(CaptchaRule::SESSION_KEY, [
+            'code' => $code,
+            'expires_at' => now()->addMinutes(10)->getTimestamp(),
+        ]);
+
+        $image = $this->createCaptchaImage($code, 120, 60, false);
+
+        return response($image, 200, [
+            'Content-Type' => 'image/jpeg',
+            'Cache-Control' => 'no-store, private, max-age=0, must-revalidate',
+            'Pragma' => 'no-cache',
+            'Expires' => '0',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
     
@@ -91,13 +115,12 @@ class CaptchaController extends Controller
     /**
      * Generate random code
      */
-    private function generateCode($length = 6)
+    private function generateCode(int $length = 6, string $characters = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'): string
     {
-        $characters = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // Exclude confusing characters
         $code = '';
         
         for ($i = 0; $i < $length; $i++) {
-            $code .= $characters[rand(0, strlen($characters) - 1)];
+            $code .= $characters[random_int(0, strlen($characters) - 1)];
         }
         
         return $code;
@@ -106,12 +129,8 @@ class CaptchaController extends Controller
     /**
      * Create CAPTCHA image
      */
-    private function createCaptchaImage($code)
+    private function createCaptchaImage(string $code, int $width = 200, int $height = 60, bool $asDataUri = true): string
     {
-        // Image dimensions
-        $width = 200;
-        $height = 60;
-        
         // Create image
         $image = imagecreatetruecolor($width, $height);
         
@@ -147,10 +166,15 @@ class CaptchaController extends Controller
         // Convert to base64
         ob_start();
         imagejpeg($image, null, 90);
-        $imageData = ob_get_contents();
-        ob_end_clean();
+        $imageData = ob_get_clean();
         imagedestroy($image);
-        
-        return 'data:image/jpeg;base64,' . base64_encode($imageData);
+
+        if ($imageData === false) {
+            throw new \RuntimeException('Unable to generate CAPTCHA image.');
+        }
+
+        return $asDataUri
+            ? 'data:image/jpeg;base64,' . base64_encode($imageData)
+            : $imageData;
     }
 }
