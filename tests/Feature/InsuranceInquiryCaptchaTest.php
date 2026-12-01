@@ -3,10 +3,20 @@
 namespace Tests\Feature;
 
 use App\Rules\CaptchaRule;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class InsuranceInquiryCaptchaTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withSession($this->customerAvailabilitySession());
+    }
+
     public function test_captcha_image_is_generated_and_bound_to_the_session(): void
     {
         $response = $this->get(route('insurance-inquiry.captcha'));
@@ -28,12 +38,12 @@ class InsuranceInquiryCaptchaTest extends TestCase
 
     public function test_valid_captcha_is_accepted_once_and_removed_after_validation(): void
     {
-        $response = $this->withSession([
+        $response = $this->withSession(array_merge($this->customerAvailabilitySession(), [
             CaptchaRule::SESSION_KEY => [
                 'code' => '1234',
                 'expires_at' => now()->addMinutes(5)->getTimestamp(),
             ],
-        ])->post(route('insuranceInquiryRequest'), [
+        ]))->post(route('insuranceInquiryRequest'), [
             '_token' => csrf_token(),
             'captcha_verification' => '1234',
         ]);
@@ -48,12 +58,12 @@ class InsuranceInquiryCaptchaTest extends TestCase
 
     public function test_invalid_or_missing_captcha_is_rejected_and_consumed(): void
     {
-        $invalidResponse = $this->withSession([
+        $invalidResponse = $this->withSession(array_merge($this->customerAvailabilitySession(), [
             CaptchaRule::SESSION_KEY => [
                 'code' => '1234',
                 'expires_at' => now()->addMinutes(5)->getTimestamp(),
             ],
-        ])->post(route('insuranceInquiryRequest'), [
+        ]))->post(route('insuranceInquiryRequest'), [
             '_token' => csrf_token(),
             'captcha_verification' => '4321',
         ]);
@@ -61,12 +71,12 @@ class InsuranceInquiryCaptchaTest extends TestCase
         $invalidResponse->assertSessionHasErrors(['captcha_verification'])
             ->assertSessionMissing(CaptchaRule::SESSION_KEY);
 
-        $missingResponse = $this->withSession([
+        $missingResponse = $this->withSession(array_merge($this->customerAvailabilitySession(), [
             CaptchaRule::SESSION_KEY => [
                 'code' => '1234',
                 'expires_at' => now()->addMinutes(5)->getTimestamp(),
             ],
-        ])->post(route('insuranceInquiryRequest'), [
+        ]))->post(route('insuranceInquiryRequest'), [
             '_token' => csrf_token(),
         ]);
 
@@ -76,17 +86,28 @@ class InsuranceInquiryCaptchaTest extends TestCase
 
     public function test_expired_captcha_is_rejected_and_consumed(): void
     {
-        $response = $this->withSession([
+        $response = $this->withSession(array_merge($this->customerAvailabilitySession(), [
             CaptchaRule::SESSION_KEY => [
                 'code' => '1234',
                 'expires_at' => now()->subSecond()->getTimestamp(),
             ],
-        ])->post(route('insuranceInquiryRequest'), [
+        ]))->post(route('insuranceInquiryRequest'), [
             '_token' => csrf_token(),
             'captcha_verification' => '1234',
         ]);
 
         $response->assertSessionHasErrors(['captcha_verification'])
             ->assertSessionMissing(CaptchaRule::SESSION_KEY);
+    }
+
+    private function customerAvailabilitySession(): array
+    {
+        return [
+            'customer_availability' => [
+                'status' => 'available',
+                'country_code' => 'SA',
+                'checked_at' => now()->timestamp,
+            ],
+        ];
     }
 }

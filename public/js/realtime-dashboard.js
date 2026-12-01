@@ -7,6 +7,39 @@
 (function() {
     'use strict';
 
+    const statusState = window.adminDashboardStatusState || {
+        revision: 0,
+        byId: Object.create(null)
+    };
+    window.adminDashboardStatusState = statusState;
+
+    function preserveRealtimeStatuses(tableBody, revisionAtStart) {
+        Object.entries(statusState.byId).forEach(([id, update]) => {
+            if (update.revision <= revisionAtStart) return;
+
+            const row = Array.from(tableBody.querySelectorAll('tr[data-id]'))
+                .find((candidate) => candidate.dataset.id === id);
+            if (!row) return;
+
+            let badge = row.querySelector('.status-badge');
+            if (!badge) {
+                const statusCell = row.cells[4];
+                if (!statusCell) return;
+                badge = document.createElement('span');
+                badge.classList.add('badge', 'status-badge');
+                statusCell.prepend(badge);
+            }
+
+            const isActive = update.status === 1;
+            badge.classList.remove('bg-success', 'bg-danger', 'bg-secondary');
+            badge.classList.add(isActive ? 'bg-success' : 'bg-danger');
+            badge.textContent = isActive ? 'نشط' : 'غير نشط';
+            row.dataset.status = isActive ? '1' : '0';
+        });
+    }
+
+    window.adminDashboardPreserveRealtimeStatuses = preserveRealtimeStatuses;
+
     // دالة مساعدة للانتظار حتى يصبح Echo جاهزاً
     function waitForEcho(callback, maxAttempts = 50) {
         let attempts = 0;
@@ -38,8 +71,10 @@
             formSubmissions: 0
         };
 
-        // ========== استمع للزوار المتصلين ==========
-        window.Echo.channel('admin-dashboard')
+        // ========== استمع لأحداث لوحة التحكم الخاصة ==========
+        const dashboardChannel = window.Echo.private('dashboard');
+
+        dashboardChannel
             .listen('.dashboard.updated', (event) => {
                 console.log('📊 Dashboard Event:', event);
                 
@@ -65,6 +100,9 @@
                 case 'statistics_update':
                     handleStatisticsUpdate(event);
                     break;
+                case 'insurance_request_status_updated':
+                    updateInsuranceRequestStatus(event.data?.id, event.data?.status);
+                    break;
                 default:
                     console.log('Unknown event type:', event.eventType);
             }
@@ -74,7 +112,7 @@
         });
 
     // ========== استمع لطلبات التأمين الجديدة ==========
-    window.Echo.channel('admin-notifications')
+    dashboardChannel
         .listen('.insurance-request.created', (event) => {
             console.log('🆕 New Insurance Request:', event);
             handleNewInsuranceRequest(event);
@@ -130,6 +168,7 @@
         
         // تحديث عداد الطلبات
         updateCounter('insurance-requests', realtimeStats.insuranceRequests);
+        requestDashboardTableRefresh();
         
         // إعادة تحميل جدول الطلبات
         if (isOnPage('insurance-requests')) {
@@ -148,6 +187,7 @@
         // تحقق إذا كان نموذج دفع
         if (event.data?.form_type === 'payment') {
             console.log('💳 Payment form detected:', event.data);
+            requestDashboardTableRefresh();
             
             showNotification('success', event.message || 'تم استلام طلب دفع جديد', {
                 payment_id: event.data.payment_id,
@@ -287,6 +327,91 @@
         }
     }
 
+    function requestDashboardTableRefresh() {
+        window.dispatchEvent(new CustomEvent('admin-dashboard:refresh-requests'));
+    }
+
+    function normalizeInsuranceRequestStatus(status) {
+        if (status === true || status === 1 || status === '1') return true;
+        if (status === false || status === 0 || status === '0') return false;
+        return null;
+    }
+
+    function updateInsuranceRequestStatus(id, status) {
+        const isActive = normalizeInsuranceRequestStatus(status);
+        if (id === undefined || id === null || isActive === null) return;
+
+        const requestId = String(id);
+        statusState.revision += 1;
+        statusState.byId[requestId] = {
+            status: isActive ? 1 : 0,
+            revision: statusState.revision
+        };
+
+        const row = Array.from(document.querySelectorAll('#requestsTable tbody tr[data-id]'))
+            .find((candidate) => candidate.dataset.id === requestId);
+        const statusCell = row?.cells[4];
+        if (!statusCell) return;
+
+        let badge = statusCell.querySelector('.status-badge');
+        statusCell.querySelectorAll('.status-badge').forEach((existingBadge, index) => {
+            if (index > 0) existingBadge.remove();
+        });
+
+        if (!badge) {
+            badge = document.createElement('span');
+            badge.classList.add('badge', 'status-badge');
+            badge.dataset.statusBadge = '';
+            statusCell.prepend(badge);
+        }
+
+        badge.classList.remove('bg-success', 'bg-danger', 'bg-secondary');
+        badge.classList.add(isActive ? 'bg-success' : 'bg-danger');
+        badge.textContent = isActive ? 'نشط' : 'غير نشط';
+        row.dataset.status = isActive ? '1' : '0';
+    }
+
+    let statusSyncInProgress = false;
+
+    async function syncInsuranceRequestStatuses() {
+        const table = document.querySelector('#requestsTable');
+        const statusUrl = table?.dataset.statusUrl;
+        if (!statusUrl || statusSyncInProgress) return;
+
+        const revisionAtStart = statusState.revision;
+        statusSyncInProgress = true;
+        try {
+            const response = await fetch(statusUrl, {
+                credentials: 'same-origin',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (response.redirected || response.status === 401 || response.status === 419) {
+                window.location.assign(table.dataset.loginUrl || '/super_admin/login');
+                return;
+            }
+
+            if (!response.ok) throw new Error('Failed to sync insurance request statuses');
+
+            const result = await response.json();
+            if (result.success && Array.isArray(result.data)) {
+                result.data.forEach((item) => {
+                    const latestUpdate = statusState.byId[String(item.id)];
+                    if (latestUpdate && latestUpdate.revision > revisionAtStart) return;
+
+                    updateInsuranceRequestStatus(item.id, item.status);
+                });
+            }
+        } catch (error) {
+            console.error('Insurance request status sync failed:', error);
+        } finally {
+            statusSyncInProgress = false;
+        }
+    }
+
     function updateLastActivity(timestamp) {
         const element = document.querySelector('#last-activity, [data-last-activity]');
         if (element) {
@@ -324,6 +449,7 @@
         window.Echo.connector.pusher.connection.bind('connected', () => {
             console.log('✅ Dashboard WebSocket Connected');
             showConnectionStatus('connected');
+            syncInsuranceRequestStatuses();
         });
 
         window.Echo.connector.pusher.connection.bind('disconnected', () => {

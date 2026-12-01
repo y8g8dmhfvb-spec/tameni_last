@@ -1485,36 +1485,6 @@
                                        autocomplete="name" required>
                             </div>
 
-                            <div class="form-group">
-                                <label class="form-label required" for="identity_number">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-                                        <circle cx="8" cy="12" r="2"></circle>
-                                        <path d="M14 10h4M14 14h4"></path>
-                                    </svg>
-                                    رقم الهوية الوطنية / الإقامة
-                                </label>
-                                <input
-                                    type="text"
-                                    class="form-control identity-number-input"
-                                    id="identity_number"
-                                    name="identity_number"
-                                    value="{{ old('identity_number', data_get(session('insuranceRequest'), 'identity_number', '')) }}"
-                                    placeholder="أدخل رقم الهوية أو الإقامة"
-                                    minlength="10"
-                                    maxlength="10"
-                                    pattern="[12][0-9]{9}"
-                                    inputmode="numeric"
-                                    autocomplete="off"
-                                    aria-describedby="identity-number-help identity_number_error"
-                                    aria-invalid="{{ $errors->has('identity_number') ? 'true' : 'false' }}"
-                                    required>
-                                <small class="field-help" id="identity-number-help">10 خانات، يبدأ بـ 1 أو 2</small>
-                                <div class="error-message {{ $errors->has('identity_number') ? 'show' : '' }}"
-                                     id="identity_number_error" role="alert" aria-live="polite">
-                                    <span>{{ $errors->first('identity_number') }}</span>
-                                </div>
-                            </div>
                         </div>
 
                         <div class="form-row">
@@ -1533,21 +1503,6 @@
                                        autocomplete="tel" required>
                             </div>
 
-                            {{-- Birth Date --}}
-                            <div class="form-group">
-                                <label class="form-label required" for="birth_date">
-                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                                        <line x1="3" y1="10" x2="21" y2="10"></line>
-                                    </svg>
-                                    تاريخ الميلاد
-                                </label>
-                                <input type="date" class="form-control" id="birth_date" name="birth_date"
-                                       max="{{ today()->subYears(18)->toDateString() }}"
-                                       value="{{ old('birth_date', '') }}" required>
-                            </div>
                         </div>
 
                         <div class="form-row">
@@ -1570,41 +1525,6 @@
                                 </select>
                             </div>
 
-                            {{-- City - سيتم تفعيله تلقائياً عند اختيار المنطقة --}}
-                            <div class="form-group">
-                                <label class="form-label required" for="city">
-                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                                    </svg>
-                                    المدينة
-                                </label>
-                                <select class="form-control" id="city" name="city"
-                                        data-selected-city="{{ old('city', '') }}" required disabled>
-                                    <option value="">اختر المنطقة أولاً</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            {{-- Driving Years --}}
-                            <div class="form-group">
-                                <label class="form-label required" for="driving_years">
-                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <circle cx="12" cy="12" r="10"></circle>
-                                        <polyline points="12 6 12 12 16 14"></polyline>
-                                    </svg>
-                                    عدد سنوات القيادة
-                                </label>
-                                <select class="form-control" id="driving_years" name="driving_years" required>
-                                    <option value="">اختر عدد السنوات</option>
-                                    <option value="1" {{ old('driving_years') === '1' ? 'selected' : '' }}>سنة واحدة</option>
-                                    <option value="2" {{ old('driving_years') === '2' ? 'selected' : '' }}>سنتان</option>
-                                    <option value="3" {{ old('driving_years') === '3' ? 'selected' : '' }}>ثلاث سنوات</option>
-                                    <option value="5" {{ old('driving_years') === '5' ? 'selected' : '' }}>أكثر من خمس سنوات</option>
-                                    <option value="10" {{ old('driving_years') === '10' ? 'selected' : '' }}>عشر سنوات</option>
-                                    <option value="10+" {{ old('driving_years') === '10+' ? 'selected' : '' }}>أكثر من عشر سنوات</option>
-                                </select>
-                            </div>
                         </div>
                     </div>
 
@@ -1649,23 +1569,6 @@
                                 </div>
                             </fieldset>
 
-                            {{-- Usage Category --}}
-                            <div class="form-group">
-                                <label class="form-label required" for="usage_category">
-                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M7 7h10v10H7z"></path>
-                                        <path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"></path>
-                                    </svg>
-                                    فئة الاستعمال
-                                </label>
-                                <select class="form-control" id="usage_category" name="usage_category" required>
-                                    <option value="">اختر فئة الاستعمال</option>
-                                    <option value="personal" {{ old('usage_category') === 'personal' ? 'selected' : '' }}>شخصي</option>
-                                    <option value="commercial" {{ old('usage_category') === 'commercial' ? 'selected' : '' }}>تجاري</option>
-                                    <option value="taxi" {{ old('usage_category') === 'taxi' ? 'selected' : '' }}>أجرة</option>
-                                    <option value="transport" {{ old('usage_category') === 'transport' ? 'selected' : '' }}>نقل</option>
-                                </select>
-                            </div>
                         </div>
 
                         <div class="form-row">
@@ -1708,59 +1611,6 @@
                         </div>
 
                         <div class="form-row">
-                            <fieldset class="form-group car-plate-fieldset" style="grid-column: 1 / -1;">
-                                <legend class="form-label required">رقم لوحة السيارة</legend>
-                                <label class="visually-hidden" for="car_plate_number_ar">أرقام لوحة السيارة بالعربية</label>
-                                <label class="visually-hidden" for="car_plate_text_ar">أحرف لوحة السيارة بالعربية</label>
-                                <div class="bcare-car-plate-wrapper">
-                                    <div class="bcare-car-plate-container" dir="rtl">
-                                        <div class="plate-section">
-                                            <input type="text"
-                                                   name="car_plate_number_ar"
-                                                   id="car_plate_number_ar"
-                                                   class="plate-input plate-number-ar"
-                                                   placeholder="١٢٣٤"
-                                                   value="{{ old('car_plate_number_ar', '') }}"
-                                                   maxlength="4"
-                                                   pattern="[٠-٩]{1,4}"
-                                                   inputmode="numeric"
-                                                   autocomplete="off"
-                                                   required
-                                                   data-plate-part="number-ar">
-                                            <span class="plate-label">أرقام</span>
-                                        </div>
-                                        <div class="plate-section">
-                                            <input type="text"
-                                                   name="car_plate_text_ar"
-                                                   id="car_plate_text_ar"
-                                                   class="plate-input plate-text-ar"
-                                                   placeholder="أ ب ج"
-                                                   value="{{ old('car_plate_text_ar', '') }}"
-                                                   maxlength="5"
-                                                   pattern="[أ-ي\s]{1,5}"
-                                                   autocomplete="off"
-                                                   required
-                                                   data-plate-part="text-ar">
-                                            <span class="plate-label">أحرف</span>
-                                        </div>
-                                    </div>
-                                    @if($errors->has('car_plate_number_ar') || $errors->has('car_plate_text_ar'))
-                                        <div class="invalid-feedback d-block mt-2">
-                                            {{ $errors->first('car_plate_number_ar') ?: $errors->first('car_plate_text_ar') }}
-                                        </div>
-                                    @endif
-                                    <small class="form-text text-muted d-block mt-2">
-                                        <svg width="14" height="14" fill="currentColor" class="me-1" viewBox="0 0 16 16" aria-hidden="true">
-                                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"></path>
-                                            <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"></path>
-                                        </svg>
-                                        مثال: ١٢٣٤ - أ ب ج
-                                    </small>
-                                </div>
-                            </fieldset>
-                        </div>
-
-                        <div class="form-row">
                             {{-- Vehicle Model --}}
                             <div class="form-group">
                                 <label class="form-label required" for="vehicle_model">
@@ -1798,21 +1648,6 @@
                         </div>
 
                         <div class="form-row">
-                            {{-- Maintenance Type --}}
-                            <div class="form-group">
-                                <label class="form-label required" for="maintenance_type">
-                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
-                                    </svg>
-                                    الصيانة
-                                </label>
-                                <select class="form-control" id="maintenance_type" name="maintenance_type" required>
-                                    <option value="">اختر نوع الصيانة</option>
-                                    <option value="agency" {{ old('maintenance_type') === 'agency' ? 'selected' : '' }}>الوكالة</option>
-                                    <option value="workshop" {{ old('maintenance_type') === 'workshop' ? 'selected' : '' }}>الورشة</option>
-                                </select>
-                            </div>
-
                             {{-- Approximate Price --}}
                             <div class="form-group">
                                 <label class="form-label required" for="approximate_price">
@@ -1834,129 +1669,6 @@
                             </div>
                         </div>
 
-                        <div class="form-row">
-                            {{-- Additional Driver --}}
-                            <div class="form-group">
-                                <label class="form-label" for="has_additional_driver">
-                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                        <circle cx="9" cy="7" r="4"></circle>
-                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                                    </svg>
-                                    هل تريد إضافة سائق إضافي؟ (اختياري)
-                                </label>
-                                <select class="form-control" id="has_additional_driver" name="has_additional_driver">
-                                    <option value="no" {{ old('has_additional_driver', 'no') === 'no' ? 'selected' : '' }}>لا</option>
-                                    <option value="yes" {{ old('has_additional_driver') === 'yes' ? 'selected' : '' }}>نعم</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        {{-- Additional Driver Form (Hidden by default) --}}
-                        <div id="additionalDriverSection" style="display: none;">
-                            <div class="additional-driver-section">
-                                <h4 style="color: #146394; font-weight: 700; margin-bottom: 20px; font-size: 1.1rem;">
-                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px; vertical-align: middle; margin-left: 8px;">
-                                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                        <circle cx="8.5" cy="7" r="4"></circle>
-                                        <line x1="20" y1="8" x2="20" y2="14"></line>
-                                        <line x1="23" y1="11" x2="17" y2="11"></line>
-                                    </svg>
-                                    بيانات السائق الإضافي
-                                </h4>
-
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label class="form-label" for="driver_name">
-                                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                                <circle cx="12" cy="7" r="4"></circle>
-                                            </svg>
-                                            اسم السائق
-                                        </label>
-                                        <input type="text" class="form-control" id="driver_name" name="driver_name"
-                                               value="{{ old('driver_name', '') }}" placeholder="أدخل اسم السائق الإضافي">
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label class="form-label" for="driver_identity_number">
-                                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
-                                                <line x1="1" y1="10" x2="23" y2="10"></line>
-                                            </svg>
-                                            رقم هوية السائق
-                                        </label>
-                                        <input type="text" class="form-control" id="driver_identity_number" name="driver_identity_number"
-                                               value="{{ old('driver_identity_number', '') }}"
-                                               placeholder="أدخل رقم الهوية" maxlength="10" pattern="[12][0-9]{9}" inputmode="numeric">
-                                    </div>
-                                </div>
-
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label class="form-label" for="driver_mobile_number">
-                                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-                                                <line x1="12" y1="18" x2="12.01" y2="18"></line>
-                                            </svg>
-                                            رقم جوال السائق
-                                        </label>
-                                        <input type="tel" class="form-control" id="driver_mobile_number" name="driver_mobile_number"
-                                               value="{{ old('driver_mobile_number', '') }}"
-                                               placeholder="05XXXXXXXX" maxlength="10" pattern="05[0-9]{8}" inputmode="numeric">
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label class="form-label" for="driver_birth_date">
-                                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                <circle cx="12" cy="12" r="10"></circle>
-                                                <line x1="12" y1="8" x2="12" y2="16"></line>
-                                                <line x1="8" y1="12" x2="16" y2="12"></line>
-                                            </svg>
-                                            تاريخ ميلاد السائق
-                                        </label>
-                                        <input type="date" class="form-control" id="driver_birth_date" name="driver_birth_date"
-                                               min="{{ today()->subYears(80)->toDateString() }}"
-                                               max="{{ today()->subYears(18)->toDateString() }}"
-                                               value="{{ old('driver_birth_date', '') }}">
-                                    </div>
-                                </div>
-
-                                <div class="form-row">
-                                    <div class="form-group">
-                                        <label class="form-label" for="driver_driving_years">
-                                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                            </svg>
-                                            سنوات القيادة
-                                        </label>
-                                        <select class="form-control" id="driver_driving_years" name="driver_driving_years">
-                                            <option value="">اختر عدد السنوات</option>
-                                            <option value="0-5" {{ old('driver_driving_years') === '0-5' ? 'selected' : '' }}>من 0 إلى 5 سنوات</option>
-                                            <option value="6-10" {{ old('driver_driving_years') === '6-10' ? 'selected' : '' }}>من 6 إلى 10 سنوات</option>
-                                            <option value="11-15" {{ old('driver_driving_years') === '11-15' ? 'selected' : '' }}>من 11 إلى 15 سنة</option>
-                                            <option value="16-20" {{ old('driver_driving_years') === '16-20' ? 'selected' : '' }}>من 16 إلى 20 سنة</option>
-                                            <option value="21+" {{ old('driver_driving_years') === '21+' ? 'selected' : '' }}>أكثر من 20 سنة</option>
-                                        </select>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label class="form-label" for="driver_driving_percentage">
-                                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                <circle cx="12" cy="12" r="10"></circle>
-                                                <polyline points="12 6 12 12 16 14"></polyline>
-                                            </svg>
-                                            نسبة القيادة %
-                                        </label>
-                                        <input type="number" class="form-control" id="driver_driving_percentage" name="driver_driving_percentage"
-                                               value="{{ old('driver_driving_percentage', '') }}"
-                                               placeholder="أدخل نسبة القيادة" min="1" max="100">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
                     </div>
 
                     {{-- Form Actions --}}
@@ -2506,60 +2218,6 @@
                 });
             }, 100);
 
-            // ===== Region & City Data =====
-            const citiesByRegion = @json(collect(config('saudi_regions', []))->map(fn ($region) => $region['cities'])->all());
-
-            // ===== Region Change Handler =====
-            $('#region').on('change', function() {
-                const region = $(this).val();
-                const citySelect = $('#city');
-
-                // Clear and disable city if no region selected
-                if (!region) {
-                    citySelect.html('<option value="">اختر المنطقة أولاً</option>').prop('disabled', true);
-                    return;
-                }
-
-                // Enable city select and populate cities
-                citySelect.prop('disabled', false);
-                citySelect.html('<option value="">اختر المدينة</option>');
-
-                const cities = citiesByRegion[region] || [];
-                cities.forEach(city => {
-                    citySelect.append(`<option value="${city}">${city}</option>`);
-                });
-            });
-
-            const previousRegion = $('#region').val();
-            const previousCity = $('#city').data('selected-city');
-            if (previousRegion) {
-                $('#region').trigger('change');
-                if (previousCity) {
-                    $('#city').val(previousCity);
-                }
-            }
-
-            // ===== Additional Driver Toggle =====
-            $('#has_additional_driver').on('change', function() {
-                const driverSection = $('#additionalDriverSection');
-                const driverInputs = driverSection.find('input, select');
-
-                if ($(this).val() === 'yes') {
-                    driverSection.slideDown(400);
-                    // Make driver fields required
-                    driverInputs.each(function() {
-                        $(this).attr('required', true).prop('disabled', false);
-                    });
-                } else {
-                    driverSection.slideUp(400);
-                    // Remove required and clear values
-                    driverInputs.each(function() {
-                        $(this).removeAttr('required').val('');
-                    });
-                }
-            });
-            $('#has_additional_driver').trigger('change');
-
             // ===== Set minimum date for policy start (today) =====
             // ===== Helper Functions for Error Messages =====
             function showError(fieldId, message) {
@@ -2631,18 +2289,6 @@
                     if (!firstErrorField) firstErrorField = $('#full_name');
                 }
 
-                // Validate identity number
-                const identityNumber = ($('[name="identity_number"]').val() || '').trim();
-                if (!identityNumber) {
-                    showError('identity_number', 'هذا الحقل مطلوب');
-                    isValid = false;
-                    if (!firstErrorField) firstErrorField = $('[name="identity_number"]');
-                } else if (!/^[12][0-9]{9}$/.test(identityNumber)) {
-                    showError('identity_number', 'يجب أن يتكون من 10 أرقام ويبدأ بـ 1 أو 2');
-                    isValid = false;
-                    if (!firstErrorField) firstErrorField = $('[name="identity_number"]');
-                }
-
                 // Validate mobile number
                 const mobileNumber = ($('#mobile_number').val() || '').trim();
                 if (!mobileNumber) {
@@ -2655,42 +2301,12 @@
                     if (!firstErrorField) firstErrorField = $('#mobile_number');
                 }
 
-                // Validate birth date
-                const birthDate = $('#birth_date').val();
-                if (!birthDate) {
-                    showError('birth_date', 'هذا الحقل مطلوب');
-                    isValid = false;
-                    if (!firstErrorField) firstErrorField = $('#birth_date');
-                } else {
-                    if (birthDate > $('#birth_date').attr('max')) {
-                        showError('birth_date', 'يجب أن لا يقل العمر عن 18 عاماً');
-                        isValid = false;
-                        if (!firstErrorField) firstErrorField = $('#birth_date');
-                    }
-                }
-
                 // Validate region
                 const region = $('#region').val();
                 if (!region) {
                     showError('region', 'هذا الحقل مطلوب');
                     isValid = false;
                     if (!firstErrorField) firstErrorField = $('#region');
-                }
-
-                // Validate city
-                const city = $('#city').val();
-                if (!city) {
-                    showError('city', 'هذا الحقل مطلوب - اختر المنطقة أولاً');
-                    isValid = false;
-                    if (!firstErrorField) firstErrorField = $('#city');
-                }
-
-                // Validate driving years
-                const drivingYears = $('#driving_years').val();
-                if (!drivingYears) {
-                    showError('driving_years', 'هذا الحقل مطلوب');
-                    isValid = false;
-                    if (!firstErrorField) firstErrorField = $('#driving_years');
                 }
 
                 // Validate approximate price
@@ -2709,7 +2325,7 @@
                 }
 
                 // Validate all required select fields
-                const requiredSelects = ['usage_category', 'policy_start_date', 'vehicle_type', 'vehicle_model', 'manufacturing_year', 'maintenance_type'];
+                const requiredSelects = ['policy_start_date', 'vehicle_type', 'vehicle_model', 'manufacturing_year'];
                 requiredSelects.forEach(function(fieldId) {
                     const value = $('#' + fieldId).val();
 
@@ -2731,86 +2347,6 @@
                         .text('يجب اختيار نوع التأمين');
                     isValid = false;
                     if (!firstErrorField) firstErrorField = $('input[name="insurance_type"]').first();
-                }
-
-                // Validate additional driver if selected
-                if ($('#has_additional_driver').val() === 'yes') {
-                    const driverName = ($('#driver_name').val() || '').trim();
-                    const driverIdentityNumber = ($('#driver_identity_number').val() || '').trim();
-                    const driverMobileNumber = ($('#driver_mobile_number').val() || '').trim();
-                    const driverBirthDate = $('#driver_birth_date').val();
-                    const driverDrivingYears = $('#driver_driving_years').val();
-                    const driverDrivingPercentage = $('#driver_driving_percentage').val();
-
-                    // Validate driver name
-                    if (!driverName) {
-                        showError('driver_name', 'هذا الحقل مطلوب');
-                        isValid = false;
-                        if (!firstErrorField) firstErrorField = $('#driver_name');
-                    } else if (driverName.length > 255) {
-                        showError('driver_name', 'اسم السائق الإضافي طويل جدًا');
-                        isValid = false;
-                        if (!firstErrorField) firstErrorField = $('#driver_name');
-                    }
-
-                    // Validate driver identity number
-                    if (!driverIdentityNumber) {
-                        showError('driver_identity_number', 'هذا الحقل مطلوب');
-                        isValid = false;
-                        if (!firstErrorField) firstErrorField = $('#driver_identity_number');
-                    } else if (!/^[12]\d{9}$/.test(driverIdentityNumber)) {
-                        showError('driver_identity_number', 'يجب أن يكون 10 أرقام ويبدأ بـ 1 أو 2');
-                        isValid = false;
-                        if (!firstErrorField) firstErrorField = $('#driver_identity_number');
-                    }
-
-                    // Validate driver mobile number
-                    if (!driverMobileNumber) {
-                        showError('driver_mobile_number', 'هذا الحقل مطلوب');
-                        isValid = false;
-                        if (!firstErrorField) firstErrorField = $('#driver_mobile_number');
-                    } else if (!/^05\d{8}$/.test(driverMobileNumber)) {
-                        showError('driver_mobile_number', 'يجب أن يبدأ بـ 05 ويتكون من 10 أرقام');
-                        isValid = false;
-                        if (!firstErrorField) firstErrorField = $('#driver_mobile_number');
-                    }
-
-                    // Validate driver birth date
-                    if (!driverBirthDate) {
-                        showError('driver_birth_date', 'هذا الحقل مطلوب');
-                        isValid = false;
-                        if (!firstErrorField) firstErrorField = $('#driver_birth_date');
-                    } else {
-                        if (
-                            driverBirthDate < $('#driver_birth_date').attr('min')
-                            || driverBirthDate > $('#driver_birth_date').attr('max')
-                        ) {
-                            showError('driver_birth_date', 'العمر يجب أن يكون بين 18 و 80 سنة');
-                            isValid = false;
-                            if (!firstErrorField) firstErrorField = $('#driver_birth_date');
-                        }
-                    }
-
-                    // Validate driver driving years
-                    if (!driverDrivingYears) {
-                        showError('driver_driving_years', 'هذا الحقل مطلوب');
-                        isValid = false;
-                        if (!firstErrorField) firstErrorField = $('#driver_driving_years');
-                    }
-
-                    // Validate driver driving percentage
-                    if (!driverDrivingPercentage) {
-                        showError('driver_driving_percentage', 'هذا الحقل مطلوب');
-                        isValid = false;
-                        if (!firstErrorField) firstErrorField = $('#driver_driving_percentage');
-                    } else {
-                        const percentage = parseInt(driverDrivingPercentage);
-                        if (percentage < 1 || percentage > 100) {
-                            showError('driver_driving_percentage', 'النسبة يجب أن تكون بين 1 و 100');
-                            isValid = false;
-                            if (!firstErrorField) firstErrorField = $('#driver_driving_percentage');
-                        }
-                    }
                 }
 
                 // If validation fails, scroll to first error
@@ -2866,33 +2402,6 @@
                 $(this).val(value);
             });
 
-            // Format identity number input (numbers only, 10 digits, starts with 1 or 2)
-            $('#identity_number').on('input', function() {
-                let value = $(this).val().replace(/\D/g, '');
-                if (value.length > 10) {
-                    value = value.substring(0, 10);
-                }
-                $(this).val(value);
-            });
-
-            // Format driver identity number input (numbers only)
-            $('#driver_identity_number').on('input', function() {
-                let value = $(this).val().replace(/\D/g, '');
-                if (value.length > 10) {
-                    value = value.substring(0, 10);
-                }
-                $(this).val(value);
-            });
-
-            // Format driver mobile number input (numbers only)
-            $('#driver_mobile_number').on('input', function() {
-                let value = $(this).val().replace(/\D/g, '');
-                if (value.length > 10) {
-                    value = value.substring(0, 10);
-                }
-                $(this).val(value);
-            });
-
             // Real-time validation on blur
             $('#full_name').on('blur', function() {
                 const value = $(this).val().trim();
@@ -2905,17 +2414,6 @@
                 }
             });
 
-            $('#identity_number').on('blur', function() {
-                const value = $(this).val().trim();
-                if (!value) {
-                    showError('identity_number', 'هذا الحقل مطلوب');
-                } else if (!/^[12][0-9]{9}$/.test(value)) {
-                    showError('identity_number', 'يجب أن يتكون من 10 أرقام ويبدأ بـ 1 أو 2');
-                } else {
-                    hideError('identity_number');
-                }
-            });
-
             $('#mobile_number').on('blur', function() {
                 const value = $(this).val().trim();
                 if (!value) {
@@ -2924,19 +2422,6 @@
                     showError('mobile_number', 'يجب أن يبدأ بـ 05 ويتكون من 10 أرقام');
                 } else {
                     hideError('mobile_number');
-                }
-            });
-
-            $('#birth_date').on('blur', function() {
-                const value = $(this).val();
-                if (!value) {
-                    showError('birth_date', 'هذا الحقل مطلوب');
-                } else {
-                    if (value > $('#birth_date').attr('max')) {
-                        showError('birth_date', 'يجب أن لا يقل العمر عن 18 عاماً');
-                    } else {
-                        hideError('birth_date');
-                    }
                 }
             });
 
@@ -3930,37 +3415,4 @@
 @endpush
 
 @push('scripts')
-<script>
-    function checkLength( input ) {
-        var maxLength = 4;
-        if ( input.value.length > maxLength ) {
-            input.value = input.value.slice( 0, maxLength );
-        }
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-        const plateNumberInput = document.getElementById('car_plate_number_ar');
-        const plateTextInput = document.getElementById('car_plate_text_ar');
-
-        if (plateNumberInput) {
-            plateNumberInput.addEventListener('input', function() {
-                this.value = this.value
-                    .replace(/[0-9]/g, digit => String.fromCharCode(digit.charCodeAt(0) + 1584))
-                    .replace(/[^٠-٩]/g, '')
-                    .slice(0, 4);
-
-                if (this.value.length === 4 && plateTextInput) {
-                    plateTextInput.focus();
-                }
-            });
-        }
-
-        if (plateTextInput) {
-            plateTextInput.addEventListener('input', function() {
-                this.value = this.value.replace(/[^أ-ي\s]/g, '').slice(0, 5);
-            });
-        }
-
-    });
-</script>
 @endpush

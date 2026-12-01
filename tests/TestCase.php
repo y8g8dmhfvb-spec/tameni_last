@@ -13,5 +13,12 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         $this->withoutVite();
+        $this->withSession([
+            'customer_availability' => [
+                'status' => 'available',
+                'country_code' => 'SA',
+                'checked_at' => now()->timestamp,
+            ],
+        ]);
     }
 }

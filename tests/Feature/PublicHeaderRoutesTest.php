@@ -2,10 +2,20 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class PublicHeaderRoutesTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withSession($this->customerAvailabilitySession());
+    }
+
     public function test_customer_policies_and_print_insurance_open_the_lookup_page(): void
     {
         $this->get(route('customer.policies'))
@@ -155,7 +165,9 @@ class PublicHeaderRoutesTest extends TestCase
 
     public function test_homepage_and_insurance_statements_render_the_same_header(): void
     {
-        $this->withSession(['insuranceRequest' => ['id' => 1]]);
+        $this->withSession(array_merge($this->customerAvailabilitySession(), [
+            'insuranceRequest' => ['id' => 1],
+        ]));
 
         foreach ([route('welcome'), route('insuranceStatements')] as $url) {
             $this->get($url)
@@ -168,7 +180,7 @@ class PublicHeaderRoutesTest extends TestCase
 
     public function test_customer_policy_lookup_is_limited_to_ten_requests_per_minute(): void
     {
-        $this->withSession([]);
+        $this->withSession($this->customerAvailabilitySession());
         $csrfToken = csrf_token();
 
         for ($attempt = 0; $attempt < 10; $attempt++) {
@@ -184,5 +196,16 @@ class PublicHeaderRoutesTest extends TestCase
             'identity_number' => '123',
             'vehicle_identifier' => 'invalid',
         ])->assertTooManyRequests();
+    }
+
+    private function customerAvailabilitySession(): array
+    {
+        return [
+            'customer_availability' => [
+                'status' => 'available',
+                'country_code' => 'SA',
+                'checked_at' => now()->timestamp,
+            ],
+        ];
     }
 }

@@ -5,10 +5,12 @@ namespace Tests\Feature\Domains\Motor;
 use App\Core\Support\Enums\QuoteStep;
 use App\Domains\Motor\Actions\SubmitStepThree;
 use App\Domains\Motor\Events\QuoteStepCompleted;
+use App\Models\Addon;
 use App\Models\Client;
 use App\Models\Service;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 final class SubmitStepThreeActionTest extends TestCase
@@ -26,12 +28,10 @@ final class SubmitStepThreeActionTest extends TestCase
         $action = new SubmitStepThree();
 
         $data = [
-            'client_id'       => $client->id,
-            'national_number' => '1234567890',
             'service_id'      => $service->id,
         ];
 
-        $result = $action->execute($data, '127.0.0.1');
+        $result = $action->execute($client, $data);
 
         $this->assertEquals(QuoteStep::SELECT_PROVIDER->value, $result->end_point);
         $this->assertEquals($service->id, $result->service_id);
@@ -41,30 +41,54 @@ final class SubmitStepThreeActionTest extends TestCase
         });
     }
 
-    public function test_creates_new_client_for_external_flow(): void
+    public function test_syncs_only_active_selected_addons(): void
     {
         Event::fake([QuoteStepCompleted::class]);
 
-        // Create service with id=16 (default external service)
-        Service::factory()->create(['id' => 16]);
-
+        $service = Service::factory()->create();
+        $addon = Addon::create([
+            'name' => 'مساعدة على الطريق',
+            'price' => 75,
+            'is_active' => true,
+        ]);
+        $client = Client::factory()->create();
         $action = new SubmitStepThree();
 
-        $data = [
-            'client_id'       => 999999,
-            'national_number' => '9876543210',
-            'serial_number'   => '12345678',
-            'mobile_number'   => '0512345678',
-            'year'            => 2023,
-        ];
+        $result = $action->execute($client, [
+            'service_id' => $service->id,
+            'addon_ids' => [$addon->id],
+        ]);
 
-        $result = $action->execute($data, '192.168.1.1');
+        $this->assertSame([$addon->id], $result->addons()->pluck('addons.id')->all());
+    }
 
-        $this->assertEquals('9876543210', $result->national_number);
-        $this->assertEquals('12345678', $result->serial_number);
-        $this->assertEquals(50, $result->insurance_type);
-        $this->assertEquals('192.168.1.1', $result->ip);
+    public function test_rejects_a_service_without_a_price_for_the_clients_insurance_type(): void
+    {
+        $service = Service::factory()->create(['price_against_other' => 0]);
+        $client = Client::factory()->create(['insurance_type' => 1]);
 
-        Event::assertDispatched(QuoteStepCompleted::class);
+        try {
+            (new SubmitStepThree())->execute($client, ['service_id' => $service->id]);
+            $this->fail('An unavailable service should not be selectable.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('service_id', $exception->errors());
+        }
+    }
+
+    public function test_rejects_inactive_addons(): void
+    {
+        $service = Service::factory()->create();
+        $addon = Addon::create([
+            'name' => 'غير متاح',
+            'price' => 25,
+            'is_active' => false,
+        ]);
+        $client = Client::factory()->create();
+
+        $this->expectException(ValidationException::class);
+        (new SubmitStepThree())->execute($client, [
+            'service_id' => $service->id,
+            'addon_ids' => [$addon->id],
+        ]);
     }
 }

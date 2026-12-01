@@ -24,10 +24,19 @@ class SubmitStepFour
             InsuranceType::COMPREHENSIVE => $client->service->price_general,
         };
 
-        $client->total_price = $servicePrice;
+        $addonsPrice = $client->addons()->sum('price');
+        $subtotal = (float) $servicePrice + (float) $addonsPrice;
+        $vatAmount = round($subtotal * 0.15, 2);
+        $totalPrice = round($subtotal + $vatAmount, 2);
+
+        $client->total_price = $totalPrice;
         $client->save();
 
-        event(new QuoteStepCompleted($client, 4, ['total_price' => $servicePrice]));
+        event(new QuoteStepCompleted($client, 4, [
+            'subtotal' => $subtotal,
+            'vat_amount' => $vatAmount,
+            'total_price' => $totalPrice,
+        ]));
 
         return $client;
     }

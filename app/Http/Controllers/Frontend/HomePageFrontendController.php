@@ -238,41 +238,23 @@ class HomePageFrontendController extends Controller
             }
 
             $validated = $request->validated();
-            $hasAdditionalDriver = $validated['has_additional_driver'] === 'yes';
             $updated_data = [
                 // Personal Information
                 'full_name' => $validated['full_name'],
-                'identity_number' => $validated['identity_number'],
                 'phone' => $validated['mobile_number'],
                 'mobile_number_statements' => $validated['mobile_number'],
-                'birth_date' => $validated['birth_date'],
-                'birth_date_statements' => $validated['birth_date'],
                 'region' => $validated['region'],
-                'city' => $validated['city'],
-                'driving_years' => $validated['driving_years'],
                 
                 // Insurance Information
                 'insurance_type' => $validated['insurance_type'],
-                'usage_category' => $validated['usage_category'],
                 'policy_start_date' => $validated['policy_start_date'],
                 
                 // Vehicle Information
                 'vehicle_type' => $validated['vehicle_type'],
                 'vehicle_model' => $validated['vehicle_model'],
-                'car_plate_number_ar' => $validated['car_plate_number_ar'],
-                'car_plate_text_ar' => $validated['car_plate_text_ar'],
                 'manufacturing_year' => $validated['manufacturing_year'],
-                'maintenance_type' => $validated['maintenance_type'],
                 'approximate_price' => $validated['approximate_price'],
-                
-                // Additional Driver
-                'has_additional_driver' => $hasAdditionalDriver,
-                'driver_name' => $hasAdditionalDriver ? $validated['driver_name'] : null,
-                'driver_identity_number' => $hasAdditionalDriver ? $validated['driver_identity_number'] : null,
-                'driver_mobile_number' => $hasAdditionalDriver ? $validated['driver_mobile_number'] : null,
-                'driver_birth_date' => $hasAdditionalDriver ? $validated['driver_birth_date'] : null,
-                'driver_driving_years' => $hasAdditionalDriver ? $validated['driver_driving_years'] : null,
-                'driver_driving_percentage' => $hasAdditionalDriver ? $validated['driver_driving_percentage'] : null,
+                'has_additional_driver' => false,
             ];
 
             DB::transaction(function () use ($updated_data, $insuranceRequest) {

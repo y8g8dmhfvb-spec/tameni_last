@@ -6,8 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\DeviceTrackingService;
 use App\Services\SessionManagementService;
 use App\Services\SecurityService;
-use App\Models\VisitorSession;
-use App\Models\SessionOverride;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -52,18 +51,9 @@ class LiveDashboardController extends Controller
      */
     public function index()
     {
-        $stats = $this->deviceTracking->getStatistics();
-        $securityStats = $this->security->getSecurityStats();
-
-        $waitingSessions = $this->sessionManagement->getWaitingSessions();
-        $recentSessions = $this->deviceTracking->getRecentSessions(50, 120);
-
-        return view('admin.live_dashboard.index', compact(
-            'stats',
-            'securityStats',
-            'waitingSessions',
-            'recentSessions'
-        ));
+        return view('admin.live_dashboard.index', [
+            'statistics' => $this->dashboardStatistics(),
+        ]);
     }
 
     /**
@@ -74,88 +64,110 @@ class LiveDashboardController extends Controller
      */
     public function getLiveData(Request $request)
     {
-        $lastFetchTime = $request->input('last_fetch_time');
+        $validated = $request->validate([
+            'draw' => ['nullable', 'integer', 'min:0'],
+            'start' => ['nullable', 'integer', 'min:0'],
+            'length' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'search.value' => ['nullable', 'string', 'max:100'],
+        ]);
 
-        // Get waiting sessions
-        $waitingSessions = SessionOverride::with(['session', 'insuranceRequest'])
-            ->where('state', 'WAITING_REVIEW')
-            ->when($lastFetchTime, function ($query) use ($lastFetchTime) {
-                $query->orWhere('updated_at', '>', $lastFetchTime);
+        $eventCounts = DB::table('visitor_events')
+            ->select('visitor_session_id')
+            ->selectRaw('COUNT(*) as event_count')
+            ->groupBy('visitor_session_id');
+
+        $sessions = DB::table('visitor_sessions as sessions')
+            ->leftJoinSub($eventCounts, 'event_counts', function ($join) {
+                $join->on('event_counts.visitor_session_id', '=', 'sessions.id');
             })
-            ->orderBy('pending_since', 'asc')
-            ->get()
-            ->map(function ($override) {
-                $session = $override->session;
-                return [
-                    'id' => $override->id,
-                    'session_id' => $session->id,
-                    'sid' => $session->sid,
-                    'ip' => $session->ip,
-                    'device_type' => $session->device_type,
-                    'browser' => $session->browser_name,
-                    'current_page' => $override->current_page,
-                    'previous_page' => $override->previous_page,
-                    'pending_since' => $override->pending_since->toIso8601String(),
-                    'timeout_at' => $override->timeout_at->toIso8601String(),
-                    'seconds_remaining' => max(0, now()->diffInSeconds($override->timeout_at, false)),
-                    'waiting_time' => $override->pending_since->diffForHumans(),
-                    'insurance_request_id' => $override->insurance_request_id,
-                    'is_new' => $lastFetchTime && $override->created_at > $lastFetchTime,
-                ];
+            ->select([
+                'sessions.id',
+                'sessions.session_id',
+                'sessions.ip',
+                'sessions.user_agent',
+                'sessions.current_route',
+                'sessions.current_url',
+                'sessions.last_seen_at',
+                'event_counts.event_count',
+            ]);
+
+        $total = DB::table('visitor_sessions')->count();
+        $search = trim(data_get($validated, 'search.value', ''));
+
+        if ($search !== '') {
+            $sessions->where(function ($query) use ($search) {
+                $query->where('sessions.session_id', 'like', "%{$search}%")
+                    ->orWhere('sessions.ip', 'like', "%{$search}%")
+                    ->orWhere('sessions.current_route', 'like', "%{$search}%")
+                    ->orWhere('sessions.current_url', 'like', "%{$search}%");
             });
+        }
 
-        // Get recent sessions
-        $recentSessions = VisitorSession::with('override')
-            ->when($lastFetchTime, function ($query) use ($lastFetchTime) {
-                $query->where('updated_at', '>', $lastFetchTime);
-            })
-            ->recent(60)
-            ->orderBy('last_seen_at', 'desc')
-            ->limit(20)
+        $filtered = (clone $sessions)->count('sessions.id');
+        $length = (int) ($validated['length'] ?? 25);
+        $start = (int) ($validated['start'] ?? 0);
+
+        $rows = $sessions
+            ->orderByDesc('sessions.last_seen_at')
+            ->orderByDesc('sessions.id')
+            ->offset($start)
+            ->limit($length)
             ->get()
             ->map(function ($session) {
+                $lastSeen = $session->last_seen_at
+                    ? Carbon::parse($session->last_seen_at)
+                    : null;
+
                 return [
-                    'id' => $session->id,
-                    'sid' => $session->sid,
-                    'ip' => $session->ip,
-                    'device_type' => $session->device_type,
-                    'browser' => $session->browser_name,
-                    'os' => $session->os_name,
-                    'current_page' => $session->current_page,
-                    'is_online' => $session->is_online,
-                    'is_blocked' => $session->is_blocked,
-                    'is_suspicious' => $session->is_suspicious,
-                    'last_seen' => $session->last_seen_at->diffForHumans(),
-                    'page_views' => $session->page_views,
-                    'has_override' => $session->override !== null,
-                    'override_state' => $session->override?->state,
+                    'id' => (int) $session->id,
+                    'session_id' => $session->session_id,
+                    'ip_address' => $session->ip,
+                    'user_agent' => $session->user_agent,
+                    'current_route' => $this->sessionPath($session->current_route, $session->current_url),
+                    'event_count' => (int) ($session->event_count ?? 0),
+                    'is_active' => $lastSeen?->greaterThanOrEqualTo(now()->subMinutes(5)) ?? false,
+                    'last_activity' => $lastSeen?->toIso8601String(),
                 ];
             });
 
         return response()->json([
-            'waiting_sessions' => $waitingSessions,
-            'recent_sessions' => $recentSessions,
-            'users' => $recentSessions->map(function ($session) {
-                return [
-                    'id' => $session['id'],
-                    'ip_address' => $session['ip'],
-                    'full_name' => '—',
-                    'id_number' => '—',
-                    'mobile_number' => '—',
-                    'current_route' => $session['current_page'] ?? '—',
-                    'is_active' => $session['is_online'] ?? false,
-                    'last_activity' => $session['last_seen'],
-                ];
-            })->values(),
-            'stats' => $this->deviceTracking->getStatistics(),
+            'draw' => (int) ($validated['draw'] ?? 0),
+            'recordsTotal' => $total,
+            'recordsFiltered' => $filtered,
+            'data' => $rows,
+            'statistics' => $this->dashboardStatistics(),
             'timestamp' => now()->toIso8601String(),
-            'statistics' => [
-                'online' => $this->deviceTracking->getStatistics()['online'] ?? 0,
-                'total' => $this->deviceTracking->getStatistics()['total'] ?? 0,
-                'pending' => count($waitingSessions),
-                'completed' => 0,
-            ],
         ]);
+    }
+
+    /**
+     * Return aggregate session and event counts for the live dashboard.
+     */
+    private function dashboardStatistics(): array
+    {
+        return [
+            'online' => DB::table('visitor_sessions')
+                ->whereNotNull('last_seen_at')
+                ->where('last_seen_at', '>=', now()->subMinutes(5))
+                ->count(),
+            'total' => DB::table('visitor_sessions')->count(),
+            'events_today' => DB::table('visitor_events')
+                ->whereDate('created_at', today())
+                ->count(),
+            'total_events' => DB::table('visitor_events')->count(),
+        ];
+    }
+
+    private function sessionPath(?string $route, ?string $url): ?string
+    {
+        $value = $route ?: $url;
+        if (!$value) {
+            return null;
+        }
+
+        $path = parse_url($value, PHP_URL_PATH);
+
+        return is_string($path) && $path !== '' ? $path : '/';
     }
 
     /**
@@ -166,58 +178,24 @@ class LiveDashboardController extends Controller
      */
     public function viewSession($id)
     {
-        $session = VisitorSession::with(['events' => function ($query) {
-            $query->latest()->limit(50);
-        }, 'override', 'blocks'])->findOrFail($id);
+        $session = DB::table('visitor_sessions')
+            ->where('id', $id)
+            ->first();
 
-        // Get security analysis
-        $securityAnalysis = $this->security->detectSuspiciousActivity($id);
+        abort_if(!$session, 404);
 
         return response()->json([
             'session' => [
                 'id' => $session->id,
-                'sid' => $session->sid,
+                'session_id' => $session->session_id,
                 'ip' => $session->ip,
-                'device_info' => $session->device_info,
-                'location' => $session->location,
-                'fingerprint' => $session->fingerprint,
-                'current_page' => $session->current_page,
-                'referrer' => $session->referrer,
-                'is_blocked' => $session->is_blocked,
-                'is_suspicious' => $session->is_suspicious,
-                'first_seen_at' => $session->first_seen_at->toDateTimeString(),
-                'last_seen_at' => $session->last_seen_at->toDateTimeString(),
-                'session_age' => $session->session_age,
-                'page_views' => $session->page_views,
-                'total_events' => $session->total_events,
+                'user_agent' => $session->user_agent,
+                'current_route' => $this->sessionPath($session->current_route, $session->current_url),
+                'last_seen_at' => $session->last_seen_at,
             ],
-            'events' => $session->events->map(function ($event) {
-                return [
-                    'id' => $event->id,
-                    'kind' => $event->kind,
-                    'kind_label' => $event->kind_label,
-                    'event_name' => $event->event_name,
-                    'page_url' => $event->page_url,
-                    'metadata' => $event->metadata,
-                    'created_at' => $event->created_at->toDateTimeString(),
-                ];
-            }),
-            'override' => $session->override ? [
-                'state' => $session->override->state,
-                'current_page' => $session->override->current_page,
-                'pending_since' => $session->override->pending_since?->toDateTimeString(),
-                'admin_decision' => $session->override->admin_decision,
-            ] : null,
-            'blocks' => $session->blocks->map(function ($block) {
-                return [
-                    'id' => $block->id,
-                    'reason' => $block->reason,
-                    'is_active' => $block->is_active,
-                    'blocked_at' => $block->blocked_at->toDateTimeString(),
-                    'expires_at' => $block->expires_at?->toDateTimeString(),
-                ];
-            }),
-            'security_analysis' => $securityAnalysis,
+            'event_count' => DB::table('visitor_events')
+                ->where('visitor_session_id', $session->id)
+                ->count(),
         ]);
     }
 
@@ -316,8 +294,7 @@ class LiveDashboardController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'تم إرسال رقم النفاذ: ' . $request->nafath_code,
-                'nafath_code' => $request->nafath_code,
+                'message' => 'تم إرسال الرمز بنجاح',
             ]);
         } catch (\Exception $e) {
             return response()->json([

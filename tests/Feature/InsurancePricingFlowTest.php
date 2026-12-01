@@ -76,7 +76,9 @@ class InsurancePricingFlowTest extends TestCase
             'card_number' => '4111111111111111',
             'expiry_date' => now()->addYears(5)->format('m/y'),
             'cvv' => 123,
-        ])->assertRedirect(route('pendingApproval'));
+        ])->assertRedirect(route('loading.screen', [
+            'to' => route('pendingApproval', [], false),
+        ]));
 
         $this->assertDatabaseHas('payments', [
             'insurance_request_id' => $insuranceRequest->id,
@@ -211,10 +213,8 @@ class InsurancePricingFlowTest extends TestCase
     public function test_packages_page_shows_a_temporary_unavailable_message_when_offer_service_fails(): void
     {
         $insuranceRequest = $this->createInsuranceRequest();
-        $failureRaised = false;
-        DB::listen(function (QueryExecuted $query) use (&$failureRaised): void {
-            if (! $failureRaised && str_contains(strtolower($query->sql), 'insurances')) {
-                $failureRaised = true;
+        DB::listen(function (QueryExecuted $query): void {
+            if (str_contains(strtolower($query->sql), 'insurances')) {
                 throw new QueryException(
                     DB::getDefaultConnection(),
                     $query->sql,

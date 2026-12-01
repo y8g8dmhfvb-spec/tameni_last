@@ -6,6 +6,7 @@ use App\Core\Support\Enums\InsuranceType;
 use App\Core\Support\Enums\QuoteStep;
 use App\Domains\Motor\Actions\SubmitStepFour;
 use App\Domains\Motor\Events\QuoteStepCompleted;
+use App\Models\Addon;
 use App\Models\Client;
 use App\Models\Service;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,12 +35,12 @@ final class SubmitStepFourActionTest extends TestCase
         $result = $action->execute($client);
 
         $this->assertEquals(QuoteStep::PRICE_CONFIRMATION->value, $result->end_point);
-        $this->assertEquals(1500.00, $result->total_price);
+        $this->assertEquals(1725.00, $result->total_price);
 
         Event::assertDispatched(QuoteStepCompleted::class, function ($event) use ($client) {
             return $event->client->id === $client->id
                 && $event->stepNumber === 4
-                && ($event->stepData['total_price'] ?? null) == 1500.00;
+                && ($event->stepData['total_price'] ?? null) == 1725.00;
         });
     }
 
@@ -60,7 +61,7 @@ final class SubmitStepFourActionTest extends TestCase
         $action = new SubmitStepFour();
         $result = $action->execute($client);
 
-        $this->assertEquals(3000.00, $result->total_price);
+        $this->assertEquals(3450.00, $result->total_price);
 
         Event::assertDispatched(QuoteStepCompleted::class);
     }
@@ -82,7 +83,33 @@ final class SubmitStepFourActionTest extends TestCase
         $action = new SubmitStepFour();
         $result = $action->execute($client);
 
-        $this->assertEquals(800.00, $result->total_price);
+        $this->assertEquals(920.00, $result->total_price);
+    }
+
+    public function test_calculates_selected_addons_and_vat_on_the_server(): void
+    {
+        Event::fake([QuoteStepCompleted::class]);
+
+        $service = Service::factory()->create(['price_against_other' => 1500.00]);
+        $addon = Addon::create([
+            'name' => 'مساعدة على الطريق',
+            'price' => 75.00,
+            'is_active' => true,
+        ]);
+        $client = Client::factory()->create([
+            'insurance_type' => InsuranceType::TPL->value,
+            'service_id' => $service->id,
+        ]);
+        $client->addons()->attach($addon);
+
+        $result = (new SubmitStepFour())->execute($client);
+
+        $this->assertEquals(1811.25, $result->total_price);
+        Event::assertDispatched(QuoteStepCompleted::class, function ($event) {
+            return ($event->stepData['subtotal'] ?? null) == 1575.00
+                && ($event->stepData['vat_amount'] ?? null) == 236.25
+                && ($event->stepData['total_price'] ?? null) == 1811.25;
+        });
     }
 
     public function test_get_service_details_returns_correct_columns_for_tpl(): void

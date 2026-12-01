@@ -35,6 +35,26 @@ class InsuranceInquiryRegistrationValidationTest extends TestCase
         }
     }
 
+    public function test_transfer_registration_accepts_serial_and_rejects_customs(): void
+    {
+        $validTransfer = $this->validateRegistration([
+            'form_type' => 'transfer',
+            'vehicle_registration' => 'serial',
+            'serial_number' => '1234567890',
+        ]);
+
+        $this->assertTrue($validTransfer->passes(), $validTransfer->errors()->toJson());
+
+        $invalidTransfer = $this->validateRegistration([
+            'form_type' => 'transfer',
+            'vehicle_registration' => 'customs',
+            'customs_number' => '0123456789',
+            'manufacturing_year' => now()->year,
+        ]);
+
+        $this->assertFalse($invalidTransfer->passes());
+    }
+
     public function test_serial_registration_rejects_customs_number_and_manufacturing_year(): void
     {
         $valid = $this->validateRegistration([

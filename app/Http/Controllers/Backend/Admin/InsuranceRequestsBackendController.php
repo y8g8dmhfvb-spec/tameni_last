@@ -348,8 +348,10 @@ class InsuranceRequestsBackendController extends Controller
             
             // تحديث حالة الطلب إلى "موافق عليه"
             $insuranceRequest->update([
-                'status' => 'approved',
+                'request_status' => 'approved',
                 'approved_at' => now(),
+                'rejected_at' => null,
+                'rejection_reason' => null,
             ]);
             
             return response()->json([
@@ -376,8 +378,9 @@ class InsuranceRequestsBackendController extends Controller
             
             // تحديث حالة الطلب إلى "مرفوض"
             $insuranceRequest->update([
-                'status' => 'rejected',
+                'request_status' => 'rejected',
                 'rejected_at' => now(),
+                'approved_at' => null,
             ]);
             
             return response()->json([

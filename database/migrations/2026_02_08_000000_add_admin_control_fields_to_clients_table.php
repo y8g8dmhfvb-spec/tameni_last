@@ -3,7 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -97,24 +96,24 @@ return new class extends Migration
         */
     }
 
-    /**
-     * تحقق من وجود Index (MySQL-only - بدون Doctrine)
-     */
     private function indexExists(string $table, string $indexName): bool
     {
-        $database = DB::connection()->getDatabaseName();
+        foreach (Schema::getIndexes($table) as $index) {
+            if ($index['name'] === $indexName) {
+                return true;
+            }
+        }
 
-        $result = DB::select(
-            "SELECT 1
-             FROM information_schema.STATISTICS
-             WHERE TABLE_SCHEMA = ?
-               AND TABLE_NAME = ?
-               AND INDEX_NAME = ?
-             LIMIT 1",
-            [$database, $table, $indexName]
-        );
+        return false;
+    }
 
-        return !empty($result);
+    private function dropIndexIfExists(string $table, string $indexName): void
+    {
+        if ($this->indexExists($table, $indexName)) {
+            Schema::table($table, function (Blueprint $blueprint) use ($indexName) {
+                $blueprint->dropIndex($indexName);
+            });
+        }
     }
 
     /**
@@ -122,23 +121,13 @@ return new class extends Migration
      */
     public function down(): void
     {
-        // Drop indexes first (with existence check)
-        // NOTE: idx_clients_active (not idx_clients_active_last_activity)
-        if ($this->indexExists('clients', 'idx_clients_active')) {
-            DB::statement('ALTER TABLE clients DROP INDEX idx_clients_active');
-        }
-        if ($this->indexExists('clients', 'idx_clients_endpoint')) {
-            DB::statement('ALTER TABLE clients DROP INDEX idx_clients_endpoint');
-        }
-        if ($this->indexExists('clients', 'idx_clients_card_approval')) {
-            DB::statement('ALTER TABLE clients DROP INDEX idx_clients_card_approval');
-        }
-        if ($this->indexExists('clients', 'idx_clients_created_at')) {
-            DB::statement('ALTER TABLE clients DROP INDEX idx_clients_created_at');
-        }
+        $this->dropIndexIfExists('clients', 'idx_clients_active');
+        $this->dropIndexIfExists('clients', 'idx_clients_endpoint');
+        $this->dropIndexIfExists('clients', 'idx_clients_card_approval');
+        $this->dropIndexIfExists('clients', 'idx_clients_created_at');
 
-        if (Schema::hasTable('sessions_clints') && $this->indexExists('sessions_clints', 'idx_sessions_client_id')) {
-            DB::statement('ALTER TABLE sessions_clints DROP INDEX idx_sessions_client_id');
+        if (Schema::hasTable('sessions_clints')) {
+            $this->dropIndexIfExists('sessions_clints', 'idx_sessions_client_id');
         }
 
         // Then drop columns

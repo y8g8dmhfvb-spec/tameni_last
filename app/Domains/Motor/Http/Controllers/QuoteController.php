@@ -105,7 +105,8 @@ class QuoteController extends Controller
 
     public function stepThreeAction(StepThreeRequest $request, SubmitStepThree $action): RedirectResponse
     {
-        $client = $action->execute($request->validated(), $request->ip());
+        $client = $this->orchestrator->loadClientForAction();
+        $client = $action->execute($client, $request->validated());
         return redirect()->route('stepFourView', $this->orchestrator->routeParams($client));
     }
 

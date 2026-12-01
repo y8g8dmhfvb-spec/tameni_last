@@ -156,6 +156,7 @@ Route::prefix('super_admin')->name('super_admin.')->group(function () {
         
         // Dashboard (Main Page - Shows Insurance Requests Table)
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard/statuses', [AdminDashboardController::class, 'statuses'])->name('dashboard.statuses');
         Route::get('/visitors/summary', [AdminDashboardController::class, 'visitorsSummary'])->name('visitors.summary');
 
         // Support Tickets

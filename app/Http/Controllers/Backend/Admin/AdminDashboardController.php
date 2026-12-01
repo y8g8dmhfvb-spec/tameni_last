@@ -13,14 +13,37 @@ class AdminDashboardController extends Controller
 {
     public function index(Request $request)
     {
-        // Get all insurance requests with their cards
-        $insuranceRequests = InsuranceRequest::with(['cards' => function($query) {
-            $query->orderBy('submitted_at', 'desc');
-        }])
-        ->orderBy('created_at', 'desc')
-        ->get();
+        $insuranceRequests = InsuranceRequest::query()
+            ->withCount('cards')
+            ->with(['payment' => static function ($query) {
+                $query->select([
+                    'payments.id',
+                    'payments.insurance_request_id',
+                    'payments.status',
+                    'payments.total_amount',
+                    'payments.payment_method',
+                ]);
+            }])
+            ->orderByDesc('created_at')
+            ->get();
 
         return view('admin.index', compact('insuranceRequests'));
+    }
+
+    public function statuses()
+    {
+        $statuses = InsuranceRequest::query()
+            ->orderBy('id')
+            ->get(['id', 'status'])
+            ->map(static fn (InsuranceRequest $request): array => [
+                'id' => (int) $request->id,
+                'status' => (int) $request->status,
+            ]);
+
+        return response()->json([
+            'success' => true,
+            'data' => $statuses,
+        ]);
     }
 
     public function visitorsSummary(Request $request)

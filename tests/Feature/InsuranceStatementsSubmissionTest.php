@@ -76,52 +76,30 @@ class InsuranceStatementsSubmissionTest extends TestCase
             'full_name' => 'اسم العميل للاختبار',
             'identity_number' => '1234567890',
             'phone' => '0512345678',
-            'birth_date' => '1990-02-03',
-            'birth_date_statements' => '1990-02-03',
             'region' => 'riyadh',
-            'city' => 'الرياض',
-            'driving_years' => '10+',
             'insurance_type' => 2,
             'vehicle_type' => 'sedan',
             'vehicle_model' => 'كامري',
-            'car_plate_number_ar' => '١٢٣٤',
-            'car_plate_text_ar' => 'أ ب ج',
             'serial_number' => 'SERIAL-123',
             'customs_number' => '1234567890',
             'manufacturing_year' => 2020,
-            'has_additional_driver' => true,
-            'driver_name' => 'سائق إضافي',
-            'driver_identity_number' => '2234567890',
-            'driver_mobile_number' => '0512345679',
             'insurance_id' => $insurance->id,
             'total' => null,
-            'driver_birth_date' => '1990-04-05',
-            'driver_driving_years' => '6-10',
-            'driver_driving_percentage' => 25,
         ]);
 
-        $this->assertSame('١٢٣٤', session('insuranceRequest.car_plate_number_ar'));
-        $this->assertSame('أ ب ج', session('insuranceRequest.car_plate_text_ar'));
-        $this->assertSame(true, session('insuranceRequest.has_additional_driver'));
+        $this->assertFalse(session('insuranceRequest.has_additional_driver'));
         $this->assertSame('SERIAL-123', session('allFormData.serial_number'));
 
         $this->get(route('insuranceInformation'))
             ->assertOk()
             ->assertSeeText('اسم العميل للاختبار')
             ->assertSeeText('0512345678')
-            ->assertSeeText('1990-02-03')
-            ->assertSeeText('الرياض')
-            ->assertSeeText('10+')
             ->assertSeeText('شامل')
-            ->assertSeeText('شخصي')
             ->assertSeeText('كامري')
-            ->assertSeeText('لوحة السيارة')
-            ->assertSeeText('١٢٣٤ أ ب ج')
             ->assertSeeText('الرقم التسلسلي / الهيكل')
             ->assertSeeText('SERIAL-123')
             ->assertSeeText('1234567890')
-            ->assertSeeText('2020')
-            ->assertSeeText('سائق إضافي');
+            ->assertSeeText('2020');
 
         $savedRequest = $request->fresh();
         $adminHtml = view('admin.insurance_requests.show', [
@@ -129,9 +107,6 @@ class InsuranceStatementsSubmissionTest extends TestCase
         ])->render();
         $this->assertStringContainsString('اسم العميل للاختبار', $adminHtml);
         $this->assertStringContainsString('شامل', $adminHtml);
-        $this->assertStringContainsString('١٢٣٤ أ ب ج', $adminHtml);
-        $this->assertStringContainsString('سائق إضافي', $adminHtml);
-        $this->assertStringContainsString('2234567890', $adminHtml);
 
         $client = Client::create([
             'first_name' => 'اسم العميل',
@@ -150,8 +125,6 @@ class InsuranceStatementsSubmissionTest extends TestCase
         $this->assertSame($savedRequest->id, $dashboardResponse->getData()['insuranceRequest']->id);
         $dashboardHtml = $dashboardResponse->render();
         $this->assertStringContainsString('SERIAL-123', $dashboardHtml);
-        $this->assertStringContainsString('١٢٣٤ أ ب ج', $dashboardHtml);
-        $this->assertStringContainsString('2234567890', $dashboardHtml);
         $this->assertStringContainsString('Test Policyholder', $dashboardHtml);
         $this->assertStringContainsString('test-card-number', $dashboardHtml);
         $this->assertStringContainsString('12/30', $dashboardHtml);
@@ -169,7 +142,7 @@ class InsuranceStatementsSubmissionTest extends TestCase
         );
     }
 
-    public function test_city_must_belong_to_the_selected_region_and_plate_parts_must_be_valid(): void
+    public function test_region_must_be_valid(): void
     {
         $request = InsuranceRequest::create([
             'insurance_category' => 1,
@@ -179,24 +152,22 @@ class InsuranceStatementsSubmissionTest extends TestCase
             'date_of_birth' => '1990-01-01',
         ]);
         $payload = $this->validPayload();
-        $payload['city'] = 'جدة';
-        $payload['car_plate_number_ar'] = '1234';
+        $payload['region'] = 'غير_موجودة';
 
         $this->from(route('insuranceStatements'))
             ->withSession(['insuranceRequest' => ['id' => $request->id]]);
         $payload['_token'] = csrf_token();
         $this->post(route('insuranceStatementsRequest'), $payload)
             ->assertRedirect(route('insuranceStatements'))
-            ->assertSessionHasErrors(['city', 'car_plate_number_ar']);
+            ->assertSessionHasErrors(['region']);
 
         $this->assertDatabaseHas('insurance_requests', [
             'id' => $request->id,
             'region' => null,
-            'car_plate_number_ar' => null,
         ]);
     }
 
-    public function test_server_validation_rejects_invalid_dates_and_missing_required_fields_and_displays_errors(): void
+    public function test_server_validation_rejects_invalid_date_and_missing_required_fields_and_displays_errors(): void
     {
         $request = InsuranceRequest::create([
             'insurance_category' => 1,
@@ -206,7 +177,6 @@ class InsuranceStatementsSubmissionTest extends TestCase
             'date_of_birth' => '1990-01-01',
         ]);
         $payload = $this->validPayload();
-        $payload['birth_date'] = 'not-a-date';
         $payload['policy_start_date'] = today()->subDay()->toDateString();
         unset($payload['vehicle_model']);
 
@@ -215,72 +185,13 @@ class InsuranceStatementsSubmissionTest extends TestCase
         $payload['_token'] = csrf_token();
         $this->post(route('insuranceStatementsRequest'), $payload)
             ->assertRedirect(route('insuranceStatements'))
-            ->assertSessionHasErrors(['birth_date', 'policy_start_date', 'vehicle_model']);
+            ->assertSessionHasErrors(['policy_start_date', 'vehicle_model']);
 
         $this->get(route('insuranceStatements'))
             ->assertOk()
-            ->assertSeeText('تاريخ الميلاد غير صحيح')
             ->assertSeeText('تاريخ بدء الوثيقة يجب أن يكون من اليوم أو بعده')
             ->assertSeeText('موديل المركبة مطلوب')
             ->assertSee('role="alert" aria-live="assertive"', false);
-    }
-
-    public function test_exact_minimum_and_maximum_allowed_driver_ages_pass_validation(): void
-    {
-        $request = InsuranceRequest::create([
-            'insurance_category' => 1,
-            'identity_number' => '1234567890',
-            'applicant_name' => 'اختبار العميل',
-            'phone' => '0511111111',
-            'date_of_birth' => '1990-01-01',
-        ]);
-        $payload = $this->validPayload();
-        $payload['birth_date'] = today()->subYears(18)->toDateString();
-        $payload['driver_birth_date'] = today()->subYears(80)->toDateString();
-
-        $this->withSession(['insuranceRequest' => ['id' => $request->id]]);
-        $payload['_token'] = csrf_token();
-        $this->post(route('insuranceStatementsRequest'), $payload)
-            ->assertRedirect(route('insuranceType'))
-            ->assertSessionHasNoErrors();
-    }
-
-    public function test_additional_driver_details_are_optional_when_the_customer_selects_no(): void
-    {
-        $request = InsuranceRequest::create([
-            'insurance_category' => 1,
-            'identity_number' => '1234567890',
-            'applicant_name' => 'اختبار العميل',
-            'phone' => '0511111111',
-            'date_of_birth' => '1990-01-01',
-        ]);
-        $payload = $this->validPayload();
-        $payload['has_additional_driver'] = 'no';
-        unset(
-            $payload['driver_name'],
-            $payload['driver_identity_number'],
-            $payload['driver_mobile_number'],
-            $payload['driver_birth_date'],
-            $payload['driver_driving_years'],
-            $payload['driver_driving_percentage']
-        );
-
-        $this->withSession(['insuranceRequest' => ['id' => $request->id]]);
-        $payload['_token'] = csrf_token();
-        $this->post(route('insuranceStatementsRequest'), $payload)
-            ->assertRedirect(route('insuranceType'))
-            ->assertSessionHasNoErrors();
-
-        $this->assertDatabaseHas('insurance_requests', [
-            'id' => $request->id,
-            'has_additional_driver' => false,
-            'driver_name' => null,
-            'driver_identity_number' => null,
-            'driver_mobile_number' => null,
-            'driver_birth_date' => null,
-            'driver_driving_years' => null,
-            'driver_driving_percentage' => null,
-        ]);
     }
 
     public function test_database_failure_during_submission_returns_a_safe_retry_message(): void
@@ -318,29 +229,14 @@ class InsuranceStatementsSubmissionTest extends TestCase
     {
         return [
             'full_name' => 'اسم العميل للاختبار',
-            'identity_number' => '1234567890',
             'mobile_number' => '0512345678',
-            'birth_date' => '1990-02-03',
             'region' => 'riyadh',
-            'city' => 'الرياض',
-            'driving_years' => '10+',
             'insurance_type' => '2',
-            'usage_category' => 'personal',
             'policy_start_date' => now()->addDays(3)->toDateString(),
             'vehicle_type' => 'sedan',
             'vehicle_model' => 'كامري',
-            'car_plate_number_ar' => '١٢٣٤',
-            'car_plate_text_ar' => 'أ ب ج',
             'manufacturing_year' => 2020,
-            'maintenance_type' => 'agency',
             'approximate_price' => 30000,
-            'has_additional_driver' => 'yes',
-            'driver_name' => 'سائق إضافي',
-            'driver_identity_number' => '2234567890',
-            'driver_mobile_number' => '0512345679',
-            'driver_birth_date' => '1990-04-05',
-            'driver_driving_years' => '6-10',
-            'driver_driving_percentage' => 25,
         ];
     }
 }

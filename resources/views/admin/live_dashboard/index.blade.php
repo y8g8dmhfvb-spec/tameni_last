@@ -425,11 +425,11 @@
     <div class="dashboard-header">
         <h1>
             <i class="fas fa-satellite-dish"></i>
-            لوحة التحكم المباشرة - مراقبة المستخدمين الآن
+            لوحة الجلسات المباشرة
         </h1>
         <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">
             <i class="fas fa-circle" style="color: #10b981; font-size: 10px;"></i>
-            تحديث مباشر كل 3 ثواني
+            تحديث تلقائي كل 10 ثوانٍ
         </p>
     </div>
 
@@ -439,32 +439,32 @@
             <div class="icon">
                 <i class="fas fa-users"></i>
             </div>
-            <h3 id="onlineCount">0</h3>
-            <p>مستخدمين نشطين الآن</p>
+            <h3 id="onlineCount">{{ number_format($statistics['online']) }}</h3>
+            <p>جلسات نشطة الآن</p>
         </div>
 
         <div class="stat-card total">
             <div class="icon">
                 <i class="fas fa-chart-line"></i>
             </div>
-            <h3 id="totalCount">0</h3>
-            <p>إجمالي المستخدمين</p>
+            <h3 id="totalCount">{{ number_format($statistics['total']) }}</h3>
+            <p>إجمالي الجلسات</p>
         </div>
 
         <div class="stat-card pending">
             <div class="icon">
-                <i class="fas fa-clock"></i>
+                <i class="fas fa-calendar-day"></i>
             </div>
-            <h3 id="pendingCount">0</h3>
-            <p>بانتظار التحقق</p>
+            <h3 id="eventsTodayCount">{{ number_format($statistics['events_today']) }}</h3>
+            <p>الأحداث اليوم</p>
         </div>
 
         <div class="stat-card completed">
             <div class="icon">
-                <i class="fas fa-check-circle"></i>
+                <i class="fas fa-list"></i>
             </div>
-            <h3 id="completedCount">0</h3>
-            <p>تم الإكمال</p>
+            <h3 id="totalEventsCount">{{ number_format($statistics['total_events']) }}</h3>
+            <p>إجمالي الأحداث</p>
         </div>
     </div>
 
@@ -473,7 +473,7 @@
         <div class="table-header">
             <h2>
                 <i class="fas fa-list"></i>
-                قائمة المستخدمين المباشرة
+                سجل الجلسات والنشاط
             </h2>
             <button class="refresh-btn" onclick="refreshData()">
                 <i class="fas fa-sync-alt"></i>
@@ -485,14 +485,13 @@
             <thead>
                 <tr>
                     <th>#</th>
-                    <th>IP المستخدم</th>
-                    <th>الاسم</th>
-                    <th>رقم الهوية</th>
-                    <th>رقم الجوال</th>
+                    <th>معرّف الجلسة</th>
+                    <th>عنوان IP</th>
+                    <th>المتصفح</th>
                     <th>المسار الحالي</th>
+                    <th>الأحداث</th>
                     <th>الحالة</th>
                     <th>آخر نشاط</th>
-                    <th>الإجراءات</th>
                 </tr>
             </thead>
             <tbody>
@@ -502,160 +501,63 @@
     </div>
 </div>
 
-<!-- Card Control Modal -->
-<div class="modal fade card-control-modal" id="cardControlModal" tabindex="-1">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-            <div class="card-control-header">
-                <h3>
-                    <i class="fas fa-credit-card"></i>
-                    Card Control — <span id="modalUserIP"></span>
-                </h3>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-
-            <!-- Control Tabs -->
-            <div class="control-tabs">
-                <button class="control-tab active" data-tab="home">Home</button>
-                <button class="control-tab" data-tab="details">Details</button>
-                <button class="control-tab" data-tab="thirdparty">Third-Party</button>
-                <button class="control-tab" data-tab="comprehensive">Comprehensive</button>
-                <button class="control-tab" data-tab="billing">Billing</button>
-                <button class="control-tab" data-tab="payment">Payment</button>
-            </div>
-
-            <!-- Submissions Cards -->
-            <div class="submissions-container" id="submissionsContainer">
-                <!-- Will be populated dynamically -->
-            </div>
-
-            <!-- Data Sections -->
-            <div class="data-sections">
-                <!-- Card PIN/OTP -->
-                <div class="data-section">
-                    <h5>Card PIN/OTP</h5>
-                    <div class="data-row">
-                        <span class="data-label">PIN:</span>
-                        <span class="data-value" id="cardPIN">—</span>
-                    </div>
-                    <div class="data-row">
-                        <span class="data-label">Card OTP (C-Code):</span>
-                        <span class="data-value" id="cardOTP">—</span>
-                    </div>
-                </div>
-
-                <!-- Phone/OTP -->
-                <div class="data-section">
-                    <h5>Phone/OTP</h5>
-                    <div class="data-row">
-                        <span class="data-label">Phone #:</span>
-                        <span class="data-value" id="phoneNumber">—</span>
-                    </div>
-                    <div class="data-row">
-                        <span class="data-label">Operator:</span>
-                        <span class="data-value" id="phoneOperator">—</span>
-                    </div>
-                    <div class="data-row">
-                        <span class="data-label">birthDate:</span>
-                        <span class="data-value" id="birthDate">—</span>
-                    </div>
-                    <div class="data-row">
-                        <span class="data-label">Phone OTP:</span>
-                        <span class="data-value" id="phoneOTP">—</span>
-                    </div>
-                </div>
-
-                <!-- Nafad/Basmah -->
-                <div class="data-section">
-                    <h5>Nafad/Basmah</h5>
-                    <div class="data-row">
-                        <span class="data-label">Nafad User:</span>
-                        <span class="data-value" id="nafadUser">—</span>
-                    </div>
-                    <div class="data-row">
-                        <span class="data-label">Nafad Pass:</span>
-                        <span class="data-value" id="nafadPass">—</span>
-                    </div>
-                    <div class="data-row">
-                        <span class="data-label">Basmah Code:</span>
-                        <span class="data-value" id="basmahCode">—</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Control Buttons -->
-            <div class="control-buttons">
-                <button class="control-btn btn-primary" onclick="sendCode('b-call')">B-Call</button>
-                <button class="control-btn btn-primary" onclick="sendCode('c-code')">C-Code</button>
-                <button class="control-btn btn-success" onclick="sendCode('pin')">PIN</button>
-                <button class="control-btn btn-primary" onclick="sendCode('phone')">Phone</button>
-                <button class="control-btn btn-warning" onclick="sendCode('p-code')">P-Code</button>
-                <button class="control-btn btn-success" onclick="sendCode('stc-call')">STC Call</button>
-                <button class="control-btn btn-danger" onclick="sendCode('nafad')">Nafad</button>
-                <button class="control-btn btn-danger" onclick="sendCode('nafad-basmah')">Nafad-Basmah</button>
-            </div>
-        </div>
-    </div>
-</div>
-@endpush
-
 @push('scripts')
 <script>
-let dataTable;
-let currentUserId = null;
+let sessionsTable;
 
 if (window.Echo) {
     window.Echo.private('admin.live').listen('.visitor.event', function(payload) {
-        if (dataTable) {
-            dataTable.ajax.reload(null, false);
+        if (sessionsTable) {
+            sessionsTable.ajax.reload(null, false);
         }
         window.dispatchEvent(new CustomEvent('visitor-event', { detail: payload }));
     });
 }
 
 $(document).ready(function() {
-    // Initialize DataTable
-    dataTable = $('#usersTable').DataTable({
+    const textRenderer = $.fn.dataTable.render.text();
+
+    sessionsTable = $('#usersTable').DataTable({
+        processing: true,
+        serverSide: true,
         ajax: {
             url: '{{ route("super_admin.live-dashboard.live-data") }}',
-            dataSrc: 'users'
+            dataSrc: 'data',
+            error: function() {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'تعذر تحميل بيانات الجلسات',
+                    text: 'تحقق من الاتصال ثم أعد المحاولة.'
+                });
+            }
         },
         columns: [
-            { data: null, render: (data, type, row, meta) => meta.row + 1 },
-            { data: 'ip_address' },
-            { data: 'full_name' },
-            { data: 'id_number' },
-            { data: 'mobile_number' },
-            { data: 'current_route' },
-            { 
+            { data: 'id', render: textRenderer },
+            { data: 'session_id', render: textRenderer },
+            { data: 'ip_address', render: textRenderer, defaultContent: '—' },
+            { data: 'user_agent', render: textRenderer, defaultContent: '—' },
+            { data: 'current_route', render: textRenderer, defaultContent: '—' },
+            { data: 'event_count', render: textRenderer },
+            {
                 data: 'is_active',
-                render: function(data, type, row) {
+                render: function(data) {
                     if (data) {
-                        return '<span class="status-badge online"><i class="fas fa-circle"></i> Online</span>';
+                        return '<span class="status-badge online"><i class="fas fa-circle"></i> نشطة</span>';
                     } else {
-                        return '<span class="status-badge offline"><i class="fas fa-circle"></i> Offline</span>';
+                        return '<span class="status-badge offline"><i class="fas fa-circle"></i> غير نشطة</span>';
                     }
                 }
             },
-            { 
+            {
                 data: 'last_activity',
                 render: function(data) {
-                    return data ? new Date(data).toLocaleString('ar-SA') : '—';
-                }
-            },
-            {
-                data: null,
-                render: function(data, type, row) {
-                    return `
-                        <button class="action-btn btn-card" onclick="openCardControl(${row.id})">Card</button>
-                        <button class="action-btn btn-info" onclick="viewInfo(${row.id})">Info</button>
-                        <button class="action-btn btn-delete" onclick="deleteUser(${row.id})">Delete</button>
-                    `;
+                    return data ? textRenderer(new Date(data).toLocaleString('ar-SA'), 'display') : '—';
                 }
             }
         ],
-        order: [[7, 'desc']], // Order by last activity
+        order: [[7, 'desc']],
         pageLength: 25,
+        lengthMenu: [10, 25, 50, 100],
         language: {
             url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/ar.json'
         },
@@ -664,170 +566,24 @@ $(document).ready(function() {
         }
     });
 
-    // Auto-refresh every 3 seconds
     setInterval(function() {
-        dataTable.ajax.reload(null, false);
-    }, 3000);
-
-    // Tab switching
-    $('.control-tab').on('click', function() {
-        $('.control-tab').removeClass('active');
-        $(this).addClass('active');
-        // Load tab content here
-    });
+        if (!document.hidden) {
+            sessionsTable.ajax.reload(null, false);
+        }
+    }, 10000);
 });
 
 function updateStatistics(data) {
     if (data && data.statistics) {
         $('#onlineCount').text(data.statistics.online);
         $('#totalCount').text(data.statistics.total);
-        $('#pendingCount').text(data.statistics.pending);
-        $('#completedCount').text(data.statistics.completed);
+        $('#eventsTodayCount').text(data.statistics.events_today);
+        $('#totalEventsCount').text(data.statistics.total_events);
     }
 }
 
 function refreshData() {
-    dataTable.ajax.reload();
-    
-    Swal.fire({
-        icon: 'success',
-        title: 'تم التحديث',
-        text: 'تم تحديث البيانات بنجاح',
-        timer: 1500,
-        showConfirmButton: false
-    });
-}
-
-function openCardControl(userId) {
-    currentUserId = userId;
-    
-    // Fetch session data
-    $.ajax({
-        url: `{{ url('super_admin/live-dashboard/sessions') }}/${userId}`,
-        method: 'GET',
-        success: function(response) {
-            // Populate modal with user data
-            $('#modalUserIP').text(response.session?.ip || '—');
-            $('#submissionsContainer').html(
-                '<p style="text-align: center; padding: 30px; color: #6b7280;">لا توجد بيانات بطاقات متاحة في هذه الواجهة</p>'
-            );
-            
-            // Populate data sections
-            $('#cardPIN').text(response.card_pin || '—');
-            $('#cardOTP').text(response.card_otp || '—');
-            $('#phoneNumber').text(response.phone_number || '—');
-            $('#phoneOperator').text(response.operator || '—');
-            $('#birthDate').text(response.birth_date || '—');
-            $('#phoneOTP').text(response.phone_otp || '—');
-            $('#nafadUser').text(response.nafad_user || '—');
-            $('#nafadPass').text(response.nafad_pass || '—');
-            $('#basmahCode').text(response.basmah_code || '—');
-            
-            // Show modal
-            $('#cardControlModal').modal('show');
-        },
-        error: function() {
-            Swal.fire({
-                icon: 'error',
-                title: 'خطأ',
-                text: 'فشل في تحميل بيانات المستخدم'
-            });
-        }
-    });
-}
-
-function sendCode(type) {
-    if (!currentUserId) return;
-    
-    Swal.fire({
-        title: 'إرسال الكود',
-        input: 'text',
-        inputLabel: `أدخل كود ${type}`,
-        inputPlaceholder: 'أدخل الكود هنا',
-        showCancelButton: true,
-        confirmButtonText: 'إرسال',
-        cancelButtonText: 'إلغاء',
-        preConfirm: (code) => {
-            if (!code) {
-                Swal.showValidationMessage('الرجاء إدخال الكود');
-                return false;
-            }
-            return code;
-        }
-    }).then((result) => {
-        if (result.isConfirmed) {
-            // Send code via AJAX
-            $.ajax({
-                url: `{{ url('super_admin/live-dashboard/sessions') }}/${currentUserId}/send-nafath`,
-                method: 'POST',
-                data: {
-                    user_id: currentUserId,
-                    nafath_code: result.value,
-                    reason: 'تم الحظر من لوحة التحكم المباشرة',
-                    duration_minutes: null,
-                    _token: '{{ csrf_token() }}'
-                },
-                success: function(response) {
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'تم الإرسال',
-                        text: 'تم إرسال الكود بنجاح',
-                        timer: 1500
-                    });
-                },
-                error: function() {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'خطأ',
-                        text: 'فشل في إرسال الكود'
-                    });
-                }
-            });
-        }
-    });
-}
-
-function viewInfo(userId) {
-    openCardControl(userId);
-}
-
-function deleteUser(userId) {
-    Swal.fire({
-        title: 'هل أنت متأكد؟',
-        text: 'سيتم حذف هذا المستخدم نهائيًا',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#ef4444',
-        cancelButtonColor: '#6b7280',
-        confirmButtonText: 'نعم، احذف',
-        cancelButtonText: 'إلغاء'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            $.ajax({
-                url: `{{ url('super_admin/live-dashboard/sessions') }}/${userId}/block`,
-                method: 'POST',
-                data: {
-                    _token: '{{ csrf_token() }}'
-                },
-                success: function() {
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'تم الحذف',
-                        text: 'تم حذف المستخدم بنجاح',
-                        timer: 1500
-                    });
-                    dataTable.ajax.reload();
-                },
-                error: function() {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'خطأ',
-                        text: 'فشل في حذف المستخدم'
-                    });
-                }
-            });
-        }
-    });
+    sessionsTable.ajax.reload(null, false);
 }
 </script>
 @endpush

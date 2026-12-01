@@ -3,7 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\DB;
 
 /**
  * 1) Add missing columns used by dashboard code (blocked, nafaz_*, raghy_*, ip).
@@ -103,7 +102,12 @@ return new class extends Migration
 
     private function indexExists(string $table, string $indexName): bool
     {
-        $indexes = DB::select("SHOW INDEX FROM `{$table}` WHERE Key_name = ?", [$indexName]);
-        return count($indexes) > 0;
+        foreach (Schema::getIndexes($table) as $index) {
+            if ($index['name'] === $indexName) {
+                return true;
+            }
+        }
+
+        return false;
     }
 };

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Client;
+use App\Models\Addon;
 use App\Models\MobileCompany;
 use App\Models\Service;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -82,6 +83,75 @@ class QuoteWizardTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertViewIs('frontend.steps.step-three');
+    }
+
+    public function test_step_three_view_renders_database_services_and_addons(): void
+    {
+        $client = Client::factory()->atStep(2)->create(['insurance_type' => 1]);
+        Service::factory()->create([
+            'name' => 'خدمة فعلية',
+            'price_against_other' => 1000,
+        ]);
+        Addon::create([
+            'name' => 'إضافة فعلية',
+            'price' => 50,
+            'is_active' => true,
+        ]);
+
+        $response = $this->get(route('stepThreeView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertOk();
+        $response->assertSee('خدمة فعلية');
+        $response->assertSee('1,150.00');
+        $response->assertSee('إضافة فعلية');
+        $response->assertSee('choose_service_form');
+        $response->assertSee('insurance-quotes.css');
+    }
+
+    public function test_step_three_selection_uses_the_session_client_and_redirects_to_step_four(): void
+    {
+        $client = Client::factory()->atStep(2)->create(['insurance_type' => 1]);
+        $service = Service::factory()->create();
+        $addon = Addon::create([
+            'name' => 'مساعدة على الطريق',
+            'price' => 75,
+            'is_active' => true,
+        ]);
+        $routeParams = [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ];
+
+        $response = $this->withSession([
+            'current_client_id' => $client->id,
+            'current_national_number' => $client->national_number,
+        ])->post(route('stepThreeAction'), [
+            'client_id' => $client->id,
+            'national_number' => $client->national_number,
+            'service_id' => $service->id,
+            'addon_ids' => [$addon->id],
+        ]);
+
+        $response->assertRedirect(route('stepFourView', $routeParams));
+        $this->assertSame($service->id, $client->fresh()->service_id);
+        $this->assertSame([$addon->id], $client->addons()->pluck('addons.id')->all());
+    }
+
+    public function test_step_three_selection_requires_session_ownership(): void
+    {
+        $client = Client::factory()->atStep(2)->create();
+        $service = Service::factory()->create();
+
+        $this->post(route('stepThreeAction'), [
+            'client_id' => $client->id,
+            'national_number' => $client->national_number,
+            'service_id' => $service->id,
+        ])->assertForbidden();
+
+        $this->assertNull($client->fresh()->service_id);
     }
 
     public function test_step_four_view_loads(): void

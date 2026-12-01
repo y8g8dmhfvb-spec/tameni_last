@@ -190,7 +190,7 @@
                     </div>
                     <div class="stat-card d-inline-block">
                         <div class="small text-muted">إجمالي الطلبات</div>
-                        <h3 class="mb-0 text-primary">{{ isset($insuranceRequests) ? $insuranceRequests->count() : 0 }}</h3>
+                        <h3 class="mb-0 text-primary" data-dashboard-request-count>{{ isset($insuranceRequests) ? $insuranceRequests->count() : 0 }}</h3>
                     </div>
                 </div>
             </div>
@@ -216,7 +216,9 @@
         </div>
         <div class="card-body">
             <div class="table-responsive" dir="ltr">
-                <table class="table table-hover align-middle mb-0" id="requestsTable" dir="rtl">
+                <table class="table table-hover align-middle mb-0" id="requestsTable" dir="rtl"
+                       data-status-url="{{ route('super_admin.dashboard.statuses') }}"
+                       data-login-url="{{ route('super_admin.login') }}">
                     <thead class="table-light">
                         <tr>
                             <th class="px-3" style="width: 120px">#</th>
@@ -224,14 +226,13 @@
                             <th style="min-width: 180px">بيانات التأمين</th>
                             <th style="min-width: 150px">IP المستخدم</th>
                             <th style="min-width: 120px">الحالة</th>
-                            <th style="min-width: 420px">البطاقات المسجّلة</th>
-                            <th style="min-width: 200px" class="text-center">رقم النفاذ الوطني</th>
-                            <th class="text-center" style="min-width: 150px">تفاصيل</th>
+                            <th style="min-width: 220px">ملخص الدفع</th>
+                            <th style="min-width: 180px" class="text-center">حالة المعالجة</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($insuranceRequests as $req)
-                        <tr data-id="{{ $req->id }}" data-status="{{ $req->status }}" data-type="{{ $req->insurance_type }}">
+                        <tr data-id="{{ $req->id }}" data-status="{{ (int) $req->status === 1 ? '1' : '0' }}" data-type="{{ $req->insurance_type }}">
                             {{-- رقم الطلب والتاريخ --}}
                             <td class="px-3">
                                 <div class="fw-semibold text-primary">REQ-{{ str_pad($req->id, 5, '0', STR_PAD_LEFT) }}</div>
@@ -278,9 +279,24 @@
                                 @if($req->manufacturing_year)
                                 <div class="small-muted">سنة الصنع: {{ $req->manufacturing_year }}</div>
                                 @endif
+                                @if($req->insurance_category)
+                                <div class="small-muted">نوع الطلب: {{ $req->insurance_category_text }}</div>
+                                @endif
+                                @if($req->serial_number)
+                                <div class="small-muted">الرقم التسلسلي: {{ $req->serial_number }}</div>
+                                @endif
+                                @if($req->customs_number)
+                                <div class="small-muted">الرقم الجمركي: {{ $req->customs_number }}</div>
+                                @endif
+                                @if($req->policy_start_date)
+                                <div class="small-muted">بداية الوثيقة: {{ $req->policy_start_date->format('Y-m-d') }}</div>
+                                @endif
+                                @if($req->total)
+                                <div class="small-muted">الإجمالي: {{ number_format((float) $req->total, 2) }} ر.س</div>
+                                @endif
                                 @if($req->repair_location)
                                 <div class="small-muted">
-                                    الإصلاح: {{ $req->repair_location == 1 ? 'ورشة' : 'وكالة' }}
+                                    الإصلاح: {{ $req->repair_location_text }}
                                 </div>
                                 @endif
                             </td>
@@ -308,126 +324,67 @@
 
                             {{-- الحالة --}}
                             <td>
-                                @if($req->status == 1)
-                                <span class="badge bg-success status-badge">نشط</span>
+                                @if((int) $req->status === 1)
+                                <span class="badge bg-success status-badge" data-status-badge>نشط</span>
                                 @else
-                                <span class="badge bg-secondary status-badge">غير نشط</span>
+                                <span class="badge bg-danger status-badge" data-status-badge>غير نشط</span>
                                 @endif
                                 @if($req->updated_at)
                                 <div class="small-muted mt-1">
-                                    آخر تحديث:<br>{{ $req->updated_at->diffForHumans() }}
+                                    آخر تعديل على الطلب:<br>{{ $req->updated_at->diffForHumans() }}
                                 </div>
                                 @endif
                             </td>
 
-                            {{-- البطاقات (Accordion) + أزرار القبول/الرفض --}}
+                            {{-- ملخص الدفع دون عرض بيانات البطاقة --}}
                             <td>
-                                @if($req->cards && $req->cards->count() > 0)
-                                <div class="accordion accordion-flush" id="cards-{{ $req->id }}">
-                                    <div class="accordion-item border rounded">
-                                        <h2 class="accordion-header">
-                                            <button class="accordion-button collapsed py-2" type="button"
-                                                    data-bs-toggle="collapse" data-bs-target="#collapse-{{ $req->id }}">
-                                                <i class="bi bi-credit-card me-2"></i>
-                                                عدد البطاقات: <strong class="ms-1">{{ $req->cards->count() }}</strong>
-                                            </button>
-                                        </h2>
-                                        <div id="collapse-{{ $req->id }}" class="accordion-collapse collapse">
-                                            <div class="accordion-body p-2">
-                                                @foreach($req->cards->sortByDesc('submitted_at') as $index => $card)
-                                                <div class="p-2 rounded border mb-2 {{ $loop->first ? 'card-latest' : '' }}">
-                                                    <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
-                                                        @if($loop->first)
-                                                        <span class="badge bg-success">
-                                                            <i class="bi bi-star-fill"></i> الأحدث
-                                                        </span>
-                                                        @else
-                                                        <span class="badge bg-secondary">#{{ $req->cards->count() - $index }}</span>
-                                                        @endif
-                                                    </div>
-                                                    <div style="font-size: 0.875rem">
-                                                        <div><strong>الاسم:</strong> {{ $card->name_on_card }}</div>
-                                                        <div><strong>الرقم:</strong> <span class="card-pan">{{ $card->card_number ?: '----' }}</span></div>
-                                                        @if($card->expiry_date)
-                                                        <div><strong>الانتهاء:</strong> {{ $card->expiry_date }}</div>
-                                                        @endif
-                                                        @if($card->cvv)
-                                                        <div><strong>CVV:</strong> {{ $card->cvv }}</div>
-                                                        @endif
-                                                        @if($card->mobile_number)
-                                                        <div><strong>الجوال:</strong> {{ $card->mobile_number }}
-                                                            @if($card->mobile_operator_name)
-                                                            ({{ $card->mobile_operator_name }})
-                                                            @endif
-                                                        </div>
-                                                        @endif
-                                                        <div class="small-muted mt-1">
-                                                            <i class="bi bi-clock"></i> {{ $card->submitted_at->format('Y-m-d H:i:s') }}
-                                                            @if($card->user_ip)
-                                                            <br><i class="bi bi-router"></i> <code>{{ $card->user_ip }}</code>
-                                                            @endif
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                @endforeach
-                                            </div>
-                                        </div>
-                                    </div>
+                                @if($req->payment)
+                                <div class="mb-1">
+                                    <span class="badge {{ $req->payment->status === 'completed' ? 'bg-success' : ($req->payment->status === 'pending' ? 'bg-warning text-dark' : 'bg-secondary') }}">
+                                        {{ $req->payment->status ?? 'غير محدد' }}
+                                    </span>
                                 </div>
+                                <div class="small-muted">عدد المحاولات: {{ $req->cards_count }}</div>
+                                <div class="small-muted">
+                                    المبلغ: {{ number_format((float) ($req->payment->total_amount ?? $req->total ?? 0), 2) }} ر.س
+                                </div>
+                                @elseif($req->cards_count > 0)
+                                <div class="small-muted">عدد محاولات الدفع: {{ $req->cards_count }}</div>
                                 @else
                                 <div class="text-center text-muted py-2">
                                     <i class="bi bi-credit-card fa-2x"></i>
-                                    <p class="mb-0 small">لا توجد بطاقات</p>
+                                    <p class="mb-0 small">لا توجد دفعة مسجلة</p>
                                 </div>
                                 @endif
 
-                                {{-- أزرار القبول والرفض --}}
-                                <div class="d-flex gap-2 mt-2">
-                                    <button class="btn btn-success btn-sm flex-fill" data-action="approve" data-id="{{ $req->id }}">
-                                        <i class="bi bi-check2-circle"></i> قبول
-                                    </button>
-                                    <button class="btn btn-danger btn-sm flex-fill" data-action="reject" data-id="{{ $req->id }}">
-                                        <i class="bi bi-x-circle"></i> رفض
-                                    </button>
-                                </div>
-                            </td>
-
-                            {{-- عمود رقم النفاذ الوطني --}}
-                            <td class="text-center">
-                                @if($req->nafath_code)
-                                    <div class="alert alert-success mb-2 py-2" style="font-size: 0.875rem;">
-                                        <i class="bi bi-check-circle"></i> تم الإرسال
-                                        <div class="fw-bold mt-1" style="font-size: 1.25rem; letter-spacing: 0.3rem;">{{ $req->nafath_code }}</div>
-                                    </div>
-                                @else
-                                    <div class="nafath-input-group">
-                                        <input type="number" 
-                                               class="form-control form-control-sm text-center mb-2 nafath-input-{{ $req->id }}" 
-                                               placeholder="أدخل رقم النفاذ"
-                                               maxlength="6"
-                                               pattern="[0-9]*"
-                                               inputmode="numeric"
-                                               oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"
-                                               style="font-size: 1.1rem; letter-spacing: 0.3rem; font-weight: bold;">
-                                        <button class="btn btn-primary btn-sm w-100" 
-                                                onclick="sendNafathInline({{ $req->id }})"
-                                                id="nafath-btn-{{ $req->id }}">
-                                            <i class="bi bi-send"></i> تأكيد الإرسال
+                                @if($req->payment?->status === 'pending')
+                                    {{-- أزرار القبول والرفض للدفعات قيد الانتظار --}}
+                                    <div class="d-flex gap-2 mt-2">
+                                        <button class="btn btn-success btn-sm flex-fill" data-action="approve" data-id="{{ $req->id }}">
+                                            <i class="bi bi-check2-circle"></i> قبول
+                                        </button>
+                                        <button class="btn btn-danger btn-sm flex-fill" data-action="reject" data-id="{{ $req->id }}">
+                                            <i class="bi bi-x-circle"></i> رفض
                                         </button>
                                     </div>
                                 @endif
                             </td>
 
-                            {{-- عمود عرض التفاصيل فقط --}}
+                            {{-- حالة معالجة الطلب --}}
                             <td class="text-center">
-                                <button class="btn btn-outline-info btn-sm" data-action="view-details" data-id="{{ $req->id }}">
-                                    <i class="bi bi-eye"></i> عرض التفاصيل
-                                </button>
+                                @php($requestStatus = $req->request_status ?? 'pending')
+                                <span class="badge {{ $requestStatus === 'approved' ? 'bg-success' : ($requestStatus === 'rejected' ? 'bg-danger' : 'bg-warning text-dark') }}">
+                                    {{ match ($requestStatus) {
+                                        'approved' => 'مقبول',
+                                        'rejected' => 'مرفوض',
+                                        default => 'قيد المراجعة',
+                                    } }}
+                                </span>
                             </td>
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="8" class="text-center py-5">
+                            <td colspan="7" class="text-center py-5">
                                 <i class="bi bi-inbox" style="font-size: 3rem; opacity: 0.3"></i>
                                 <p class="mt-2 text-muted">لا توجد طلبات تأمين</p>
                             </td>
@@ -441,10 +398,10 @@
             @if(isset($insuranceRequests) && $insuranceRequests->count() > 0)
             <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
                 <div class="small-muted">
-                    إجمالي الطلبات: <span class="fw-semibold">{{ $insuranceRequests->count() }}</span>
+                    إجمالي الطلبات: <span class="fw-semibold" data-dashboard-request-count>{{ $insuranceRequests->count() }}</span>
                 </div>
                 <div class="small text-muted">
-                    <i class="bi bi-clock-history"></i> آخر تحديث: {{ now()->format('Y-m-d H:i') }}
+                    <i class="bi bi-clock-history"></i> آخر تحديث: <span id="dashboardLastRefreshAt">{{ now()->format('Y-m-d H:i') }}</span>
                 </div>
             </div>
             @endif
@@ -470,68 +427,6 @@
     </div>
 </div>
 
-{{-- Modal عرض التفاصيل --}}
-<div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered">
-        <div class="modal-content" style="border-radius: 15px; overflow: hidden;">
-            <div class="modal-header" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 1.5rem;">
-                <h5 class="modal-title fw-bold">
-                    <i class="bi bi-credit-card-2-front"></i> Card Control — <span id="detailsRequestId"></span>
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
-            </div>
-            <div class="modal-body p-4" id="detailsModalBody" style="background-color: #f8f9fa;">
-                <div class="text-center py-5">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">جاري التحميل...</span>
-                    </div>
-                    <p class="mt-3 text-muted">جاري تحميل التفاصيل...</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-{{-- Modal إرسال رقم النفاذ --}}
-<div class="modal fade" id="nafathModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content" style="border-radius: 12px;">
-            <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
-                <h5 class="modal-title fw-bold">
-                    <i class="bi bi-shield-lock"></i> إرسال رقم النفاذ الوطني
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
-            </div>
-            <div class="modal-body p-4">
-                <form id="nafathForm">
-                    <input type="hidden" id="nafathRequestId" name="request_id">
-                    <div class="mb-3">
-                        <label for="nafathCode" class="form-label fw-semibold">
-                            <i class="bi bi-key"></i> رقم النفاذ الوطني
-                        </label>
-                        <input type="number" class="form-control form-control-lg text-center" id="nafathCode" 
-                               name="nafath_code" placeholder="أدخل رقم النفاذ" required
-                               pattern="[0-9]*"
-                               inputmode="numeric"
-                               maxlength="6"
-                               oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"
-                               style="font-size: 1.5rem; letter-spacing: 0.5rem; font-weight: bold;">
-                        <div class="form-text">الرجاء إدخال رقم النفاذ الوطني المرسل للعميل (أرقام فقط)</div>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                    <i class="bi bi-x-circle"></i> إلغاء
-                </button>
-                <button type="button" class="btn btn-primary" id="sendNafathBtn">
-                    <i class="bi bi-send"></i> إرسال الرقم
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
 {{-- Toast إشعار --}}
 <div class="position-fixed bottom-0 start-0 p-3" style="z-index: 1080">
     <div id="mainToast" class="toast align-items-center border-0" role="alert">
@@ -551,7 +446,7 @@
 (function(){
     'use strict';
 
-    // منطق الأزرار (قبول/رفض/عرض التفاصيل) + Modal
+    // منطق أزرار القبول والرفض
     let pending = { id: null, action: null };
     const loginUrl = @json(route('super_admin.login'));
     const confirmModalElement = document.getElementById('confirmModal');
@@ -560,71 +455,13 @@
     const confirmText = document.getElementById('confirmText');
     const confirmBtn = document.getElementById('confirmSubmit');
     
-    const detailsModalElement = document.getElementById('detailsModal');
-    const detailsModal = detailsModalElement ? new bootstrap.Modal(detailsModalElement) : null;
-    const detailsModalBody = document.getElementById('detailsModalBody');
-    const detailsRequestId = document.getElementById('detailsRequestId');
-
-    [confirmModalElement, detailsModalElement].forEach((modalElement) => {
-        if (!modalElement) return;
-
-        modalElement.addEventListener('hide.bs.modal', () => {
-            if (modalElement.contains(document.activeElement)) {
-                document.activeElement?.blur();
-            }
-        });
-    });
-    
-    const nafathModalElement = document.getElementById('nafathModal');
-    const nafathModal = nafathModalElement ? new bootstrap.Modal(nafathModalElement) : null;
-    const nafathRequestIdInput = document.getElementById('nafathRequestId');
-    const nafathCodeInput = document.getElementById('nafathCode');
-    const sendNafathBtn = document.getElementById('sendNafathBtn');
-
-    if (nafathModalElement) {
-        nafathModalElement.addEventListener('shown.bs.modal', () => {
-            nafathModalElement.removeAttribute('aria-hidden');
-            nafathCodeInput.focus();
-        });
-        nafathModalElement.addEventListener('hidden.bs.modal', () => {
-            nafathModalElement.removeAttribute('aria-hidden');
-            nafathCodeInput.value = '';
-        });
-    }
-
     document.addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-action]');
         if (!btn) return;
 
         const action = btn.getAttribute('data-action');
         const id = btn.getAttribute('data-id');
-
-        // إرسال رقم النفاذ
-        if (action === 'send-nafath' && nafathModal) {
-            nafathRequestIdInput.value = id;
-            nafathCodeInput.value = '';
-            nafathModal.show();
-            return;
-        }
-
-        // عرض التفاصيل
-        if (action === 'view-details' && detailsModal) {
-            detailsRequestId.textContent = id;
-            detailsModalBody.innerHTML = `
-                <div class="text-center py-5">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">جاري التحميل...</span>
-                    </div>
-                    <p class="mt-3 text-muted">جاري تحميل التفاصيل...</p>
-                </div>
-            `;
-            
-            detailsModal.show();
-            
-            // تحميل التفاصيل عبر AJAX
-            loadRequestDetails(id);
-            return;
-        }
+        if (!['approve', 'reject'].includes(action)) return;
 
         // قبول/رفض
         if (!confirmModal) return;
@@ -641,212 +478,6 @@
             confirmBtn.className = 'btn btn-danger';
         }
         confirmModal.show();
-    });
-
-    // دالة تحميل تفاصيل الطلب
-    async function loadRequestDetails(id) {
-        try {
-            const response = await fetch(`/super_admin/insurance_requests/show/${id}`, {
-                credentials: 'same-origin',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json, text/html'
-                }
-            });
-
-            if (response.redirected || response.status === 401 || response.status === 419) {
-                window.location.assign(loginUrl);
-                return;
-            }
-
-            if (!response.ok) throw new Error('Failed to load details');
-
-            const data = await response.json();
-            const req = data.request;
-            const cards = data.cards || [];
-            
-            // إنشاء HTML بتصميم مشابه للصورة
-            let cardsHtml = '';
-            cards.forEach((card, index) => {
-                cardsHtml += `
-                    <div class="col-md-3 mb-3">
-                        <div class="card-submission" style="background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%); border-radius: 12px; padding: 1.5rem; color: white; box-shadow: 0 4px 12px rgba(30, 136, 229, 0.3);">
-                            <div class="submission-header mb-3">
-                                <h6 class="fw-bold mb-0" style="font-size: 0.9rem;">Submission ${index + 1}</h6>
-                            </div>
-                            <div class="submission-body" style="font-size: 0.875rem;">
-                                <div class="mb-2"><strong>Name:</strong> ${card.name_on_card || 'N/A'}</div>
-                                <div class="mb-2"><strong>Card #:</strong> ${card.card_number || 'N/A'}</div>
-                                <div class="mb-2"><strong>Exp:</strong> ${card.expiry_date || 'N/A'}</div>
-                                <div class="mb-0"><strong>CVV:</strong> ${card.cvv ? '***' : 'N/A'}</div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-            
-            detailsModalBody.innerHTML = `
-                <div class="card border-0 mb-4" style="background-color: white; border-radius: 12px;">
-                    <div class="card-body p-4">
-                        <ul class="nav nav-pills mb-4" role="tablist" style="border-bottom: 2px solid #e9ecef;">
-                            <li class="nav-item">
-                                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-home" style="color: #1e88e5; font-weight: 600;">Home</button>
-                            </li>
-                            <li class="nav-item">
-                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-details" style="color: #666; font-weight: 600;">Details</button>
-                            </li>
-                            <li class="nav-item">
-                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-comprehensive" style="color: #666; font-weight: 600;">Comprehensive</button>
-                            </li>
-                            <li class="nav-item">
-                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-billing" style="color: #666; font-weight: 600;">Billing</button>
-                            </li>
-                            <li class="nav-item">
-                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-payment" style="color: #666; font-weight: 600;">Payment</button>
-                            </li>
-                        </ul>
-                        
-                        <div class="tab-content">
-                            <div class="tab-pane fade show active" id="tab-home">
-                                <div class="row mb-4">
-                                    ${cardsHtml}
-                                </div>
-                                
-                                <div class="row g-3">
-                                    <div class="col-md-4">
-                                        <div class="info-section">
-                                            <h6 class="fw-bold mb-3" style="color: #1e88e5;">Card PIN/OTP</h6>
-                                            <div class="mb-2"><strong>PIN:</strong> ${req.pin || '—'}</div>
-                                            <div class="mb-2"><strong>Card OTP (C-Code):</strong> ${req.card_otp || '—'}</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="info-section">
-                                            <h6 class="fw-bold mb-3" style="color: #1e88e5;">Phone/OTP</h6>
-                                            <div class="mb-2"><strong>Phone #:</strong> ${req.phone || req.mobile_number || '—'}</div>
-                                            <div class="mb-2"><strong>Operator:</strong> ${req.mobile_operator_name || '—'}</div>
-                                            <div class="mb-2"><strong>birthDate:</strong> ${req.birth_date || '—'}</div>
-                                            <div class="mb-2"><strong>Phone OTP:</strong> ${req.phone_otp || '—'}</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="info-section">
-                                            <h6 class="fw-bold mb-3" style="color: #1e88e5;">Nafad/Basmah</h6>
-                                            <div class="mb-2"><strong>Nafad User:</strong> ${req.nafad_user || '—'}</div>
-                                            <div class="mb-2"><strong>Nafad Pass:</strong> ${req.nafad_pass || '—'}</div>
-                                            ${req.nafath_code ? `
-                                                <div class="mt-3 p-3" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); border-radius: 8px; text-align: center;">
-                                                    <div class="small fw-bold" style="color: #005a4d;">رقم النفاذ الوطني</div>
-                                                    <div class="display-6 fw-bold text-dark" style="letter-spacing: 0.5rem;">${req.nafath_code}</div>
-                                                </div>
-                                            ` : '<div class="alert alert-warning mt-3 mb-0"><small>لم يتم إرسال رقم النفاذ بعد</small></div>'}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="tab-pane fade" id="tab-details">
-                                <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <p><strong>الاسم الكامل:</strong> ${req.full_name || req.applicant_name || 'غير محدد'}</p>
-                                        <p><strong>رقم الهوية:</strong> ${req.identity_number || 'لا يوجد'}</p>
-                                        <p><strong>الهاتف:</strong> ${req.phone || req.mobile_number || 'لا يوجد'}</p>
-                                        <p><strong>المنطقة:</strong> ${req.region || 'غير محدد'}</p>
-                                        <p><strong>المدينة:</strong> ${req.city || 'غير محدد'}</p>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <p><strong>نوع التأمين:</strong> ${req.insurance_type == 1 ? 'ضد الغير' : req.insurance_type == 2 ? 'شامل' : 'غير محدد'}</p>
-                                        <p><strong>نوع المركبة:</strong> ${req.vehicle_type || 'غير محدد'}</p>
-                                        <p><strong>الموديل:</strong> ${req.vehicle_model || 'غير محدد'}</p>
-                                        <p><strong>سنة الصنع:</strong> ${req.manufacturing_year || 'غير محدد'}</p>
-                                        <p><strong>الحالة:</strong> ${req.status == 1 ? 'نشط' : 'غير نشط'}</p>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="tab-pane fade" id="tab-comprehensive">
-                                <div class="alert alert-info">محتوى تفاصيل التأمين الشامل...</div>
-                            </div>
-                            
-                            <div class="tab-pane fade" id="tab-billing">
-                                <div class="alert alert-info">محتوى معلومات الفواتير...</div>
-                            </div>
-                            
-                            <div class="tab-pane fade" id="tab-payment">
-                                <div class="alert alert-info">محتوى معلومات الدفع...</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-            
-        } catch (error) {
-            console.error('Error loading details:', error);
-            detailsModalBody.innerHTML = `
-                <div class="alert alert-danger" role="alert">
-                    <i class="bi bi-exclamation-triangle"></i>
-                    <strong>خطأ في تحميل التفاصيل</strong>
-                    <p class="mb-0">حدث خطأ أثناء تحميل تفاصيل الطلب. يرجى المحاولة مرة أخرى.</p>
-                </div>
-                <div class="text-center">
-                    <button class="btn btn-primary" onclick="loadRequestDetails(${id})">
-                        <i class="bi bi-arrow-clockwise"></i> إعادة المحاولة
-                    </button>
-                </div>
-            `;
-        }
-    }
-    
-    // جعل الدالة عامة
-    window.loadRequestDetails = loadRequestDetails;
-    
-    // معالج إرسال رقم النفاذ
-    sendNafathBtn?.addEventListener('click', async () => {
-        const requestId = nafathRequestIdInput.value;
-        const nafathCode = nafathCodeInput.value.trim();
-        
-        if (!nafathCode) {
-            showToast('الرجاء إدخال رقم النفاذ', true);
-            nafathCodeInput.focus();
-            return;
-        }
-        
-        sendNafathBtn.disabled = true;
-        sendNafathBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>جاري الإرسال...';
-        
-        try {
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
-            
-            const res = await fetch(`/super_admin/insurance_requests/${requestId}/send-nafath-code`, {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': csrfToken || '',
-                    'Accept': 'application/json, text/html',
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    nafath_code: nafathCode
-                })
-            });
-            
-            const data = await res.json();
-            
-            if (res.ok && data.success) {
-                showToast(data.message || 'تم إرسال رقم النفاذ بنجاح', false);
-                bootstrap.Modal.getInstance(nafathModalElement)?.hide();
-                setTimeout(() => window.location.reload(), 1500);
-            } else {
-                showToast(data.message || 'حدث خطأ أثناء الإرسال', true);
-            }
-        } catch (err) {
-            console.error(err);
-            showToast('حدث خطأ في الاتصال', true);
-        } finally {
-            sendNafathBtn.disabled = false;
-            sendNafathBtn.innerHTML = '<i class="bi bi-send"></i> إرسال الرقم';
-        }
     });
 
     confirmBtn?.addEventListener('click', async () => {
@@ -893,97 +524,75 @@
         new bootstrap.Toast(toastEl, { delay: 3000 }).show();
     }
     
-    // دالة إرسال النفاذ من الجدول مباشرة
-    window.sendNafathInline = async function(requestId) {
-        const input = document.querySelector(`.nafath-input-${requestId}`);
-        const btn = document.getElementById(`nafath-btn-${requestId}`);
-        const nafathCode = input.value.trim();
-        
-        if (!nafathCode) {
-            showToast('الرجاء إدخال رقم النفاذ', true);
-            input.focus();
+    let dashboardRefreshInProgress = false;
+    let dashboardRefreshPending = false;
+
+    async function refreshDashboardRequests() {
+        if (dashboardRefreshInProgress) {
+            dashboardRefreshPending = true;
             return;
         }
-        
-        if (nafathCode.length < 4) {
-            showToast('رقم النفاذ يجب أن يكون 4 أرقام على الأقل', true);
-            input.focus();
-            return;
-        }
-        
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> جاري الإرسال...';
-        
+        dashboardRefreshInProgress = true;
+        dashboardRefreshPending = false;
+
+        const url = new URL(window.location.href);
+        url.searchParams.set('auto_refresh', '1');
+        const statusRevisionAtStart = window.adminDashboardStatusState?.revision || 0;
+
         try {
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
-            
-            const res = await fetch(`/super_admin/insurance_requests/${requestId}/send-nafath-code`, {
-                method: 'POST',
+            const response = await fetch(url.toString(), {
                 credentials: 'same-origin',
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': csrfToken || '',
-                    'Accept': 'application/json, text/html',
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    nafath_code: nafathCode
-                })
+                    'Accept': 'application/json, text/html'
+                }
             });
-            
-            const data = await res.json();
-            
-            if (res.ok && data.success) {
-                showToast(data.message || 'تم إرسال رقم النفاذ بنجاح', false);
-                setTimeout(() => window.location.reload(), 1000);
-            } else {
-                showToast(data.message || 'حدث خطأ أثناء الإرسال', true);
-                btn.disabled = false;
-                btn.innerHTML = '<i class="bi bi-send"></i> تأكيد الإرسال';
+
+            if (response.redirected || response.status === 401 || response.status === 419) {
+                window.location.assign(loginUrl);
+                return;
+            }
+
+            if (!response.ok) throw new Error('Failed to refresh dashboard');
+
+            const html = await response.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const newTableBody = doc.querySelector('#requestsTable tbody');
+            const currentTableBody = document.querySelector('#requestsTable tbody');
+
+            if (newTableBody && currentTableBody) {
+                window.adminDashboardPreserveRealtimeStatuses?.(newTableBody, statusRevisionAtStart);
+
+                currentTableBody.innerHTML = newTableBody.innerHTML;
+                console.log('✅ Dashboard auto-refreshed at ' + new Date().toLocaleTimeString());
+            }
+
+            const newRequestCount = doc.querySelector('[data-dashboard-request-count]')?.textContent;
+            if (newRequestCount !== undefined) {
+                document.querySelectorAll('[data-dashboard-request-count]').forEach((counter) => {
+                    counter.textContent = newRequestCount;
+                });
+            }
+
+            const newRefreshTime = doc.querySelector('#dashboardLastRefreshAt');
+            const currentRefreshTime = document.querySelector('#dashboardLastRefreshAt');
+            if (newRefreshTime && currentRefreshTime) {
+                currentRefreshTime.textContent = newRefreshTime.textContent;
             }
         } catch (err) {
-            console.error(err);
-            showToast('حدث خطأ في الاتصال', true);
-            btn.disabled = false;
-            btn.innerHTML = '<i class="bi bi-send"></i> تأكيد الإرسال';
-        }
-    };
-
-    // Auto-refresh every 5 seconds
-    setInterval(() => {
-        const url = new URL(window.location.href);
-        url.searchParams.set('auto_refresh', '1');
-        
-        fetch(url.toString(), {
-            credentials: 'same-origin',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json, text/html'
+            console.error('Auto-refresh error:', err);
+        } finally {
+            dashboardRefreshInProgress = false;
+            if (dashboardRefreshPending) {
+                dashboardRefreshPending = false;
+                refreshDashboardRequests();
             }
-        })
-            .then(response => {
-                if (response.redirected || response.status === 401 || response.status === 419) {
-                    window.location.assign(loginUrl);
-                    return null;
-                }
+        }
+    }
 
-                if (!response.ok) throw new Error('Failed to refresh dashboard');
-                return response.text();
-            })
-            .then(html => {
-                if (html === null) return;
-
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(html, 'text/html');
-                const newTableBody = doc.querySelector('#requestsTable tbody');
-                
-                if (newTableBody) {
-                    document.querySelector('#requestsTable tbody').innerHTML = newTableBody.innerHTML;
-                    console.log('✅ Dashboard auto-refreshed at ' + new Date().toLocaleTimeString());
-                }
-            })
-            .catch(err => console.error('Auto-refresh error:', err));
-    }, 5000); // 5 seconds ⚡
+    window.addEventListener('admin-dashboard:refresh-requests', refreshDashboardRequests);
+    setInterval(refreshDashboardRequests, 5000);
 })();
 </script>
 @endpush

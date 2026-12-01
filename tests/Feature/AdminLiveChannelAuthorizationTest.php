@@ -4,11 +4,33 @@ namespace Tests\Feature;
 
 use App\Models\Admin;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
 
 class AdminLiveChannelAuthorizationTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config([
+            'broadcasting.default' => 'pusher',
+            'broadcasting.connections.pusher.key' => 'test-key',
+            'broadcasting.connections.pusher.secret' => 'test-secret',
+            'broadcasting.connections.pusher.app_id' => 'test-app-id',
+            'broadcasting.connections.pusher.options' => [
+                'cluster' => 'mt1',
+                'host' => '127.0.0.1',
+                'port' => 6001,
+                'scheme' => 'http',
+                'useTLS' => false,
+            ],
+        ]);
+    }
+
     /**
      * 1. Test guest / anonymous visitor cannot authorize on private-admin.live.
      */
@@ -55,6 +77,7 @@ class AdminLiveChannelAuthorizationTest extends TestCase
         ]);
         $admin->id = 1;
         $admin->exists = true;
+        $admin->syncOriginal();
 
         $response = $this->actingAs($admin, 'super_admin')->postJson('/broadcasting/auth', [
             'channel_name' => 'private-admin.live',
@@ -105,6 +128,7 @@ class AdminLiveChannelAuthorizationTest extends TestCase
         // 3. Super admin authentication
         $admin = new Admin(['status' => 1, 'type' => 1]);
         $admin->id = 2;
+        $admin->syncOriginal();
         $this->be($admin, 'super_admin');
         $this->assertTrue(auth('super_admin')->check());
 

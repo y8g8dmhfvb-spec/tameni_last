@@ -5,52 +5,55 @@ namespace App\Domains\Motor\Actions;
 use App\Core\Support\Enums\InsuranceType;
 use App\Core\Support\Enums\QuoteStep;
 use App\Domains\Motor\Events\QuoteStepCompleted;
+use App\Models\Addon;
 use App\Models\Client;
 use App\Models\Service;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Step 3: Select insurance provider / service.
  */
 class SubmitStepThree
 {
-    /**
-     * Execute the step action.
-     * Handles both existing clients (updating service) and new clients from external flow.
-     */
-    public function execute(array $validated, ?string $ip = null): Client
+    public function execute(Client $client, array $validated): Client
     {
-        return DB::transaction(function () use ($validated, $ip) {
-            $client = Client::where([
-                'id'              => $validated['client_id'],
-                'national_number' => $validated['national_number'],
-            ])->first();
+        return DB::transaction(function () use ($client, $validated) {
+            $insuranceType = InsuranceType::fromLegacy($client->insurance_type ?? 1);
+            $priceColumn = $insuranceType->priceColumn();
+            $service = Service::query()
+                ->whereKey($validated['service_id'])
+                ->where('id', '!=', 16)
+                ->whereNotNull($priceColumn)
+                ->where($priceColumn, '>', 0)
+                ->first();
 
-            if (!$client) {
-                // External flow — create a new client
-                $client = new Client();
-                $client->national_number = data_get($validated, 'national_number');
-                $client->serial_number   = data_get($validated, 'serial_number');
-                $client->phone           = data_get($validated, 'mobile_number');
-                $client->car_made_at     = data_get($validated, 'year');
-                $client->insurance_type  = 50; // Legacy external type
-                $client->end_point       = QuoteStep::SELECT_PROVIDER->value;
-                $client->ip              = $ip;
-                $client->service_id      = 16; // Default external service
-            } else {
-                $client->end_point  = QuoteStep::SELECT_PROVIDER->value;
-                $client->service_id = data_get($validated, 'service_id');
+            if (!$service) {
+                throw ValidationException::withMessages([
+                    'service_id' => 'العرض المختار غير متاح لنوع التأمين الحالي.',
+                ]);
             }
 
+            $submittedAddonIds = data_get($validated, 'addon_ids', []);
+            if (!is_array($submittedAddonIds)) {
+                throw ValidationException::withMessages([
+                    'addon_ids' => 'قائمة الإضافات المختارة غير صالحة.',
+                ]);
+            }
+
+            $addonIds = array_values(array_unique(array_map('intval', $submittedAddonIds)));
+            if ($addonIds && Addon::active()->whereIn('id', $addonIds)->count() !== count($addonIds)) {
+                throw ValidationException::withMessages([
+                    'addon_ids' => 'إحدى الإضافات المختارة لم تعد متاحة.',
+                ]);
+            }
+
+            $client->end_point = QuoteStep::SELECT_PROVIDER->value;
+            $client->service_id = $service->id;
             $client->save();
-
-            // Sync selected add-ons (if any)
-            $addonIds = data_get($validated, 'addon_ids', []);
-            if (is_array($addonIds)) {
-                $client->addons()->sync($addonIds);
-            }
+            $client->addons()->sync($addonIds);
 
             event(new QuoteStepCompleted($client, 3, $validated));
 

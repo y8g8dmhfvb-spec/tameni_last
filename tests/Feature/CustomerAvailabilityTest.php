@@ -189,6 +189,8 @@ class CustomerAvailabilityTest extends TestCase
 
     private function disableTrackingMiddleware(): void
     {
+        $this->withSession(['customer_availability' => null]);
+
         $this->withoutMiddleware([
             TrackVisitor::class,
             TrackDevice::class,

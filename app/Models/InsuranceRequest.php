@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Events\DashboardUpdated;
 
 /**
  * Class InsuranceRequest
@@ -174,6 +175,24 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class InsuranceRequest extends Model
 {
     use HasFactory, SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::updated(function (self $insuranceRequest): void {
+            if (!$insuranceRequest->wasChanged('status')) {
+                return;
+            }
+
+            DashboardUpdated::dispatch(
+                'insurance_request_status_updated',
+                [
+                    'id' => (int) $insuranceRequest->id,
+                    'status' => (int) $insuranceRequest->status,
+                ],
+                'تم تحديث حالة طلب التأمين'
+            );
+        });
+    }
 
     // ===================================================================================================================
     // ============================================== Standard Section ===================================================
