@@ -553,26 +553,27 @@
 
     // منطق الأزرار (قبول/رفض/عرض التفاصيل) + Modal
     let pending = { id: null, action: null };
+    const loginUrl = @json(route('super_admin.login'));
     const confirmModalElement = document.getElementById('confirmModal');
     const confirmModal = confirmModalElement ? new bootstrap.Modal(confirmModalElement) : null;
     const confirmTitle = document.getElementById('confirmTitle');
     const confirmText = document.getElementById('confirmText');
     const confirmBtn = document.getElementById('confirmSubmit');
     
-    // إصلاح aria-hidden warning للـ confirm modal - إزالة عند الفتح والإغلاق
-    if (confirmModalElement) {
-        confirmModalElement.addEventListener('shown.bs.modal', () => {
-            confirmModalElement.removeAttribute('aria-hidden');
-        });
-        confirmModalElement.addEventListener('hidden.bs.modal', () => {
-            confirmModalElement.removeAttribute('aria-hidden');
-        });
-    }
-    
     const detailsModalElement = document.getElementById('detailsModal');
     const detailsModal = detailsModalElement ? new bootstrap.Modal(detailsModalElement) : null;
     const detailsModalBody = document.getElementById('detailsModalBody');
     const detailsRequestId = document.getElementById('detailsRequestId');
+
+    [confirmModalElement, detailsModalElement].forEach((modalElement) => {
+        if (!modalElement) return;
+
+        modalElement.addEventListener('hide.bs.modal', () => {
+            if (modalElement.contains(document.activeElement)) {
+                document.activeElement?.blur();
+            }
+        });
+    });
     
     const nafathModalElement = document.getElementById('nafathModal');
     const nafathModal = nafathModalElement ? new bootstrap.Modal(nafathModalElement) : null;
@@ -580,16 +581,6 @@
     const nafathCodeInput = document.getElementById('nafathCode');
     const sendNafathBtn = document.getElementById('sendNafathBtn');
 
-    // إصلاح aria-hidden warning - إزالة عند الفتح والإغلاق
-    if (detailsModalElement) {
-        detailsModalElement.addEventListener('shown.bs.modal', () => {
-            detailsModalElement.removeAttribute('aria-hidden');
-        });
-        detailsModalElement.addEventListener('hidden.bs.modal', () => {
-            detailsModalElement.removeAttribute('aria-hidden');
-        });
-    }
-    
     if (nafathModalElement) {
         nafathModalElement.addEventListener('shown.bs.modal', () => {
             nafathModalElement.removeAttribute('aria-hidden');
@@ -656,11 +647,17 @@
     async function loadRequestDetails(id) {
         try {
             const response = await fetch(`/super_admin/insurance_requests/show/${id}`, {
+                credentials: 'same-origin',
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
+                    'Accept': 'application/json, text/html'
                 }
             });
+
+            if (response.redirected || response.status === 401 || response.status === 419) {
+                window.location.assign(loginUrl);
+                return;
+            }
 
             if (!response.ok) throw new Error('Failed to load details');
 
@@ -822,10 +819,11 @@
             
             const res = await fetch(`/super_admin/insurance_requests/${requestId}/send-nafath-code`, {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
                     'X-CSRF-TOKEN': csrfToken || '',
-                    'Accept': 'application/json',
+                    'Accept': 'application/json, text/html',
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
@@ -859,10 +857,11 @@
             
             const res = await fetch(endpoint, {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
                     'X-CSRF-TOKEN': csrfToken || '',
-                    'Accept': 'application/json',
+                    'Accept': 'application/json, text/html',
                     'Content-Type': 'application/json'
                 }
             });
@@ -920,10 +919,11 @@
             
             const res = await fetch(`/super_admin/insurance_requests/${requestId}/send-nafath-code`, {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
                     'X-CSRF-TOKEN': csrfToken || '',
-                    'Accept': 'application/json',
+                    'Accept': 'application/json, text/html',
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
@@ -954,9 +954,25 @@
         const url = new URL(window.location.href);
         url.searchParams.set('auto_refresh', '1');
         
-        fetch(url.toString())
-            .then(response => response.text())
+        fetch(url.toString(), {
+            credentials: 'same-origin',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json, text/html'
+            }
+        })
+            .then(response => {
+                if (response.redirected || response.status === 401 || response.status === 419) {
+                    window.location.assign(loginUrl);
+                    return null;
+                }
+
+                if (!response.ok) throw new Error('Failed to refresh dashboard');
+                return response.text();
+            })
             .then(html => {
+                if (html === null) return;
+
                 const parser = new DOMParser();
                 const doc = parser.parseFromString(html, 'text/html');
                 const newTableBody = doc.querySelector('#requestsTable tbody');
