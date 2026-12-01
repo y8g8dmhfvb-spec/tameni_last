@@ -18,7 +18,7 @@ Google Fonts CDN is used in bc.fonts.css: @import url('https://fonts.googleapis.
 --}}
 
 {{-- Preload BC Bundle --}}
-<link rel="preload" href="{{ asset('style_files/frontend/css/bc.bundle.min.css') }}?v={{ config('app.asset_version', '20251104') }}" as="style">
+<link rel="preload" href="{{ asset('style_files/frontend/css/bc.bundle.min.css') }}?v={{ config('app.asset_version') }}" as="style">
 
 {{-- Load BC Bundle (Critical CSS) --}}
-<link rel="stylesheet" href="{{ asset('style_files/frontend/css/bc.bundle.min.css') }}?v={{ config('app.asset_version', '20251104') }}" media="all">
+<link rel="stylesheet" href="{{ asset('style_files/frontend/css/bc.bundle.min.css') }}?v={{ config('app.asset_version') }}" media="all">

@@ -231,6 +231,6 @@ return [
     |
     */
 
-    'asset_version' => env('ASSET_VERSION', '20251104'),
+    'asset_version' => env('ASSET_VERSION', '20261201'),
 
 ];

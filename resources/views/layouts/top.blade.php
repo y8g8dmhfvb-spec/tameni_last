@@ -68,10 +68,10 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
     <link rel="preload" 
-          href="{{ asset('css/bcare-design-system.css') }}?v={{ config('app.asset_version', '20251109') }}" 
+          href="{{ asset('css/bcare-design-system.css') }}?v={{ config('app.asset_version') }}"
           as="style"
           onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="{{ asset('css/bcare-design-system.css') }}?v={{ config('app.asset_version', '20251109') }}"></noscript>
+    <noscript><link rel="stylesheet" href="{{ asset('css/bcare-design-system.css') }}?v={{ config('app.asset_version') }}"></noscript>
     <link rel="preload" 
           href="{{ asset('css/mobile-organization.css') }}" 
           as="style"
@@ -120,16 +120,16 @@
 
     {{-- ⚡ Defer utility CSS (Load after critical content is painted) --}}
     <link rel="preload" 
-          href="{{ asset('style_files/frontend/css/tailwind.css') }}?v={{ config('app.asset_version', '20251109') }}" 
+          href="{{ asset('style_files/frontend/css/tailwind.css') }}?v={{ config('app.asset_version') }}"
           as="style" 
           onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="{{ asset('style_files/frontend/css/tailwind.css') }}?v={{ config('app.asset_version', '20251109') }}"></noscript>
+    <noscript><link rel="stylesheet" href="{{ asset('style_files/frontend/css/tailwind.css') }}?v={{ config('app.asset_version') }}"></noscript>
 
     <link rel="preload" 
-          href="{{ asset('style_files/frontend/css/responsive.css') }}?v={{ config('app.asset_version', '20251109') }}" 
+          href="{{ asset('style_files/frontend/css/responsive.css') }}?v={{ config('app.asset_version') }}"
           as="style" 
           onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="{{ asset('style_files/frontend/css/responsive.css') }}?v={{ config('app.asset_version', '20251109') }}"></noscript>
+    <noscript><link rel="stylesheet" href="{{ asset('style_files/frontend/css/responsive.css') }}?v={{ config('app.asset_version') }}"></noscript>
     
     {{-- 🎨 Inline Critical CSS (Above-the-fold styles) --}}
     <style>
