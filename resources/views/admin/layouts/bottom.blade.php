@@ -9,8 +9,6 @@
 <script src="{{ asset('style_files/backend/dist/js/app.init.horizontal.js') }}"></script>
 <script src="{{ asset('style_files/backend/dist/js/app-style-switcher.horizontal.js') }}"></script>
 <!-- slimscrollbar scrollbar JavaScript -->
-<!-- Fix passive event listener warning for perfect-scrollbar -->
-<script src="{{ asset('style_files/backend/dist/js/perfect-scrollbar-passive-fix.js') }}"></script>
 <script src="{{ asset('style_files/backend/src/assets/libs/perfect-scrollbar/dist/perfect-scrollbar.jquery.min.js') }}">
 </script>
 <script src="{{ asset('style_files/backend/src/assets/libs/jquery-sparkline/jquery.sparkline.min.js') }}"></script>

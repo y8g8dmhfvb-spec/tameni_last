@@ -25,8 +25,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="B-Care Insurance">
     <meta name="format-detection" content="telephone=no">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('style_files/shared/Icons/apple-touch-icon.png') }}">
-    <link rel="mask-icon" href="{{ asset('style_files/shared/Icons/safari-pinned-tab.svg') }}" color="#0F2040">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="mask-icon" href="{{ asset('style_files/frontend/img/Bcare-logo.svg') }}" color="#0F2040">
     
     <!-- ========== الثيم والألوان (Dark/Light Mode) ========== -->
     <meta name="theme-color" content="#0F2040" media="(prefers-color-scheme: light)">
@@ -34,11 +34,8 @@
     <meta name="color-scheme" content="light dark">
     
     <!-- ========== Favicons متعددة الأحجام ========== -->
-    <link rel="icon" href="{{ asset('style_files/shared/Icons/favicon.ico') }}" sizes="any">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('style_files/shared/Icons/favicon-16.png') }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('style_files/shared/Icons/favicon-32.png') }}">
-    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('style_files/shared/Icons/icon-192.png') }}">
-    <link rel="icon" type="image/png" sizes="512x512" href="{{ asset('style_files/shared/Icons/icon-512.png') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('style_files/frontend/img/Bcare-logo.svg') }}">
     
     <!-- ========== PWA Manifest ========== -->
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
@@ -91,9 +88,6 @@
 
     {{-- Custom Style By Layth Al-Dwairi (L.R.A) --}}
     <link href="{{ asset('style_files/backend/dist/css/custom.css') }}" rel="stylesheet">
-    
-    {{-- iOS Safe Areas & Dark Mode Support --}}
-    <link href="{{ asset('style_files/shared/css/ios-safe-areas.css') }}" rel="stylesheet">
     
     {{-- Arabic Font Styles --}}
     <style>
