@@ -182,6 +182,10 @@ class InsuranceRequest extends Model
     protected $fillable = [
         'insurance_id',
         'selected_benefits',
+        'base_price',
+        'discount',
+        'vat',
+        'total',
         'nafath_code',
 
         // Step 1 :
@@ -267,6 +271,10 @@ class InsuranceRequest extends Model
      */
     protected $casts = [
         'selected_benefits' => 'array',
+        'base_price' => 'decimal:2',
+        'discount' => 'decimal:2',
+        'vat' => 'decimal:2',
+        'total' => 'decimal:2',
         'has_additional_driver' => 'boolean',
         'policy_start_date' => 'date',
         'driver_birth_date' => 'date',

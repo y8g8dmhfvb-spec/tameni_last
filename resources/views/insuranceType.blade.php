@@ -85,57 +85,21 @@
     <section class="bcare-insurance-offers">
         <div class="container">
 
-            <div class="bcare-vehicle-summary-banner">
-        <div class="vehicle-summary-chip">
-            <span class="v-icon">🚗</span>
-            <span class="v-title">{{ $isArabic ? 'تويوتا كامري 2024 | أ ب ج 1234' : 'Toyota Camry 2024 | ABC 1234' }}</span>
-            <span class="v-najm-badge">{{ $isArabic ? 'خصم نجم 30%' : 'Najm Discount 30%' }}</span>
-        </div>
-        <div class="filter-controls-container">
-            <div class="filter-pills-bar">
-                <button type="button" class="filter-pill active" id="filterSortCheapest" onclick="sortCards('cheapest')">
-                    <span>⚡ {{ $isArabic ? 'الأقل سعراً' : 'Lowest Price' }}</span>
-                </button>
-                <button type="button" class="filter-pill" id="filterSortRating" onclick="sortCards('rating')">
-                    <span>⭐ {{ $isArabic ? 'الأعلى تقييماً' : 'Highest Rating' }}</span>
-                </button>
-                
-                {{-- Deductible Filter Pills --}}
-                <div class="deductible-filter-group">
-                    <span class="filter-group-label">🛡️ {{ $isArabic ? 'مبلغ التحمل:' : 'Deductible:' }}</span>
-                    <button type="button" class="deductible-pill active" data-deductible="all" onclick="filterByDeductible('all')">{{ $isArabic ? 'الكل' : 'All' }}</button>
-                    <button type="button" class="deductible-pill" data-deductible="0" onclick="filterByDeductible(0)">0 {{ $isArabic ? 'ر.س' : 'SAR' }}</button>
-                    <button type="button" class="deductible-pill" data-deductible="1500" onclick="filterByDeductible(1500)">1,500 {{ $isArabic ? 'ر.س' : 'SAR' }}</button>
-                    <button type="button" class="deductible-pill" data-deductible="2500" onclick="filterByDeductible(2500)">2,500 {{ $isArabic ? 'ر.س' : 'SAR' }}</button>
-                    <button type="button" class="deductible-pill" data-deductible="3000" onclick="filterByDeductible(3000)">3,000 {{ $isArabic ? 'ر.س' : 'SAR' }}</button>
+            @if ($offersUnavailable ?? false)
+                <div class="no-results" role="alert">
+                    <h3>{{ $isArabic ? 'تعذر تحميل العروض' : 'Offers are temporarily unavailable' }}</h3>
+                    <p>{{ $isArabic ? 'الخدمة غير متاحة مؤقتاً. يرجى المحاولة لاحقاً.' : 'The service is temporarily unavailable. Please try again later.' }}</p>
                 </div>
-            </div>
-
-            {{-- Additional Coverages Quick Filter Chips --}}
-            <div class="addon-filter-chips-row">
-                <span class="chips-title">✨ {{ $isArabic ? 'تصفية بالتغطيات الإضافية:' : 'Filter by Add-on:' }}</span>
-                <button type="button" class="addon-chip" data-addon-key="roadside" onclick="toggleAddonFilter(this, 'مساعدة على الطريق')">
-                    🚗 {{ $isArabic ? 'مساعدة على الطريق' : 'Roadside' }}
-                </button>
-                <button type="button" class="addon-chip" data-addon-key="replacement" onclick="toggleAddonFilter(this, 'سيارة بديلة')">
-                    🚘 {{ $isArabic ? 'سيارة بديلة' : 'Replacement Car' }}
-                </button>
-                <button type="button" class="addon-chip" data-addon-key="passengers" onclick="toggleAddonFilter(this, 'تغطية الركاب')">
-                    👥 {{ $isArabic ? 'حوادث الركاب' : 'Passengers' }}
-                </button>
-                <button type="button" class="addon-chip" data-addon-key="geo" onclick="toggleAddonFilter(this, 'تمديد التغطية الجغرافية')">
-                    🗺️ {{ $isArabic ? 'توسعة جغرافية' : 'Geographic' }}
-                </button>
-                <button type="button" class="addon-chip" data-addon-key="glass" onclick="toggleAddonFilter(this, 'تغطية الزجاج')">
-                    🪟 {{ $isArabic ? 'تغطية الزجاج' : 'Glass' }}
-                </button>
-            </div>
-        </div>
-    </div>
+            @elseif (($thirdPartyInsurances ?? collect())->isEmpty() && ($fullInsurances ?? collect())->isEmpty())
+                <div class="no-results" role="status">
+                    <h3>{{ $isArabic ? 'لا توجد عروض متاحة حالياً' : 'No offers are currently available' }}</h3>
+                    <p>{{ $isArabic ? 'يرجى المحاولة لاحقاً أو التواصل مع الدعم.' : 'Please try again later or contact support.' }}</p>
+                </div>
+            @endif
 
     <div class="insurance-tabs">
                 <div class="tabs-navigation">
-                    <button class="tab-btn active" data-tab="tab1">
+                    <button class="tab-btn {{ ($thirdPartyInsurances ?? collect())->isNotEmpty() || ($fullInsurances ?? collect())->isEmpty() ? 'active' : '' }}" data-tab="tab1">
                         <div class="tab-icon">
                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
@@ -146,7 +110,7 @@
                             <span class="tab-subtitle">{{ $isArabic ? 'الحماية الأساسية' : 'Basic Protection' }}</span>
                         </div>
                     </button>
-                    <button class="tab-btn" data-tab="tab2">
+                    <button class="tab-btn {{ ($thirdPartyInsurances ?? collect())->isEmpty() && ($fullInsurances ?? collect())->isNotEmpty() ? 'active' : '' }}" data-tab="tab2">
                         <div class="tab-icon">
                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
@@ -160,30 +124,13 @@
                     </button>
                 </div>
 
-                 <div class="tab-panel active" id="tab1">
+                 <div class="tab-panel {{ ($thirdPartyInsurances ?? collect())->isNotEmpty() || ($fullInsurances ?? collect())->isEmpty() ? 'active' : '' }}" id="tab1">
                     @if (isset($thirdPartyInsurances) && $thirdPartyInsurances->count() > 0)
                         <div class="insurance-cards-grid">
                             @foreach ($thirdPartyInsurances as $thirdPartyInsurance)
 
-                            @php
-    $tpPrice = floatval($thirdPartyInsurance->price ?? 850);
-    $deductibleTpl = 0;
-@endphp
-<div class="insurance-card" data-insurance-id="{{ $thirdPartyInsurance->id }}" data-base-price="{{ $tpPrice }}" data-deductible="{{ $deductibleTpl }}" data-rating="{{ $rating }}">
+<div class="insurance-card" data-insurance-id="{{ $thirdPartyInsurance->id }}">
                                     <div class="card-badge">{{ $isArabic ? 'ضد الغير' : 'Third Party' }}</div>
-
-                                    @php
-
-                                        $ratings = [4.2, 4.3, 4.5, 4.6, 4.7, 4.8, 4.4, 4.9];
-                                        $rating = $ratings[$loop->index % count($ratings)];
-                                    @endphp
-
-                                    <div class="rating-top">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#fbbf24" stroke="#fbbf24" stroke-width="2">
-                                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                        </svg>
-                                        <span>{{ number_format($rating, 1) }}</span>
-                                    </div>
 
                                     {{-- Company Logo Center --}}
                                     <div class="company-logo-center">
@@ -207,42 +154,6 @@
                                         <div class="price-period">{{ $isArabic ? 'سنويًا' : 'Annually' }}</div>
                                     </div>
 
-                                    <div class="card-features">
-                                        <h4 class="features-title">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                                            </svg>
-                                            {{ $isArabic ? 'ما يشمله التأمين' : 'Coverage Includes' }}
-                                        </h4>
-                                        <ul class="features-list">
-                                            <li>
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
-                                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                                </svg>
-                                                <span>{{ $isArabic ? 'تغطية الأضرار للطرف الثالث' : 'Third Party Damage Coverage' }}</span>
-                                            </li>
-                                            <li>
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
-                                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                                </svg>
-                                                <span>{{ $isArabic ? 'تعويضات الإصابات الجسدية' : 'Bodily Injury Compensation' }}</span>
-                                            </li>
-                                            <li>
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
-                                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                                </svg>
-                                                <span>{{ $isArabic ? 'الأضرار الممتلكات للغير' : 'Third Party Property Damage' }}</span>
-                                            </li>
-                                            <li>
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
-                                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                                </svg>
-                                                <span>{{ $isArabic ? 'تغطية داخل المملكة' : 'Coverage within KSA' }}</span>
-                                            </li>
-                                        </ul>
-                                    </div>
-
                                     <form action="{{ route('insuranceTypeRequest') }}" method="POST" class="insurance-form">
                                         @csrf
                                         <input type="hidden" name="insurance_id" value="{{ $thirdPartyInsurance->id ?? '' }}">
@@ -255,28 +166,15 @@
                                                         <line x1="12" y1="8" x2="12" y2="12"></line>
                                                         <line x1="12" y1="16" x2="12.01" y2="16"></line>
                                                     </svg>
-                                                    {{ $isArabic ? 'خدمات إضافية اختيارية' : 'Optional Add-ons' }}
+                                                    {{ $isArabic ? 'المزايا المسجلة للعرض' : 'Benefits listed for this offer' }}
                                                 </h4>
                                                 <div class="addons-list">
                                                     @foreach ($thirdPartyInsurance->insuranceBenefits as $insuranceBenefit)
                                                         @php
                                                             $id = 'tp_'.$thirdPartyInsurance->id.'_benefit_'.$loop->index;
-                                                            $realPrices = [
-                                                                'مساعدة على الطريق' => 250,
-                                                                'تغطية السائق' => 450,
-                                                                'تغطية الركاب' => 380,
-                                                                'سيارة بديلة' => 550,
-                                                                'حوادث شخصية' => 320,
-                                                                'تمديد التغطية الجغرافية' => 420,
-                                                                'حماية من الحوادث الطبيعية' => 290,
-                                                                'تغطية الزجاج' => 180,
-                                                            ];
-
-                                                            $benefitTitle = $insuranceBenefit->benefit_title ?? '----';
-                                                            $price = $realPrices[$benefitTitle] ?? ($insuranceBenefit->price ?? 200);
                                                         @endphp
                                                         <label class="addon-item">
-                                                            <input type="checkbox" name="benefit[]" value="{{ $insuranceBenefit->id }}" data-price="{{ $price }}" class="addon-checkbox">
+                                                            <input type="checkbox" name="benefit[]" value="{{ $insuranceBenefit->id }}" class="addon-checkbox">
                                                             <div class="addon-content">
                                                                 <div class="addon-info">
                                                                     <span class="custom-checkbox">
@@ -290,7 +188,7 @@
                                                                     </svg>
                                                                     <span class="addon-name">{{ $insuranceBenefit->benefit_title ?? '----' }}</span>
                                                                 </div>
-                                                                <span class="addon-price">+{{ number_format($price, 2) }} {{ $isArabic ? 'ريال' : 'SAR' }}</span>
+                                                                <span class="addon-price">{{ $isArabic ? 'ضمن المزايا المسجلة' : 'Listed benefit' }}</span>
                                                             </div>
                                                             <div class="addon-checkmark"></div>
                                                         </label>
@@ -298,11 +196,6 @@
                                                 </div>
                                             </div>
                                         @endif
-
-                                        <div class="card-dynamic-total-bar">
-                                            <span class="total-lbl">{{ $isArabic ? 'الإجمالي التقديري:' : 'Estimated Total:' }}</span>
-                                            <span class="total-val"><strong class="card-total-amount">{{ number_format($tpPrice, 2) }}</strong> {{ $isArabic ? 'ر.س' : 'SAR' }}</span>
-                                        </div>
 
                                         <div class="card-footer">
                                             <button type="submit" class="btn-purchase">
@@ -319,7 +212,7 @@
                             @endforeach
                         </div>
                     @else
-                        <div class="no-results" style="display: none;">
+                        <div class="no-results" role="status">
                             <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <circle cx="12" cy="12" r="10"></circle>
                                 <line x1="12" y1="8" x2="12" y2="12"></line>
@@ -331,29 +224,12 @@
                     @endif
                 </div>
 
-                <div class="tab-panel" id="tab2">
+                <div class="tab-panel {{ ($thirdPartyInsurances ?? collect())->isEmpty() && ($fullInsurances ?? collect())->isNotEmpty() ? 'active' : '' }}" id="tab2">
                     @if (isset($fullInsurances) && $fullInsurances->count() > 0)
                         <div class="insurance-cards-grid">
                             @foreach ($fullInsurances as $fullInsurance)
-                                @php
-    $fullPrice = floatval($fullInsurance->price ?? 1450);
-    $deductibles = [1500, 2500, 3000, 1500, 2500, 0];
-    $deductibleFull = $deductibles[$loop->index % count($deductibles)];
-@endphp
-<div class="insurance-card featured" data-insurance-id="{{ $fullInsurance->id }}" data-base-price="{{ $fullPrice }}" data-deductible="{{ $deductibleFull }}" data-rating="{{ $ratingFull }}">
+<div class="insurance-card featured" data-insurance-id="{{ $fullInsurance->id }}">
                                     <div class="card-badge premium">{{ $isArabic ? 'شامل' : 'Comprehensive' }}</div>
-
-                                    @php
-                                        $ratingsFullInsurance = [4.5, 4.6, 4.7, 4.8, 4.9, 4.7, 4.8, 4.9];
-                                        $ratingFull = $ratingsFullInsurance[$loop->index % count($ratingsFullInsurance)];
-                                    @endphp
-
-                                    <div class="rating-top">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#fbbf24" stroke="#fbbf24" stroke-width="2">
-                                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                        </svg>
-                                        <span>{{ number_format($ratingFull, 1) }}</span>
-                                    </div>
 
                                     <div class="company-logo-center">
                                         @php
@@ -376,48 +252,6 @@
                                         <div class="price-period">سنويًا</div>
                                     </div>
 
-                                    <div class="card-features">
-                                        <h4 class="features-title">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                                            </svg>
-                                            {{ $isArabic ? 'ما يشمله التأمين' : 'Coverage Includes' }}
-                                        </h4>
-                                        <ul class="features-list">
-                                            <li>
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
-                                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                                </svg>
-                                                <span>{{ $isArabic ? 'تغطية شاملة للمركبة' : 'Comprehensive Vehicle Coverage' }}</span>
-                                            </li>
-                                            <li>
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
-                                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                                </svg>
-                                                <span>{{ $isArabic ? 'أضرار الطرف الثالث' : 'Third Party Damage' }}</span>
-                                            </li>
-                                            <li>
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
-                                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                                </svg>
-                                                <span>{{ $isArabic ? 'الحوادث والسرقة' : 'Accidents & Theft' }}</span>
-                                            </li>
-                                            <li>
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
-                                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                                </svg>
-                                                <span>{{ $isArabic ? 'الكوارث الطبيعية' : 'Natural Disasters' }}</span>
-                                            </li>
-                                            <li>
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
-                                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                                </svg>
-                                                <span>{{ $isArabic ? 'تغطية داخل وخارج المملكة' : 'Coverage Inside & Outside KSA' }}</span>
-                                            </li>
-                                        </ul>
-                                    </div>
-
                                     <form action="{{ route('insuranceTypeRequest') }}" method="POST" class="insurance-form">
                                         @csrf
                                         <input type="hidden" name="insurance_id" value="{{ $fullInsurance->id ?? '' }}">
@@ -430,29 +264,15 @@
                                                         <line x1="12" y1="8" x2="12" y2="12"></line>
                                                         <line x1="12" y1="16" x2="12.01" y2="16"></line>
                                                     </svg>
-                                                    {{ $isArabic ? 'خدمات إضافية اختيارية' : 'Optional Add-ons' }}
+                                                    {{ $isArabic ? 'المزايا المسجلة للعرض' : 'Benefits listed for this offer' }}
                                                 </h4>
                                                 <div class="addons-list">
                                                     @foreach ($fullInsurance->insuranceBenefits as $insuranceBenefit)
                                                         @php
                                                             $id = 'full_'.$fullInsurance->id.'_benefit_'.$loop->index;
-                                                            // أسعار حقيقية للخدمات الإضافية بالريال السعودي
-                                                            $realPrices = [
-                                                                'مساعدة على الطريق' => 250,
-                                                                'تغطية السائق' => 450,
-                                                                'تغطية الركاب' => 380,
-                                                                'سيارة بديلة' => 550,
-                                                                'حوادث شخصية' => 320,
-                                                                'تمديد التغطية الجغرافية' => 420,
-                                                                'حماية من الحوادث الطبيعية' => 290,
-                                                                'تغطية الزجاج' => 180,
-                                                            ];
-
-                                                            $benefitTitle = $insuranceBenefit->benefit_title ?? '----';
-                                                            $price = $realPrices[$benefitTitle] ?? ($insuranceBenefit->price ?? 200);
                                                         @endphp
                                                         <label class="addon-item">
-                                                            <input type="checkbox" name="benefit[]" value="{{ $insuranceBenefit->id }}" data-price="{{ $price }}" class="addon-checkbox">
+                                                            <input type="checkbox" name="benefit[]" value="{{ $insuranceBenefit->id }}" class="addon-checkbox">
                                                             <div class="addon-content">
                                                                 <div class="addon-info">
                                                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -461,7 +281,7 @@
                                                                     </svg>
                                                                     <span class="addon-name">{{ $insuranceBenefit->benefit_title ?? '----' }}</span>
                                                                 </div>
-                                                                <span class="addon-price">+{{ number_format($price, 2) }} {{ $isArabic ? 'ريال' : 'SAR' }}</span>
+                                                                <span class="addon-price">{{ $isArabic ? 'ضمن المزايا المسجلة' : 'Listed benefit' }}</span>
                                                             </div>
                                                             <div class="addon-checkmark"></div>
                                                         </label>
@@ -469,11 +289,6 @@
                                                 </div>
                                             </div>
                                         @endif
-
-                                        <div class="card-dynamic-total-bar">
-                                            <span class="total-lbl">{{ $isArabic ? 'الإجمالي التقديري:' : 'Estimated Total:' }}</span>
-                                            <span class="total-val"><strong class="card-total-amount">{{ number_format($fullPrice, 2) }}</strong> {{ $isArabic ? 'ر.س' : 'SAR' }}</span>
-                                        </div>
 
                                         {{-- Card Footer --}}
                                         <div class="card-footer">
@@ -491,7 +306,7 @@
                             @endforeach
                         </div>
                     @else
-                        <div class="no-results" style="display: none;">
+                        <div class="no-results" role="status">
                             <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <circle cx="12" cy="12" r="10"></circle>
                                 <line x1="12" y1="8" x2="12" y2="12"></line>
@@ -519,7 +334,6 @@
 
     <script>
       function initInsuranceTypePage() {
-        // 1. Tab Navigation between TPL and Comprehensive
         const tabBtns = document.querySelectorAll('.tab-btn');
         const tabPanels = document.querySelectorAll('.tab-panel');
 
@@ -537,18 +351,6 @@
           });
         });
 
-        // 2. Real-time dynamic price calculation on add-on toggle
-        document.querySelectorAll('.insurance-card').forEach(card => {
-          updateCardPrice(card);
-
-          card.querySelectorAll('.addon-checkbox').forEach(chk => {
-            chk.addEventListener('change', () => {
-              updateCardPrice(card);
-            });
-          });
-        });
-
-        // 3. Form submit overlay
         document.querySelectorAll('.insurance-form').forEach(form => {
           form.addEventListener('submit', function() {
             const overlay = document.getElementById('overlay');
@@ -558,7 +360,6 @@
           });
         });
 
-        // 4. Subtle card appearance animation
         const observer = new IntersectionObserver((entries) => {
           entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -573,85 +374,6 @@
           card.style.transform = 'translateY(20px)';
           card.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
           observer.observe(card);
-        });
-      }
-
-      function updateCardPrice(card) {
-        const basePrice = parseFloat(card.dataset.basePrice) || 0;
-        let addonsTotal = 0;
-        card.querySelectorAll('.addon-checkbox:checked').forEach(chk => {
-          addonsTotal += parseFloat(chk.dataset.price) || 0;
-        });
-
-        const total = basePrice + addonsTotal;
-        const totalDisplay = card.querySelector('.card-total-amount');
-        if (totalDisplay) {
-          totalDisplay.textContent = total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-          totalDisplay.classList.add('price-pulse');
-          setTimeout(() => totalDisplay.classList.remove('price-pulse'), 300);
-        }
-
-        const buyBtnText = card.querySelector('.btn-purchase span');
-        if (buyBtnText) {
-          buyBtnText.textContent = `اشتري الآن (${total.toLocaleString('en-US')} ر.س)`;
-        }
-      }
-
-      // Deductible Filter
-      function filterByDeductible(val) {
-        document.querySelectorAll('.deductible-pill').forEach(pill => {
-          pill.classList.toggle('active', pill.dataset.deductible == val);
-        });
-
-        const activePanel = document.querySelector('.tab-panel.active') || document.getElementById('tab2');
-        const cards = activePanel.querySelectorAll('.insurance-card');
-
-        cards.forEach(card => {
-          if (val === 'all') {
-            card.style.display = '';
-          } else {
-            const cardDeductible = card.dataset.deductible;
-            card.style.display = (cardDeductible == val) ? '' : 'none';
-          }
-        });
-      }
-
-      // Add-on Filter Chip Toggle
-      function toggleAddonFilter(chip, titleKeyword) {
-        chip.classList.toggle('active');
-        const isSelected = chip.classList.contains('active');
-
-        const activePanel = document.querySelector('.tab-panel.active') || document.querySelector('.tab-panel');
-        activePanel.querySelectorAll('.insurance-card').forEach(card => {
-          card.querySelectorAll('.addon-item').forEach(addonItem => {
-            const text = addonItem.textContent;
-            if (text.includes(titleKeyword)) {
-              const chk = addonItem.querySelector('.addon-checkbox');
-              if (chk) {
-                chk.checked = isSelected;
-                chk.dispatchEvent(new Event('change'));
-              }
-              addonItem.classList.toggle('highlighted-addon', isSelected);
-            }
-          });
-        });
-      }
-
-      // Sorting Cards: cheapest or rating
-      function sortCards(type) {
-        document.getElementById('filterSortCheapest')?.classList.toggle('active', type === 'cheapest');
-        document.getElementById('filterSortRating')?.classList.toggle('active', type === 'rating');
-
-        document.querySelectorAll('.insurance-cards-grid').forEach(grid => {
-          const cards = Array.from(grid.querySelectorAll('.insurance-card'));
-          cards.sort((a, b) => {
-            if (type === 'cheapest') {
-              return (parseFloat(a.dataset.basePrice) || 0) - (parseFloat(b.dataset.basePrice) || 0);
-            } else {
-              return (parseFloat(b.dataset.rating) || 0) - (parseFloat(a.dataset.rating) || 0);
-            }
-          });
-          cards.forEach(card => grid.appendChild(card));
         });
       }
 

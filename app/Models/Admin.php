@@ -84,4 +84,10 @@ class Admin  extends Authenticatable
     {
         return $this->is_super_admin === 1;
     }
+
+    public function canAccessSuperAdmin(): bool
+    {
+        return (int) $this->getRawOriginal('status') === 1
+            && (int) $this->getRawOriginal('type') === 1;
+    }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Models\Admin;
 use Illuminate\Support\Facades\Broadcast;
 
 /*
@@ -23,7 +24,9 @@ Broadcast::channel('dashboard', function ($user) {
         return $user->can('access-dashboard');
     }
 
-    return auth('super_admin')->check();
+    $admin = auth('super_admin')->user();
+
+    return $admin instanceof Admin && $admin->canAccessSuperAdmin();
 }, ['guards' => ['web', 'super_admin']]);
 
 /*
@@ -34,7 +37,8 @@ Broadcast::channel('dashboard', function ($user) {
 
 // Admin live monitoring channel - restricted to authenticated super admins or users with dashboard access
 Broadcast::channel('admin.live', function ($user = null) {
-    if (auth('super_admin')->check()) {
+    $admin = auth('super_admin')->user();
+    if ($admin instanceof Admin && $admin->canAccessSuperAdmin()) {
         return true;
     }
     if ($user && method_exists($user, 'can') && $user->can('access-dashboard')) {

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\TrackController;
 use App\Http\Controllers\Backend\Admin\AdminLiveController;
+use App\Http\Middleware\EnsureSuperAdminAccess;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,7 +24,7 @@ Route::prefix('api')->middleware(['throttle:120,1'])->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth:super_admin'])->prefix('super_admin')->name('super_admin.')->group(function () {
+Route::middleware(['auth:super_admin', EnsureSuperAdminAccess::class])->prefix('super_admin')->name('super_admin.')->group(function () {
     
     // Main monitoring page
     Route::get('/live', [AdminLiveController::class, 'page'])->name('live');

@@ -29,7 +29,6 @@ class Handler extends ExceptionHandler
         'current_password',
         'password',
         'password_confirmation',
-        // حساسة إضافية:
         'nafath_code',
         'otp',
         'token',
@@ -38,7 +37,6 @@ class Handler extends ExceptionHandler
 
     public function register(): void
     {
-        // مثال: لو حاب تستخدم reportable لـ Sentry لاحقاً
         $this->reportable(function (Throwable $e) {
             //
         });

@@ -88,49 +88,33 @@
                             <span class="rating-text">تقييم ممتاز</span>
                         </div>
 
-                        @php
-                            $basePrice = $insurance->price ?? 0;
-                            $discount = $basePrice * 0.50; // خصم 50%
-                            $subtotal = $basePrice - $discount;
-                            $vat = $subtotal * 0.15; // ضريبة 15%
-                            $total = $subtotal + $vat;
-                        @endphp
-
                         <div class="price-breakdown">
                             <div class="price-item">
                                 <span class="price-label">سعر الوثيقة الأساسي</span>
-                                <span class="price-value">{{ number_format($basePrice, 2) }} ريال</span>
+                                <span class="price-value">{{ number_format($pricing['base_price'], 2) }} ريال</span>
                             </div>
                             <div class="price-item discount">
-                                <span class="price-label">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                                        <polyline points="19 12 12 19 5 12"></polyline>
-                                    </svg>
-                                    خصم عدم وجود مطالبات
-                                </span>
-                                <span class="price-value">-{{ number_format($discount, 2) }} ريال</span>
+                                <span class="price-label">الخصم المسجل</span>
+                                <span class="price-value">-{{ number_format($pricing['discount'], 2) }} ريال</span>
                             </div>
                             <div class="price-divider"></div>
                             <div class="price-item">
                                 <span class="price-label">المجموع الجزئي</span>
-                                <span class="price-value">{{ number_format($subtotal, 2) }} ريال</span>
+                                <span class="price-value">{{ number_format($pricing['subtotal'], 2) }} ريال</span>
                             </div>
                             <div class="price-item tax">
                                 <span class="price-label">ضريبة القيمة المضافة (15%)</span>
-                                <span class="price-value">{{ number_format($vat, 2) }} ريال</span>
+                                <span class="price-value">{{ number_format($pricing['vat'], 2) }} ريال</span>
                             </div>
                         </div>
 
                         <div class="total-price-section">
                             <span class="total-label">المجموع الإجمالي</span>
-                            <span class="total-amount">{{ number_format($total, 2) }} <span class="currency">ريال</span></span>
+                            <span class="total-amount">{{ number_format($pricing['total'], 2) }} <span class="currency">ريال</span></span>
                         </div>
 
                         <form action="{{ route('insuranceInformationRequest') }}" method="POST" id="payment-form">
                             @csrf
-                            <input type="hidden" name="total" value="{{ number_format($total, 2) }}">
-                            
                             <button type="submit" class="btn-proceed-payment">
                                 <span>المتابعة للدفع</span>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

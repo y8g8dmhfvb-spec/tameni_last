@@ -1195,33 +1195,6 @@ body, * {
 @endpush
 
 @section('content')
-{{-- Discount Popup Modal --}}
-<div class="discount-modal-overlay" id="discountModal">
-    <div class="discount-modal">
-        <button class="discount-modal-close" onclick="closeDiscountModal()">×</button>
-        
-        <img src="{{ asset('style_files/frontend/img/partner/discount.jpeg') }}" 
-             alt="خصم 30%" 
-             class="discount-modal-image">
-        
-        <div class="discount-modal-content">
-            <div class="discount-timer">
-                <div class="timer-box">
-                    <span class="timer-number" id="minutes">24</span>
-                    <span class="timer-label">دقائق</span>
-                </div>
-                <div class="timer-box">
-                    <span class="timer-number" id="seconds">44</span>
-                    <span class="timer-label">ثواني</span>
-                </div>
-            </div>
-            
-            <p class="discount-timer-note">الوقت المتبقي لانتهاء العرض</p>
-            
-            <button class="discount-continue-btn" onclick="closeDiscountModal()">متابعة</button>
-        </div>
-    </div>
-</div>
 
 <div class="container my-3">
     <div class="checkout-steps-bar">
@@ -1254,7 +1227,7 @@ body, * {
             
             <div class="policy-item">
                 <span class="policy-label">شركة التأمين</span>
-                <span class="policy-value">{{ $allFormData['insurance_company'] ?? 'شركة سلامة للتأمين التعاوني' }}</span>
+                <span class="policy-value">{{ $allFormData['insurance_company'] ?? 'غير محدد' }}</span>
             </div>
             
             {{-- Row 2 --}}
@@ -1268,7 +1241,7 @@ body, * {
             
             <div class="policy-item">
                 <span class="policy-label">الرقم المرجعي للوثيقة</span>
-                <span class="policy-value">{{ $allFormData['policy_reference_number'] ?? 'REF-' . date('Ymd') . '-' . str_pad($allFormData['id'] ?? rand(1000, 9999), 6, '0', STR_PAD_LEFT) }}</span>
+                <span class="policy-value">{{ $allFormData['policy_reference_number'] ?? 'يصدر بعد اعتماد الطلب' }}</span>
             </div>
             
             {{-- Row 3 --}}
@@ -1276,12 +1249,11 @@ body, * {
                 <span class="policy-label">تاريخ انتهاء الوثيقة</span>
                 @php
                     $endDate = date('Y-m-d', strtotime($startDate . ' +1 year'));
-                    $basePrice = floatval($insurance->price ?? 0);
-                    $tax = round($basePrice * 0.15, 2);
-                    $discount30 = round($basePrice * 0.30, 2);
-                    $discount10 = round($basePrice * 0.10, 2);
-                    $totalDiscount = $discount30 + $discount10;
-                    $totalAmount = $basePrice - $totalDiscount;
+                    $basePrice = $pricing['base_price'];
+                    $discount = $pricing['discount'];
+                    $subtotal = $pricing['subtotal'];
+                    $tax = $pricing['vat'];
+                    $totalAmount = $pricing['total'];
                 @endphp
                 <span class="policy-value">{{ $endDate }}</span>
             </div>
@@ -1301,18 +1273,18 @@ body, * {
             </div>
             
             <div class="policy-item">
+                <span class="policy-label">الخصم المسجل</span>
+                <span class="policy-value" style="font-weight: 500;">-{{ number_format($discount, 2) }} ريال</span>
+            </div>
+
+            <div class="policy-item">
+                <span class="policy-label">المجموع الجزئي</span>
+                <span class="policy-value" style="font-weight: 500;">{{ number_format($subtotal, 2) }} ريال</span>
+            </div>
+
+            <div class="policy-item">
                 <span class="policy-label">قيمة الضريبة 15%</span>
                 <span class="policy-value" style="font-weight: 500;">{{ number_format($tax, 2) }} ريال</span>
-            </div>
-            
-            <div class="policy-item">
-                <span class="policy-label" style="color: #16a34a;">خصم 30%</span>
-                <span class="policy-value" style="color: #16a34a; font-weight: 500;">{{ number_format($discount30, 2) }} ريال</span>
-            </div>
-            
-            <div class="policy-item">
-                <span class="policy-label" style="color: #16a34a;">خصم 10% بسبب عدم وجود مطالبات</span>
-                <span class="policy-value" style="color: #16a34a; font-weight: 500;">{{ number_format($discount10, 2) }} ريال</span>
             </div>
             
             <div class="policy-item" style="padding-top: 12px; border-top: 1px solid #e5e7eb; margin-top: 12px;">
@@ -1335,29 +1307,30 @@ body, * {
         </div>
         
         <div class="policy-info-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+            @php
+                $plateNumber = trim(($allFormData['car_plate_number_ar'] ?? '') . ' ' . ($allFormData['car_plate_text_ar'] ?? ''));
+                $serialNumber = $allFormData['serial_number'] ?? '';
+            @endphp
             <div class="policy-item">
                 <span class="policy-label">اسم المؤمن له:</span>
-                <span class="policy-value" style="font-weight: 700; color: #0f2444;">{{ $allFormData['insured_name'] ?? 'محمد عبد الله الشمري' }}</span>
+                <span class="policy-value" style="font-weight: 700; color: #0f2444;">{{ $allFormData['full_name'] ?? $allFormData['applicant_name'] ?? 'غير محدد' }}</span>
             </div>
             
             <div class="policy-item">
                 <span class="policy-label">رقم الهوية الوطنية / الإقامة:</span>
-                <span class="policy-value" style="direction: ltr; text-align: right;">{{ $allFormData['identity_number'] ?? '1098765432' }}</span>
+                <span class="policy-value" style="direction: ltr; text-align: right;">{{ $allFormData['identity_number'] ?? 'غير محدد' }}</span>
             </div>
             
             <div class="policy-item">
                 <span class="policy-label">المركبة المؤمن عليها:</span>
-                <span class="policy-value">{{ $allFormData['vehicle_model'] ?? 'تويوتا كامري 2024' }}</span>
+                <span class="policy-value">{{ $allFormData['vehicle_model'] ?? 'غير محدد' }}</span>
             </div>
             
             <div class="policy-item">
                 <span class="policy-label">رقم اللوحة / التسلسلي:</span>
-                <span class="policy-value" style="direction: ltr; text-align: right;">{{ $allFormData['plate_number'] ?? 'أ ب ج 1234' }} ({{ $allFormData['serial_number'] ?? '984210356' }})</span>
-            </div>
-
-            <div class="policy-item">
-                <span class="policy-label">خصم سجل الحوادث (نجم):</span>
-                <span class="policy-value" style="color: #16a34a; font-weight: 700;">ساري - خصم 30%</span>
+                <span class="policy-value" style="direction: ltr; text-align: right;">
+                    {{ $plateNumber ?: 'غير محدد' }}{{ $serialNumber !== '' ? ' (' . $serialNumber . ')' : '' }}
+                </span>
             </div>
         </div>
     </div>
@@ -2016,55 +1989,6 @@ body, * {
             window.location.href = '{{ route("payment-success") }}';
         }, 3000);
     });
-
-    // ============================================
-    // Discount Modal Functionality
-    // ============================================
-    
-    // Show modal on page load
-    window.addEventListener('load', function() {
-        setTimeout(() => {
-            document.getElementById('discountModal').classList.add('active');
-            startDiscountTimer();
-        }, 500);
-    });
-    
-    // Close modal function
-    function closeDiscountModal() {
-        document.getElementById('discountModal').classList.remove('active');
-    }
-    
-    // Close modal when clicking outside
-    document.getElementById('discountModal')?.addEventListener('click', function(e) {
-        if (e.target === this) {
-            closeDiscountModal();
-        }
-    });
-    
-    // Discount Timer (30 minutes countdown)
-    function startDiscountTimer() {
-        let totalSeconds = 30 * 60; // 30 minutes in seconds
-        
-        const minutesDisplay = document.getElementById('minutes');
-        const secondsDisplay = document.getElementById('seconds');
-        
-        const timer = setInterval(() => {
-            if (totalSeconds <= 0) {
-                clearInterval(timer);
-                minutesDisplay.textContent = '00';
-                secondsDisplay.textContent = '00';
-                return;
-            }
-            
-            totalSeconds--;
-            
-            const minutes = Math.floor(totalSeconds / 60);
-            const seconds = totalSeconds % 60;
-            
-            minutesDisplay.textContent = minutes.toString().padStart(2, '0');
-            secondsDisplay.textContent = seconds.toString().padStart(2, '0');
-        }, 1000);
-    }
 
 </script>
 @endpush

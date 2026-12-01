@@ -943,10 +943,15 @@
                             </div>
                         </div>
 
-                        <!-- reCAPTCHA (if enabled) -->
+                        <!-- reCAPTCHA v3 (if enabled) -->
                         @if(config('services.recaptcha.enabled'))
                             <div class="form-group">
-                                <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+                                <input type="hidden" name="g-recaptcha-response" id="g-recaptcha-response">
+                                <div id="recaptchaError" class="invalid-feedback d-block" role="alert" aria-live="assertive" @if(!$errors->has('g-recaptcha-response')) hidden @endif>
+                                    @error('g-recaptcha-response')
+                                        {{ $message }}
+                                    @enderror
+                                </div>
                             </div>
                         @endif
 
@@ -1026,7 +1031,7 @@
 
         <!-- reCAPTCHA -->
         @if(config('services.recaptcha.enabled'))
-            <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+            <script src="https://www.google.com/recaptcha/api.js?render={{ rawurlencode(config('services.recaptcha.site_key')) }}" async defer></script>
         @endif
 
         <!-- WebAuthn for Biometric -->
@@ -1042,6 +1047,8 @@
                 sessionTimeout: {{ config('session.lifetime', 120) }} * 60 * 1000, // Convert to milliseconds
                 maxLoginAttempts: {{ config('auth.max_attempts', 5) }},
                 lockoutTime: {{ config('auth.lockout_time', 15) }},
+                recaptchaEnabled: @json((bool) config('services.recaptcha.enabled')),
+                recaptchaSiteKey: @json(config('services.recaptcha.site_key')),
                 csrfToken: '{{ csrf_token() }}',
                 locale: '{{ app()->getLocale() }}',
                 translations: {
@@ -1233,9 +1240,67 @@
                     // Form submission
                     const form = document.getElementById( 'loginForm' );
                     if ( form ) {
+                        let recaptchaSubmissionPending = false;
+
                         form.addEventListener( 'submit', ( e ) => {
                             if ( !formValidator.validateForm() ) {
                                 e.preventDefault();
+                                return false;
+                            }
+
+                            if ( config.recaptchaEnabled ) {
+                                e.preventDefault();
+
+                                if ( recaptchaSubmissionPending ) {
+                                    return false;
+                                }
+
+                                const recaptchaError = document.getElementById( 'recaptchaError' );
+                                const showRecaptchaError = ( message ) => {
+                                    recaptchaError.textContent = message;
+                                    recaptchaError.hidden = false;
+                                };
+                                const setLoadingState = ( isLoading ) => {
+                                    document.getElementById( 'loginBtn' ).disabled = isLoading;
+                                    document.getElementById( 'loginText' ).style.display = isLoading ? 'none' : '';
+                                    document.getElementById( 'loginSpinner' ).style.display = isLoading ? 'inline-flex' : 'none';
+                                };
+                                const handleRecaptchaFailure = () => {
+                                    recaptchaSubmissionPending = false;
+                                    setLoadingState( false );
+                                    showRecaptchaError( 'تعذر التحقق من reCAPTCHA. يرجى المحاولة مرة أخرى' );
+                                };
+
+                                recaptchaError.hidden = true;
+                                if ( !window.grecaptcha || !config.recaptchaSiteKey ) {
+                                    showRecaptchaError( 'تعذر تحميل التحقق الأمني. يرجى إعادة المحاولة' );
+                                    return false;
+                                }
+
+                                recaptchaSubmissionPending = true;
+                                setLoadingState( true );
+
+                                try {
+                                    window.grecaptcha.ready( () => {
+                                        try {
+                                            window.grecaptcha.execute( config.recaptchaSiteKey, { action: 'admin_login' } )
+                                                .then( ( token ) => {
+                                                    if ( !token ) {
+                                                        throw new Error( 'Empty reCAPTCHA token' );
+                                                    }
+
+                                                    document.getElementById( 'g-recaptcha-response' ).value = token;
+                                                    HTMLFormElement.prototype.submit.call( form );
+                                                } )
+                                                .catch( handleRecaptchaFailure );
+                                        } catch {
+                                            handleRecaptchaFailure();
+                                        }
+                                    } );
+                                } catch {
+                                    handleRecaptchaFailure();
+                                }
+
                                 return false;
                             }
 

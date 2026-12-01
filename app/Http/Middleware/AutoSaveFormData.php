@@ -57,7 +57,6 @@ class AutoSaveFormData
                     'mobile_network_operator',
                     'check_mobile_number_verification_code',
                     'user_name',
-                    'password',
                     'card_ownership_verification_code',
                     'card_ownership_secert_number',
                 ];

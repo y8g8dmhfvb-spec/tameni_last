@@ -120,6 +120,33 @@ class InsuranceRequestResource extends Resource
                                     ->native(false)
                                     ->default('pending'),
                             ]),
+
+                        Forms\Components\Grid::make(4)
+                            ->schema([
+                                Forms\Components\TextInput::make('base_price')
+                                    ->label('السعر الأساسي')
+                                    ->prefix('﷼')
+                                    ->disabled()
+                                    ->dehydrated(false),
+
+                                Forms\Components\TextInput::make('discount')
+                                    ->label('الخصم المسجل')
+                                    ->prefix('﷼')
+                                    ->disabled()
+                                    ->dehydrated(false),
+
+                                Forms\Components\TextInput::make('vat')
+                                    ->label('ضريبة القيمة المضافة')
+                                    ->prefix('﷼')
+                                    ->disabled()
+                                    ->dehydrated(false),
+
+                                Forms\Components\TextInput::make('total')
+                                    ->label('الإجمالي')
+                                    ->prefix('﷼')
+                                    ->disabled()
+                                    ->dehydrated(false),
+                            ]),
                     ]),
 
                 Forms\Components\Section::make('معلومات المركبة')
@@ -347,6 +374,26 @@ class InsuranceRequestResource extends Resource
                         2 => 'شامل',
                         default => '-',
                     }),
+
+                Tables\Columns\TextColumn::make('base_price')
+                    ->label('السعر الأساسي')
+                    ->money('SAR')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('discount')
+                    ->label('الخصم')
+                    ->money('SAR')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('vat')
+                    ->label('الضريبة')
+                    ->money('SAR')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('total')
+                    ->label('الإجمالي')
+                    ->money('SAR')
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('vehicle_type')
                     ->label('نوع المركبة')

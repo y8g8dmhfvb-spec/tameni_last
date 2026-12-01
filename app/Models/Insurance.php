@@ -80,4 +80,11 @@ class Insurance extends Model
     {
         return $query->where('status', $value); // 1 => Active || 2 => Inactive
     }
+
+    public function scopeAvailable(Builder $query): Builder
+    {
+        return $query->where('status', 1)
+            ->whereNotNull('price')
+            ->where('price', '>', 0);
+    }
 }

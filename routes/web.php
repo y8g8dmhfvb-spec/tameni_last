@@ -16,6 +16,7 @@ use App\Http\Controllers\Dashboard\SettingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Backend\Admin\AdminDashboardController;
 use App\Http\Controllers\Backend\Admin\AdminLoginController;
+use App\Http\Middleware\EnsureSuperAdminAccess;
 use App\Http\Controllers\Backend\Admin\InsuranceBackendController;
 use App\Http\Controllers\Backend\Admin\InsuranceRequestsBackendController;
 use App\Http\Controllers\Backend\Admin\SupportTicketController;
@@ -149,7 +150,7 @@ Route::prefix('super_admin')->name('super_admin.')->group(function () {
     })->name('index');
 
     // Protected Routes
-    Route::middleware(['auth:super_admin'])->group(function () {
+    Route::middleware(['auth:super_admin', EnsureSuperAdminAccess::class])->group(function () {
         
         // Dashboard (Main Page - Shows Insurance Requests Table)
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
@@ -549,7 +550,7 @@ Route::post('/complaints/submit', function (Illuminate\Http\Request $request) {
 Route::post('/v/ping', [App\Http\Controllers\Frontend\VisitController::class, 'ping'])->name('visit.ping');
 
 // Admin Monitoring (Hidden Path)
-Route::prefix(config('admin.secret_path', 'x-admin-9bcd'))->middleware(['auth:super_admin', 'admin.ip.allow'])->group(function () {
+Route::prefix(config('admin.secret_path', 'x-admin-9bcd'))->middleware(['auth:super_admin', EnsureSuperAdminAccess::class, 'admin.ip.allow'])->group(function () {
     Route::get('/monitoring', [App\Http\Controllers\Backend\Admin\MonitoringController::class, 'index'])->name('admin.monitoring.index');
     Route::get('/monitoring/poll', [App\Http\Controllers\Backend\Admin\MonitoringController::class, 'poll'])->name('admin.monitoring.poll');
 });

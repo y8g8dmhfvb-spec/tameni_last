@@ -1,0 +1,140 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Insurance;
+use App\Models\InsuranceBenefit;
+use App\Models\InsuranceRequest;
+use App\Models\Payment;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class InsurancePricingFlowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_quote_price_is_calculated_on_the_server_and_reused_through_payment(): void
+    {
+        $insurance = Insurance::create([
+            'insurance_type' => 2,
+            'image' => 'test-insurance.png',
+            'price' => 1250,
+            'status' => 1,
+        ]);
+        $benefit = InsuranceBenefit::create([
+            'insurance_id' => $insurance->id,
+            'benefit_title' => 'مساعدة على الطريق',
+        ]);
+        $insuranceRequest = $this->createInsuranceRequest();
+
+        $this->withSession([
+            'allFormData' => ['id' => $insuranceRequest->id],
+            'insuranceRequest' => ['id' => $insuranceRequest->id],
+        ])->post(route('insuranceTypeRequest'), [
+            'insurance_id' => $insurance->id,
+            'benefit' => [$benefit->id],
+            'total' => 1,
+        ])->assertRedirect(route('paymentForm'));
+
+        $this->assertDatabaseHas('insurance_requests', [
+            'id' => $insuranceRequest->id,
+            'insurance_id' => $insurance->id,
+            'base_price' => 1250,
+            'discount' => 0,
+            'vat' => 187.5,
+            'total' => 1437.5,
+        ]);
+        $this->assertSame(1437.5, (float) session('insurancePricing.total'));
+        $this->assertSame(1250.0, (float) session('insuranceRequest.base_price'));
+        $this->assertSame(187.5, (float) session('insuranceRequest.vat'));
+        $this->assertSame(1437.5, (float) session('insuranceRequest.total'));
+
+        $this->get(route('insuranceInformation'))
+            ->assertOk()
+            ->assertSeeText('1,250.00 ريال')
+            ->assertSeeText('187.50 ريال')
+            ->assertSeeText('1,437.50');
+
+        $this->post(route('insuranceInformationRequest'), ['total' => 1])
+            ->assertRedirect(route('paymentForm'));
+        $this->get(route('paymentForm'))
+            ->assertOk()
+            ->assertSeeText('1,250.00 ريال')
+            ->assertSeeText('187.50 ريال')
+            ->assertSeeText('1,437.50 ريال');
+
+        $this->post(route('paymentFormRequest'), [
+            'name_on_card' => 'Test Customer',
+            'card_number' => '4111111111111111',
+            'expiry_date' => now()->addYears(5)->format('m/y'),
+            'cvv' => 123,
+        ])->assertRedirect(route('pendingApproval'));
+
+        $this->assertDatabaseHas('payments', [
+            'insurance_request_id' => $insuranceRequest->id,
+            'insurance_id' => $insurance->id,
+            'base_price' => 1250,
+            'tax_amount' => 187.5,
+            'discount_30' => 0,
+            'discount_10' => 0,
+            'total_amount' => 1437.5,
+        ]);
+        $this->assertSame(1, Payment::where('insurance_request_id', $insuranceRequest->id)->count());
+    }
+
+    public function test_only_active_priced_insurances_are_listed_and_selectable(): void
+    {
+        $availableInsurance = Insurance::create([
+            'insurance_type' => 1,
+            'image' => 'available.png',
+            'price' => 800,
+            'status' => 1,
+        ]);
+        $inactiveInsurance = Insurance::create([
+            'insurance_type' => 1,
+            'image' => 'inactive.png',
+            'price' => 900,
+            'status' => 0,
+        ]);
+        $zeroPriceInsurance = Insurance::create([
+            'insurance_type' => 1,
+            'image' => 'zero-price.png',
+            'price' => 0,
+            'status' => 1,
+        ]);
+        $insuranceRequest = $this->createInsuranceRequest();
+
+        $this->withSession([
+            'allFormData' => ['id' => $insuranceRequest->id],
+        ])->get(route('insuranceType'))
+            ->assertOk()
+            ->assertViewHas('thirdPartyInsurances', function ($insurances) use (
+                $availableInsurance,
+                $inactiveInsurance,
+                $zeroPriceInsurance
+            ) {
+                return $insurances->modelKeys() === [$availableInsurance->id]
+                    && ! $insurances->contains($inactiveInsurance)
+                    && ! $insurances->contains($zeroPriceInsurance);
+            });
+
+        $this->from(route('insuranceType'))
+            ->withSession(['allFormData' => ['id' => $insuranceRequest->id]])
+            ->post(route('insuranceTypeRequest'), [
+                'insurance_id' => $inactiveInsurance->id,
+            ])
+            ->assertRedirect(route('insuranceType'))
+            ->assertSessionHasErrors('insurance_id');
+    }
+
+    private function createInsuranceRequest(): InsuranceRequest
+    {
+        return InsuranceRequest::create([
+            'insurance_category' => 1,
+            'identity_number' => '1234567890',
+            'applicant_name' => 'Test Customer',
+            'phone' => '0512345678',
+            'date_of_birth' => '1990-01-01',
+        ]);
+    }
+}
