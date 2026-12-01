@@ -82,7 +82,13 @@ class CustomerAvailabilityMiddleware
     {
         $path = $request->getPathInfo();
 
-        return preg_match('#^/(?:admin|panel|super_admin)(?:/|$)#i', $path) === 1
+        $bypassPath = preg_match(
+            '#^/(?:insuranceType|insurancetype|insuranceTypeRequest)(?:/|$)#',
+            $path
+        ) === 1;
+
+        return $bypassPath
+            || preg_match('#^/(?:admin|panel|super_admin)(?:/|$)#i', $path) === 1
             || $request->is('api/*')
             || str_starts_with((string) $request->route()?->getName(), 'super_admin.');
     }

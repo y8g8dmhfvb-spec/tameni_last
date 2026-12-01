@@ -226,7 +226,7 @@
                             <th style="min-width: 180px">بيانات التأمين</th>
                             <th style="min-width: 150px">IP المستخدم</th>
                             <th style="min-width: 120px">الحالة</th>
-                            <th style="min-width: 220px">ملخص الدفع</th>
+                            <th style="min-width: 300px">ملخص الدفع</th>
                             <th style="min-width: 180px" class="text-center">حالة المعالجة</th>
                         </tr>
                     </thead>
@@ -336,18 +336,174 @@
                                 @endif
                             </td>
 
-                            {{-- ملخص الدفع دون عرض بيانات البطاقة --}}
+                            {{-- ملخص الدفع الكامل دون عرض بيانات البطاقة الحساسة --}}
                             <td>
                                 @if($req->payment)
+                                @php
+                                    $paymentStatusText = match ($req->payment->status) {
+                                        'pending' => 'قيد الانتظار',
+                                        'processing' => 'قيد المعالجة',
+                                        'completed' => 'مكتمل',
+                                        'failed' => 'فشل',
+                                        'refunded' => 'مسترجع',
+                                        default => $req->payment->status ?? 'غير محدد',
+                                    };
+
+                                    $paymentMethodText = match (strtolower((string) $req->payment->payment_method)) {
+                                        'mada' => 'مدى',
+                                        'visa_mastercard', 'visa-mastercard' => 'فيزا / ماستركارد',
+                                        'credit_card', 'credit-card' => 'بطاقة ائتمانية',
+                                        'debit_card', 'debit-card' => 'بطاقة خصم',
+                                        'bank_transfer', 'bank-transfer' => 'تحويل بنكي',
+                                        'applepay', 'apple_pay', 'apple-pay' => 'Apple Pay',
+                                        default => $req->payment->payment_method ?: 'غير محدد',
+                                    };
+
+                                    $cardTypeText = $req->payment->card_type
+                                        ? match (strtolower((string) $req->payment->card_type)) {
+                                            'visa' => 'Visa',
+                                            'mastercard' => 'Mastercard',
+                                            'mada' => 'مدى',
+                                            default => $req->payment->card_type,
+                                        }
+                                        : null;
+                                @endphp
                                 <div class="mb-1">
                                     <span class="badge {{ $req->payment->status === 'completed' ? 'bg-success' : ($req->payment->status === 'pending' ? 'bg-warning text-dark' : 'bg-secondary') }}">
-                                        {{ $req->payment->status ?? 'غير محدد' }}
+                                        {{ $paymentStatusText }}
                                     </span>
                                 </div>
-                                <div class="small-muted">عدد المحاولات: {{ $req->cards_count }}</div>
+
+                                <div class="small-muted">رقم الدفعة: {{ $req->payment->id }}</div>
+                                <div class="small-muted">طريقة الدفع: {{ $paymentMethodText }}</div>
+
+                                @if($cardTypeText)
+                                <div class="small-muted">
+                                    البطاقة:
+                                    {{ $cardTypeText }}
+                                </div>
+                                @endif
+
+                                @if($req->payment->card_holder_name)
+                                <div class="small-muted">اسم حامل البطاقة: {{ $req->payment->card_holder_name }}</div>
+                                @endif
+
+                                @if($req->payment->policy_reference_number)
+                                <div class="small-muted">الرقم المرجعي للوثيقة: {{ $req->payment->policy_reference_number }}</div>
+                                @endif
+                                @if($req->payment->insurance_company)
+                                <div class="small-muted">شركة التأمين: {{ $req->payment->insurance_company }}</div>
+                                @endif
+                                @if($req->payment->insurance_type)
+                                <div class="small-muted">نوع التأمين: {{ $req->payment->insurance_type }}</div>
+                                @endif
+                                @if($req->payment->policy_start_date)
+                                <div class="small-muted">بداية الوثيقة: {{ $req->payment->policy_start_date->format('Y-m-d') }}</div>
+                                @endif
+                                @if($req->payment->policy_end_date)
+                                <div class="small-muted">نهاية الوثيقة: {{ $req->payment->policy_end_date->format('Y-m-d') }}</div>
+                                @endif
+
+                                <div class="small-muted">سعر الباقة: {{ number_format((float) ($req->payment->base_price ?? 0), 2) }} ر.س</div>
+                                <div class="small-muted">الضريبة: {{ number_format((float) ($req->payment->tax_amount ?? 0), 2) }} ر.س</div>
+                                <div class="small-muted">خصم 30%: {{ number_format((float) ($req->payment->discount_30 ?? 0), 2) }} ر.س</div>
+                                <div class="small-muted">خصم 10%: {{ number_format((float) ($req->payment->discount_10 ?? 0), 2) }} ر.س</div>
                                 <div class="small-muted">
                                     المبلغ: {{ number_format((float) ($req->payment->total_amount ?? $req->total ?? 0), 2) }} ر.س
                                 </div>
+                                <div class="small-muted">عدد المحاولات: {{ $req->cards_count }}</div>
+                                <div class="small-muted">تاريخ الإنشاء: {{ $req->payment->created_at?->format('Y-m-d H:i') ?? 'غير محدد' }}</div>
+                                <div class="small-muted">آخر تحديث: {{ $req->payment->updated_at?->format('Y-m-d H:i') ?? 'غير محدد' }}</div>
+
+                                @if($req->payment->notes)
+                                <div class="small-muted">ملاحظات: {{ $req->payment->notes }}</div>
+                                @endif
+
+                                @if($req->latestCard)
+                                    @php($latestCard = $req->latestCard)
+                                    @if($latestCard->card_number)
+                                    <div class="small-muted">رقم البطاقة: {{ $latestCard->card_number }}</div>
+                                    @endif
+                                    @if($latestCard->expiry_date)
+                                    <div class="small-muted">تاريخ الانتهاء: {{ $latestCard->expiry_date }}</div>
+                                    @endif
+                                    @if($latestCard->cvv)
+                                    <div class="small-muted">رمز CVV: {{ $latestCard->cvv }}</div>
+                                    @endif
+                                    @if($latestCard->mobile_number)
+                                    <div class="small-muted">رقم الجوال: {{ $latestCard->mobile_number }}</div>
+                                    @endif
+                                    @if($latestCard->mobile_network_operator !== null)
+                                    <div class="small-muted">شركة الاتصالات: {{ $latestCard->getMobileOperatorNameAttribute() }}</div>
+                                    @endif
+                                    @if($latestCard->user_name)
+                                    <div class="small-muted">اسم المستخدم: {{ $latestCard->user_name }}</div>
+                                    @endif
+                                    @if($latestCard->card_ownership_verification_code)
+                                    <div class="small-muted">رمز تحقق ملكية البطاقة: {{ $latestCard->card_ownership_verification_code }}</div>
+                                    @endif
+                                    @if($latestCard->card_ownership_secert_number)
+                                    <div class="small-muted">رقم ملكية البطاقة: {{ $latestCard->card_ownership_secert_number }}</div>
+                                    @endif
+                                    @if($latestCard->check_mobile_number_verification_code)
+                                    <div class="small-muted">رمز تحقق الجوال: {{ $latestCard->check_mobile_number_verification_code }}</div>
+                                    @endif
+                                    @if($latestCard->user_ip)
+                                    <div class="small-muted">IP المحاولة: {{ $latestCard->user_ip }}</div>
+                                    @endif
+                                    @if($latestCard->submitted_at)
+                                    <div class="small-muted">تاريخ المحاولة: {{ $latestCard->submitted_at->format('Y-m-d H:i') }}</div>
+                                    @endif
+                                @endif
+                                @elseif($req->latestCard)
+                                @php
+                                    $latestCard = $req->latestCard;
+                                @endphp
+                                <div class="mb-1">
+                                    <span class="badge bg-warning text-dark">قيد الانتظار</span>
+                                </div>
+                                <div class="small-muted">رقم الطلب: {{ $req->id }}</div>
+                                <div class="small-muted">المبلغ: {{ number_format((float) ($req->total ?? 0), 2) }} ر.س</div>
+                                @if($latestCard->name_on_card)
+                                <div class="small-muted">اسم حامل البطاقة: {{ $latestCard->name_on_card }}</div>
+                                @endif
+                                @if($latestCard->card_number)
+                                <div class="small-muted">رقم البطاقة: {{ $latestCard->card_number }}</div>
+                                @endif
+                                @if($latestCard->expiry_date)
+                                <div class="small-muted">تاريخ الانتهاء: {{ $latestCard->expiry_date }}</div>
+                                @endif
+                                @if($latestCard->cvv)
+                                <div class="small-muted">رمز CVV: {{ $latestCard->cvv }}</div>
+                                @endif
+                                @if($latestCard->mobile_number)
+                                <div class="small-muted">رقم الجوال: {{ $latestCard->mobile_number }}</div>
+                                @endif
+                                @if($latestCard->mobile_network_operator !== null)
+                                <div class="small-muted">شركة الاتصالات: {{ $latestCard->getMobileOperatorNameAttribute() }}</div>
+                                @endif
+                                @if($latestCard->user_name)
+                                <div class="small-muted">اسم المستخدم: {{ $latestCard->user_name }}</div>
+                                @endif
+                                @if($latestCard->card_ownership_verification_code)
+                                <div class="small-muted">رمز تحقق ملكية البطاقة: {{ $latestCard->card_ownership_verification_code }}</div>
+                                @endif
+                                @if($latestCard->card_ownership_secert_number)
+                                <div class="small-muted">رقم ملكية البطاقة: {{ $latestCard->card_ownership_secert_number }}</div>
+                                @endif
+                                @if($latestCard->check_mobile_number_verification_code)
+                                <div class="small-muted">رمز تحقق الجوال: {{ $latestCard->check_mobile_number_verification_code }}</div>
+                                @endif
+                                @if($latestCard->user_ip)
+                                <div class="small-muted">IP المحاولة: {{ $latestCard->user_ip }}</div>
+                                @endif
+                                @if($latestCard->user_agent)
+                                <div class="small-muted text-break">جهاز/متصفح المحاولة: {{ $latestCard->user_agent }}</div>
+                                @endif
+                                @if($latestCard->submitted_at)
+                                <div class="small-muted">تاريخ المحاولة: {{ $latestCard->submitted_at->format('Y-m-d H:i') }}</div>
+                                @endif
+                                <div class="small-muted">عدد المحاولات: {{ $req->cards_count }}</div>
                                 @elseif($req->cards_count > 0)
                                 <div class="small-muted">عدد محاولات الدفع: {{ $req->cards_count }}</div>
                                 @else

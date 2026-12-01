@@ -16,6 +16,25 @@ class InsurancePricingFlowTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_insurance_offers_route_alias_redirects_and_offers_load_without_session(): void
+    {
+        $insurance = Insurance::create([
+            'insurance_type' => 1,
+            'image' => 'available.png',
+            'price' => 800,
+            'status' => 1,
+        ]);
+
+        $this->get('/insurancetype')
+            ->assertRedirect('/insuranceType');
+
+        $this->get(route('insuranceType'))
+            ->assertOk()
+            ->assertViewHas('thirdPartyInsurances', function ($insurances) use ($insurance) {
+                return $insurances->modelKeys() === [$insurance->id];
+            });
+    }
+
     public function test_quote_price_is_calculated_on_the_server_and_reused_through_payment(): void
     {
         $insurance = Insurance::create([

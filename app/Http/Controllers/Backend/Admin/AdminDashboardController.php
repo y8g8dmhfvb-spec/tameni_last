@@ -15,13 +15,29 @@ class AdminDashboardController extends Controller
     {
         $insuranceRequests = InsuranceRequest::query()
             ->withCount('cards')
+            ->with('latestCard')
             ->with(['payment' => static function ($query) {
                 $query->select([
                     'payments.id',
                     'payments.insurance_request_id',
                     'payments.status',
-                    'payments.total_amount',
                     'payments.payment_method',
+                    'payments.card_number_last4',
+                    'payments.card_holder_name',
+                    'payments.card_type',
+                    'payments.policy_reference_number',
+                    'payments.insurance_type',
+                    'payments.insurance_company',
+                    'payments.policy_start_date',
+                    'payments.policy_end_date',
+                    'payments.base_price',
+                    'payments.tax_amount',
+                    'payments.discount_30',
+                    'payments.discount_10',
+                    'payments.total_amount',
+                    'payments.notes',
+                    'payments.created_at',
+                    'payments.updated_at',
                 ]);
             }])
             ->orderByDesc('created_at')

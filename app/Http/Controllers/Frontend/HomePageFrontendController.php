@@ -310,14 +310,6 @@ class HomePageFrontendController extends Controller
     public function insuranceType(Request $request)
     {
         try {
-            // Check for allFormData or insuranceRequest session
-            $allFormData = session('allFormData');
-            $insuranceRequest = session('insuranceRequest');
-            
-            if (!$allFormData && !$insuranceRequest) {
-                return redirect()->route('welcome')->with('warning', 'يرجى البدء من صفحة الطلب الرئيسية');
-            }
-
             $thirdPartyInsurances = Insurance::available()
                 ->with('insuranceBenefits')
                 ->where('insurance_type', 1)

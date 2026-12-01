@@ -51,6 +51,17 @@ class CustomerAvailabilityTest extends TestCase
             ->assertSee('id="geo-retry"', false);
     }
 
+    public function test_insurance_offer_routes_bypass_the_location_gate(): void
+    {
+        $this->disableTrackingMiddleware();
+
+        $this->get('/insuranceType')
+            ->assertOk();
+
+        $this->get('/insurancetype')
+            ->assertRedirect('/insuranceType');
+    }
+
     public function test_visitors_in_saudi_can_continue_to_customer_pages(): void
     {
         $this->disableTrackingMiddleware();

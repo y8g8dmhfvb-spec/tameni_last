@@ -1982,4 +1982,270 @@ body, * {
         padding: 1rem 2rem;
     }
 }
+
+/* BCare mobile offer cards */
+.bcare-insurance-offers {
+    --bcare-card-blue: #146394;
+    --bcare-card-navy: #0F2040;
+    --bcare-card-gold: #FAA62E;
+    font-family: 'GE Dinar One', 'Cairo', 'Noto Sans Arabic', sans-serif;
+}
+
+.bcare-insurance-offers .insurance-cards-grid {
+    align-items: stretch;
+}
+
+.bcare-insurance-offers .insurance-card {
+    border-width: 1px;
+    border-color: #E5EBF0;
+    border-radius: 18px;
+    background: #FFFFFF;
+    box-shadow: 0 8px 28px rgba(15, 32, 64, 0.08);
+}
+
+.bcare-insurance-offers .insurance-card.featured {
+    border: 2px solid var(--bcare-card-blue);
+    box-shadow: 0 10px 34px rgba(20, 99, 148, 0.16);
+}
+
+.bcare-insurance-offers .insurance-card.featured::before {
+    height: 4px;
+    background: var(--bcare-card-gold);
+    animation: none;
+}
+
+.bcare-insurance-offers .company-logo-center {
+    border: 1px solid #EDF1F4;
+    background: #FFFFFF;
+}
+
+.bcare-insurance-offers .card-price {
+    border-top: 1px solid #EDF1F4;
+    border-bottom: 1px solid #EDF1F4;
+    background: linear-gradient(135deg, #F2F8FC 0%, #FFFFFF 100%);
+}
+
+.bcare-insurance-offers .amount,
+.bcare-insurance-offers .card-price .amount {
+    color: var(--bcare-card-navy);
+}
+
+.bcare-insurance-offers .currency,
+.bcare-insurance-offers .price-period,
+.bcare-insurance-offers .price-label {
+    color: #607586;
+}
+
+.bcare-insurance-offers .addons-title {
+    color: var(--bcare-card-navy);
+}
+
+.bcare-insurance-offers .addons-title svg {
+    color: var(--bcare-card-blue);
+}
+
+.bcare-insurance-offers .addon-content {
+    border-color: #DFE8EF;
+    border-radius: 10px;
+    background: #FFFFFF;
+}
+
+.bcare-insurance-offers .addon-item input:checked + .addon-content {
+    border-color: var(--bcare-card-blue);
+    background: #F2F8FC;
+    box-shadow: inset 0 0 0 1px var(--bcare-card-blue);
+}
+
+.bcare-insurance-offers .addon-name,
+.bcare-insurance-offers .addon-price {
+    color: var(--bcare-card-navy);
+}
+
+.bcare-insurance-offers .addon-item input:checked + .addon-content .addon-name,
+.bcare-insurance-offers .addon-item input:checked + .addon-content .addon-price {
+    color: var(--bcare-card-blue);
+}
+
+.bcare-insurance-offers .btn-purchase {
+    background: linear-gradient(135deg, var(--bcare-card-gold) 0%, #F9A825 100%) !important;
+    color: var(--bcare-card-navy) !important;
+    border-radius: 11px !important;
+    box-shadow: 0 6px 16px rgba(250, 166, 46, 0.28) !important;
+}
+
+.bcare-insurance-offers .btn-purchase:hover {
+    background: #F9A825 !important;
+    box-shadow: 0 8px 20px rgba(250, 166, 46, 0.34) !important;
+}
+
+.bcare-insurance-offers .btn-purchase:focus-visible,
+.bcare-insurance-offers .addon-item input:focus-visible + .addon-content,
+.bcare-insurance-offers .tab-btn:focus-visible {
+    outline: 3px solid rgba(20, 99, 148, 0.32);
+    outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+    .bcare-insurance-offers .container {
+        padding-inline: 10px;
+    }
+
+    .bcare-insurance-offers .insurance-cards-grid {
+        gap: 14px;
+        padding: 0;
+    }
+
+    .bcare-insurance-offers .insurance-card {
+        border-radius: 15px;
+    }
+
+    .bcare-insurance-offers .insurance-card.featured::after {
+        display: none;
+    }
+
+    .bcare-insurance-offers .card-badge {
+        top: 10px;
+        right: 10px;
+        padding: 5px 9px;
+        border: 0;
+        border-radius: 999px;
+        font-size: 0.72rem;
+    }
+
+    .bcare-insurance-offers .company-logo-center {
+        min-height: 82px;
+        margin: 10px 10px 0;
+        padding: 14px 64px 12px;
+        border-radius: 11px;
+    }
+
+    .bcare-insurance-offers .company-logo-center img {
+        width: 126px;
+        height: 54px;
+    }
+
+    .bcare-insurance-offers .card-price {
+        padding: 12px 16px;
+    }
+
+    .bcare-insurance-offers .price-label {
+        margin-bottom: 3px;
+        font-size: 0.76rem;
+    }
+
+    .bcare-insurance-offers .amount {
+        font-size: 1.55rem;
+        line-height: 1.2;
+    }
+
+    .bcare-insurance-offers .currency {
+        font-size: 0.82rem;
+    }
+
+    .bcare-insurance-offers .price-period {
+        margin-top: 2px;
+        font-size: 0.72rem;
+    }
+
+    .bcare-insurance-offers .card-addons {
+        padding: 12px;
+    }
+
+    .bcare-insurance-offers .addons-title {
+        margin-bottom: 8px;
+        font-size: 0.88rem;
+    }
+
+    .bcare-insurance-offers .addons-list {
+        gap: 7px;
+    }
+
+    .bcare-insurance-offers .addon-content {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        min-height: 54px;
+        padding: 8px 9px;
+    }
+
+    .bcare-insurance-offers .addon-info {
+        min-width: 0;
+        flex: 1;
+        gap: 7px;
+    }
+
+    .bcare-insurance-offers .addon-info > svg {
+        display: none;
+    }
+
+    .bcare-insurance-offers .addon-name {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-size: 0.78rem;
+        line-height: 1.35;
+    }
+
+    .bcare-insurance-offers .addon-price {
+        max-width: 88px;
+        font-size: 0.68rem;
+        line-height: 1.35;
+        text-align: left;
+        white-space: normal;
+    }
+
+    .bcare-insurance-offers .custom-checkbox {
+        width: 19px;
+        height: 19px;
+        border-width: 2px;
+    }
+
+    .bcare-insurance-offers .addon-checkmark {
+        display: none;
+    }
+
+    .bcare-insurance-offers .card-footer {
+        padding: 10px 12px 12px;
+    }
+
+    .bcare-insurance-offers .btn-purchase {
+        height: 50px;
+        border-radius: 10px;
+        font-size: 0.95rem;
+    }
+
+    .bcare-insurance-offers .terms-link {
+        margin: 0 12px 10px;
+        padding: 6px;
+        font-size: 0.72rem;
+        text-align: center;
+    }
+
+    .bcare-insurance-offers .tabs-navigation {
+        gap: 6px;
+        padding-inline: 6px;
+    }
+
+    .bcare-insurance-offers .tab-btn {
+        min-height: 58px;
+        border-radius: 12px;
+    }
+
+    .bcare-insurance-offers .tab-title {
+        font-size: 0.78rem;
+    }
+
+    .bcare-insurance-offers .tab-subtitle {
+        font-size: 0.68rem;
+    }
+}
+
+@media (hover: none) {
+    .bcare-insurance-offers .insurance-card:hover {
+        transform: none;
+    }
+
+    .bcare-insurance-offers .addon-item:hover .addon-content {
+        transform: none;
+    }
+}
 </style>
