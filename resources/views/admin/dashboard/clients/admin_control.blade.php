@@ -232,6 +232,62 @@
                             </div>
                         </div>
 
+                        @if ($insuranceRequest)
+                            @php
+                                $requestPlate = trim(
+                                    ($insuranceRequest->car_plate_number_ar ?? '') . ' ' . ($insuranceRequest->car_plate_text_ar ?? '')
+                                );
+                                $requestRegion = $insuranceRequest->region
+                                    ? config("saudi_regions.{$insuranceRequest->region}.label", $insuranceRequest->region)
+                                    : null;
+                                $requestVehicleType = match ($insuranceRequest->vehicle_type) {
+                                    'sedan' => 'سيدان',
+                                    'suv' => 'SUV',
+                                    'truck' => 'شاحنة',
+                                    'van' => 'فان',
+                                    'coupe' => 'كوبيه',
+                                    'hatchback' => 'هاتشباك',
+                                    default => $insuranceRequest->vehicle_type ?? 'غير متوفر',
+                                };
+                                $requestUsageCategory = match ($insuranceRequest->usage_category) {
+                                    'personal' => 'شخصي',
+                                    'commercial' => 'تجاري',
+                                    'taxi' => 'أجرة',
+                                    'transport' => 'نقل',
+                                    default => $insuranceRequest->usage_category ?? 'غير متوفر',
+                                };
+                                $requestMaintenanceType = match ($insuranceRequest->maintenance_type) {
+                                    'agency' => 'الوكالة',
+                                    'workshop' => 'الورشة',
+                                    default => $insuranceRequest->maintenance_type ?? 'غير متوفر',
+                                };
+                            @endphp
+                            <div class="ta-panel" style="margin-bottom:20px">
+                                <div class="ta-head">
+                                    <div class="ta-title">بيانات طلب التأمين</div>
+                                </div>
+                                <div style="padding:20px; display:grid; gap:12px; font-size:13px">
+                                    <div><div class="ta-sub">الاسم الكامل</div><strong>{{ $insuranceRequest->full_name ?? $insuranceRequest->applicant_name ?? 'غير متوفر' }}</strong></div>
+                                    <div><div class="ta-sub">رقم الجوال</div><strong dir="ltr">{{ $insuranceRequest->phone ?? $insuranceRequest->mobile_number_statements ?? 'غير متوفر' }}</strong></div>
+                                    <div><div class="ta-sub">تاريخ الميلاد</div><strong>{{ $insuranceRequest->birth_date?->format('Y-m-d') ?? $insuranceRequest->birth_date_statements?->format('Y-m-d') ?? 'غير متوفر' }}</strong></div>
+                                    <div><div class="ta-sub">المنطقة والمدينة</div><strong>{{ trim(($requestRegion ?? '') . ' ' . ($insuranceRequest->city ?? '')) ?: 'غير متوفر' }}</strong></div>
+                                    <div><div class="ta-sub">سنوات القيادة</div><strong>{{ $insuranceRequest->driving_years ?? 'غير متوفر' }}</strong></div>
+                                    <div><div class="ta-sub">نوع التأمين</div><strong>{{ $insuranceRequest->insurance_type_text }}</strong></div>
+                                    <div><div class="ta-sub">المركبة</div><strong>{{ $requestVehicleType }} — {{ $insuranceRequest->vehicle_model ?? 'غير متوفر' }}</strong></div>
+                                    <div><div class="ta-sub">لوحة السيارة</div><strong>{{ $requestPlate ?: 'غير متوفر' }}</strong></div>
+                                    <div><div class="ta-sub">الرقم التسلسلي / الجمركي</div><strong>{{ $insuranceRequest->serial_number ?? 'غير متوفر' }} / {{ $insuranceRequest->customs_number ?? 'غير متوفر' }}</strong></div>
+                                    <div><div class="ta-sub">سنة الصنع</div><strong>{{ $insuranceRequest->manufacturing_year ?? 'غير متوفر' }}</strong></div>
+                                    <div><div class="ta-sub">الاستعمال / بداية الوثيقة</div><strong>{{ $requestUsageCategory }} / {{ $insuranceRequest->policy_start_date?->format('Y-m-d') ?? 'غير متوفر' }}</strong></div>
+                                    <div><div class="ta-sub">الصيانة / السعر التقريبي</div><strong>{{ $requestMaintenanceType }} / {{ $insuranceRequest->approximate_price ?? 'غير متوفر' }} ريال</strong></div>
+                                    <div><div class="ta-sub">سائق إضافي</div><strong>{{ $insuranceRequest->has_additional_driver ? 'نعم' : 'لا' }}</strong></div>
+                                    @if ($insuranceRequest->has_additional_driver)
+                                        <div><div class="ta-sub">بيانات السائق الإضافي</div><strong>{{ $insuranceRequest->driver_name }} — {{ $insuranceRequest->driver_identity_number }} — {{ $insuranceRequest->driver_mobile_number }}</strong></div>
+                                        <div><div class="ta-sub">ميلاد السائق / سنوات القيادة / نسبة القيادة</div><strong>{{ $insuranceRequest->driver_birth_date?->format('Y-m-d') ?? 'غير متوفر' }} — {{ $insuranceRequest->driver_driving_years ?? 'غير متوفر' }} — {{ $insuranceRequest->driver_driving_percentage ?? 'غير متوفر' }}%</strong></div>
+                                    @endif
+                                </div>
+                            </div>
+                        @endif
+
                         {{-- Warnings & Alerts --}}
                         @if ($client->blocked)
                             <div class="ta-summary ta-summary-danger" style="margin-bottom:20px">

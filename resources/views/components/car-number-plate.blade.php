@@ -46,7 +46,7 @@
                 class="plate-input plate-text-ar"
                 placeholder="أ ب ج"
                 value="{{ $plateTextAr }}"
-                maxlength="3"
+                maxlength="5"
                 pattern="[أ-ي\s]{1,5}"
                 {{ $required ? 'required' : '' }}
                 data-plate-part="text-ar"

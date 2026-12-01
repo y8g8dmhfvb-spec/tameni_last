@@ -49,15 +49,18 @@ class InsurancStatementsRequestFormRequest extends FormRequest
      */
     public function rules()
     {
-        $rules =  [
+        $regions = config('saudi_regions', []);
+        $region = $this->input('region');
+
+        return [
             // Personal Information
             'full_name' => 'required|string|max:255',
             'identity_number' => 'required|string|regex:/^[12][0-9]{9}$/',
             'mobile_number' => 'required|string|regex:/^05[0-9]{8}$/',
             'birth_date' => 'required|date|before:-18 years',
-            'region' => 'required|string',
-            'city' => 'required|string',
-            'driving_years' => 'required|string',
+            'region' => ['required', 'string', Rule::in(array_keys($regions))],
+            'city' => ['required', 'string', Rule::in($regions[$region]['cities'] ?? [])],
+            'driving_years' => ['required', 'string', Rule::in(['1', '2', '3', '5', '10', '10+'])],
             
             // Insurance Information
             'insurance_type' => 'required|integer|in:1,2',
@@ -65,33 +68,50 @@ class InsurancStatementsRequestFormRequest extends FormRequest
             'policy_start_date' => 'required|date|after_or_equal:today',
             
             // Vehicle Information
-            'vehicle_type' => 'required|string',
+            'vehicle_type' => 'required|string|in:sedan,suv,truck,van,coupe,hatchback',
             'vehicle_model' => 'required|string|max:255',
+            'car_plate_number_ar' => ['required', 'string', 'regex:/\A[٠-٩]{1,4}\z/u'],
+            'car_plate_text_ar' => ['required', 'string', 'regex:/\A(?=[أ-ي\s]{1,5}\z)(?=.*[أ-ي])[أ-ي\s]+\z/u'],
             'manufacturing_year' => 'required|integer|min:1990|max:' . now()->year,
             'maintenance_type' => 'required|string|in:agency,workshop',
             'approximate_price' => 'required|numeric|min:1000|max:99999999',
             
             // Additional Driver (conditional)
-            'has_additional_driver' => 'nullable|string|in:yes,no',
-            'driver_name' => 'nullable|string|max:255|required_if:has_additional_driver,yes',
+            'has_additional_driver' => 'required|string|in:yes,no',
+            'driver_name' => ['exclude_unless:has_additional_driver,yes', 'required', 'string', 'max:255'],
             'driver_identity_number' => [
-                'nullable',
+                'exclude_unless:has_additional_driver,yes',
+                'required',
                 'string',
-                'required_if:has_additional_driver,yes',
                 'regex:/^[12][0-9]{9}$/',
             ],
             'driver_mobile_number' => [
-                'nullable',
+                'exclude_unless:has_additional_driver,yes',
+                'required',
                 'string',
-                'required_if:has_additional_driver,yes',
                 'regex:/^05[0-9]{8}$/',
             ],
-            'driver_birth_date' => 'nullable|date|required_if:has_additional_driver,yes|before:-18 years',
-            'driver_driving_years' => 'nullable|string|required_if:has_additional_driver,yes',
-            'driver_driving_percentage' => 'nullable|integer|required_if:has_additional_driver,yes|min:1|max:100',
+            'driver_birth_date' => [
+                'exclude_unless:has_additional_driver,yes',
+                'required',
+                'date',
+                'before:-18 years',
+                'after:-80 years',
+            ],
+            'driver_driving_years' => [
+                'exclude_unless:has_additional_driver,yes',
+                'required',
+                'string',
+                Rule::in(['0-5', '6-10', '11-15', '16-20', '21+']),
+            ],
+            'driver_driving_percentage' => [
+                'exclude_unless:has_additional_driver,yes',
+                'required',
+                'integer',
+                'min:1',
+                'max:100',
+            ],
         ];
-
-        return $rules;
     }
 
     /**
@@ -127,8 +147,11 @@ class InsurancStatementsRequestFormRequest extends FormRequest
             'birth_date.before' => 'يجب أن يكون العمر 18 عامًا على الأقل',
             
             'region.required' => 'المنطقة مطلوبة',
+            'region.in' => 'المنطقة المختارة غير صحيحة',
             'city.required' => 'المدينة مطلوبة',
+            'city.in' => 'المدينة لا تتبع المنطقة المختارة',
             'driving_years.required' => 'عدد سنوات القيادة مطلوب',
+            'driving_years.in' => 'عدد سنوات القيادة غير صحيح',
             
             // Insurance Information
             'insurance_type.required' => 'نوع التأمين مطلوب',
@@ -144,8 +167,13 @@ class InsurancStatementsRequestFormRequest extends FormRequest
             
             // Vehicle Information
             'vehicle_type.required' => 'نوع المركبة مطلوب',
+            'vehicle_type.in' => 'نوع المركبة غير صحيح',
             'vehicle_model.required' => 'موديل المركبة مطلوب',
             'vehicle_model.max' => 'موديل المركبة طويل جدًا',
+            'car_plate_number_ar.required' => 'أرقام لوحة السيارة مطلوبة',
+            'car_plate_number_ar.regex' => 'أرقام لوحة السيارة يجب أن تكون من رقم إلى أربعة أرقام عربية',
+            'car_plate_text_ar.required' => 'أحرف لوحة السيارة مطلوبة',
+            'car_plate_text_ar.regex' => 'أحرف لوحة السيارة يجب أن تكون أحرفًا عربية',
             
             'manufacturing_year.required' => 'سنة الصنع مطلوبة',
             'manufacturing_year.integer' => 'سنة الصنع يجب أن تكون رقمًا',
@@ -161,15 +189,19 @@ class InsurancStatementsRequestFormRequest extends FormRequest
             'approximate_price.max' => 'السعر التقريبي كبير جدًا',
             
             // Additional Driver
-            'driver_name.required_if' => 'اسم السائق الإضافي مطلوب',
-            'driver_identity_number.required_if' => 'رقم هوية السائق الإضافي مطلوب',
+            'has_additional_driver.required' => 'يرجى تحديد ما إذا كان هناك سائق إضافي',
+            'has_additional_driver.in' => 'اختيار السائق الإضافي غير صحيح',
+            'driver_name.required' => 'اسم السائق الإضافي مطلوب',
+            'driver_identity_number.required' => 'رقم هوية السائق الإضافي مطلوب',
             'driver_identity_number.regex' => 'رقم الهوية يجب أن يكون 10 أرقام ويبدأ بـ 1 أو 2',
-            'driver_mobile_number.required_if' => 'رقم جوال السائق الإضافي مطلوب',
+            'driver_mobile_number.required' => 'رقم جوال السائق الإضافي مطلوب',
             'driver_mobile_number.regex' => 'رقم الجوال يجب أن يبدأ بـ 05 ويتكون من 10 أرقام',
-            'driver_birth_date.required_if' => 'تاريخ ميلاد السائق الإضافي مطلوب',
+            'driver_birth_date.required' => 'تاريخ ميلاد السائق الإضافي مطلوب',
             'driver_birth_date.before' => 'يجب أن يكون عمر السائق الإضافي 18 عامًا على الأقل',
-            'driver_driving_years.required_if' => 'عدد سنوات قيادة السائق الإضافي مطلوب',
-            'driver_driving_percentage.required_if' => 'نسبة قيادة السائق الإضافي مطلوبة',
+            'driver_birth_date.after' => 'عمر السائق الإضافي يجب ألا يتجاوز 80 عامًا',
+            'driver_driving_years.required' => 'عدد سنوات قيادة السائق الإضافي مطلوب',
+            'driver_driving_years.in' => 'عدد سنوات قيادة السائق الإضافي غير صحيح',
+            'driver_driving_percentage.required' => 'نسبة قيادة السائق الإضافي مطلوبة',
             'driver_driving_percentage.min' => 'نسبة القيادة يجب أن تكون على الأقل 1%',
             'driver_driving_percentage.max' => 'نسبة القيادة يجب ألا تتجاوز 100%',
         ];

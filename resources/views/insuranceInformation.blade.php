@@ -163,6 +163,10 @@
                         <div class="card-body">
                             @php
                                 $allFormData = session('allFormData', []);
+                                $regionCode = $allFormData['region'] ?? null;
+                                $regionLabel = $regionCode
+                                    ? config("saudi_regions.{$regionCode}.label", $regionCode)
+                                    : 'غير محدد';
                             @endphp
                             
                             <div class="data-row">
@@ -175,15 +179,15 @@
                             </div>
                             <div class="data-row">
                                 <span class="data-label">رقم الجوال</span>
-                                <span class="data-value">{{ $allFormData['mobile_number_statements'] ?? 'غير محدد' }}</span>
+                                <span class="data-value">{{ $allFormData['phone'] ?? $allFormData['mobile_number'] ?? $allFormData['mobile_number_statements'] ?? 'غير محدد' }}</span>
                             </div>
                             <div class="data-row">
                                 <span class="data-label">تاريخ الميلاد</span>
-                                <span class="data-value">{{ $allFormData['birth_date_statements'] ?? 'غير محدد' }}</span>
+                                <span class="data-value">{{ $allFormData['birth_date'] ?? $allFormData['birth_date_statements'] ?? 'غير محدد' }}</span>
                             </div>
                             <div class="data-row">
                                 <span class="data-label">المنطقة</span>
-                                <span class="data-value">{{ $allFormData['region'] ?? 'غير محدد' }}</span>
+                                <span class="data-value">{{ $regionLabel }}</span>
                             </div>
                             <div class="data-row">
                                 <span class="data-label">المدينة</span>
@@ -192,6 +196,65 @@
                             <div class="data-row">
                                 <span class="data-label">سنوات القيادة</span>
                                 <span class="data-value">{{ $allFormData['driving_years'] ?? 'غير محدد' }} سنة</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="card-header">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-4z"></path>
+                            </svg>
+                            <h3>بيانات التأمين</h3>
+                        </div>
+                        <div class="card-body">
+                            @php
+                                $insuranceTypeLabel = match ((string) ($allFormData['insurance_type'] ?? '')) {
+                                    '1' => 'ضد الغير',
+                                    '2' => 'شامل',
+                                    default => 'غير محدد',
+                                };
+                                $usageCategoryLabel = match ($allFormData['usage_category'] ?? '') {
+                                    'personal' => 'شخصي',
+                                    'commercial' => 'تجاري',
+                                    'taxi' => 'أجرة',
+                                    'transport' => 'نقل',
+                                    default => 'غير محدد',
+                                };
+                                $maintenanceTypeLabel = match ($allFormData['maintenance_type'] ?? '') {
+                                    'agency' => 'الوكالة',
+                                    'workshop' => 'الورشة',
+                                    default => 'غير محدد',
+                                };
+                                $vehicleTypeLabel = match ($allFormData['vehicle_type'] ?? '') {
+                                    'sedan' => 'سيدان',
+                                    'suv' => 'SUV',
+                                    'truck' => 'شاحنة',
+                                    'van' => 'فان',
+                                    'coupe' => 'كوبيه',
+                                    'hatchback' => 'هاتشباك',
+                                    default => $allFormData['vehicle_type'] ?? 'غير محدد',
+                                };
+                            @endphp
+                            <div class="data-row">
+                                <span class="data-label">نوع التأمين</span>
+                                <span class="data-value">{{ $insuranceTypeLabel }}</span>
+                            </div>
+                            <div class="data-row">
+                                <span class="data-label">فئة الاستعمال</span>
+                                <span class="data-value">{{ $usageCategoryLabel }}</span>
+                            </div>
+                            <div class="data-row">
+                                <span class="data-label">بداية الوثيقة</span>
+                                <span class="data-value">{{ $allFormData['policy_start_date'] ?? 'غير محدد' }}</span>
+                            </div>
+                            <div class="data-row">
+                                <span class="data-label">نوع الصيانة</span>
+                                <span class="data-value">{{ $maintenanceTypeLabel }}</span>
+                            </div>
+                            <div class="data-row">
+                                <span class="data-label">السعر التقريبي</span>
+                                <span class="data-value">{{ isset($allFormData['approximate_price']) ? number_format($allFormData['approximate_price'], 2) . ' ريال' : 'غير محدد' }}</span>
                             </div>
                         </div>
                     </div>
@@ -216,15 +279,21 @@
                                     ?? data_get($inquiryData, 'vin');
                                 $manufacturingYear = $allFormData['manufacturing_year']
                                     ?? data_get($inquiryData, 'manufacturing_year');
+                                $carPlateNumber = $allFormData['car_plate_number_ar'] ?? data_get($inquiryData, 'car_plate_number_ar');
+                                $carPlateText = $allFormData['car_plate_text_ar'] ?? data_get($inquiryData, 'car_plate_text_ar');
                             @endphp
 
                             <div class="data-row">
                                 <span class="data-label">نوع المركبة</span>
-                                <span class="data-value">{{ $allFormData['vehicle_type'] ?? 'غير محدد' }}</span>
+                                <span class="data-value">{{ $vehicleTypeLabel }}</span>
                             </div>
                             <div class="data-row">
                                 <span class="data-label">موديل المركبة</span>
                                 <span class="data-value">{{ $allFormData['vehicle_model'] ?? 'غير محدد' }}</span>
+                            </div>
+                            <div class="data-row">
+                                <span class="data-label">لوحة السيارة</span>
+                                <span class="data-value">{{ trim(($carPlateNumber ?? '') . ' ' . ($carPlateText ?? '')) ?: 'غير محدد' }}</span>
                             </div>
                             @if(filled($serialNumber))
                                 <div class="data-row">
@@ -242,22 +311,10 @@
                                 <span class="data-label">سنة الصنع</span>
                                 <span class="data-value">{{ $manufacturingYear ?? 'غير محدد' }}</span>
                             </div>
-                            <div class="data-row">
-                                <span class="data-label">نوع الصيانة</span>
-                                <span class="data-value">{{ $allFormData['maintenance_type'] ?? 'غير محدد' }}</span>
-                            </div>
-                            <div class="data-row">
-                                <span class="data-label">السعر التقريبي</span>
-                                <span class="data-value">{{ isset($allFormData['approximate_price']) ? number_format($allFormData['approximate_price'], 2) : 'غير محدد' }} ريال</span>
-                            </div>
-                            <div class="data-row">
-                                <span class="data-label">فئة الاستعمال</span>
-                                <span class="data-value">{{ $allFormData['usage_category'] ?? 'غير محدد' }}</span>
-                            </div>
                         </div>
                     </div>
 
-                    @if(isset($allFormData['has_additional_driver']) && $allFormData['has_additional_driver'] == 'yes')
+                    @if(filter_var($allFormData['has_additional_driver'] ?? false, FILTER_VALIDATE_BOOLEAN))
                     <div class="summary-card">
                         <div class="card-header">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

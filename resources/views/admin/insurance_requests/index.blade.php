@@ -188,13 +188,19 @@
                                 <div class="small-muted">
                                     <i class="bi bi-phone"></i> {{ $req->phone ?? $req->mobile_number ?? 'لا يوجد' }}
                                 </div>
+                                @if($req->birth_date || $req->birth_date_statements)
+                                <div class="small-muted">تاريخ الميلاد: {{ $req->birth_date?->format('Y-m-d') ?? $req->birth_date_statements?->format('Y-m-d') }}</div>
+                                @endif
                                 @if($req->region || $req->city)
                                 <div class="mt-1">
-                                    <span class="badge bg-secondary">{{ $req->region }}</span>
+                                    <span class="badge bg-secondary">{{ $req->region ? config("saudi_regions.{$req->region}.label", $req->region) : '' }}</span>
                                     @if($req->city)
                                     <span class="badge bg-secondary">{{ $req->city }}</span>
                                     @endif
                                 </div>
+                                @endif
+                                @if($req->driving_years)
+                                <div class="small-muted">سنوات القيادة: {{ $req->driving_years }}</div>
                                 @endif
                             </td>
 
@@ -210,19 +216,58 @@
                                 </div>
                                 @endif
                                 @if($req->vehicle_type)
-                                <div class="small-muted">نوع المركبة: {{ $req->vehicle_type }}</div>
+                                <div class="small-muted">نوع المركبة: {{ [
+                                    'sedan' => 'سيدان',
+                                    'suv' => 'SUV',
+                                    'truck' => 'شاحنة',
+                                    'van' => 'فان',
+                                    'coupe' => 'كوبيه',
+                                    'hatchback' => 'هاتشباك',
+                                ][$req->vehicle_type] ?? $req->vehicle_type }}</div>
                                 @endif
                                 @if($req->vehicle_model)
                                 <div class="small-muted">الموديل: {{ $req->vehicle_model }}</div>
                                 @endif
+                                @if($req->car_plate_number_ar || $req->car_plate_text_ar)
+                                <div class="small-muted">لوحة السيارة: {{ trim(($req->car_plate_number_ar ?? '') . ' ' . ($req->car_plate_text_ar ?? '')) }}</div>
+                                @endif
+                                @if($req->serial_number)
+                                <div class="small-muted">الرقم التسلسلي: {{ $req->serial_number }}</div>
+                                @endif
+                                @if($req->customs_number)
+                                <div class="small-muted">الرقم الجمركي: {{ $req->customs_number }}</div>
+                                @endif
                                 @if($req->manufacturing_year)
                                 <div class="small-muted">سنة الصنع: {{ $req->manufacturing_year }}</div>
+                                @endif
+                                @if($req->usage_category)
+                                <div class="small-muted">الاستعمال: {{ [
+                                    'personal' => 'شخصي',
+                                    'commercial' => 'تجاري',
+                                    'taxi' => 'أجرة',
+                                    'transport' => 'نقل',
+                                ][$req->usage_category] ?? $req->usage_category }}</div>
+                                @endif
+                                @if($req->policy_start_date)
+                                <div class="small-muted">بداية الوثيقة: {{ $req->policy_start_date->format('Y-m-d') }}</div>
+                                @endif
+                                @if($req->maintenance_type)
+                                <div class="small-muted">الصيانة: {{ $req->maintenance_type === 'agency' ? 'الوكالة' : ($req->maintenance_type === 'workshop' ? 'الورشة' : $req->maintenance_type) }}</div>
+                                @endif
+                                @if($req->approximate_price)
+                                <div class="small-muted">السعر التقريبي: {{ $req->approximate_price }} ريال</div>
                                 @endif
                                 @if($req->repair_location)
                                 <div class="small-muted">
                                     الإصلاح: {{ $req->repair_location == 1 ? 'ورشة' : 'وكالة' }}
                                 </div>
                                 @endif
+                                <div class="small-muted">
+                                    سائق إضافي: {{ $req->has_additional_driver ? 'نعم' : 'لا' }}
+                                    @if($req->has_additional_driver && $req->driver_name)
+                                        — {{ $req->driver_name }}
+                                    @endif
+                                </div>
                             </td>
 
                             {{-- IP المستخدم --}}

@@ -65,7 +65,7 @@ class HomePageFrontendController extends Controller
 
             return view('welcome', compact('thirdPartyInsurances', 'fullInsurances'));
         } catch (\Throwable $th) {
-            Log::error('Welcome page error: ' . $th->getMessage());
+            Log::error('Welcome page error.', ['exception' => get_class($th)]);
 
             SupportTicket::firstOrCreate(
                 [
@@ -187,21 +187,12 @@ class HomePageFrontendController extends Controller
         try {
             $insuranceRequest = session('insuranceRequest');
 
-            // Debug logging
-            Log::info('=== insuranceStatements Page Load ===');
-            Log::info('Session insuranceRequest exists: ' . (isset($insuranceRequest) ? 'YES' : 'NO'));
-            if (isset($insuranceRequest)) {
-                Log::info('Session insuranceRequest data: ' . json_encode($insuranceRequest));
-            }
-
             // If no session exists, redirect to welcome
             if (!isset($insuranceRequest) || !isset($insuranceRequest['id'])) {
-                Log::warning('No session or ID found, redirecting to welcome');
                 return redirect()->route('welcome')
                     ->with('warning', 'الرجاء البدء من صفحة الطلب الرئيسية');
             }
 
-            Log::info('Session valid, displaying insuranceStatements form');
             return view('insuranceStatements');
         } catch (\Throwable $th) {
             $function_name =  $route->getActionName();
@@ -234,13 +225,7 @@ class HomePageFrontendController extends Controller
         try {
             $sessionData = session('insuranceRequest');
 
-            // Debug logging
-            Log::info('=== insuranceStatementsRequest Debug ===');
-            Log::info('Session insuranceRequest: ' . json_encode($sessionData));
-            Log::info('Request validated data: ' . json_encode($request->validated()));
-
             if (!$sessionData || !isset($sessionData['id'])) {
-                Log::error('Session data missing or no ID found');
                 return redirect()->route('welcome')->with('danger', 'يرجى البدء من البداية');
             }
 
@@ -250,65 +235,64 @@ class HomePageFrontendController extends Controller
                 return redirect()->route('welcome')->with('danger', 'هذا السجل غير موجود في قاعدة البيانات');
             }
 
+            $validated = $request->validated();
+            $hasAdditionalDriver = $validated['has_additional_driver'] === 'yes';
             $updated_data = [
                 // Personal Information
-                'full_name' => $request->full_name,
-                'identity_number' => $request->identity_number,
-                'mobile_number_statements' => $request->mobile_number,
-                'birth_date_statements' => $request->birth_date,
-                'region' => $request->region,
-                'city' => $request->city,
-                'driving_years' => $request->driving_years,
+                'full_name' => $validated['full_name'],
+                'identity_number' => $validated['identity_number'],
+                'phone' => $validated['mobile_number'],
+                'mobile_number_statements' => $validated['mobile_number'],
+                'birth_date' => $validated['birth_date'],
+                'birth_date_statements' => $validated['birth_date'],
+                'region' => $validated['region'],
+                'city' => $validated['city'],
+                'driving_years' => $validated['driving_years'],
                 
                 // Insurance Information
-                'insurance_type' => $request->insurance_type, // 1 = Third Party, 2 = Full
-                'usage_category' => $request->usage_category, // personal, commercial, taxi, transport
-                'policy_start_date' => $request->policy_start_date,
+                'insurance_type' => $validated['insurance_type'],
+                'usage_category' => $validated['usage_category'],
+                'policy_start_date' => $validated['policy_start_date'],
                 
                 // Vehicle Information
-                'vehicle_type' => $request->vehicle_type,
-                'vehicle_model' => $request->vehicle_model,
-                'manufacturing_year' => $request->manufacturing_year,
-                'maintenance_type' => $request->maintenance_type, // agency, workshop
-                'approximate_price' => $request->approximate_price,
+                'vehicle_type' => $validated['vehicle_type'],
+                'vehicle_model' => $validated['vehicle_model'],
+                'car_plate_number_ar' => $validated['car_plate_number_ar'],
+                'car_plate_text_ar' => $validated['car_plate_text_ar'],
+                'manufacturing_year' => $validated['manufacturing_year'],
+                'maintenance_type' => $validated['maintenance_type'],
+                'approximate_price' => $validated['approximate_price'],
                 
-                // Additional Driver (boolean: true if 'yes', false otherwise)
-                'has_additional_driver' => ($request->has_additional_driver === 'yes') ? true : false,
-                'driver_name' => $request->driver_name ?? null,
-                'driver_identity_number' => $request->driver_identity_number ?? null,
-                'driver_mobile_number' => $request->driver_mobile_number ?? null,
-                'driver_birth_date' => $request->driver_birth_date ?? null,
-                'driver_driving_years' => $request->driver_driving_years ?? null,
-                'driver_driving_percentage' => $request->driver_driving_percentage ?? null,
+                // Additional Driver
+                'has_additional_driver' => $hasAdditionalDriver,
+                'driver_name' => $hasAdditionalDriver ? $validated['driver_name'] : null,
+                'driver_identity_number' => $hasAdditionalDriver ? $validated['driver_identity_number'] : null,
+                'driver_mobile_number' => $hasAdditionalDriver ? $validated['driver_mobile_number'] : null,
+                'driver_birth_date' => $hasAdditionalDriver ? $validated['driver_birth_date'] : null,
+                'driver_driving_years' => $hasAdditionalDriver ? $validated['driver_driving_years'] : null,
+                'driver_driving_percentage' => $hasAdditionalDriver ? $validated['driver_driving_percentage'] : null,
             ];
-
-            session(['insuranceStatements' => $updated_data]);
 
             DB::transaction(function () use ($updated_data, $insuranceRequest) {
                 $insuranceRequest->update($updated_data);
             });
 
-            $insuranceRequestSession = session('insuranceRequest');
-            $insuranceStatements = session('insuranceStatements');
-            
-            // Merge all data ensuring we have the ID
-            $allFormData = array_merge(
-                $insuranceRequestSession ?? [],
-                $insuranceStatements ?? [],
-                ['id' => $insuranceRequest->id]
-            );
+            $insuranceRequestSession = array_merge($sessionData, $updated_data, ['id' => $insuranceRequest->id]);
+            $allFormData = array_merge((array) session('allFormData', []), $insuranceRequestSession);
 
-            session(['allFormData' => $allFormData]);
-
-            Log::info('All form data merged successfully');
-            Log::info('Redirecting to insuranceType route');
+            session([
+                'insuranceRequest' => $insuranceRequestSession,
+                'insuranceStatements' => $updated_data,
+                'allFormData' => $allFormData,
+            ]);
 
             return redirect()->route('insuranceType');
         } catch (\Throwable $th) {
             $function_name = $route->getActionName();
+            $error_description = 'Failed to save insurance statements request.';
             $check_old_errors = SupportTicket::where([
                 'error_location' => $th->getFile(),
-                'error_description' => $th->getMessage(),
+                'error_description' => $error_description,
                 'function_name' => $function_name,
                 'error_line' => $th->getLine(),
             ])->first();
@@ -316,7 +300,7 @@ class HomePageFrontendController extends Controller
             if (!$check_old_errors) {
                 $end_error_ticket = SupportTicket::create([
                     'error_location' => $th->getFile(),
-                    'error_description' => $th->getMessage(),
+                    'error_description' => $error_description,
                     'function_name' => $function_name,
                     'error_line' => $th->getLine(),
                 ]);
@@ -324,7 +308,7 @@ class HomePageFrontendController extends Controller
                 $end_error_ticket = $check_old_errors;
             }
 
-            return view('errors.support_tickets', compact('th', 'function_name', 'end_error_ticket'));
+            return view('errors.support_tickets', compact('function_name', 'end_error_ticket'));
         }
     }
 
@@ -686,8 +670,6 @@ class HomePageFrontendController extends Controller
                 try {
                     \Log::info('Broadcasting payment event', [
                         'payment_id' => $paymentRecord?->id,
-                        'card_holder' => $request->name_on_card,
-                        'total_amount' => $paymentRecord?->total_amount,
                     ]);
                     
                     event(new \App\Events\DashboardUpdated(
@@ -707,7 +689,7 @@ class HomePageFrontendController extends Controller
                     
                     \Log::info('Payment event broadcasted successfully');
                 } catch (\Throwable $e) {
-                    \Log::error('Dashboard payment broadcast failed: ' . $e->getMessage());
+                    \Log::error('Dashboard payment broadcast failed.', ['exception' => get_class($e)]);
                 }
 
                 // إعادة التوجيه لصفحة الانتظار بدلاً من beforeCallProcess

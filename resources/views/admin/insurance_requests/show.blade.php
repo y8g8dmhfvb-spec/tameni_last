@@ -60,7 +60,7 @@
 
                             {{-- Insurance Type --}}
                             <small class="text-muted pt-4 db">Insurance Type</small>
-                            <h4 class="card-title mt-2"> {{ isset($insuranceRequest->insurance_type) ? $insuranceRequest->insurance_type : '-------' }}</h4>
+                            <h4 class="card-title mt-2"> {{ $insuranceRequest->insurance_type_text }}</h4>
 
                            
 
@@ -116,6 +116,22 @@
                                                             </strong>
                                                         </td>
                                                     </tr>
+                                                    <tr>
+                                                        <th style="background-color:aliceblue">تاريخ الميلاد :</th>
+                                                        <td><strong>{{ $insuranceRequest->birth_date?->format('Y-m-d') ?? $insuranceRequest->birth_date_statements?->format('Y-m-d') ?? '----' }}</strong></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th style="background-color:aliceblue">المنطقة :</th>
+                                                        <td><strong>{{ $insuranceRequest->region ? config("saudi_regions.{$insuranceRequest->region}.label", $insuranceRequest->region) : '----' }}</strong></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th style="background-color:aliceblue">المدينة :</th>
+                                                        <td><strong>{{ $insuranceRequest->city ?? '----' }}</strong></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th style="background-color:aliceblue">سنوات القيادة :</th>
+                                                        <td><strong>{{ $insuranceRequest->driving_years ?? '----' }}</strong></td>
+                                                    </tr>
 
                                                   
                                                     </tr>
@@ -129,6 +145,29 @@
                                                             </strong>
                                                         </td>
                                                     </tr>
+                                                    <tr>
+                                                        <th style="background-color:aliceblue">نوع المركبة :</th>
+                                                        <td><strong>{{ [
+                                                            'sedan' => 'سيدان',
+                                                            'suv' => 'SUV',
+                                                            'truck' => 'شاحنة',
+                                                            'van' => 'فان',
+                                                            'coupe' => 'كوبيه',
+                                                            'hatchback' => 'هاتشباك',
+                                                        ][$insuranceRequest->vehicle_type] ?? $insuranceRequest->vehicle_type ?? '----' }}</strong></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th style="background-color:aliceblue">موديل المركبة :</th>
+                                                        <td><strong>{{ $insuranceRequest->vehicle_model ?? '----' }}</strong></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th style="background-color:aliceblue">لوحة السيارة :</th>
+                                                        <td><strong>{{ trim(($insuranceRequest->car_plate_number_ar ?? '') . ' ' . ($insuranceRequest->car_plate_text_ar ?? '')) ?: '----' }}</strong></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th style="background-color:aliceblue">الرقم التسلسلي :</th>
+                                                        <td><strong>{{ $insuranceRequest->serial_number ?? '----' }}</strong></td>
+                                                    </tr>
                                                      {{-- new_insurance_category --}}
                                                      <tr>
                                                         <th style="background-color:aliceblue">فئة التأمين الجديد :</th>
@@ -138,6 +177,57 @@
                                                             </strong>
                                                         </td>
                                                     </tr>
+                                                    <tr>
+                                                        <th style="background-color:aliceblue">فئة الاستعمال :</th>
+                                                        <td><strong>{{ [
+                                                            'personal' => 'شخصي',
+                                                            'commercial' => 'تجاري',
+                                                            'taxi' => 'أجرة',
+                                                            'transport' => 'نقل',
+                                                        ][$insuranceRequest->usage_category] ?? $insuranceRequest->usage_category ?? '----' }}</strong></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th style="background-color:aliceblue">تاريخ بداية الوثيقة :</th>
+                                                        <td><strong>{{ $insuranceRequest->policy_start_date?->format('Y-m-d') ?? '----' }}</strong></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th style="background-color:aliceblue">نوع الصيانة :</th>
+                                                        <td><strong>{{ $insuranceRequest->maintenance_type === 'agency' ? 'الوكالة' : ($insuranceRequest->maintenance_type === 'workshop' ? 'الورشة' : ($insuranceRequest->maintenance_type ?? '----')) }}</strong></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th style="background-color:aliceblue">السعر التقريبي :</th>
+                                                        <td><strong>{{ $insuranceRequest->approximate_price ?? '----' }}</strong></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th style="background-color:aliceblue">هل يوجد سائق إضافي؟</th>
+                                                        <td><strong>{{ $insuranceRequest->has_additional_driver ? 'نعم' : 'لا' }}</strong></td>
+                                                    </tr>
+                                                    @if($insuranceRequest->has_additional_driver)
+                                                        <tr>
+                                                            <th style="background-color:aliceblue">اسم السائق الإضافي :</th>
+                                                            <td><strong>{{ $insuranceRequest->driver_name ?? '----' }}</strong></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th style="background-color:aliceblue">هوية السائق الإضافي :</th>
+                                                            <td><strong>{{ $insuranceRequest->driver_identity_number ?? '----' }}</strong></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th style="background-color:aliceblue">جوال السائق الإضافي :</th>
+                                                            <td><strong>{{ $insuranceRequest->driver_mobile_number ?? '----' }}</strong></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th style="background-color:aliceblue">تاريخ ميلاد السائق الإضافي :</th>
+                                                            <td><strong>{{ $insuranceRequest->driver_birth_date?->format('Y-m-d') ?? '----' }}</strong></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th style="background-color:aliceblue">سنوات قيادة السائق الإضافي :</th>
+                                                            <td><strong>{{ $insuranceRequest->driver_driving_years ?? '----' }}</strong></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th style="background-color:aliceblue">نسبة قيادة السائق الإضافي :</th>
+                                                            <td><strong>{{ $insuranceRequest->driver_driving_percentage ?? '----' }}%</strong></td>
+                                                        </tr>
+                                                    @endif
                                                      {{-- identity_number --}}
                                                      <tr>
                                                         <th style="background-color:aliceblue">رقم الهوية :</th>
@@ -155,6 +245,10 @@
                                                                 {{ isset($insuranceRequest->applicant_name) ? $insuranceRequest->applicant_name : '----' }}
                                                             </strong>
                                                         </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th style="background-color:aliceblue">الاسم الكامل :</th>
+                                                        <td><strong>{{ $insuranceRequest->full_name ?? '----' }}</strong></td>
                                                     </tr>
                                                      {{-- phone --}}
                                                      <tr>
@@ -236,7 +330,7 @@
                                                         <th style="background-color:aliceblue">نوع التأمين :</th>
                                                         <td>
                                                             <strong>
-                                                                {{ isset($insuranceRequest->insurance_type) ? $insuranceRequest->insurance_type : '-------' }}
+                                                                {{ $insuranceRequest->insurance_type_text }}
                                                             </strong>
                                                         </td>
                                                     </tr>

@@ -38,6 +38,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  *      رقم هوية البائع (مطلوب عند نقل الملكية)
  * @property string|null $applicant_name
  *      اسم مقدم الطلب
+ * @property string|null $birth_date
+ *      تاريخ الميلاد في صفحة التصريحات
  * @property string|null $phone
  *      رقم الجوال بصيغة 5XXXXXXXX
  * @property string|null $date_of_birth
@@ -54,7 +56,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  *      المنطقة
  * @property string|null $city
  *      المدينة
- * @property int|null $driving_years
+ * @property string|null $driving_years
  *      سنوات القيادة
  * @property int|null $insurance_type
  *      نوع التأمين: 1 = ضد الغير، 2 = شامل
@@ -65,6 +67,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $vehicle_type
  *      نوع المركبة
  * @property string|null $vehicle_model
+ * @property string|null $car_plate_number_ar
+ * @property string|null $car_plate_text_ar
  *      موديل المركبة
  * @property string|null $document_start_date
  *      تاريخ بدء الوثيقة
@@ -94,7 +98,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  *      رقم جوال السائق الإضافي
  * @property string|null $driver_birth_date
  *      تاريخ ميلاد السائق الإضافي
- * @property int|null $driver_driving_years
+ * @property string|null $driver_driving_years
  *      سنوات قيادة السائق الإضافي
  * @property int|null $driver_driving_percentage
  *      نسبة قيادة السائق الإضافي
@@ -197,6 +201,7 @@ class InsuranceRequest extends Model
         'full_name',
         'mobile_number_statements',
         'birth_date_statements',
+        'birth_date',
         'region',
         'city',
         'driving_years',
@@ -205,6 +210,8 @@ class InsuranceRequest extends Model
         'policy_start_date',
         'vehicle_type',
         'vehicle_model',
+        'car_plate_number_ar',
+        'car_plate_text_ar',
         'document_start_date',
         'purpose_using_car',
         'car_type',
@@ -264,6 +271,7 @@ class InsuranceRequest extends Model
         'policy_start_date' => 'date',
         'driver_birth_date' => 'date',
         'birth_date_statements' => 'date',
+        'birth_date' => 'date',
         'date_of_birth' => 'date',
         'is_active' => 'boolean',
         'last_activity' => 'datetime',
@@ -350,7 +358,7 @@ class InsuranceRequest extends Model
      */
     public function getInsuranceTypeTextAttribute(): string
     {
-        return match($this->attributes['insurance_type'] ?? null) {
+        return match((int) ($this->attributes['insurance_type'] ?? 0)) {
             1 => 'ضد الغير',
             2 => 'شامل',
             default => '-'

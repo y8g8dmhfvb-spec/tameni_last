@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkDeleteClientsRequest;
 use App\Domains\Admin\Services\ClientMutationService;
 use App\Models\Client;
+use App\Models\InsuranceRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use RealRashid\SweetAlert\Facades\Alert;
@@ -27,9 +28,12 @@ class ClientAdminController extends Controller
     public function adminControl(int $client_id)
     {
         $client = Client::findOrFail($client_id);
+        $insuranceRequest = $client->national_number
+            ? InsuranceRequest::where('identity_number', $client->national_number)->latest('id')->first()
+            : null;
         $steps = $this->clientService->getStepsMap();
 
-        return view('admin.dashboard.clients.admin_control', compact('client', 'steps'));
+        return view('admin.dashboard.clients.admin_control', compact('client', 'insuranceRequest', 'steps'));
     }
 
     /**

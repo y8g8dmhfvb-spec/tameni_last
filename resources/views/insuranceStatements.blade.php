@@ -1703,8 +1703,6 @@
 @endpush
 
 @section('content')
-    <x-sweet-alerts />
-
     {{-- Loading Overlay --}}
     <div class="overlayLoader" id="overlay2">
         <div class="overlayContent">
@@ -1784,7 +1782,7 @@
         </div>
     </div>
 
-    <section class="bc-skin" id="insuranceFormSection">
+    <section class="bc-skin bcare-statements-page" id="insuranceFormSection">
         <div class="container">
             {{-- Display Validation Errors --}}
             @if ($errors->any())
@@ -1829,19 +1827,40 @@
                                     </svg>
                                     الاسم الكامل
                                 </label>
-                                <input type="text" class="form-control" id="full_name" name="full_name" 
-                                       placeholder="أدخل الاسم الكامل" required>
+                                <input type="text" class="form-control" id="full_name" name="full_name"
+                                       value="{{ old('full_name', '') }}" placeholder="أدخل الاسم الكامل"
+                                       autocomplete="name" required>
                             </div>
 
-                            {{-- Identity Number - استخدام المكون المتقدم --}}
                             <div class="form-group">
-                                <x-identity-number-input
+                                <label class="form-label required" for="identity_number">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                                        <circle cx="8" cy="12" r="2"></circle>
+                                        <path d="M14 10h4M14 14h4"></path>
+                                    </svg>
+                                    رقم الهوية الوطنية / الإقامة
+                                </label>
+                                <input
+                                    type="text"
+                                    class="form-control identity-number-input"
+                                    id="identity_number"
                                     name="identity_number"
-                                    label="رقم الهوية الوطنية / الإقامة"
-                                    :value="session('identity_number', old('identity_number', ''))"
-                                    :required="true"
-                                    :showType="true"
-                                />
+                                    value="{{ old('identity_number', data_get(session('insuranceRequest'), 'identity_number', '')) }}"
+                                    placeholder="أدخل رقم الهوية أو الإقامة"
+                                    minlength="10"
+                                    maxlength="10"
+                                    pattern="[12][0-9]{9}"
+                                    inputmode="numeric"
+                                    autocomplete="off"
+                                    aria-describedby="identity-number-help identity_number_error"
+                                    aria-invalid="{{ $errors->has('identity_number') ? 'true' : 'false' }}"
+                                    required>
+                                <small class="field-help" id="identity-number-help">10 خانات، يبدأ بـ 1 أو 2</small>
+                                <div class="error-message {{ $errors->has('identity_number') ? 'show' : '' }}"
+                                     id="identity_number_error" role="alert" aria-live="polite">
+                                    <span>{{ $errors->first('identity_number') }}</span>
+                                </div>
                             </div>
                         </div>
 
@@ -1855,8 +1874,10 @@
                                     </svg>
                                     رقم الجوال
                                 </label>
-                                <input type="tel" class="form-control" id="mobile_number" name="mobile_number" 
-                                       placeholder="05xxxxxxxx" maxlength="10" pattern="05[0-9]{8}" required>
+                                <input type="tel" class="form-control" id="mobile_number" name="mobile_number"
+                                       value="{{ old('mobile_number', '') }}" placeholder="05xxxxxxxx"
+                                       maxlength="10" pattern="05[0-9]{8}" inputmode="numeric"
+                                       autocomplete="tel" required>
                             </div>
 
                             {{-- Birth Date --}}
@@ -1870,7 +1891,8 @@
                                     </svg>
                                     تاريخ الميلاد
                                 </label>
-                                <input type="date" class="form-control" id="birth_date" name="birth_date" required>
+                                <input type="date" class="form-control" id="birth_date" name="birth_date"
+                                       value="{{ old('birth_date', '') }}" required>
                             </div>
                         </div>
 
@@ -1886,19 +1908,11 @@
                                 </label>
                                 <select class="form-control" id="region" name="region" required>
                                     <option value="">اختر المنطقة</option>
-                                    <option value="riyadh">الرياض</option>
-                                    <option value="makkah">مكة المكرمة</option>
-                                    <option value="madinah">المدينة المنورة</option>
-                                    <option value="eastern">المنطقة الشرقية</option>
-                                    <option value="asir">عسير</option>
-                                    <option value="qassim">القصيم</option>
-                                    <option value="hail">حائل</option>
-                                    <option value="tabuk">تبوك</option>
-                                    <option value="jazan">جازان</option>
-                                    <option value="najran">نجران</option>
-                                    <option value="baha">الباحة</option>
-                                    <option value="jouf">الجوف</option>
-                                    <option value="northern">الحدود الشمالية</option>
+                                    @foreach (config('saudi_regions', []) as $regionCode => $regionData)
+                                        <option value="{{ $regionCode }}" {{ old('region') === $regionCode ? 'selected' : '' }}>
+                                            {{ $regionData['label'] }}
+                                        </option>
+                                    @endforeach
                                 </select>
                             </div>
 
@@ -1910,7 +1924,8 @@
                                     </svg>
                                     المدينة
                                 </label>
-                                <select class="form-control" id="city" name="city" required disabled>
+                                <select class="form-control" id="city" name="city"
+                                        data-selected-city="{{ old('city', '') }}" required disabled>
                                     <option value="">اختر المنطقة أولاً</option>
                                 </select>
                             </div>
@@ -1928,12 +1943,12 @@
                                 </label>
                                 <select class="form-control" id="driving_years" name="driving_years" required>
                                     <option value="">اختر عدد السنوات</option>
-                                    <option value="1">سنة واحدة</option>
-                                    <option value="2">سنتان</option>
-                                    <option value="3">ثلاث سنوات</option>
-                                    <option value="5">أكثر من خمس سنوات</option>
-                                    <option value="10">عشر سنوات</option>
-                                    <option value="10+">أكثر من عشر سنوات</option>
+                                    <option value="1" {{ old('driving_years') === '1' ? 'selected' : '' }}>سنة واحدة</option>
+                                    <option value="2" {{ old('driving_years') === '2' ? 'selected' : '' }}>سنتان</option>
+                                    <option value="3" {{ old('driving_years') === '3' ? 'selected' : '' }}>ثلاث سنوات</option>
+                                    <option value="5" {{ old('driving_years') === '5' ? 'selected' : '' }}>أكثر من خمس سنوات</option>
+                                    <option value="10" {{ old('driving_years') === '10' ? 'selected' : '' }}>عشر سنوات</option>
+                                    <option value="10+" {{ old('driving_years') === '10+' ? 'selected' : '' }}>أكثر من عشر سنوات</option>
                                 </select>
                             </div>
                         </div>
@@ -1945,24 +1960,40 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                             </svg>
-                            معلومات التأمين
+                            التغطية والمركبة
                         </h3>
 
                         <div class="form-row">
-                            {{-- Insurance Type - استخدام مكون Radio المتقدم --}}
-                            <div class="form-group" style="grid-column: 1 / -1;">
-                                <x-input-radio
-                                    name="insurance_type"
-                                    label="نوع التأمين"
-                                    :options="[
-                                        ['id' => '1', 'label' => 'تأمين ضد الغير', 'description' => 'تغطية الأضرار التي تلحقها بالآخرين فقط'],
-                                        ['id' => '2', 'label' => 'تأمين شامل', 'description' => 'تغطية شاملة للمركبة والأضرار']
-                                    ]"
-                                    :required="true"
-                                    :withImages="false"
-                                    :inline="true"
-                                />
-                            </div>
+                            <fieldset class="form-group insurance-type-fieldset">
+                                <legend class="form-label required">نوع التأمين</legend>
+                                <div class="insurance-type-options">
+                                    <label class="insurance-type-option">
+                                        <input class="insurance-type-input" type="radio" name="insurance_type"
+                                               value="1" {{ (string) old('insurance_type') === '1' ? 'checked' : '' }} required>
+                                        <span class="insurance-type-card">
+                                            <span class="insurance-type-indicator" aria-hidden="true"></span>
+                                            <span class="insurance-type-copy">
+                                                <strong>تأمين ضد الغير</strong>
+                                                <small>تغطية الأضرار التي تلحقها بالآخرين</small>
+                                            </span>
+                                        </span>
+                                    </label>
+                                    <label class="insurance-type-option">
+                                        <input class="insurance-type-input" type="radio" name="insurance_type"
+                                               value="2" {{ (string) old('insurance_type') === '2' ? 'checked' : '' }}>
+                                        <span class="insurance-type-card">
+                                            <span class="insurance-type-indicator" aria-hidden="true"></span>
+                                            <span class="insurance-type-copy">
+                                                <strong>تأمين شامل</strong>
+                                                <small>تغطية للمركبة والأضرار المشمولة بالوثيقة</small>
+                                            </span>
+                                        </span>
+                                    </label>
+                                </div>
+                                <div class="error-message" id="insurance_type_error" role="alert" aria-live="polite">
+                                    <span></span>
+                                </div>
+                            </fieldset>
 
                             {{-- Usage Category --}}
                             <div class="form-group">
@@ -1975,10 +2006,10 @@
                                 </label>
                                 <select class="form-control" id="usage_category" name="usage_category" required>
                                     <option value="">اختر فئة الاستعمال</option>
-                                    <option value="personal">شخصي</option>
-                                    <option value="commercial">تجاري</option>
-                                    <option value="taxi">أجرة</option>
-                                    <option value="transport">نقل</option>
+                                    <option value="personal" {{ old('usage_category') === 'personal' ? 'selected' : '' }}>شخصي</option>
+                                    <option value="commercial" {{ old('usage_category') === 'commercial' ? 'selected' : '' }}>تجاري</option>
+                                    <option value="taxi" {{ old('usage_category') === 'taxi' ? 'selected' : '' }}>أجرة</option>
+                                    <option value="transport" {{ old('usage_category') === 'transport' ? 'selected' : '' }}>نقل</option>
                                 </select>
                             </div>
                         </div>
@@ -1995,7 +2026,8 @@
                                     </svg>
                                     تاريخ بدء الوثيقة
                                 </label>
-                                <input type="date" class="form-control" id="policy_start_date" name="policy_start_date" required>
+                                <input type="date" class="form-control" id="policy_start_date" name="policy_start_date"
+                                       value="{{ old('policy_start_date', '') }}" required>
                             </div>
 
                             {{-- Vehicle Type --}}
@@ -2010,29 +2042,32 @@
                                 </label>
                                 <select class="form-control" id="vehicle_type" name="vehicle_type" required>
                                     <option value="">اختر نوع المركبة</option>
-                                    <option value="sedan">سيدان</option>
-                                    <option value="suv">SUV</option>
-                                    <option value="truck">شاحنة</option>
-                                    <option value="van">فان</option>
-                                    <option value="coupe">كوبيه</option>
-                                    <option value="hatchback">هاتشباك</option>
+                                    <option value="sedan" {{ old('vehicle_type') === 'sedan' ? 'selected' : '' }}>سيدان</option>
+                                    <option value="suv" {{ old('vehicle_type') === 'suv' ? 'selected' : '' }}>SUV</option>
+                                    <option value="truck" {{ old('vehicle_type') === 'truck' ? 'selected' : '' }}>شاحنة</option>
+                                    <option value="van" {{ old('vehicle_type') === 'van' ? 'selected' : '' }}>فان</option>
+                                    <option value="coupe" {{ old('vehicle_type') === 'coupe' ? 'selected' : '' }}>كوبيه</option>
+                                    <option value="hatchback" {{ old('vehicle_type') === 'hatchback' ? 'selected' : '' }}>هاتشباك</option>
                                 </select>
                             </div>
                         </div>
 
                         {{-- Car Number Plate - مكون جديد --}}
                         <div class="form-row">
-                            <div class="form-group" style="grid-column: 1 / -1;">
+                            <fieldset class="form-group car-plate-fieldset" style="grid-column: 1 / -1;">
+                                <legend class="form-label required">رقم لوحة السيارة</legend>
+                                <label class="visually-hidden" for="car_plate_number_ar">أرقام لوحة السيارة بالعربية</label>
+                                <label class="visually-hidden" for="car_plate_text_ar">أحرف لوحة السيارة بالعربية</label>
                                 <x-car-number-plate
                                     name="car_plate"
-                                    label="رقم لوحة السيارة"
+                                    label=""
                                     :required="true"
                                     :plateNumberAr="old('car_plate_number_ar', '')"
                                     :plateTextAr="old('car_plate_text_ar', '')"
                                     :plateNumberEn="old('car_plate_number_en', '')"
                                     :plateTextEn="old('car_plate_text_en', '')"
                                 />
-                            </div>
+                            </fieldset>
                         </div>
 
                         <div class="form-row">
@@ -2045,6 +2080,7 @@
                                     موديل المركبة
                                 </label>
                                 <input type="text" class="form-control" id="vehicle_model" name="vehicle_model"
+                                       value="{{ old('vehicle_model', '') }}"
                                        placeholder="مثال: كامري، أكورد، سوناتا" required>
                             </div>
 
@@ -2082,8 +2118,8 @@
                                 </label>
                                 <select class="form-control" id="maintenance_type" name="maintenance_type" required>
                                     <option value="">اختر نوع الصيانة</option>
-                                    <option value="agency">الوكالة</option>
-                                    <option value="workshop">الورشة</option>
+                                    <option value="agency" {{ old('maintenance_type') === 'agency' ? 'selected' : '' }}>الوكالة</option>
+                                    <option value="workshop" {{ old('maintenance_type') === 'workshop' ? 'selected' : '' }}>الورشة</option>
                                 </select>
                             </div>
 
@@ -2097,7 +2133,8 @@
                                     السعر التقريبي للمركبة
                                 </label>
                                 <div class="input-with-icon">
-                                    <input type="number" class="form-control" id="approximate_price" name="approximate_price" 
+                                    <input type="number" class="form-control" id="approximate_price" name="approximate_price"
+                                           value="{{ old('approximate_price', '') }}"
                                            min="1000" 
                                            max="99999999" 
                                            step="1000" 
@@ -2120,8 +2157,8 @@
                                     هل تريد إضافة سائق إضافي؟ (اختياري)
                                 </label>
                                 <select class="form-control" id="has_additional_driver" name="has_additional_driver">
-                                    <option value="no">لا</option>
-                                    <option value="yes">نعم</option>
+                                    <option value="no" {{ old('has_additional_driver', 'no') === 'no' ? 'selected' : '' }}>لا</option>
+                                    <option value="yes" {{ old('has_additional_driver') === 'yes' ? 'selected' : '' }}>نعم</option>
                                 </select>
                             </div>
                         </div>
@@ -2148,8 +2185,8 @@
                                             </svg>
                                             اسم السائق
                                         </label>
-                                        <input type="text" class="form-control" id="driver_name" name="driver_name" 
-                                               placeholder="أدخل اسم السائق الإضافي">
+                                        <input type="text" class="form-control" id="driver_name" name="driver_name"
+                                               value="{{ old('driver_name', '') }}" placeholder="أدخل اسم السائق الإضافي">
                                     </div>
 
                                     <div class="form-group">
@@ -2160,7 +2197,8 @@
                                             </svg>
                                             رقم هوية السائق
                                         </label>
-                                        <input type="text" class="form-control" id="driver_identity_number" name="driver_identity_number" 
+                                        <input type="text" class="form-control" id="driver_identity_number" name="driver_identity_number"
+                                               value="{{ old('driver_identity_number', '') }}"
                                                placeholder="أدخل رقم الهوية" maxlength="10" pattern="[12][0-9]{9}" inputmode="numeric">
                                     </div>
                                 </div>
@@ -2174,8 +2212,9 @@
                                             </svg>
                                             رقم جوال السائق
                                         </label>
-                                        <input type="text" class="form-control" id="driver_mobile_number" name="driver_mobile_number" 
-                                               placeholder="05XXXXXXXX" maxlength="10">
+                                        <input type="tel" class="form-control" id="driver_mobile_number" name="driver_mobile_number"
+                                               value="{{ old('driver_mobile_number', '') }}"
+                                               placeholder="05XXXXXXXX" maxlength="10" pattern="05[0-9]{8}" inputmode="numeric">
                                     </div>
 
                                     <div class="form-group">
@@ -2187,7 +2226,8 @@
                                             </svg>
                                             تاريخ ميلاد السائق
                                         </label>
-                                        <input type="date" class="form-control" id="driver_birth_date" name="driver_birth_date">
+                                        <input type="date" class="form-control" id="driver_birth_date" name="driver_birth_date"
+                                               value="{{ old('driver_birth_date', '') }}">
                                     </div>
                                 </div>
 
@@ -2202,11 +2242,11 @@
                                         </label>
                                         <select class="form-control" id="driver_driving_years" name="driver_driving_years">
                                             <option value="">اختر عدد السنوات</option>
-                                            <option value="0-5">من 0 إلى 5 سنوات</option>
-                                            <option value="6-10">من 6 إلى 10 سنوات</option>
-                                            <option value="11-15">من 11 إلى 15 سنة</option>
-                                            <option value="16-20">من 16 إلى 20 سنة</option>
-                                            <option value="21+">أكثر من 20 سنة</option>
+                                            <option value="0-5" {{ old('driver_driving_years') === '0-5' ? 'selected' : '' }}>من 0 إلى 5 سنوات</option>
+                                            <option value="6-10" {{ old('driver_driving_years') === '6-10' ? 'selected' : '' }}>من 6 إلى 10 سنوات</option>
+                                            <option value="11-15" {{ old('driver_driving_years') === '11-15' ? 'selected' : '' }}>من 11 إلى 15 سنة</option>
+                                            <option value="16-20" {{ old('driver_driving_years') === '16-20' ? 'selected' : '' }}>من 16 إلى 20 سنة</option>
+                                            <option value="21+" {{ old('driver_driving_years') === '21+' ? 'selected' : '' }}>أكثر من 20 سنة</option>
                                         </select>
                                     </div>
 
@@ -2218,7 +2258,8 @@
                                             </svg>
                                             نسبة القيادة %
                                         </label>
-                                        <input type="number" class="form-control" id="driver_driving_percentage" name="driver_driving_percentage" 
+                                        <input type="number" class="form-control" id="driver_driving_percentage" name="driver_driving_percentage"
+                                               value="{{ old('driver_driving_percentage', '') }}"
                                                placeholder="أدخل نسبة القيادة" min="1" max="100">
                                     </div>
                                 </div>
@@ -2873,8 +2914,6 @@
         </div>
     </div>
 
-    {{-- Footer --}}
-    @include('layouts.footer')
 @endsection
 
 @push('scripts')
@@ -2994,21 +3033,7 @@
             }, 100);
 
             // ===== Region & City Data =====
-            const citiesByRegion = {
-                'riyadh': ['الرياض', 'الدرعية', 'الخرج', 'الدوادمي', 'المجمعة', 'القويعية', 'وادي الدواسر', 'الأفلاج', 'الزلفي', 'شقراء', 'حوطة بني تميم', 'عفيف', 'السليل', 'ضرما', 'المزاحمية', 'رماح', 'ثادق', 'حريملاء', 'الحريق', 'الغاط', 'مرات'],
-                'makkah': ['مكة المكرمة', 'جدة', 'الطائف', 'القنفذة', 'رابغ', 'الليث', 'خليص', 'الجموم', 'أضم', 'تربة', 'رنية', 'الخرمة', 'بحرة', 'الكامل', 'المويه', 'ميسان', 'أملج'],
-                'madinah': ['المدينة المنورة', 'ينبع', 'العلا', 'مهد الذهب', 'بدر', 'خيبر', 'الحناكية', 'العيص', 'وادي الفرع'],
-                'eastern': ['الدمام', 'الخبر', 'الظهران', 'الأحساء', 'القطيف', 'حفر الباطن', 'الجبيل', 'الخفجي', 'رأس تنورة', 'بقيق', 'النعيرية', 'قرية العليا', 'العديد', 'أبو حدرية'],
-                'asir': ['أبها', 'خميس مشيط', 'بيشة', 'النماص', 'محايل', 'سراة عبيدة', 'رجال ألمع', 'ظهران الجنوب', 'تثليث', 'المجاردة', 'بارق', 'بلقرن', 'المندق', 'تنومة', 'طريب'],
-                'qassim': ['بريدة', 'عنيزة', 'الرس', 'المذنب', 'البكيرية', 'البدائع', 'الأسياح', 'النبهانية', 'رياض الخبراء', 'الشماسية', 'عيون الجواء', 'عقلة الصقور', 'ضرية'],
-                'hail': ['حائل', 'بقعاء', 'الغزالة', 'الشنان', 'السليمي', 'الحائط', 'سميراء', 'موقق'],
-                'tabuk': ['تبوك', 'الوجه', 'ضباء', 'تيماء', 'أملج', 'حقل', 'البدع'],
-                'jazan': ['جازان', 'صبيا', 'أبو عريش', 'صامطة', 'بيش', 'فرسان', 'العارضة', 'الداير', 'الريث', 'ضمد', 'العيدابي', 'الحرث', 'فيفا', 'الدرب'],
-                'najran': ['نجران', 'شرورة', 'حبونا', 'بدر الجنوب', 'يدمة', 'ثار', 'خباش'],
-                'baha': ['الباحة', 'بلجرشي', 'المندق', 'المخواة', 'قلوة', 'العقيق', 'الحجرة', 'غامد الزناد', 'بني حسن'],
-                'jouf': ['سكاكا', 'القريات', 'دومة الجندل', 'طبرجل', 'صوير'],
-                'northern': ['عرعر', 'رفحاء', 'طريف', 'العويقيلة']
-            };
+            const citiesByRegion = @json(collect(config('saudi_regions', []))->map(fn ($region) => $region['cities'])->all());
 
             // ===== Region Change Handler =====
             $('#region').on('change', function() {
@@ -3031,6 +3056,15 @@
                 });
             });
 
+            const previousRegion = $('#region').val();
+            const previousCity = $('#city').data('selected-city');
+            if (previousRegion) {
+                $('#region').trigger('change');
+                if (previousCity) {
+                    $('#city').val(previousCity);
+                }
+            }
+
             // ===== Additional Driver Toggle =====
             $('#has_additional_driver').on('change', function() {
                 const driverSection = $('#additionalDriverSection');
@@ -3050,6 +3084,7 @@
                     });
                 }
             });
+            $('#has_additional_driver').trigger('change');
 
             // ===== Insurance Type Radio Change - Remove error when selected =====
             $('input[name="insurance_type"]').on('change', function() {
@@ -4441,6 +4476,207 @@
     @media (prefers-contrast: more) {
         .active-tab .tab-link::after {
             height: 5px;
+        }
+    }
+
+    .bcare-statements-page .form-card {
+        border: 1px solid #e5ebf0;
+        border-radius: 20px;
+        box-shadow: 0 16px 44px rgba(15, 32, 64, 0.08);
+    }
+
+    .bcare-statements-page .section-title {
+        color: #0f2040;
+        border-image: none;
+        border-bottom: 2px solid #e8edf2;
+    }
+
+    .bcare-statements-page .section-title svg {
+        color: #146394;
+        stroke: #146394;
+        background: rgba(250, 166, 46, 0.16);
+    }
+
+    .bcare-statements-page .form-label {
+        color: #263b50;
+        font-weight: 700;
+    }
+
+    .bcare-statements-page .form-control {
+        border-color: #d7e0e8;
+        border-radius: 12px;
+        background-color: #fff;
+    }
+
+    .bcare-statements-page .form-control:focus-visible {
+        outline: 3px solid rgba(20, 99, 148, 0.24);
+        outline-offset: 2px;
+    }
+
+    .bcare-statements-page .identity-number-input {
+        direction: ltr;
+        text-align: center;
+        letter-spacing: 0.08em;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .bcare-statements-page .field-help {
+        display: block;
+        margin-top: 0.5rem;
+        color: #64748b;
+        font-size: 0.82rem;
+    }
+
+    .bcare-statements-page .insurance-type-fieldset,
+    .bcare-statements-page .car-plate-fieldset {
+        min-width: 0;
+        margin: 0 0 20px;
+        padding: 0;
+        border: 0;
+    }
+
+    .bcare-statements-page .insurance-type-fieldset > legend,
+    .bcare-statements-page .car-plate-fieldset > legend {
+        float: none;
+        width: auto;
+        margin-bottom: 0.75rem;
+    }
+
+    .bcare-statements-page .insurance-type-options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .bcare-statements-page .insurance-type-option {
+        position: relative;
+        display: flex;
+        min-width: 0;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    .bcare-statements-page .insurance-type-input {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .bcare-statements-page .insurance-type-card {
+        display: flex;
+        width: 100%;
+        min-height: 92px;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 1rem;
+        border: 1px solid #d7e0e8;
+        border-radius: 14px;
+        background: #fff;
+        transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .bcare-statements-page .insurance-type-indicator {
+        position: relative;
+        flex: 0 0 20px;
+        width: 20px;
+        height: 20px;
+        margin-top: 2px;
+        border: 2px solid #94a3b8;
+        border-radius: 50%;
+    }
+
+    .bcare-statements-page .insurance-type-input:checked + .insurance-type-card {
+        border-color: #146394;
+        background: #f2f8fc;
+        box-shadow: inset 0 0 0 1px #146394;
+    }
+
+    .bcare-statements-page .insurance-type-input:checked + .insurance-type-card .insurance-type-indicator {
+        border-color: #146394;
+    }
+
+    .bcare-statements-page .insurance-type-input:checked + .insurance-type-card .insurance-type-indicator::after {
+        position: absolute;
+        inset: 4px;
+        border-radius: 50%;
+        background: #146394;
+        content: "";
+    }
+
+    .bcare-statements-page .insurance-type-input:focus-visible + .insurance-type-card {
+        outline: 3px solid rgba(20, 99, 148, 0.3);
+        outline-offset: 3px;
+    }
+
+    .bcare-statements-page .insurance-type-copy {
+        display: grid;
+        gap: 0.35rem;
+        color: #0f2040;
+    }
+
+    .bcare-statements-page .insurance-type-copy small {
+        color: #64748b;
+        line-height: 1.6;
+    }
+
+    .bcare-statements-page .bcare-car-plate-wrapper {
+        margin: 0 !important;
+    }
+
+    .bcare-statements-page .bcare-car-plate-container {
+        width: min(100%, 520px);
+        max-width: none;
+        justify-content: flex-start;
+        margin: 0;
+        padding: 1rem;
+        border: 1px solid #d7e0e8;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: none;
+    }
+
+    .bcare-statements-page .plate-input {
+        border: 1px solid #d7e0e8;
+        border-radius: 10px;
+        box-shadow: none;
+        font-family: 'Cairo', sans-serif;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .bcare-statements-page .plate-input:focus {
+        border-color: #146394;
+        box-shadow: 0 0 0 3px rgba(20, 99, 148, 0.16);
+        transform: none;
+    }
+
+    .bcare-statements-page .additional-driver-section {
+        padding: 1.25rem;
+        border: 1px solid #dce7ef;
+        border-inline-start: 4px solid #faa62e;
+        border-radius: 14px;
+        background: #f8fbfd;
+    }
+
+    @media (max-width: 640px) {
+        .bcare-statements-page .insurance-type-options {
+            grid-template-columns: 1fr;
+        }
+
+        .bcare-statements-page .bcare-car-plate-container {
+            gap: 0.5rem;
+            padding: 0.75rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .bcare-statements-page .insurance-type-card,
+        .bcare-statements-page .plate-input {
+            transition: none;
         }
     }
 </style>

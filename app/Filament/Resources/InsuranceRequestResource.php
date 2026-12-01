@@ -59,6 +59,40 @@ class InsuranceRequestResource extends Resource
 
                         Forms\Components\Grid::make(3)
                             ->schema([
+                                Forms\Components\DatePicker::make('birth_date')
+                                    ->label('تاريخ الميلاد'),
+
+                                Forms\Components\Select::make('region')
+                                    ->label('المنطقة')
+                                    ->options(collect(config('saudi_regions', []))
+                                        ->mapWithKeys(fn ($region, $key) => [$key => $region['label']])
+                                        ->all())
+                                    ->live()
+                                    ->afterStateUpdated(fn (Forms\Set $set) => $set('city', null)),
+
+                                Forms\Components\Select::make('city')
+                                    ->label('المدينة')
+                                    ->options(fn (Forms\Get $get) => config('saudi_regions.' . $get('region') . '.cities', []))
+                                    ->searchable(),
+                            ]),
+
+                        Forms\Components\Grid::make(2)
+                            ->schema([
+                                Forms\Components\Select::make('driving_years')
+                                    ->label('سنوات القيادة')
+                                    ->options([
+                                        '1' => 'سنة واحدة',
+                                        '2' => 'سنتان',
+                                        '3' => 'ثلاث سنوات',
+                                        '5' => 'أكثر من خمس سنوات',
+                                        '10' => 'عشر سنوات',
+                                        '10+' => 'أكثر من عشر سنوات',
+                                    ])
+                                    ->native(false),
+                            ]),
+
+                        Forms\Components\Grid::make(3)
+                            ->schema([
                                 Forms\Components\Select::make('insurance_id')
                                     ->label('باقة التأمين')
                                     ->relationship('insurance', 'id')
@@ -92,9 +126,17 @@ class InsuranceRequestResource extends Resource
                     ->schema([
                         Forms\Components\Grid::make(4)
                             ->schema([
-                                Forms\Components\TextInput::make('vehicle_type')
+                                Forms\Components\Select::make('vehicle_type')
                                     ->label('نوع المركبة')
-                                    ->maxLength(191),
+                                    ->options([
+                                        'sedan' => 'سيدان',
+                                        'suv' => 'SUV',
+                                        'truck' => 'شاحنة',
+                                        'van' => 'فان',
+                                        'coupe' => 'كوبيه',
+                                        'hatchback' => 'هاتشباك',
+                                    ])
+                                    ->native(false),
 
                                 Forms\Components\TextInput::make('vehicle_model')
                                     ->label('طراز المركبة')
@@ -103,10 +145,36 @@ class InsuranceRequestResource extends Resource
                                 Forms\Components\TextInput::make('manufacturing_year')
                                     ->label('سنة الصنع')
                                     ->numeric(),
+                            ]),
+
+                        Forms\Components\Grid::make(2)
+                            ->schema([
+                                Forms\Components\TextInput::make('car_plate_number_ar')
+                                    ->label('أرقام لوحة السيارة')
+                                    ->maxLength(4),
+
+                                Forms\Components\TextInput::make('car_plate_text_ar')
+                                    ->label('أحرف لوحة السيارة')
+                                    ->maxLength(3),
+                            ]),
+
+                        Forms\Components\Grid::make(3)
+                            ->schema([
+                                Forms\Components\TextInput::make('serial_number')
+                                    ->label('الرقم التسلسلي')
+                                    ->maxLength(191),
 
                                 Forms\Components\TextInput::make('customs_number')
                                     ->label('الرقم الجمركي')
                                     ->maxLength(10),
+
+                                Forms\Components\Select::make('maintenance_type')
+                                    ->label('نوع الصيانة')
+                                    ->options([
+                                        'agency' => 'الوكالة',
+                                        'workshop' => 'الورشة',
+                                    ])
+                                    ->native(false),
                             ]),
 
                         Forms\Components\Grid::make(2)
@@ -118,6 +186,41 @@ class InsuranceRequestResource extends Resource
 
                                 Forms\Components\DatePicker::make('document_start_date')
                                     ->label('تاريخ بداية الوثيقة'),
+                            ]),
+                    ])
+                    ->collapsible(),
+
+                Forms\Components\Section::make('السائق الإضافي')
+                    ->schema([
+                        Forms\Components\Toggle::make('has_additional_driver')
+                            ->label('هل يوجد سائق إضافي؟'),
+
+                        Forms\Components\Grid::make(3)
+                            ->schema([
+                                Forms\Components\TextInput::make('driver_name')
+                                    ->label('اسم السائق')
+                                    ->maxLength(255),
+
+                                Forms\Components\TextInput::make('driver_identity_number')
+                                    ->label('رقم هوية السائق')
+                                    ->maxLength(10),
+
+                                Forms\Components\TextInput::make('driver_mobile_number')
+                                    ->label('جوال السائق')
+                                    ->tel()
+                                    ->maxLength(10),
+
+                                Forms\Components\DatePicker::make('driver_birth_date')
+                                    ->label('تاريخ ميلاد السائق'),
+
+                                Forms\Components\TextInput::make('driver_driving_years')
+                                    ->label('سنوات قيادة السائق')
+                                    ->maxLength(10),
+
+                                Forms\Components\TextInput::make('driver_driving_percentage')
+                                    ->label('نسبة قيادة السائق')
+                                    ->numeric()
+                                    ->suffix('%'),
                             ]),
                     ])
                     ->collapsible(),
@@ -213,19 +316,82 @@ class InsuranceRequestResource extends Resource
                     ->icon('heroicon-m-phone')
                     ->copyable(),
 
-                Tables\Columns\TextColumn::make('insurance.insurance_type')
+                Tables\Columns\TextColumn::make('birth_date')
+                    ->label('تاريخ الميلاد')
+                    ->date()
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('region')
+                    ->label('المنطقة')
+                    ->formatStateUsing(fn ($state) => config("saudi_regions.{$state}.label", $state))
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('city')
+                    ->label('المدينة')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('driving_years')
+                    ->label('سنوات القيادة')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('insurance_type')
                     ->label('نوع التأمين')
                     ->badge()
-                    ->color(fn ($state) => match ($state) {
+                    ->color(fn ($state) => match ((int) $state) {
                         1 => 'warning',
                         2 => 'success',
                         default => 'gray',
                     })
-                    ->formatStateUsing(fn ($state) => match ($state) {
+                    ->formatStateUsing(fn ($state) => match ((int) $state) {
                         1 => 'ضد الغير',
                         2 => 'شامل',
                         default => '-',
                     }),
+
+                Tables\Columns\TextColumn::make('vehicle_type')
+                    ->label('نوع المركبة')
+                    ->formatStateUsing(fn ($state) => match ($state) {
+                        'sedan' => 'سيدان',
+                        'suv' => 'SUV',
+                        'truck' => 'شاحنة',
+                        'van' => 'فان',
+                        'coupe' => 'كوبيه',
+                        'hatchback' => 'هاتشباك',
+                        default => $state,
+                    })
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('vehicle_model')
+                    ->label('موديل المركبة')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('car_plate_number_ar')
+                    ->label('لوحة السيارة')
+                    ->formatStateUsing(fn ($state, InsuranceRequest $record) => trim(
+                        ($record->car_plate_number_ar ?? '') . ' ' . ($record->car_plate_text_ar ?? '')
+                    ) ?: '-')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('serial_number')
+                    ->label('الرقم التسلسلي')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('customs_number')
+                    ->label('الرقم الجمركي')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('manufacturing_year')
+                    ->label('سنة الصنع')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\IconColumn::make('has_additional_driver')
+                    ->label('سائق إضافي')
+                    ->boolean()
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('driver_name')
+                    ->label('اسم السائق الإضافي')
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('request_status')
                     ->label('حالة الطلب')
@@ -288,7 +454,6 @@ class InsuranceRequestResource extends Resource
 
                 Tables\Filters\SelectFilter::make('insurance_type')
                     ->label('نوع التأمين')
-                    ->relationship('insurance', 'insurance_type')
                     ->options([
                         1 => 'ضد الغير',
                         2 => 'شامل',
