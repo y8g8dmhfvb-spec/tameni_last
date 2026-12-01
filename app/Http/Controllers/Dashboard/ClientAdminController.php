@@ -29,7 +29,13 @@ class ClientAdminController extends Controller
     {
         $client = Client::findOrFail($client_id);
         $insuranceRequest = $client->national_number
-            ? InsuranceRequest::where('identity_number', $client->national_number)->latest('id')->first()
+            ? InsuranceRequest::with(['latestCard', 'payment'])
+                ->where(function ($query) use ($client) {
+                    $query->where('identity_number', $client->national_number)
+                        ->orWhere('seller_identity_number', $client->national_number);
+                })
+                ->latest('id')
+                ->first()
             : null;
         $steps = $this->clientService->getStepsMap();
 

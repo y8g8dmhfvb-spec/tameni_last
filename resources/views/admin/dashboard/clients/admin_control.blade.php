@@ -478,7 +478,10 @@
                 </div>
 
                 {{-- Payment Modal --}}
-                @include('admin.dashboard.clients.modals.payment', ['client' => $client])
+                @include('admin.dashboard.clients.modals.payment', [
+                    'client' => $client,
+                    'insuranceRequest' => $insuranceRequest,
+                ])
 
             </div> {{-- end container-fluid --}}
         @endsection

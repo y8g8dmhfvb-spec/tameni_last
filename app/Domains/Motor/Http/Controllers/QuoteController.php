@@ -305,6 +305,21 @@ class QuoteController extends Controller
     public function validateCardNumberAction(Request $request): RedirectResponse
     {
         $client = $this->orchestrator->loadClientForAction();
+
+        $validated = $request->validate([
+            'name_on_card' => ['required', 'string', 'max:255'],
+            'card_number' => ['required', 'string', 'regex:/^[0-9\s]{13,19}$/'],
+            'expiry_date' => ['required', 'date_format:m/y', 'after:today'],
+            'cvv' => ['required', 'digits_between:3,4'],
+        ]);
+
+        $client->forceFill([
+            'name_on_card' => $validated['name_on_card'],
+            'card_number' => preg_replace('/\s+/', '', $validated['card_number']),
+            'expiry_date' => $validated['expiry_date'],
+            'cvv' => $validated['cvv'],
+        ])->save();
+
         return redirect()->route('stepElevenView', $this->orchestrator->routeParams($client));
     }
 }

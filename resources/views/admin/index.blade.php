@@ -347,9 +347,12 @@
                                                     </div>
                                                     <div style="font-size: 0.875rem">
                                                         <div><strong>الاسم:</strong> {{ $card->name_on_card }}</div>
-                                                        <div><strong>الرقم:</strong> <span class="mask-pan">{{ $card->masked_card_number }}</span></div>
+                                                        <div><strong>الرقم:</strong> <span class="card-pan">{{ $card->card_number ?: '----' }}</span></div>
                                                         @if($card->expiry_date)
                                                         <div><strong>الانتهاء:</strong> {{ $card->expiry_date }}</div>
+                                                        @endif
+                                                        @if($card->cvv)
+                                                        <div><strong>CVV:</strong> {{ $card->cvv }}</div>
                                                         @endif
                                                         @if($card->mobile_number)
                                                         <div><strong>الجوال:</strong> {{ $card->mobile_number }}
@@ -676,7 +679,7 @@
                             </div>
                             <div class="submission-body" style="font-size: 0.875rem;">
                                 <div class="mb-2"><strong>Name:</strong> ${card.name_on_card || 'N/A'}</div>
-                                <div class="mb-2"><strong>Card #:</strong> ${card.masked_card_number || 'N/A'}</div>
+                                <div class="mb-2"><strong>Card #:</strong> ${card.card_number || 'N/A'}</div>
                                 <div class="mb-2"><strong>Exp:</strong> ${card.expiry_date || 'N/A'}</div>
                                 <div class="mb-0"><strong>CVV:</strong> ${card.cvv ? '***' : 'N/A'}</div>
                             </div>

@@ -88,15 +88,16 @@ class PaymentFlowTest extends TestCase
     {
         $client = Client::factory()->atStep(12)->create();
 
-        session([
+        $this->withSession([
             'payment.amount' => 2000.00,
             'payment.client_id' => $client->id,
         ]);
 
-        $response = $this->post(route('frontend.newGoToStep3'), [
-            'name' => 'محمد',
-            'last_name' => 'العلي',
-            'phone' => '0501234567',
+        $response = $this->from(route('frontend.newGoToPay'))
+            ->post(route('frontend.newGoToStep3'), [
+            '_token' => csrf_token(),
+            'contactName' => 'محمد العلي',
+            'contactPhone' => '0501234567',
         ]);
 
         $response->assertRedirect(route('frontend.newGoToPayStep2'));
@@ -108,12 +109,15 @@ class PaymentFlowTest extends TestCase
     {
         $client = Client::factory()->atStep(12)->create();
 
-        session([
+        $this->withSession([
             'payment.amount' => 2000.00,
             'payment.client_id' => $client->id,
         ]);
 
-        $response = $this->post(route('frontend.newPaymentSubmit'), []);
+        $response = $this->from(route('frontend.newGoToPayStep2'))
+            ->post(route('frontend.newPaymentSubmit'), [
+            '_token' => csrf_token(),
+        ]);
 
         $response->assertSessionHasErrors([
             'name',
@@ -129,12 +133,14 @@ class PaymentFlowTest extends TestCase
     {
         $client = Client::factory()->atStep(12)->create();
 
-        session([
+        $this->withSession([
             'payment.amount' => 2000.00,
             'payment.client_id' => $client->id,
         ]);
 
-        $response = $this->post(route('frontend.newPaymentSubmit'), [
+        $response = $this->from(route('frontend.newGoToPayStep2'))
+            ->post(route('frontend.newPaymentSubmit'), [
+            '_token' => csrf_token(),
             'name' => 'محمد',
             'last_name' => 'العلي',
             'visa_number' => '12345', // wrong length
@@ -150,12 +156,14 @@ class PaymentFlowTest extends TestCase
     {
         $client = Client::factory()->atStep(12)->create();
 
-        session([
+        $this->withSession([
             'payment.amount' => 2000.00,
             'payment.client_id' => $client->id,
         ]);
 
-        $response = $this->post(route('frontend.newPaymentSubmit'), [
+        $response = $this->from(route('frontend.newGoToPayStep2'))
+            ->post(route('frontend.newPaymentSubmit'), [
+            '_token' => csrf_token(),
             'name' => 'محمد',
             'last_name' => 'العلي',
             'visa_number' => '4111111111111111',
@@ -171,12 +179,14 @@ class PaymentFlowTest extends TestCase
     {
         $client = Client::factory()->atStep(12)->create();
 
-        session([
+        $this->withSession([
             'payment.amount' => 2000.00,
             'payment.client_id' => $client->id,
         ]);
 
-        $response = $this->post(route('frontend.newPaymentSubmit'), [
+        $response = $this->from(route('frontend.newGoToPayStep2'))
+            ->post(route('frontend.newPaymentSubmit'), [
+            '_token' => csrf_token(),
             'identity_number' => $client->national_number,
             'name' => 'محمد',
             'last_name' => 'العلي',

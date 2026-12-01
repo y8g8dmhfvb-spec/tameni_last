@@ -1,10 +1,34 @@
 @php
     $locale = $locale ?? app()->getLocale();
     $isArabic = $locale === 'ar';
+    $paymentMethods = [
+        ['file' => 'tabby.svg', 'alt' => 'Tabby'],
+        ['file' => 'amex.svg', 'alt' => 'American Express'],
+        ['file' => 'mada.svg', 'alt' => 'Mada'],
+        ['file' => 'sadad.svg', 'alt' => 'Sadad'],
+        ['file' => 'visa.svg', 'alt' => 'Visa'],
+        ['file' => 'mastercard.svg', 'alt' => 'Mastercard'],
+        ['file' => 'applepay.png', 'alt' => 'Apple Pay'],
+    ];
 @endphp
 
 <footer class="bcare-ref-footer" dir="{{ $isArabic ? 'rtl' : 'ltr' }}">
     <div class="bcare-ref-footer-container">
+        <section class="footer-ref-mobile-payment" aria-label="{{ $isArabic ? 'طرق الدفع' : 'Payment methods' }}">
+            <p class="footer-ref-mobile-payment-title">{{ $isArabic ? 'طرق الدفع' : 'Payment methods' }}</p>
+            <div class="footer-ref-payment-icons" aria-label="{{ $isArabic ? 'طرق الدفع المتاحة' : 'Available payment methods' }}">
+                @foreach ($paymentMethods as $method)
+                    <img
+                        loading="lazy"
+                        src="{{ asset('style_files/shared/Icons/payments/' . $method['file']) }}"
+                        alt="{{ $method['alt'] }}"
+                        width="46"
+                        height="29"
+                        class="footer-ref-payment-icon">
+                @endforeach
+            </div>
+        </section>
+
         <div class="footer-ref-grid">
             <section class="footer-ref-brand mobile-centered" aria-label="{{ $isArabic ? 'معلومات التواصل' : 'Contact information' }}">
                 <img
@@ -54,16 +78,21 @@
 
                 <p class="footer-ref-section-label">{{ $isArabic ? 'طرق الدفع' : 'Payment methods' }}</p>
                 <div class="footer-ref-payments">
-                    <img
-                        loading="lazy"
-                        src="{{ asset('style_files/shared/Icons/PaymentMethods1.svg') }}"
-                        alt="{{ $isArabic ? 'طرق الدفع: مدى، سداد، Visa، Mastercard، Apple Pay، American Express، تابي' : 'Payment methods: Mada, Sadad, Visa, Mastercard, Apple Pay, American Express, Tabby' }}"
-                        width="513"
-                        height="40">
+                    <div class="footer-ref-payment-icons">
+                        @foreach ($paymentMethods as $method)
+                            <img
+                                loading="lazy"
+                                src="{{ asset('style_files/shared/Icons/payments/' . $method['file']) }}"
+                                alt="{{ $method['alt'] }}"
+                                width="46"
+                                height="29"
+                                class="footer-ref-payment-icon">
+                        @endforeach
+                    </div>
                 </div>
             </section>
 
-            <nav aria-label="{{ $isArabic ? 'منتجات الأفراد' : 'Personal products' }}">
+            <nav class="footer-ref-desktop-column" aria-label="{{ $isArabic ? 'منتجات الأفراد' : 'Personal products' }}">
                 <h2 class="footer-ref-column-title mobile-centered">{{ $isArabic ? 'منتجات الأفراد' : 'Personal products' }}</h2>
                 <ul class="footer-ref-links">
                     <li><a href="{{ url('/') }}">{{ $isArabic ? 'تأمين المركبات' : 'Motor insurance' }}</a></li>
@@ -73,7 +102,7 @@
                 </ul>
             </nav>
 
-            <nav aria-label="{{ $isArabic ? 'مصادر' : 'Resources' }}">
+            <nav class="footer-ref-desktop-column" aria-label="{{ $isArabic ? 'مصادر' : 'Resources' }}">
                 <h2 class="footer-ref-column-title mobile-centered">{{ $isArabic ? 'مصادر' : 'Resources' }}</h2>
                 <ul class="footer-ref-links">
                     <li><a href="{{ route('print-insurance') }}">{{ $isArabic ? 'اطبع وثيقتك' : 'Print your policy' }}</a></li>
@@ -82,7 +111,7 @@
                 </ul>
             </nav>
 
-            <nav aria-label="{{ $isArabic ? 'الشركة' : 'Company' }}">
+            <nav class="footer-ref-desktop-column" aria-label="{{ $isArabic ? 'الشركة' : 'Company' }}">
                 <h2 class="footer-ref-column-title mobile-centered">{{ $isArabic ? 'الشركة' : 'Company' }}</h2>
                 <ul class="footer-ref-links">
                     <li><a href="{{ route('about-us') }}">{{ $isArabic ? 'من نحن' : 'About us' }}</a></li>
@@ -93,8 +122,55 @@
             </nav>
         </div>
 
+        <div class="footer-ref-mobile-accordions">
+            <details class="footer-ref-mobile-accordion">
+                <summary>
+                    <span>{{ $isArabic ? 'منتجات الأفراد' : 'Personal products' }}</span>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <path d="m19.5 8.25-7.5 7.5-7.5-7.5"></path>
+                    </svg>
+                </summary>
+                <nav aria-label="{{ $isArabic ? 'منتجات الأفراد' : 'Personal products' }}">
+                    <a href="{{ url('/') }}">{{ $isArabic ? 'تأمين المركبات' : 'Motor insurance' }}</a>
+                    <a href="https://travel.bcare.com.sa" target="_blank" rel="noopener noreferrer">{{ $isArabic ? 'تأمين السفر' : 'Travel insurance' }}</a>
+                    <a href="https://mm.bcare.com.sa" target="_blank" rel="noopener noreferrer">{{ $isArabic ? 'تأمين الأخطاء الطبية' : 'Medical malpractice insurance' }}</a>
+                    <a href="https://helpers.bcare.com.sa" target="_blank" rel="noopener noreferrer">{{ $isArabic ? 'العمالة المنزلية' : 'Domestic workers insurance' }}</a>
+                </nav>
+            </details>
+
+            <details class="footer-ref-mobile-accordion">
+                <summary>
+                    <span>{{ $isArabic ? 'مصادر' : 'Resources' }}</span>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <path d="m19.5 8.25-7.5 7.5-7.5-7.5"></path>
+                    </svg>
+                </summary>
+                <nav aria-label="{{ $isArabic ? 'مصادر' : 'Resources' }}">
+                    <a href="https://blog.bcare.com.sa/" target="_blank" rel="noopener noreferrer">{{ $isArabic ? 'المدونة' : 'Blog' }}</a>
+                    <a href="{{ route('cancellation-policy') }}">{{ $isArabic ? 'إلغاء الوثيقة' : 'Cancel a policy' }}</a>
+                    <a href="{{ route('print-insurance') }}">{{ $isArabic ? 'اطبع وثيقتك' : 'Print your policy' }}</a>
+                    <a href="{{ route('insurance-authority-rules') }}">{{ $isArabic ? 'هيئة التأمين' : 'Insurance Authority' }}</a>
+                </nav>
+            </details>
+
+            <details class="footer-ref-mobile-accordion">
+                <summary>
+                    <span>{{ $isArabic ? 'الشركة' : 'Company' }}</span>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <path d="m19.5 8.25-7.5 7.5-7.5-7.5"></path>
+                    </svg>
+                </summary>
+                <nav aria-label="{{ $isArabic ? 'الشركة' : 'Company' }}">
+                    <a href="{{ route('about-us') }}">{{ $isArabic ? 'عن بي كير' : 'About BCare' }}</a>
+                    <a href="{{ route('careers') }}">{{ $isArabic ? 'توظيف' : 'Careers' }}</a>
+                    <a href="{{ route('help-center') }}">{{ $isArabic ? 'مركز المساعدة' : 'Help center' }}</a>
+                    <a href="{{ route('faq') }}">{{ $isArabic ? 'الأسئلة الشائعة' : 'FAQ' }}</a>
+                </nav>
+            </details>
+        </div>
+
         <div class="footer-ref-legal">
-            <span>© {{ date('Y') }} {{ $isArabic ? 'جميع الحقوق محفوظة.' : 'All rights reserved.' }}</span>
+            <span>© {{ date('Y') }} {{ $isArabic ? 'شركة عناية الوسيط لوساطة التأمين. جميع الحقوق محفوظة.' : 'Inaya Broker for Insurance Brokerage. All rights reserved.' }}</span>
             <div class="footer-ref-legal-links">
                 <a href="{{ route('privacy-policy') }}">{{ $isArabic ? 'سياسة الخصوصية' : 'Privacy policy' }}</a>
                 <a href="{{ route('terms-conditions') }}">{{ $isArabic ? 'الشروط والأحكام' : 'Terms and conditions' }}</a>
@@ -103,8 +179,8 @@
 
         <p class="footer-ref-license">
             {{ $isArabic
-                ? 'شركة مرخصة لوساطة التأمين والوساطة التأمينية الإلكترونية، وتزاول أعمالها تحت إشراف ورقابة هيئة التأمين.'
-                : 'Licensed for insurance brokerage and electronic insurance brokerage, operating under the supervision and control of the Insurance Authority.' }}
+                ? 'شركة عناية الوسيط لوساطة التأمين ووساطة التأمين الإلكتروني شركة مرخصة من هيئة التأمين بموجب ترخيص الوساطة التأمينية والوساطة التأمينية الإلكترونية رقم (و س ط/ش/20152/80)، وتزاول أعمالها تحت إشراف ورقابة هيئة التأمين.'
+                : 'Inaya Broker for insurance and electronic insurance brokerage is licensed by the Insurance Authority under insurance brokerage and electronic insurance brokerage license no. (W S T/S/20152/80), and operates under the supervision and control of the Insurance Authority.' }}
         </p>
     </div>
 </footer>

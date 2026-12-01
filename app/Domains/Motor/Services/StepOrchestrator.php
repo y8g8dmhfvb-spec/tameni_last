@@ -50,11 +50,14 @@ class StepOrchestrator
             throw new AccessDeniedHttpException('Unauthorized access - session expired');
         }
 
-        return Client::where([
+        $client = Client::where([
             'id'              => $clientId,
             'national_number' => $nationalNumber,
         ])->firstOrFail();
+
+        return $client;
     }
+
 
     /**
      * Build redirect params for a step route.

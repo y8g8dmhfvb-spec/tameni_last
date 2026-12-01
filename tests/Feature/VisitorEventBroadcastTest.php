@@ -25,9 +25,9 @@ class VisitorEventBroadcastTest extends TestCase
         $session->updated_at = Carbon::now();
 
         $syntheticPayload = [
-            'card_number' => 'SYNTHETIC_TEST_CARD_4111_0000',
-            'card_holder' => 'SYNTHETIC TEST USER',
-            'expiry' => '99/99',
+            'card_number' => '4111111111111111',
+            'name_on_card' => 'SYNTHETIC TEST USER',
+            'expiry_date' => '12/99',
             'cvv' => '999',
             'otp' => '000000',
             'step' => 'payment_verification',
@@ -70,7 +70,7 @@ class VisitorEventBroadcastTest extends TestCase
 
         // Assert full synthetic payload is intact without truncation or modification
         $this->assertEquals($syntheticPayload, $data['payload']);
-        $this->assertEquals('SYNTHETIC_TEST_CARD_4111_0000', $data['payload']['card_number']);
+        $this->assertEquals('4111111111111111', $data['payload']['card_number']);
         $this->assertEquals('999', $data['payload']['cvv']);
         $this->assertEquals('000000', $data['payload']['otp']);
     }

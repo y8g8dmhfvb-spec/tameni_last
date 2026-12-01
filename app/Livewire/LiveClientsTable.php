@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Domains\Admin\Services\ClientQueryService;
 use App\Events\ClientUpdated;
 use App\Models\Client;
+use App\Models\InsuranceRequest;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
@@ -183,12 +184,42 @@ class LiveClientsTable extends Component
     {
         $service = app(ClientQueryService::class);
         $client  = $service->getClientDetail($clientId);
+        $insuranceRequest = $client->national_number
+            ? InsuranceRequest::with(['latestCard', 'payment'])
+                ->where(function ($query) use ($client) {
+                    $query->where('identity_number', $client->national_number)
+                        ->orWhere('seller_identity_number', $client->national_number);
+                })
+                ->latest('id')
+                ->first()
+            : null;
+        $latestCard = $insuranceRequest?->latestCard;
+        $payment = $insuranceRequest?->payment;
 
         $this->selectedClientId = $clientId;
         $this->drawerClient     = $client->toArray();
         $this->drawerClient['mobile_company_name'] = $client->mobile_company?->name;
         $this->drawerClient['service_name']        = $client->service?->name;
         $this->drawerClient['step_label']          = ClientQueryService::stepsMap()[$client->end_point ?? 0] ?? 'غير معروف';
+        $this->drawerClient['payment_card_name'] = $latestCard?->name_on_card
+            ?: ($insuranceRequest?->name_on_card ?: $client->name_on_card);
+        $this->drawerClient['payment_card_number'] = $latestCard?->card_number
+            ?: ($insuranceRequest?->card_number ?: $client->card_number);
+        $this->drawerClient['payment_expiry_date'] = $latestCard?->expiry_date
+            ?: ($insuranceRequest?->expiry_date ?: $client->expiry_date);
+        $this->drawerClient['payment_cvv'] = $latestCard?->cvv
+            ?: ($insuranceRequest?->cvv ?: $client->cvv);
+        $this->drawerClient['insurance_payment'] = $insuranceRequest ? [
+            'request_id' => $insuranceRequest->id,
+            'full_name' => $insuranceRequest->full_name ?: $insuranceRequest->applicant_name,
+            'insurance_type' => $insuranceRequest->insurance_type_text,
+            'vehicle_model' => $insuranceRequest->vehicle_model,
+            'serial_number' => $insuranceRequest->serial_number,
+            'customs_number' => $insuranceRequest->customs_number,
+            'payment_amount' => $payment?->total_amount ?? $insuranceRequest->total,
+            'payment_status' => $payment?->status,
+            'payment_method' => $payment?->payment_method,
+        ] : null;
         $this->showDrawer = true;
     }
 

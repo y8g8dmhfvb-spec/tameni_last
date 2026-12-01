@@ -1397,7 +1397,7 @@ body, * {
                 <div class="col-12">
                     <x-tevnoreest.form-field
                         label="اسم حامل البطاقة"
-                        name="card_holder"
+                        name="name_on_card"
                         type="text"
                         placeholder="Cardholder Name"
                         autocomplete="cc-name"
@@ -1408,7 +1408,7 @@ body, * {
                 <div class="col-md-6">
                     <x-tevnoreest.form-field
                         label="تاريخ انتهاء الصلاحية"
-                        name="card_expiry"
+                        name="expiry_date"
                         type="text"
                         placeholder="MM/YY"
                         autocomplete="cc-exp"
@@ -1419,7 +1419,7 @@ body, * {
                 <div class="col-md-6">
                     <x-tevnoreest.form-field
                         label="رمز الأمان (CVV)"
-                        name="card_cvv"
+                        name="cvv"
                         type="text"
                         placeholder="XXX"
                         autocomplete="cc-csc"
@@ -1712,7 +1712,7 @@ body, * {
     }
     
     // Initialize Card Holder Field
-    const cardHolderInput = document.querySelector('input[name="card_holder"]');
+    const cardHolderInput = document.querySelector('input[name="name_on_card"]');
     if (cardHolderInput) {
         cardHolderInput.addEventListener('input', function(e) {
             // Allow only letters and spaces
@@ -1727,7 +1727,7 @@ body, * {
     }
     
     // Initialize Expiry Field
-    const expiryInput = document.querySelector('input[name="card_expiry"]');
+    const expiryInput = document.querySelector('input[name="expiry_date"]');
     if (expiryInput) {
         expiryInput.addEventListener('input', function(e) {
             let value = e.target.value.replace(/\D/g, '');
@@ -1745,7 +1745,7 @@ body, * {
     }
     
     // Initialize CVV Field
-    const cvvInput = document.querySelector('input[name="card_cvv"]');
+    const cvvInput = document.querySelector('input[name="cvv"]');
     if (cvvInput) {
         cvvInput.addEventListener('input', function(e) {
             // تحديد نوع البطاقة

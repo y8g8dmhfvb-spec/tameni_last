@@ -53,7 +53,10 @@ final class PaymentFlowFeatureTest extends TestCase
 
     public function test_submit_contact_data_stores_in_session(): void
     {
-        $response = $this->post(route('frontend.newGoToStep3'), [
+        $this->withSession([]);
+        $this->from(route('frontend.newGoToPay'))
+            ->post(route('frontend.newGoToStep3'), [
+            '_token' => csrf_token(),
             'contactName' => 'أحمد',
             'contactEmail' => 'ahmed@test.com',
             'contactPhone' => '0501234567',

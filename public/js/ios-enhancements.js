@@ -38,48 +38,6 @@
     }
 
     // ========================================
-    // 3. iOS Install Banner
-    // ========================================
-    function showIOSInstallBanner() {
-        // Only show on iOS Safari (not in standalone mode)
-        if (!isIOS || !isSafari || isStandalone) return;
-
-        // Check if user dismissed banner before
-        const dismissed = localStorage.getItem('ios-install-dismissed');
-        if (dismissed) return;
-
-        // Create banner HTML
-        const banner = document.createElement('div');
-        banner.className = 'ios-install-banner';
-        banner.innerHTML = `
-            <div class="ios-install-content">
-                <div style="display: flex; align-items: center; gap: 1rem;">
-                    <div style="flex: 1;">
-                        <div style="font-weight: 600; margin-bottom: 0.25rem;">
-                            أضف التطبيق للشاشة الرئيسية
-                        </div>
-                        <div style="font-size: 0.875rem; color: #666;">
-                            اضغط على <span style="font-weight: 600;">المشاركة ⬆️</span> ثم 
-                            <span style="font-weight: 600;">إضافة إلى الشاشة الرئيسية</span>
-                        </div>
-                    </div>
-                    <button 
-                        onclick="this.closest('.ios-install-banner').remove(); localStorage.setItem('ios-install-dismissed', 'true');"
-                        style="background: #1e40af; color: white; border: none; border-radius: 8px; padding: 0.5rem 1rem; font-weight: 600; cursor: pointer;"
-                    >
-                        فهمت
-                    </button>
-                </div>
-            </div>
-        `;
-
-        // Add to page after delay
-        setTimeout(() => {
-            document.body.appendChild(banner);
-        }, 3000);
-    }
-
-    // ========================================
     // 4. iOS Keyboard Management
     // ========================================
     function handleIOSKeyboard() {
@@ -318,11 +276,6 @@
         updateStatusBarColor();
         enhanceIOSLinks();
         enhanceIOSFormValidation();
-
-        // Show install banner (only on Safari, not PWA)
-        if (isSafari && !isStandalone) {
-            showIOSInstallBanner();
-        }
 
         console.log('✅ iOS optimizations loaded');
     }

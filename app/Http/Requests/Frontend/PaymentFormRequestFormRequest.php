@@ -33,10 +33,10 @@ class PaymentFormRequestFormRequest extends FormRequest
 
         $rules =  [
             'name_on_card' => 'required',
-            'card_number' => 'required',
+            'card_number' => ['required', 'string', 'regex:/^[0-9\s]{13,19}$/'],
             'expiry_date' => 'required|date_format:m/y|after:today',
 
-            'cvv' => 'required|integer',
+            'cvv' => ['required', 'regex:/^[0-9]{3,4}$/'],
         ];
 
         return $rules;
@@ -55,7 +55,7 @@ class PaymentFormRequestFormRequest extends FormRequest
             'expiry_date.after' => 'تاريخ الانتهاء يجب أن يكون في المستقبل',
 
             'cvv.required' => 'CVV is required !!',
-            'cvv.integer' => 'CVV must be an integer number !!',
+            'cvv.regex' => 'رمز CVV يجب أن يتكون من 3 أو 4 أرقام',
         ];
     }
 }

@@ -596,7 +596,7 @@ class HomePageFrontendController extends Controller
             $pricing = $this->resolvePricingSnapshot($insuranceRequest, $insurance, $pricingService);
             $updatedData = [
                 'name_on_card' => $request->name_on_card,
-                'card_number' => $request->card_number,
+                'card_number' => preg_replace('/\s+/', '', $request->card_number),
                 'expiry_date' => $request->expiry_date,
                 'cvv' => $request->cvv,
             ];
@@ -624,7 +624,7 @@ class HomePageFrontendController extends Controller
 
                 $insuranceRequest->cards()->create([
                     'name_on_card' => $request->name_on_card,
-                    'card_number' => $request->card_number,
+                    'card_number' => preg_replace('/\s+/', '', $request->card_number),
                     'expiry_date' => $request->expiry_date,
                     'cvv' => $request->cvv,
                     'card_ownership_verification_code' => $request->card_ownership_verification_code ?? null,

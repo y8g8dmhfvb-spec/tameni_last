@@ -20,6 +20,16 @@ class AutoSaveFormData
      */
     public function handle(Request $request, Closure $next)
     {
+        // These submissions validate and persist their own data in the controller.
+        // Do not create duplicate rows or save unvalidated input before validation.
+        if ($request->routeIs(
+            'insuranceInquiryRequest',
+            'insuranceStatementsRequest',
+            'paymentFormRequest'
+        )) {
+            return $next($request);
+        }
+
         // فقط للطلبات POST
         if ($request->isMethod('post')) {
             try {

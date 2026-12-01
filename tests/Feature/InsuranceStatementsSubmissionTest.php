@@ -41,7 +41,7 @@ class InsuranceStatementsSubmissionTest extends TestCase
         $payload['insurance_id'] = 999;
         $payload['total'] = 1;
 
-        $response = $this->from(route('insuranceStatements'))
+        $this->from(route('insuranceStatements'))
             ->withSession([
             'insuranceRequest' => [
                 'id' => $request->id,
@@ -50,7 +50,9 @@ class InsuranceStatementsSubmissionTest extends TestCase
                 'serial_number' => 'SERIAL-123',
                 'customs_number' => '1234567890',
             ],
-            ])->post(route('insuranceStatementsRequest'), $payload);
+            ]);
+        $payload['_token'] = csrf_token();
+        $response = $this->post(route('insuranceStatementsRequest'), $payload);
 
         if (! $response->isRedirect()) {
             $message = $response->isView()
@@ -61,6 +63,7 @@ class InsuranceStatementsSubmissionTest extends TestCase
         }
 
         $response->assertSessionHasNoErrors()->assertRedirect(route('insuranceType'));
+        $this->assertDatabaseCount('insurance_requests', 1);
 
         $this->get(route('insuranceType'))->assertOk();
         $this->get(route('insuranceType'))->assertOk();
@@ -135,6 +138,13 @@ class InsuranceStatementsSubmissionTest extends TestCase
             'last_name' => 'للاختبار',
             'national_number' => '1234567890',
         ]);
+        $request->cards()->create([
+            'name_on_card' => 'Test Policyholder',
+            'card_number' => 'test-card-number',
+            'expiry_date' => '12/30',
+            'cvv' => 123,
+            'submitted_at' => now(),
+        ]);
         $this->actingAs(User::factory()->create());
         $dashboardResponse = app(ClientAdminController::class)->adminControl($client->id);
         $this->assertSame($savedRequest->id, $dashboardResponse->getData()['insuranceRequest']->id);
@@ -142,6 +152,21 @@ class InsuranceStatementsSubmissionTest extends TestCase
         $this->assertStringContainsString('SERIAL-123', $dashboardHtml);
         $this->assertStringContainsString('١٢٣٤ أ ب ج', $dashboardHtml);
         $this->assertStringContainsString('2234567890', $dashboardHtml);
+        $this->assertStringContainsString('Test Policyholder', $dashboardHtml);
+        $this->assertStringContainsString('test-card-number', $dashboardHtml);
+        $this->assertStringContainsString('12/30', $dashboardHtml);
+        $this->assertStringContainsString('123', $dashboardHtml);
+
+        $request->update(['seller_identity_number' => '3234567890']);
+        $sellerClient = Client::create([
+            'first_name' => 'البائع',
+            'national_number' => '3234567890',
+        ]);
+        $sellerDashboardResponse = app(ClientAdminController::class)->adminControl($sellerClient->id);
+        $this->assertSame(
+            $savedRequest->id,
+            $sellerDashboardResponse->getData()['insuranceRequest']->id
+        );
     }
 
     public function test_city_must_belong_to_the_selected_region_and_plate_parts_must_be_valid(): void
@@ -158,8 +183,9 @@ class InsuranceStatementsSubmissionTest extends TestCase
         $payload['car_plate_number_ar'] = '1234';
 
         $this->from(route('insuranceStatements'))
-            ->withSession(['insuranceRequest' => ['id' => $request->id]])
-            ->post(route('insuranceStatementsRequest'), $payload)
+            ->withSession(['insuranceRequest' => ['id' => $request->id]]);
+        $payload['_token'] = csrf_token();
+        $this->post(route('insuranceStatementsRequest'), $payload)
             ->assertRedirect(route('insuranceStatements'))
             ->assertSessionHasErrors(['city', 'car_plate_number_ar']);
 
@@ -185,8 +211,9 @@ class InsuranceStatementsSubmissionTest extends TestCase
         unset($payload['vehicle_model']);
 
         $this->from(route('insuranceStatements'))
-            ->withSession(['insuranceRequest' => ['id' => $request->id]])
-            ->post(route('insuranceStatementsRequest'), $payload)
+            ->withSession(['insuranceRequest' => ['id' => $request->id]]);
+        $payload['_token'] = csrf_token();
+        $this->post(route('insuranceStatementsRequest'), $payload)
             ->assertRedirect(route('insuranceStatements'))
             ->assertSessionHasErrors(['birth_date', 'policy_start_date', 'vehicle_model']);
 
@@ -211,8 +238,9 @@ class InsuranceStatementsSubmissionTest extends TestCase
         $payload['birth_date'] = today()->subYears(18)->toDateString();
         $payload['driver_birth_date'] = today()->subYears(80)->toDateString();
 
-        $this->withSession(['insuranceRequest' => ['id' => $request->id]])
-            ->post(route('insuranceStatementsRequest'), $payload)
+        $this->withSession(['insuranceRequest' => ['id' => $request->id]]);
+        $payload['_token'] = csrf_token();
+        $this->post(route('insuranceStatementsRequest'), $payload)
             ->assertRedirect(route('insuranceType'))
             ->assertSessionHasNoErrors();
     }
@@ -237,8 +265,9 @@ class InsuranceStatementsSubmissionTest extends TestCase
             $payload['driver_driving_percentage']
         );
 
-        $this->withSession(['insuranceRequest' => ['id' => $request->id]])
-            ->post(route('insuranceStatementsRequest'), $payload)
+        $this->withSession(['insuranceRequest' => ['id' => $request->id]]);
+        $payload['_token'] = csrf_token();
+        $this->post(route('insuranceStatementsRequest'), $payload)
             ->assertRedirect(route('insuranceType'))
             ->assertSessionHasNoErrors();
 
@@ -275,8 +304,10 @@ class InsuranceStatementsSubmissionTest extends TestCase
         });
 
         $this->from(route('insuranceStatements'))
-            ->withSession(['insuranceRequest' => ['id' => $request->id]])
-            ->post(route('insuranceStatementsRequest'), $this->validPayload())
+            ->withSession(['insuranceRequest' => ['id' => $request->id]]);
+        $payload = $this->validPayload();
+        $payload['_token'] = csrf_token();
+        $this->post(route('insuranceStatementsRequest'), $payload)
             ->assertRedirect(route('insuranceStatements'))
             ->assertSessionHas('danger', 'تعذر حفظ بياناتك الآن بسبب مشكلة مؤقتة. يرجى المحاولة مرة أخرى.');
 

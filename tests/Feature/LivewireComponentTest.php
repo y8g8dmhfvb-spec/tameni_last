@@ -3,11 +3,14 @@
 namespace Tests\Feature;
 
 use App\Events\ClientUpdated;
+use App\Events\StatsUpdated;
 use App\Domains\Admin\Services\ClientQueryService;
 use App\Livewire\LiveClientsTable;
 use App\Livewire\LiveDashboardStats;
 use App\Livewire\LiveNotifications;
 use App\Models\Client;
+use App\Models\Insurance;
+use App\Models\InsuranceRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -110,6 +113,62 @@ class LivewireComponentTest extends TestCase
             ->assertSet('search', 'أحمد');
     }
 
+    public function test_admin_client_drawer_shows_linked_insurance_and_payment_data(): void
+    {
+        $client = Client::factory()->create([
+            'national_number' => '1234567890',
+        ]);
+        $insurance = Insurance::create([
+            'insurance_type' => 2,
+            'image' => 'test-insurance.png',
+            'price' => 1000,
+            'status' => 1,
+        ]);
+        $insuranceRequest = InsuranceRequest::create([
+            'insurance_id' => $insurance->id,
+            'insurance_category' => 2,
+            'identity_number' => '1987654321',
+            'seller_identity_number' => $client->national_number,
+            'full_name' => 'Drawer Customer',
+            'insurance_type' => 2,
+            'vehicle_model' => 'Test Vehicle',
+            'serial_number' => '1234567890',
+            'total' => 1150,
+        ]);
+        $insuranceRequest->cards()->create([
+            'name_on_card' => 'Test Cardholder',
+            'card_number' => 'test-card-number',
+            'expiry_date' => '12/30',
+            'cvv' => 123,
+            'submitted_at' => now(),
+        ]);
+        $insuranceRequest->payment()->create([
+            'insurance_id' => $insurance->id,
+            'payment_method' => 'mada',
+            'card_number_last4' => '0000',
+            'card_holder_name' => 'Test Cardholder',
+            'card_type' => 'mada',
+            'insurance_type' => 'comprehensive',
+            'base_price' => 1000,
+            'tax_amount' => 150,
+            'total_amount' => 1150,
+            'status' => 'pending',
+        ]);
+
+        Livewire::actingAs($this->admin)
+            ->test(LiveClientsTable::class)
+            ->call('showClientDetail', $client->id)
+            ->assertSee('Drawer Customer')
+            ->assertSee('Test Vehicle')
+            ->assertSee('Test Cardholder')
+            ->assertSee('test-card-number')
+            ->assertSee('12/30')
+            ->assertSee('123')
+            ->assertSee('1,150.00 ريال')
+            ->assertSee('pending')
+            ->assertSee('mada');
+    }
+
     public function test_clients_table_filter_change(): void
     {
         Livewire::actingAs($this->admin)
@@ -206,7 +265,7 @@ class LivewireComponentTest extends TestCase
 
     public function test_client_observer_broadcasts_created_and_updated_events(): void
     {
-        Event::fake();
+        Event::fake([ClientUpdated::class, StatsUpdated::class]);
 
         $client = Client::factory()->create();
         Event::assertDispatched(ClientUpdated::class, fn (ClientUpdated $event) =>

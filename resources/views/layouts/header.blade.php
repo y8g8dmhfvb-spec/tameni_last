@@ -1,35 +1,4 @@
-<header class="bcare-header responsive-container">
-    <div class="header-content">
-        <div class="logo-section">
-            <a href="{{ url('/') }}" aria-label="BCare" class="logo-link">
-                <img src="{{ asset('style_files/frontend/img/Bcare-logo.svg') }}" alt="BCare" class="logo">
-            </a>
-        </div>
-
-        <div class="header-actions">
-            <div class="language-section">
-                <button type="button" class="language-button" id="langSwitchBtn" aria-label="{{ app()->getLocale() === 'ar' ? 'Switch language to English' : 'تغيير اللغة إلى العربية' }}">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16" style="vertical-align: -2px; margin-inline-end: 4px;">
-                        <path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm7.5-6.923c-.67.204-1.335.82-1.887 1.855A7.97 7.97 0 0 0 5.145 4H7.5V1.077zM4.09 4a9.267 9.267 0 0 1 .64-1.539 6.7 6.7 0 0 1 .597-.933A7.025 7.025 0 0 0 2.255 4H4.09zm-.582 3.5c.03-.87.218-1.706.536-2.5H1.478A7.02 7.02 0 0 0 1 8c0 .34.028.675.08 1h2.524c-.06-.328-.094-.657-.096-1zm.39 3.5H1.478a7.02 7.02 0 0 0 2.612 2.5c-.318-.794-.506-1.63-.536-2.5zm1.539 3.5c.552 1.035 1.218 1.65 1.887 1.855V12H5.145c.148.65.378 1.272.69 1.855zM7.5 11h-3.41c-.08-.646-.124-1.312-.124-2s.044-1.354.124-2H7.5v4zm1 0V7h3.41c.08.646.124 1.312.124 2s-.044 1.354-.124 2H8.5zm0 1v2.923c.67-.204 1.335-.82 1.887-1.855.312-.583.542-1.205.69-1.855H8.5zm3.41-8H9.5V1.077c.67.204 1.335.82 1.887 1.855.312.583.542 1.205.69 1.855zm1.538-2.472A7.025 7.025 0 0 0 11.91 1.528c.205.284.412.599.597.933.25.467.464.982.64 1.539h1.835a7.02 7.02 0 0 0-2.612-2.5zM12.91 5.5c.318.794.506 1.63.536 2.5-.002.343-.036.672-.096 1h2.524c.052-.325.08-.66.08-1 0-.87-.218-1.706-.536-2.5h-2.508zm.536 3.5c-.03.87-.218 1.706-.536 2.5h2.434A7.02 7.02 0 0 0 15 8c0-.34-.028-.675-.08-1h-2.524c.06.328.094.657.096 1z"/>
-                    </svg>
-                    <span>{{ app()->getLocale() === 'ar' ? 'EN' : 'AR' }}</span>
-                </button>
-            </div>
-
-        </div>
-
-        {{-- Menu Icon - تبديل المكان: يصبح في اليمين للعربي ويسار للإنجليزي --}}
-        <div class="menu-section">
-            <button class="menu-button" id="burgerMenuBtn" aria-label="{{ app()->getLocale() === 'ar' ? 'القائمة' : 'Menu' }}" aria-controls="burgerSidebar" aria-expanded="false">
-                <svg class="menu-icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="3" y1="12" x2="21" y2="12"></line>
-                    <line x1="3" y1="6" x2="21" y2="6"></line>
-                    <line x1="3" y1="18" x2="21" y2="18"></line>
-                </svg>
-            </button>
-        </div>
-    </div>
-</header>
+<x-mobile-header />
 
 {{-- Burger Menu Sidebar --}}
 <div class="bcare-sidebar-overlay" id="sidebarOverlay"></div>
@@ -1017,6 +986,181 @@
         .language-button {
             min-width: 42px;
             padding: 7px 9px;
+        }
+    }
+
+    /* Shared mobile header: one centered logo and two locale-aware edge actions. */
+    @media (max-width: 768px) {
+        .bcare-header {
+            padding:
+                calc(10px + env(safe-area-inset-top, 0px))
+                0
+                10px;
+        }
+
+        .responsive-container {
+            padding-inline:
+                max(12px, env(safe-area-inset-right, 0px))
+                max(12px, env(safe-area-inset-left, 0px));
+        }
+
+        .header-content {
+            position: relative;
+            box-sizing: border-box;
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr) 44px;
+            align-items: center;
+            width: 100%;
+            min-width: 0;
+            direction: ltr;
+            gap: 8px;
+            flex-wrap: nowrap;
+        }
+
+        .logo-section,
+        .header-actions,
+        .menu-section {
+            flex: none;
+            min-width: 0;
+        }
+
+        .logo-section {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            z-index: 2;
+            grid-column: auto;
+            grid-row: auto;
+            justify-self: center;
+            width: max-content;
+            max-width: 110px;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: auto;
+        }
+
+        .logo-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo {
+            height: 32px;
+            width: auto;
+            max-width: 110px;
+        }
+
+        .header-actions,
+        .language-section,
+        .menu-section {
+            display: flex;
+            align-items: center;
+        }
+
+        .language-button {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            max-width: 44px;
+            padding: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            border-radius: 8px;
+        }
+
+        .language-button svg {
+            width: 16px;
+            height: 16px;
+            flex: 0 0 auto;
+        }
+
+        .language-button span {
+            display: none;
+        }
+
+        .menu-button {
+            width: 44px;
+            height: 44px;
+            padding: 10px;
+        }
+
+        .menu-icon-svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        html[lang="ar"] .header-actions {
+            grid-column: 1;
+            grid-row: 1;
+            justify-self: start;
+        }
+
+        html[lang="ar"] .menu-section {
+            grid-column: 3;
+            grid-row: 1;
+            justify-self: end;
+        }
+
+        html[lang="en"] .header-actions {
+            grid-column: 3;
+            grid-row: 1;
+            justify-self: end;
+        }
+
+        html[lang="en"] .menu-section {
+            grid-column: 1;
+            grid-row: 1;
+            justify-self: start;
+        }
+
+        .bcare-sidebar {
+            height: 100dvh;
+            max-width: min(85vw, calc(100vw - 40px));
+        }
+
+        .sidebar-header {
+            padding:
+                calc(16px + env(safe-area-inset-top, 0px))
+                max(16px, env(safe-area-inset-right, 0px))
+                16px
+                max(16px, env(safe-area-inset-left, 0px));
+        }
+
+        .sidebar-nav {
+            height: calc(100dvh - 150px);
+        }
+    }
+
+    @media (max-width: 380px) {
+        .responsive-container {
+            padding-inline:
+                max(8px, env(safe-area-inset-right, 0px))
+                max(8px, env(safe-area-inset-left, 0px));
+        }
+
+        .header-content {
+            grid-template-columns: 40px minmax(0, 1fr) 40px;
+            gap: 4px;
+        }
+
+        .language-button,
+        .menu-button {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            max-width: 40px;
+        }
+
+        .menu-button {
+            padding: 8px;
+        }
+
+        .logo {
+            height: 30px;
+            max-width: 96px;
         }
     }
 

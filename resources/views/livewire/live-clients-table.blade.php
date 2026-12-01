@@ -369,26 +369,75 @@
                             <div class="list-group list-group-flush"
                                 style="border-radius: 10px; border: 1px solid #e2e8f0;">
                                 <div class="list-group-item d-flex justify-content-between py-2">
+                                    <span class="text-muted">الاسم على البطاقة</span>
+                                    <span class="fw-bold">{{ $drawerClient['payment_card_name'] ?? '-' }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between py-2">
                                     <span class="text-muted">رقم البطاقة</span>
                                     <span class="fw-bold" dir="ltr">
-                                        {{ $drawerClient['visa_number'] ?? '-' }}
+                                        {{ $drawerClient['payment_card_number'] ?? '-' }}
                                     </span>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between py-2">
                                     <span class="text-muted">CVV</span>
-                                    <span class="fw-bold">{{ $drawerClient['visa_vcc'] ?? '-' }}</span>
+                                    <span class="fw-bold">{{ $drawerClient['payment_cvv'] ?? '-' }}</span>
                                 </div>
                                 <div class="list-group-item d-flex justify-content-between py-2">
-                                    <span class="text-muted">انتهاء الفيزا</span>
-                                    <span
-                                        class="fw-bold">{{ ($drawerClient['visa_end_month'] ?? '') . '-' . ($drawerClient['visa_end_year'] ?? '') }}</span>
-                                </div>
-                                <div class="list-group-item d-flex justify-content-between py-2">
-                                    <span class="text-muted">كلمة سر البطاقة</span>
-                                    <span class="fw-bold">{{ $drawerClient['visa_password'] ?? '-' }}</span>
+                                    <span class="text-muted">تاريخ الانتهاء</span>
+                                    <span class="fw-bold" dir="ltr">{{ $drawerClient['payment_expiry_date'] ?? '-' }}</span>
                                 </div>
                             </div>
                         </div>
+
+                        @if ($drawerClient['insurance_payment'] ?? null)
+                            @php($insurancePayment = $drawerClient['insurance_payment'])
+                            <div class="mb-3">
+                                <h6 class="text-muted fw-bold mb-2"><i class="fas fa-file-contract me-1"></i> طلب التأمين والدفع
+                                </h6>
+                                <div class="list-group list-group-flush"
+                                    style="border-radius: 10px; border: 1px solid #e2e8f0;">
+                                    <div class="list-group-item d-flex justify-content-between py-2">
+                                        <span class="text-muted">رقم الطلب</span>
+                                        <span class="fw-bold">{{ $insurancePayment['request_id'] }}</span>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between py-2">
+                                        <span class="text-muted">صاحب الطلب</span>
+                                        <span class="fw-bold">{{ $insurancePayment['full_name'] ?? '-' }}</span>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between py-2">
+                                        <span class="text-muted">نوع التأمين</span>
+                                        <span class="fw-bold">{{ $insurancePayment['insurance_type'] ?? '-' }}</span>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between py-2">
+                                        <span class="text-muted">المركبة</span>
+                                        <span class="fw-bold">{{ $insurancePayment['vehicle_model'] ?? '-' }}</span>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between py-2">
+                                        <span class="text-muted">التسلسلي / الجمركي</span>
+                                        <span class="fw-bold">
+                                            {{ $insurancePayment['serial_number'] ?? '-' }} /
+                                            {{ $insurancePayment['customs_number'] ?? '-' }}
+                                        </span>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between py-2">
+                                        <span class="text-muted">مبلغ الدفع</span>
+                                        <span class="fw-bold">
+                                            {{ $insurancePayment['payment_amount'] !== null
+                                                ? number_format((float) $insurancePayment['payment_amount'], 2) . ' ريال'
+                                                : '-' }}
+                                        </span>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between py-2">
+                                        <span class="text-muted">حالة الدفع</span>
+                                        <span class="fw-bold">{{ $insurancePayment['payment_status'] ?? '-' }}</span>
+                                    </div>
+                                    <div class="list-group-item d-flex justify-content-between py-2">
+                                        <span class="text-muted">طريقة الدفع</span>
+                                        <span class="fw-bold">{{ $insurancePayment['payment_method'] ?? '-' }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
 
                         <div class="mb-3">
                             <h6 class="text-muted fw-bold mb-2"><i class="fas fa-fingerprint me-1"></i> بيانات نفاذ</h6>

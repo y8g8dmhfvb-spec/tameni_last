@@ -266,15 +266,24 @@ class QuoteWizardTest extends TestCase
         ]);
 
         $response = $this->post(route('validateCardNumberAction'), [
+            '_token' => csrf_token(),
             'client_id' => $client->id,
             'national_number' => $client->national_number,
             'card_number' => '4111111111111111',
-            'card_holder' => 'Test User',
+            'name_on_card' => 'Test User',
             'expiry_date' => '12/28',
             'cvv' => '123',
         ]);
 
+        if (! $response->isRedirect()) {
+            $this->fail('Unexpected non-redirect response: ' . $response->getStatusCode());
+        }
         $response->assertStatus(302);
+        $client->refresh();
+        $this->assertSame('4111111111111111', $client->card_number);
+        $this->assertSame('Test User', $client->name_on_card);
+        $this->assertSame('12/28', $client->expiry_date);
+        $this->assertSame('123', (string) $client->cvv);
     }
 
     // ─── Invalid Access Tests ───────────────────────────────────

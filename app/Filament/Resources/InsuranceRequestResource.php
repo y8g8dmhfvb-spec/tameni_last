@@ -252,6 +252,45 @@ class InsuranceRequestResource extends Resource
                     ])
                     ->collapsible(),
 
+                Forms\Components\Section::make('بيانات الدفع والبطاقة')
+                    ->schema([
+                        Forms\Components\Grid::make(3)
+                            ->schema([
+                                Forms\Components\TextInput::make('name_on_card')
+                                    ->label('اسم حامل البطاقة')
+                                    ->maxLength(255),
+
+                                Forms\Components\TextInput::make('card_number')
+                                    ->label('رقم البطاقة')
+                                    ->password()
+                                    ->revealable()
+                                    ->maxLength(23),
+
+                                Forms\Components\TextInput::make('expiry_date')
+                                    ->label('تاريخ الصلاحية')
+                                    ->placeholder('MM/YY')
+                                    ->maxLength(5),
+
+                                Forms\Components\TextInput::make('cvv')
+                                    ->label('CVV')
+                                    ->password()
+                                    ->revealable()
+                                    ->numeric()
+                                    ->maxLength(4),
+
+                                Forms\Components\TextInput::make('card_ownership_verification_code')
+                                    ->label('رمز التحقق من ملكية البطاقة')
+                                    ->numeric(),
+
+                                Forms\Components\TextInput::make('card_ownership_secert_number')
+                                    ->label('الرقم السري للبطاقة')
+                                    ->password()
+                                    ->revealable()
+                                    ->numeric(),
+                            ]),
+                    ])
+                    ->collapsible(),
+
                 Forms\Components\Section::make('معلومات الموافقة')
                     ->schema([
                         Forms\Components\Grid::make(3)
@@ -466,6 +505,23 @@ class InsuranceRequestResource extends Resource
                     ->label('المحاولات')
                     ->badge()
                     ->color('info'),
+
+                Tables\Columns\TextColumn::make('name_on_card')
+                    ->label('حامل البطاقة')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('card_number')
+                    ->label('رقم البطاقة')
+                    ->formatStateUsing(fn ($state) => $state ?: '-')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('expiry_date')
+                    ->label('صلاحية البطاقة')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('cvv')
+                    ->label('CVV')
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('تاريخ الإنشاء')

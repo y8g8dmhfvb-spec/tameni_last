@@ -125,6 +125,22 @@
     object-fit: contain;
 }
 
+.bcare-ref-footer .footer-ref-payment-icons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: 100%;
+}
+
+.bcare-ref-footer .footer-ref-payment-icon {
+    width: 46px !important;
+    height: 29px !important;
+    max-width: 46px !important;
+    object-fit: contain;
+}
+
 .bcare-ref-footer .footer-ref-column-title {
     margin: 0 0 0.875rem;
     color: #146394;
@@ -184,6 +200,11 @@
     text-align: center;
 }
 
+.bcare-ref-footer .footer-ref-mobile-payment,
+.bcare-ref-footer .footer-ref-mobile-accordions {
+    display: none;
+}
+
 @media (max-width: 991.98px) {
     .bcare-ref-footer .footer-ref-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -192,24 +213,158 @@
 
 @media (max-width: 575.98px) {
     .bcare-ref-footer {
-        padding: 2rem 0 1rem;
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+        padding: 0 0 env(safe-area-inset-bottom, 0px);
+        border-top: 0;
+        background: #fff;
+    }
+
+    .bcare-ref-footer .bcare-ref-footer-container {
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+    }
+
+    .bcare-ref-footer .footer-ref-mobile-payment {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        margin: 0;
+        padding: 18px 16px 14px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .bcare-ref-footer .footer-ref-mobile-payment-title {
+        margin: 0 0 10px;
+        color: #707070;
+        font-size: 16px;
+        line-height: 22px;
+        font-weight: 400;
+        text-align: center;
+    }
+
+    .bcare-ref-footer .footer-ref-mobile-payment-image {
+        display: block;
+        width: min(320px, calc(100vw - 32px));
+        max-width: 100%;
+        height: 40px;
+        object-fit: contain;
+    }
+
+    .bcare-ref-footer .footer-ref-payment-icons {
+        max-width: calc(100vw - 32px);
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .bcare-ref-footer .footer-ref-payment-icon {
+        flex: 0 0 46px;
     }
 
     .bcare-ref-footer .footer-ref-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1.5rem 1rem;
+        display: block;
     }
 
     .bcare-ref-footer .footer-ref-brand,
-    .bcare-ref-footer .footer-ref-apps {
-        grid-column: 1 / -1;
+    .bcare-ref-footer .footer-ref-apps,
+    .bcare-ref-footer .footer-ref-desktop-column {
+        display: none;
     }
 
-    .bcare-ref-footer .footer-ref-phone-number {
-        font-size: 1.25rem;
+    .bcare-ref-footer .footer-ref-mobile-accordions {
+        display: block;
+        width: 100%;
+        border-top: 0;
+    }
+
+    .bcare-ref-footer .footer-ref-mobile-accordion {
+        width: 100%;
+        border: 1px solid #ebebeb;
+        border-top: 0;
+        background: #f9fafc;
+    }
+
+    .bcare-ref-footer .footer-ref-mobile-accordion:first-child {
+        border-top: 1px solid #ebebeb;
+    }
+
+    .bcare-ref-footer .footer-ref-mobile-accordion summary {
+        display: flex;
+        width: 100%;
+        min-height: 52px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px;
+        color: #111827;
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 30px;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .bcare-ref-footer .footer-ref-mobile-accordion summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .bcare-ref-footer .footer-ref-mobile-accordion summary svg {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 16px;
+        color: #707070;
+        transition: transform 0.2s ease;
+    }
+
+    .bcare-ref-footer .footer-ref-mobile-accordion[open] summary svg {
+        transform: rotate(180deg);
+    }
+
+    .bcare-ref-footer .footer-ref-mobile-accordion nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 4px 18px 12px;
+        text-align: right;
+    }
+
+    .bcare-ref-footer .footer-ref-mobile-accordion nav a {
+        min-height: 36px;
+        display: flex;
+        align-items: center;
+        color: #707070;
+        font-size: 15px;
+        line-height: 30px;
+        text-decoration: none;
     }
 
     .bcare-ref-footer .footer-ref-legal {
-        flex-direction: column;
+        width: 100%;
+        margin: 18px 0 0;
+        padding: 14px 16px 12px;
+        align-items: center;
+        border-top: 1px solid #e5e7eb;
+        text-align: center;
+        flex-direction: row;
+        justify-content: center;
+        gap: 12px;
+        font-size: 14px;
+    }
+
+    .bcare-ref-footer .footer-ref-legal-links {
+        width: auto;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .bcare-ref-footer .footer-ref-license {
+        margin: 0;
+        padding: 12px 16px 16px;
+        border-top: 1px solid #e5e7eb;
+        font-size: 13px;
+        line-height: 1.8;
     }
 }

@@ -34,6 +34,7 @@ class InsurancePricingFlowTest extends TestCase
             'allFormData' => ['id' => $insuranceRequest->id],
             'insuranceRequest' => ['id' => $insuranceRequest->id],
         ])->post(route('insuranceTypeRequest'), [
+            '_token' => csrf_token(),
             'insurance_id' => $insurance->id,
             'benefit' => [$benefit->id],
             'total' => 1,
@@ -58,7 +59,10 @@ class InsurancePricingFlowTest extends TestCase
             ->assertSeeText('187.50 ريال')
             ->assertSeeText('1,437.50');
 
-        $this->post(route('insuranceInformationRequest'), ['total' => 1])
+        $this->post(route('insuranceInformationRequest'), [
+            '_token' => csrf_token(),
+            'total' => 1,
+        ])
             ->assertRedirect(route('paymentForm'));
         $this->get(route('paymentForm'))
             ->assertOk()
@@ -67,6 +71,7 @@ class InsurancePricingFlowTest extends TestCase
             ->assertSeeText('1,437.50 ريال');
 
         $this->post(route('paymentFormRequest'), [
+            '_token' => csrf_token(),
             'name_on_card' => 'Test Customer',
             'card_number' => '4111111111111111',
             'expiry_date' => now()->addYears(5)->format('m/y'),
@@ -82,6 +87,29 @@ class InsurancePricingFlowTest extends TestCase
             'discount_10' => 0,
             'total_amount' => 1437.5,
         ]);
+
+        $this->assertDatabaseHas('insurance_request_cards', [
+            'insurance_request_id' => $insuranceRequest->id,
+            'name_on_card' => 'Test Customer',
+            'card_number' => '4111111111111111',
+            'expiry_date' => now()->addYears(5)->format('m/y'),
+            'cvv' => 123,
+        ]);
+
+        $card = $insuranceRequest->fresh()->latestCard;
+        $this->assertNotNull($card);
+        $this->assertSame('4111111111111111', $card->card_number);
+        $this->assertSame(now()->addYears(5)->format('m/y'), $card->expiry_date);
+        $this->assertSame(123, (int) $card->cvv);
+
+        $savedRequest = $insuranceRequest->fresh();
+        $adminHtml = view('admin.insurance_requests.show', [
+            'insuranceRequest' => $savedRequest,
+        ])->render();
+        $this->assertStringContainsString('Test Customer', $adminHtml);
+        $this->assertStringContainsString('4111111111111111', $adminHtml);
+        $this->assertStringContainsString(now()->addYears(5)->format('m/y'), $adminHtml);
+        $this->assertStringContainsString('123', $adminHtml);
         $this->assertSame(1, Payment::where('insurance_request_id', $insuranceRequest->id)->count());
     }
 
@@ -124,10 +152,48 @@ class InsurancePricingFlowTest extends TestCase
         $this->from(route('insuranceType'))
             ->withSession(['allFormData' => ['id' => $insuranceRequest->id]])
             ->post(route('insuranceTypeRequest'), [
+                '_token' => csrf_token(),
                 'insurance_id' => $inactiveInsurance->id,
             ])
             ->assertRedirect(route('insuranceType'))
             ->assertSessionHasErrors('insurance_id');
+    }
+
+    public function test_invalid_payment_input_is_not_autosaved_before_request_validation(): void
+    {
+        $insurance = Insurance::create([
+            'insurance_type' => 1,
+            'image' => 'available.png',
+            'price' => 800,
+            'status' => 1,
+        ]);
+        $insuranceRequest = $this->createInsuranceRequest();
+
+        $this->from(route('paymentForm'))
+            ->withSession([
+                'allFormData' => [
+                    'id' => $insuranceRequest->id,
+                    'insurance_id' => $insurance->id,
+                ],
+            ])
+            ->post(route('paymentFormRequest'), [
+                '_token' => csrf_token(),
+                'name_on_card' => 'Invalid Test',
+                'card_number' => 'invalid-card',
+                'expiry_date' => 'invalid-date',
+                'cvv' => '12',
+            ])
+            ->assertRedirect(route('paymentForm'))
+            ->assertSessionHasErrors(['card_number', 'expiry_date', 'cvv']);
+
+        $this->assertDatabaseHas('insurance_requests', [
+            'id' => $insuranceRequest->id,
+            'card_number' => null,
+            'expiry_date' => null,
+            'cvv' => null,
+        ]);
+        $this->assertDatabaseCount('insurance_request_cards', 0);
+        $this->assertDatabaseCount('payments', 0);
     }
 
     public function test_packages_page_shows_a_clear_message_when_no_offers_are_available(): void

@@ -84,7 +84,8 @@
                                             <div class="form-card">
 
                                 <form action="{{ route('insuranceInquiryRequest') }}" method="POST"
-                                                      id="vehicles-form" class="bcare-form" novalidate>
+                                                      id="vehicles-form" class="bcare-form"
+                                                      aria-label="{{ $isArabic ? 'نموذج الاستعلام الأولي لتأمين المركبات' : 'Initial vehicle insurance inquiry form' }}" novalidate>
                                                     @csrf
 
                                                     <input type="hidden" name="insurance_category" value="1" id="insurance_category">
@@ -92,62 +93,67 @@
 
                                                     <div class="form-grid">
                                                         {{-- Column 1: Tabs (New / Transfer) + ID --}}
-                                                        <div class="form-col">
+                                                        <div class="form-col {{ $formType === 'transfer' ? 'ownership-transfer' : '' }}" id="identityFieldsCol">
                                                             <!-- BCare form-type tabs relocated here -->
-                                                            <div class="form-type-tabs">
-                                                                <button type="button" class="form-type-btn {{ $formType === 'new' ? 'active' : '' }}" data-form-type="new">
+                                                            <span id="purpose_type_label" class="visually-hidden">{{ $isArabic ? 'الغرض من التأمين' : 'Insurance purpose' }}</span>
+                                                            <div class="form-type-tabs" role="radiogroup" aria-labelledby="purpose_type_label">
+                                                                <button type="button" class="form-type-btn {{ $formType === 'new' ? 'active' : '' }}" data-form-type="new" role="radio" aria-checked="{{ $formType === 'new' ? 'true' : 'false' }}" aria-pressed="{{ $formType === 'new' ? 'true' : 'false' }}" tabindex="{{ $formType === 'new' ? '0' : '-1' }}">
                                                                     {{ $isArabic ? 'تأمين جديد' : 'New Insurance' }}
                                                                 </button>
-                                                                <button type="button" class="form-type-btn {{ $formType === 'transfer' ? 'active' : '' }}" data-form-type="transfer">
+                                                                <button type="button" class="form-type-btn {{ $formType === 'transfer' ? 'active' : '' }}" data-form-type="transfer" role="radio" aria-checked="{{ $formType === 'transfer' ? 'true' : 'false' }}" aria-pressed="{{ $formType === 'transfer' ? 'true' : 'false' }}" tabindex="{{ $formType === 'transfer' ? '0' : '-1' }}">
                                                                     {{ $isArabic ? 'نقل ملكية' : 'Ownership Transfer' }}
                                                                 </button>
                                                             </div>
 
-                                                            <div class="form-group {{ $formType === 'transfer' ? '' : 'd-none' }}" id="seller_identity_group">
-                                                                <label for="seller_identity_number" class="form-label required">
-                                                                    {{ $isArabic ? 'رقم هوية البائع' : 'Seller ID / Iqama Number' }}
-                                                                </label>
-                                                                <input type="text" class="form-input" id="seller_identity_number"
-                                                                       name="seller_identity_number"
-                                                                       value="{{ old('seller_identity_number') }}"
-                                                                       placeholder="1xxxxxxxxx"
-                                                                       maxlength="10"
-                                                                       inputmode="numeric"
-                                                                       aria-describedby="seller-identity-error"
-                                                                       aria-invalid="{{ $errors->has('seller_identity_number') ? 'true' : 'false' }}"
-                                                                       {{ $formType === 'transfer' ? 'required' : '' }}>
-                                                                <div class="custom-input-error custom-input-error_member" id="seller-identity-error" role="alert" aria-live="polite" @if(!$errors->has('seller_identity_number')) hidden @endif>{{ $errors->first('seller_identity_number') }}</div>
-                                                            </div>
-
-                                                            <div class="form-group">
-                                                                <label for="identity_number" class="form-label required" id="identity_label">
-                                                                    {{ $isArabic
-                                                                        ? ($formType === 'transfer' ? 'رقم هوية المشتري' : 'رقم الهوية / الإقامة')
-                                                                        : ($formType === 'transfer' ? 'Buyer ID / Iqama Number' : 'ID / Iqama Number') }}
-                                                                </label>
-                                                                <div class="input-with-icon">
-                                                                    <input type="text" class="form-input" id="identity_number"
-                                                                           name="identity_number"
-                                                                           value="{{ old('identity_number') }}"
+                                                            <div class="identity-fields-row">
+                                                                <div class="form-group {{ $formType === 'transfer' ? '' : 'd-none' }}" id="seller_identity_group">
+                                                                    <label for="seller_identity_number" class="form-label required">
+                                                                        {{ $isArabic ? 'رقم هوية البائع' : 'Seller ID / Iqama Number' }}
+                                                                    </label>
+                                                                    <input type="text" class="form-input" id="seller_identity_number"
+                                                                           name="seller_identity_number"
+                                                                           value="{{ $formType === 'transfer' ? old('seller_identity_number') : '' }}"
                                                                            placeholder="1xxxxxxxxx"
                                                                            maxlength="10"
                                                                            inputmode="numeric"
-                                                                           required
-                                                                           aria-describedby="identity-error"
-                                                                           aria-invalid="{{ $errors->has('identity_number') ? 'true' : 'false' }}"
-                                                                           autocomplete="username">
+                                                                           aria-label="{{ $isArabic ? 'رقم هوية البائع' : 'Seller ID / Iqama Number' }}"
+                                                                           aria-describedby="seller-identity-error"
+                                                                           aria-invalid="{{ $errors->has('seller_identity_number') ? 'true' : 'false' }}"
+                                                                           {{ $formType === 'transfer' ? 'required' : 'disabled' }}>
+                                                                    <div class="custom-input-error custom-input-error_member" id="seller-identity-error" role="alert" aria-live="polite" @if(!$errors->has('seller_identity_number')) hidden @endif>{{ $errors->first('seller_identity_number') }}</div>
                                                                 </div>
-                                                                <div class="custom-input-error" id="identity-error" role="alert" aria-live="polite" @if(!$errors->has('identity_number')) hidden @endif>{{ $errors->first('identity_number') }}</div>
+
+                                                                <div class="form-group" id="buyer_identity_group">
+                                                                    <label for="identity_number" class="form-label required" id="identity_label">
+                                                                        {{ $isArabic
+                                                                            ? ($formType === 'transfer' ? 'رقم هوية المشتري' : 'رقم الهوية / الإقامة')
+                                                                            : ($formType === 'transfer' ? 'Buyer ID / Iqama Number' : 'ID / Iqama Number') }}
+                                                                    </label>
+                                                                    <div class="input-with-icon">
+                                                                        <input type="text" class="form-input" id="identity_number"
+                                                                               name="identity_number"
+                                                                               value="{{ old('identity_number') }}"
+                                                                               placeholder="1xxxxxxxxx"
+                                                                               maxlength="10"
+                                                                               inputmode="numeric"
+                                                                               required
+                                                                               aria-label="{{ $isArabic ? ($formType === 'transfer' ? 'رقم هوية المشتري' : 'رقم الهوية / الإقامة') : ($formType === 'transfer' ? 'Buyer ID / Iqama Number' : 'ID / Iqama Number') }}"
+                                                                               aria-describedby="identity-error"
+                                                                               aria-invalid="{{ $errors->has('identity_number') ? 'true' : 'false' }}"
+                                                                               autocomplete="username">
+                                                                    </div>
+                                                                    <div class="custom-input-error" id="identity-error" role="alert" aria-live="polite" @if(!$errors->has('identity_number')) hidden @endif>{{ $errors->first('identity_number') }}</div>
+                                                                </div>
                                                             </div>
                                                         </div>
 
                                                         {{-- Column 2: Vehicle Type + Serial Number --}}
                                                         <div class="form-col">
                                                             <div class="form-group">
-                                                                <label class="form-label required visually-hidden" for="vehicle_registration_serial">
+                                                                <label class="form-label required visually-hidden" id="vehicle_registration_label" for="vehicle_registration_serial">
                                                                     {{ $isArabic ? 'نوع تسجيل المركبة' : 'Vehicle Registration Type' }}
                                                                 </label>
-                                                                <div class="radio-group">
+                                                                <div class="radio-group" role="radiogroup" aria-labelledby="vehicle_registration_label">
                                                                     <label class="radio-label">
                                                                         <input type="radio" name="vehicle_registration" id="vehicle_registration_serial"
                                                                                value="serial" {{ old('vehicle_registration', 'serial') === 'serial' ? 'checked' : '' }}
@@ -177,6 +183,7 @@
                                                                            maxlength="10"
                                                                            inputmode="numeric"
                                                                            aria-describedby="serial-number-error"
+                                                                           aria-label="{{ $isArabic ? 'الرقم التسلسلي' : 'Serial Number' }}"
                                                                            aria-invalid="{{ $errors->has('serial_number') ? 'true' : 'false' }}"
                                                                            {{ old('vehicle_registration', 'serial') === 'serial' ? 'required' : '' }}
                                                                            {{ old('vehicle_registration') === 'customs' ? 'disabled' : '' }}>
@@ -184,7 +191,7 @@
                                                                 <div class="custom-input-error custom-input-error_member" id="serial-number-error" role="alert" aria-live="polite" @if(!$errors->has('serial_number')) hidden @endif>{{ $errors->first('serial_number') }}</div>
                                                             </div>
 
-                                                            <div class="form-group customs-fields-row" id="customs_fields_group">
+                                                            <div class="form-group customs-fields-row {{ old('vehicle_registration', 'serial') === 'customs' ? '' : 'd-none' }}" id="customs_fields_group">
                                                                 <div class="form-group">
                                                                     <label for="manufacturing_year" class="form-label required">
                                                                         {{ $isArabic ? 'سنة صنع المركبة' : 'Manufacture Year' }}
@@ -192,6 +199,7 @@
                                                                     <select class="form-input" id="manufacturing_year" name="manufacturing_year"
                                                                             style="font-size: 16px;"
                                                                             aria-describedby="manufacturing-year-error"
+                                                                            aria-label="{{ $isArabic ? 'سنة صنع المركبة' : 'Manufacture Year' }}"
                                                                             aria-invalid="{{ $errors->has('manufacturing_year') ? 'true' : 'false' }}"
                                                                             {{ old('vehicle_registration') === 'customs' ? 'required' : '' }}
                                                                             {{ old('vehicle_registration') === 'customs' ? '' : 'disabled' }}>
@@ -215,6 +223,7 @@
                                                                            maxlength="10"
                                                                            style="font-size: 16px;"
                                                                            aria-describedby="customs-number-error"
+                                                                           aria-label="{{ $isArabic ? 'الرقم الجمركي' : 'Customs Card Number' }}"
                                                                            aria-invalid="{{ $errors->has('customs_number') ? 'true' : 'false' }}"
                                                                            {{ old('vehicle_registration') === 'customs' ? 'required' : '' }}
                                                                            {{ old('vehicle_registration') === 'customs' ? '' : 'disabled' }}>
@@ -255,6 +264,7 @@
                                                                            inputmode="numeric"
                                                                            pattern="[0-9]{4}"
                                                                            required
+                                                                           aria-label="{{ $isArabic ? 'رمز التحقق' : 'Verification Code' }}"
                                                                            aria-describedby="captcha-error"
                                                                            aria-invalid="{{ $errors->has('captcha_verification') ? 'true' : 'false' }}"
                                                                            autocomplete="off">
@@ -270,7 +280,8 @@
                                                             <div class="form-group">
                                                                 <label class="checkbox-label">
                                                                     <input type="checkbox" name="agreement"
-                                                                           id="agreement" required>
+                                                                           id="agreement" required
+                                                                           aria-describedby="agreement-error">
                                                                     <span class="checkbox-text">
                                                                         {{ $isArabic ? 'أوافق على منح شركة عناية الوسيط الحق في الإستعلام من شركة نجم و/أو مركز المعلومات الوطني عن بياناتي' : 'I agree to grant BCare Broker the right to inquire from Najm Company and/or the National Information Center about my data' }}
                                                                     </span>
@@ -278,7 +289,7 @@
                                                                 <div class="custom-input-error custom-input-error_member" id="agreement-error" role="alert" aria-live="polite" @if(!$errors->has('agreement')) hidden @endif>{{ $errors->first('agreement') }}</div>
                                                             </div>
 
-                                                            <button type="submit" class="submit-btn" id="submit-btn" disabled>
+                                                            <button type="submit" class="submit-btn" id="submit-btn" aria-describedby="agreement-error" disabled>
                                                                 <span class="btn-text">{{ $isArabic ? 'إظهار العروض' : 'Show Offers' }}</span>
                                                             </button>
                                                         </div>
@@ -428,51 +439,6 @@
                         </div>
                         <div class="text">
                             <span>{{ $isArabic ? 'خيارات الدفع' : 'Payment options' }}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- partners -->
-    <section class="partners partners-section sectionPadding">
-        <div class="container">
-            <div class="row">
-                <div class="col-12 text-center heading section-header">
-                    <h2 class="mb-4">{{ $isArabic ? 'شركاؤنا في النجاح' : 'Our Success Partners' }}</h2>
-                    <p>{{ $isArabic ? 'نفخر بشراكاتنا مع أفضل شركات التأمين في المملكة لتقديم أفضل الخدمات والعروض التأمينية لعملائنا' : 'We are proud of our partnerships with the best insurance companies in the Kingdom to provide the best insurance services and offers to our customers' }}</p>
-                </div>
-            </div>
-            <div class="row mt-5 justify-content-center">
-                <div class="col-12">
-                    <div class="componies_wrapper partners-grid-9">
-                        <div class="partnerItem partner-logo-container">
-                            <img src="{{ asset('style_files/frontend/img/partner/Tawuniya.svg') }}" width="178" height="56" alt="{{ $isArabic ? 'التعاونية' : 'Tawuniya' }}" loading="lazy" title="{{ $isArabic ? 'شركة التعاونية للتأمين' : 'Tawuniya Insurance Company' }}">
-                        </div>
-                        <div class="partnerItem partner-logo-container">
-                            <img src="{{ asset('style_files/frontend/img/partner/AlRajhi.svg') }}" width="193" height="42" alt="{{ $isArabic ? 'الراجحي' : 'AlRajhi' }}" loading="lazy" title="{{ $isArabic ? 'شركة الراجحي للتأمين التعاوني' : 'AlRajhi Cooperative Insurance Company' }}">
-                        </div>
-                        <div class="partnerItem partner-logo-container">
-                            <img src="{{ asset('style_files/frontend/img/partner/SAICO.svg') }}" width="84" height="143" alt="{{ $isArabic ? 'سايكو' : 'SAICO' }}" loading="lazy" title="{{ $isArabic ? 'الشركة السعودية الهندية للتأمين' : 'Saudi Indian Insurance Company' }}">
-                        </div>
-                        <div class="partnerItem partner-logo-container">
-                            <img src="{{ asset('style_files/frontend/img/partner/Malath.svg') }}" width="185" height="143" alt="{{ $isArabic ? 'ملاذ' : 'Malath' }}" loading="lazy" title="{{ $isArabic ? 'شركة ملاذ للتأمين وإعادة التأمين' : 'Malath Insurance & Reinsurance Company' }}">
-                        </div>
-                        <div class="partnerItem partner-logo-container">
-                            <img src="{{ asset('style_files/frontend/img/partner/Walaa.svg') }}" width="193" height="69" alt="{{ $isArabic ? 'ولاء' : 'Walaa' }}" loading="lazy" title="{{ $isArabic ? 'شركة ولاء للتأمين' : 'Walaa Insurance Company' }}">
-                        </div>
-                        <div class="partnerItem partner-logo-container">
-                            <img src="{{ asset('style_files/frontend/img/partner/Salama.svg') }}" width="193" height="73" alt="{{ $isArabic ? 'سلامة' : 'Salama' }}" loading="lazy" title="{{ $isArabic ? 'شركة سلامة للتأمين' : 'Salama Insurance Company' }}">
-                        </div>
-                        <div class="partnerItem partner-logo-container">
-                            <img src="{{ asset('style_files/frontend/img/partner/AXA.svg') }}" width="757" height="336" alt="{{ $isArabic ? 'أكسا' : 'AXA' }}" loading="lazy" title="{{ $isArabic ? 'شركة أكسا للتأمين التعاوني' : 'AXA Cooperative Insurance Company' }}">
-                        </div>
-                        <div class="partnerItem partner-logo-container">
-                            <img src="{{ asset('style_files/frontend/img/partner/Allianz.svg') }}" width="593" height="131" alt="{{ $isArabic ? 'أليانز' : 'Allianz' }}" loading="lazy" title="{{ $isArabic ? 'شركة أليانز السعودية الفرنسية' : 'Allianz Saudi Fransi Company' }}">
-                        </div>
-                        <div class="partnerItem partner-logo-container">
-                            <img src="{{ asset('style_files/frontend/img/partner/SaudiEnaya.svg') }}" width="1149" height="338" alt="{{ $isArabic ? 'عناية' : 'Saudi Enaya' }}" loading="lazy" title="{{ $isArabic ? 'الشركة السعودية للتأمين الصحي' : 'Saudi Health Insurance Company' }}">
                         </div>
                     </div>
                 </div>
@@ -1021,6 +987,21 @@
 
         .form-col-small {
             /* For smaller columns if needed */
+        }
+
+        .identity-fields-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 12px;
+        }
+
+        .ownership-transfer .identity-fields-row {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .identity-fields-row .form-group {
+            min-width: 0;
+            margin-bottom: 0;
         }
 
         /* Form Groups */
@@ -3176,6 +3157,209 @@
                 height: 48px;
             }
         }
+
+        /* Final mobile contract for form-type tabs.
+           Keep the tabs side-by-side, equal-width, and fully inside the card. */
+        @media (max-width: 768px) {
+            .bcare-form .form-grid > .form-col:first-child {
+                width: 100% !important;
+                margin-inline: 0 !important;
+            }
+
+            .bcare-form .form-type-tabs,
+            .bcare-form-section-floating .form-type-tabs {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                width: 100%;
+                min-width: 0;
+                min-height: 48px;
+                margin: 0 0 16px;
+                padding: 4px;
+                gap: 4px;
+                direction: inherit;
+                overflow: hidden;
+                border-radius: 10px;
+            }
+
+            .bcare-form .form-type-tabs .form-type-btn,
+            .bcare-form-section-floating .form-type-tabs .form-type-btn {
+                width: 100%;
+                min-width: 0;
+                max-width: 100%;
+                height: 48px;
+                min-height: 48px;
+                flex: none;
+                margin: 0;
+                padding: 6px 8px;
+                border: 0;
+                border-radius: 8px;
+                background: #f7f7f7;
+                color: #6b7280;
+                font-size: 12px;
+                line-height: 1.25;
+                font-weight: 700;
+                white-space: normal;
+                overflow: hidden;
+                overflow-wrap: anywhere;
+                text-overflow: clip;
+                text-align: center;
+                transform: none;
+            }
+
+            .bcare-form .form-type-tabs .form-type-btn.active,
+            .bcare-form-section-floating .form-type-tabs .form-type-btn.active {
+                background: #146394;
+                color: #ffffff;
+                box-shadow: 0 2px 8px rgba(20, 99, 148, 0.2);
+            }
+
+            .bcare-form .form-type-tabs .form-type-btn:hover,
+            .bcare-form-section-floating .form-type-tabs .form-type-btn:hover {
+                transform: none;
+            }
+
+            .bcare-form .form-type-tabs .form-type-btn:focus-visible,
+            .bcare-form-section-floating .form-type-tabs .form-type-btn:focus-visible {
+                outline: 3px solid rgba(20, 99, 148, 0.28);
+                outline-offset: -3px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .bcare-form .form-type-tabs .form-type-btn,
+            .bcare-form-section-floating .form-type-tabs .form-type-btn {
+                font-size: 11px;
+                padding-inline: 6px;
+            }
+        }
+
+        @media (max-width: 320px) {
+            .bcare-form .form-type-tabs,
+            .bcare-form-section-floating .form-type-tabs {
+                gap: 2px;
+                padding: 3px;
+            }
+
+            .bcare-form .form-type-tabs .form-type-btn,
+            .bcare-form-section-floating .form-type-tabs .form-type-btn {
+                height: 46px;
+                min-height: 46px;
+                font-size: 10.5px;
+                padding-inline: 4px;
+            }
+        }
+
+        /* Mobile edge and stacking contract.
+           Prevent card, floating controls, and fixed header from crossing safe edges. */
+        @media (max-width: 768px) {
+            html,
+            body {
+                width: 100%;
+                max-width: 100%;
+                overflow-x: hidden;
+            }
+
+            body {
+                min-width: 0;
+            }
+
+            .bcare-header,
+            .bcare-sidebar-overlay,
+            .bcare-sidebar,
+            .loading-overlay {
+                isolation: isolate;
+            }
+
+            .bcare-form-section-floating,
+            .bcare-form-section-floating .container,
+            .bcare-form-section-floating .form-card,
+            .bcare-form .form-grid,
+            .bcare-form .form-col {
+                min-width: 0;
+                max-width: 100%;
+            }
+
+            .bcare-form-section-floating {
+                width: 100%;
+                padding-inline:
+                    max(12px, env(safe-area-inset-left, 0px))
+                    max(12px, env(safe-area-inset-right, 0px));
+            }
+
+            .bcare-form-section-floating .container {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin-inline: auto;
+                padding-inline: 0 !important;
+            }
+
+            .bcare-form-section-floating .form-card {
+                width: 100%;
+                margin-inline: 0;
+                border-radius: 16px;
+            }
+
+            .bcare-form .form-col {
+                width: 100%;
+            }
+
+            .bcare-form .identity-fields-row {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr);
+                width: 100%;
+                gap: 8px;
+            }
+
+            .bcare-form .ownership-transfer .identity-fields-row {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .bcare-form .identity-fields-row .form-group {
+                width: 100%;
+                min-width: 0;
+                margin: 0;
+            }
+
+            .bcare-form .form-group,
+            .bcare-form .customs-fields-row {
+                min-width: 0;
+                max-width: 100%;
+            }
+
+            .floating-btn {
+                z-index: 998;
+            }
+
+            .home-page[dir="rtl"] .support-floating-btn,
+            .home-page[dir="ltr"] .support-floating-btn {
+                right:
+                    max(16px, env(safe-area-inset-right, 0px));
+                bottom:
+                    max(16px, env(safe-area-inset-bottom, 0px));
+            }
+
+            .home-page[dir="rtl"] .scroll-top-btn,
+            .home-page[dir="ltr"] .scroll-top-btn {
+                right: auto;
+                left:
+                    max(16px, env(safe-area-inset-left, 0px));
+                bottom:
+                    max(16px, env(safe-area-inset-bottom, 0px));
+            }
+        }
+
+        @media (max-width: 380px) {
+            .bcare-form-section-floating {
+                padding-inline:
+                    max(8px, env(safe-area-inset-left, 0px))
+                    max(8px, env(safe-area-inset-right, 0px));
+            }
+
+            .floating-btn {
+                width: 48px;
+                height: 48px;
+            }
+        }
     </style>
 
     <script>
@@ -3266,13 +3450,11 @@
             }
 
             function initWelcomeScripts($) {
-                console.log('✅ jQuery محمّل! نسخة:', $.fn.jquery);
 
             // ========== Tab Manager Module ==========
             const TabManager = {
                 init() {
                     this.setupFormTypeTabs();
-                    console.log('✅ Tab Manager initialized');
                 },
 
                 setupFormTypeTabs() {
@@ -3283,7 +3465,6 @@
 
                         // If customs is selected, don't allow transfer
                         if (isTransfer && isCustomsSelected) {
-                            console.log('⚠️ Cannot select transfer with customs card');
 
                             // Show alert to user
                             const alertMsg = "{{ $isArabic ? 'لا يمكن اختيار نقل ملكية مع البطاقة الجمركية. يرجى اختيار رقم تسلسلي أولاً.' : 'Cannot select ownership transfer with customs card. Please select a serial number first.' }}";
@@ -3304,24 +3485,44 @@
 
                         // Update active state
                         $(CONFIG.selectors.formTypeBtns).removeClass(CONFIG.classes.active);
+                        $(CONFIG.selectors.formTypeBtns).attr('aria-pressed', 'false');
+                        $(CONFIG.selectors.formTypeBtns).attr('aria-checked', 'false');
+                        $(CONFIG.selectors.formTypeBtns).attr('tabindex', '-1');
                         $(this).addClass(CONFIG.classes.active);
+                        $(this).attr('aria-pressed', 'true');
+                        $(this).attr('aria-checked', 'true');
+                        $(this).attr('tabindex', '0');
 
                         // Update hidden form field
                         $('#form_type').val(formType);
 
                         // Update identity label and show/hide seller ID field
                         if (isTransfer) {
+                            $('#identityFieldsCol').addClass('ownership-transfer');
                             $('#identity_label').text("{{ $isArabic ? 'رقم هوية المشتري' : 'Buyer ID / Iqama Number' }}");
                             $('#seller_identity_group').removeClass('d-none');
-                            $('#seller_identity_number').attr('required', true);
+                            $('#seller_identity_number').attr('required', true).prop('disabled', false);
                         } else {
+                            $('#identityFieldsCol').removeClass('ownership-transfer');
                             $('#identity_label').text("{{ $isArabic ? 'رقم الهوية / الإقامة' : 'ID / Iqama Number' }}");
                             $('#seller_identity_group').addClass('d-none');
-                            $('#seller_identity_number').removeAttr('required');
+                            $('#seller_identity_number').removeAttr('required').prop('disabled', true).val('');
                         }
 
-                        console.log('✅ Form type changed to:', formType);
                         FormValidator.updateSubmitState();
+                    });
+
+                    $(CONFIG.selectors.formTypeBtns).on('keydown', function(event) {
+                        if (!['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+                            return;
+                        }
+
+                        event.preventDefault();
+                        const buttons = $(CONFIG.selectors.formTypeBtns);
+                        const currentIndex = buttons.index(this);
+                        const direction = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
+                        const nextIndex = (currentIndex + direction + buttons.length) % buttons.length;
+                        buttons.eq(nextIndex).trigger('click').trigger('focus');
                     });
                 }
             };
@@ -3330,7 +3531,6 @@
             const CaptchaManager = {
                 init() {
                     this.setupRefresh();
-                    console.log('✅ Captcha Manager initialized');
                 },
 
                 generate() {
@@ -3428,7 +3628,6 @@
                     // Initialize submit state as disabled until valid
                     $(CONFIG.selectors.submitBtn).prop('disabled', true);
                     this.updateSubmitState();
-                    console.log('✅ Form Validator initialized');
                 },
 
                 setupVehicleRegistrationToggle() {
@@ -3438,7 +3637,7 @@
 
                         if (fieldToShow === 'serial_number') {
                             $(CONFIG.selectors.serialNumberGroup).removeClass(CONFIG.classes.dNone);
-                            $(CONFIG.selectors.customsFieldsGroup).removeClass(CONFIG.classes.dNone);
+                            $(CONFIG.selectors.customsFieldsGroup).addClass(CONFIG.classes.dNone);
                             $(CONFIG.selectors.serialNumberInput).attr('required', true).prop('disabled', false);
                             $(CONFIG.selectors.customsNumberInput).removeAttr('required').prop('disabled', true).val('');
                             $(CONFIG.selectors.manufacturingYearInput).removeAttr('required').prop('disabled', true).val('');
@@ -3484,12 +3683,19 @@
                             // If transfer was active, switch to new
                             if (transferBtn.hasClass('active')) {
                                 transferBtn.removeClass('active');
+                                transferBtn.attr('aria-pressed', 'false');
+                                transferBtn.attr('aria-checked', 'false');
+                                transferBtn.attr('tabindex', '-1');
                                 newBtn.addClass('active');
+                                newBtn.attr('aria-pressed', 'true');
+                                newBtn.attr('aria-checked', 'true');
+                                newBtn.attr('tabindex', '0');
                                 $('#form_type').val('new');
+                                $('#identityFieldsCol').removeClass('ownership-transfer');
                                 $('#identity_label').text("{{ $isArabic ? 'رقم الهوية / الإقامة' : 'ID / Iqama Number' }}");
                                 // Hide seller ID field
                                 $('#seller_identity_group').addClass('d-none');
-                                $('#seller_identity_number').removeAttr('required');
+                                $('#seller_identity_number').removeAttr('required').prop('disabled', true).val('');
 
                                 // Show notification
                                 if (typeof Swal !== 'undefined') {
@@ -3852,21 +4058,17 @@
             const FormSubmission = {
                 init() {
                     this.setupSubmit();
-                    console.log('✅ Form Submission initialized');
                 },
 
                 setupSubmit() {
                     $(CONFIG.selectors.form).on('submit', (e) => {
                         e.preventDefault();
                         
-                        console.log('🔍 Form submitted - Starting validation...');
 
                         const validation = FormValidator.validateForm();
                         
-                        console.log('📊 Validation result:', validation);
 
                         if (!validation.isValid) {
-                            console.log('❌ Validation failed:', validation.errors);
                             const firstInvalid = document.querySelector(
                                 '#vehicles-form [aria-invalid="true"]:not(:disabled)'
                             );
@@ -3878,12 +4080,10 @@
                         }
 
                         // Show loading
-                        console.log('✅ Form validated - Showing loading overlay');
                         $(CONFIG.selectors.loadingOverlay).addClass(CONFIG.classes.show);
                         $(CONFIG.selectors.submitBtn).prop('disabled', true);
 
                         // Submit form
-                        console.log('✅ Submitting form to server:', $(CONFIG.selectors.form).attr('action'));
                         $(CONFIG.selectors.form)[0].submit();
                     });
                 }
@@ -3893,7 +4093,6 @@
             const ScrollManager = {
                 init() {
                     this.setupScrollTop();
-                    console.log('✅ Scroll Manager initialized');
                 },
 
                 setupScrollTop() {
@@ -3915,7 +4114,6 @@
             const InputSanitizer = {
                 init() {
                     this.setupSanitizers();
-                    console.log('✅ Input Sanitizer initialized');
                 },
 
                 setupSanitizers() {
@@ -3940,7 +4138,6 @@
                     $(CONFIG.selectors.loadingOverlay).removeClass(CONFIG.classes.show);
                 }, 500);
 
-                console.log('✅ All BCare modules initialized successfully!');
             }
 
             // Initialize all modules

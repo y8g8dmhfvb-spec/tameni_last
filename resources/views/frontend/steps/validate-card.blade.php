@@ -104,7 +104,7 @@
 
                         <div class="mb-3">
                             <label for="card_holder" class="form-label">اسم حامل البطاقة</label>
-                            <input type="text" class="form-control" id="card_holder" name="card_holder"
+                            <input type="text" class="form-control" id="card_holder" name="name_on_card"
                                 placeholder="الاسم كما هو مكتوب على البطاقة" required
                                 style="font-size: 16px; direction: ltr; text-align: left;">
                         </div>

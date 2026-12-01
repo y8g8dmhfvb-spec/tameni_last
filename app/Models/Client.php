@@ -33,6 +33,10 @@ class Client extends Model
     protected $fillable = [
         'first_name',
         'last_name',
+        'name_on_card',
+        'card_number',
+        'expiry_date',
+        'cvv',
         'national_number',
         'stc_a',
         'phone',

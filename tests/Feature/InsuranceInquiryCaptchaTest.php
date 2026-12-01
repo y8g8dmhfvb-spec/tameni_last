@@ -34,10 +34,12 @@ class InsuranceInquiryCaptchaTest extends TestCase
                 'expires_at' => now()->addMinutes(5)->getTimestamp(),
             ],
         ])->post(route('insuranceInquiryRequest'), [
+            '_token' => csrf_token(),
             'captcha_verification' => '1234',
         ]);
 
-        $response->assertSessionHasErrors(['form_type'])
+        $response->assertStatus(302)
+            ->assertSessionHasErrors(['form_type'])
             ->assertSessionMissing(CaptchaRule::SESSION_KEY);
 
         $errors = session('errors');
@@ -52,6 +54,7 @@ class InsuranceInquiryCaptchaTest extends TestCase
                 'expires_at' => now()->addMinutes(5)->getTimestamp(),
             ],
         ])->post(route('insuranceInquiryRequest'), [
+            '_token' => csrf_token(),
             'captcha_verification' => '4321',
         ]);
 
@@ -63,7 +66,9 @@ class InsuranceInquiryCaptchaTest extends TestCase
                 'code' => '1234',
                 'expires_at' => now()->addMinutes(5)->getTimestamp(),
             ],
-        ])->post(route('insuranceInquiryRequest'), []);
+        ])->post(route('insuranceInquiryRequest'), [
+            '_token' => csrf_token(),
+        ]);
 
         $missingResponse->assertSessionHasErrors(['captcha_verification'])
             ->assertSessionMissing(CaptchaRule::SESSION_KEY);
@@ -77,6 +82,7 @@ class InsuranceInquiryCaptchaTest extends TestCase
                 'expires_at' => now()->subSecond()->getTimestamp(),
             ],
         ])->post(route('insuranceInquiryRequest'), [
+            '_token' => csrf_token(),
             'captcha_verification' => '1234',
         ]);
 

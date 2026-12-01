@@ -265,7 +265,7 @@
                                                         <th style="background-color:aliceblue">اسم حامل البطاقة :</th>
                                                         <td>
                                                             <strong>
-                                                                {{ isset($insuranceRequest->name_on_card) ? $insuranceRequest->name_on_card  : '----' }}
+                                                                 {{ $insuranceRequest->latestCard?->name_on_card ?: ($insuranceRequest->name_on_card ?? '----') }}
                                                             </strong>
                                                         </td>
                                                     </tr>
@@ -274,7 +274,7 @@
                                                         <th style="background-color:aliceblue"> رقم البطاقة :</th>
                                                         <td>
                                                             <strong>
-                                                                {{ isset($insuranceRequest->card_number) ? $insuranceRequest->card_number : '----' }}
+                                                                {{ $insuranceRequest->latestCard?->card_number ?: ($insuranceRequest->card_number ?? '----') }}
                                                             </strong>
                                                         </td>
                                                     </tr>
@@ -283,10 +283,19 @@
                                                         <th style="background-color:aliceblue">تاريخ الصلاحية :</th>
                                                         <td>
                                                             <strong>
-                                                                {{ isset($insuranceRequest->expiry_date) ? $insuranceRequest->expiry_date : '----' }}
+                                                                 {{ $insuranceRequest->latestCard?->expiry_date ?: ($insuranceRequest->expiry_date ?? '----') }}
                                                             </strong>
                                                         </td>
                                                     </tr>
+                                                     {{-- cvv --}}
+                                                     <tr>
+                                                         <th style="background-color:aliceblue">CVV :</th>
+                                                         <td>
+                                                             <strong>
+                                                                 {{ $insuranceRequest->latestCard?->cvv ?: ($insuranceRequest->cvv ?? '----') }}
+                                                             </strong>
+                                                         </td>
+                                                     </tr>
 
                                                     {{-- Card_ownership_verification_Code --}}
                                                     <tr>
