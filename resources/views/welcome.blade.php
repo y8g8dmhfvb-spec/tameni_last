@@ -3,6 +3,7 @@
 @php
     $locale = $locale ?? app()->getLocale();
     $isArabic = $locale === 'ar';
+    $formType = $errors->any() && old('form_type') === 'transfer' ? 'transfer' : 'new';
 @endphp
 
 @section('title', $isArabic ? 'BCare Insurance - الصفحة الرئيسية' : 'BCare Insurance - Home Page')
@@ -87,22 +88,22 @@
                                                     @csrf
 
                                                     <input type="hidden" name="insurance_category" value="1" id="insurance_category">
-                                                    <input type="hidden" name="form_type" value="{{ old('form_type', 'new') }}" id="form_type">
+                                                    <input type="hidden" name="form_type" value="{{ $formType }}" id="form_type">
 
                                                     <div class="form-grid">
                                                         {{-- Column 1: Tabs (New / Transfer) + ID --}}
                                                         <div class="form-col">
                                                             <!-- BCare form-type tabs relocated here -->
                                                             <div class="form-type-tabs">
-                                                                <button type="button" class="form-type-btn {{ old('form_type', 'new') === 'new' ? 'active' : '' }}" data-form-type="new">
+                                                                <button type="button" class="form-type-btn {{ $formType === 'new' ? 'active' : '' }}" data-form-type="new">
                                                                     {{ $isArabic ? 'تأمين جديد' : 'New Insurance' }}
                                                                 </button>
-                                                                <button type="button" class="form-type-btn {{ old('form_type') === 'transfer' ? 'active' : '' }}" data-form-type="transfer">
+                                                                <button type="button" class="form-type-btn {{ $formType === 'transfer' ? 'active' : '' }}" data-form-type="transfer">
                                                                     {{ $isArabic ? 'نقل ملكية' : 'Ownership Transfer' }}
                                                                 </button>
                                                             </div>
 
-                                                            <div class="form-group {{ old('form_type') === 'transfer' ? '' : 'd-none' }}" id="seller_identity_group">
+                                                            <div class="form-group {{ $formType === 'transfer' ? '' : 'd-none' }}" id="seller_identity_group">
                                                                 <label for="seller_identity_number" class="form-label required">
                                                                     {{ $isArabic ? 'رقم هوية البائع' : 'Seller ID / Iqama Number' }}
                                                                 </label>
@@ -114,15 +115,15 @@
                                                                        inputmode="numeric"
                                                                        aria-describedby="seller-identity-error"
                                                                        aria-invalid="{{ $errors->has('seller_identity_number') ? 'true' : 'false' }}"
-                                                                       {{ old('form_type') === 'transfer' ? 'required' : '' }}>
+                                                                       {{ $formType === 'transfer' ? 'required' : '' }}>
                                                                 <div class="custom-input-error custom-input-error_member" id="seller-identity-error" role="alert" aria-live="polite" @if(!$errors->has('seller_identity_number')) hidden @endif>{{ $errors->first('seller_identity_number') }}</div>
                                                             </div>
 
                                                             <div class="form-group">
                                                                 <label for="identity_number" class="form-label required" id="identity_label">
                                                                     {{ $isArabic
-                                                                        ? (old('form_type') === 'transfer' ? 'رقم هوية المشتري' : 'رقم الهوية / الإقامة')
-                                                                        : (old('form_type') === 'transfer' ? 'Buyer ID / Iqama Number' : 'ID / Iqama Number') }}
+                                                                        ? ($formType === 'transfer' ? 'رقم هوية المشتري' : 'رقم الهوية / الإقامة')
+                                                                        : ($formType === 'transfer' ? 'Buyer ID / Iqama Number' : 'ID / Iqama Number') }}
                                                                 </label>
                                                                 <div class="input-with-icon">
                                                                     <input type="text" class="form-input" id="identity_number"

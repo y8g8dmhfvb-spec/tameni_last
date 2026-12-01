@@ -42,6 +42,20 @@ class FormValidationTest extends TestCase
         return $user;
     }
 
+    public function test_homepage_defaults_to_new_insurance_when_stale_transfer_input_exists()
+    {
+        $response = $this->withSession([
+            '_old_input' => ['form_type' => 'transfer'],
+        ])->get(route('welcome'));
+
+        $response->assertOk()
+            ->assertSee('name="form_type" value="new"', false)
+            ->assertSee('class="form-type-btn active" data-form-type="new"', false)
+            ->assertDontSee('class="form-type-btn active" data-form-type="transfer"', false)
+            ->assertSee('class="form-group d-none" id="seller_identity_group"', false)
+            ->assertSee('رقم الهوية / الإقامة');
+    }
+
     /**
      * Test registration requires national number
      */
