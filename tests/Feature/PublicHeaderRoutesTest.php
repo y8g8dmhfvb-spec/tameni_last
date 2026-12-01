@@ -25,12 +25,12 @@ class PublicHeaderRoutesTest extends TestCase
             ->assertRedirect(route('faq', ['q' => $query]));
     }
 
-    public function test_header_renders_customer_routes_and_search_controls(): void
+    public function test_header_omits_customer_policy_link_and_renders_navigation_controls(): void
     {
         $this->view('layouts.header')
-            ->assertSee(route('customer.policies'))
-            ->assertSee(route('public.search'))
-            ->assertSee('headerSearchSuggestions');
+            ->assertDontSee(route('customer.policies'))
+            ->assertSee('id="burgerMenuBtn"', false)
+            ->assertSee('id="langSwitchBtn"', false);
     }
 
     public function test_customer_policy_lookup_is_limited_to_ten_requests_per_minute(): void
