@@ -490,6 +490,10 @@
                 display: block;
             }
 
+            .invalid-feedback[hidden] {
+                display: none !important;
+            }
+
             
             .form-options {
                 display: flex;
@@ -865,11 +869,11 @@
                                     aria-label="{{ __('auth.email') }}" aria-describedby="emailHelp" aria-required="true"
                                     aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
                                     tabindex="1">
-                                <div class="invalid-feedback" role="alert">
+                                <div id="emailFormatFeedback" class="invalid-feedback" role="alert" hidden>
                                     {{ __('auth.email_invalid') }}
                                 </div>
                                 @error('email')
-                                    <div class="invalid-feedback d-block">
+                                    <div id="emailServerError" class="invalid-feedback d-block">
                                         {{ $message }}
                                     </div>
                                 @enderror
@@ -1057,6 +1061,7 @@
                     passwordStrong: '{{ __("auth.password_strong") }}',
                     emailRequired: '{{ __("auth.email_required") }}',
                     passwordRequired: '{{ __("auth.password_required") }}',
+                    emailInvalid: '{{ __("auth.email_invalid") }}',
                     invalidCredentials: '{{ __("auth.invalid_credentials") }}',
                     sessionExpired: '{{ __("auth.session_expired") }}',
                     networkError: '{{ __("auth.network_error") }}',
@@ -1160,10 +1165,21 @@
                     if ( !email.value || !this.validateEmail( email.value ) ) {
                         email.classList.add( 'is-invalid' );
                         email.classList.remove( 'is-valid' );
+                        const feedback = document.getElementById( 'emailFormatFeedback' );
+                        if ( feedback ) {
+                            feedback.textContent = email.value
+                                ? config.translations.emailInvalid
+                                : config.translations.emailRequired;
+                            feedback.hidden = false;
+                        }
                         isValid = false;
                     } else {
                         email.classList.remove( 'is-invalid' );
                         email.classList.add( 'is-valid' );
+                        const feedback = document.getElementById( 'emailFormatFeedback' );
+                        if ( feedback ) {
+                            feedback.hidden = true;
+                        }
                     }
 
                     // Password validation
@@ -1320,6 +1336,14 @@
                     if ( emailInput ) {
                         emailInput.addEventListener( 'input', function () {
                             this.classList.remove( 'is-invalid', 'is-valid' );
+                            const formatFeedback = document.getElementById( 'emailFormatFeedback' );
+                            if ( formatFeedback ) {
+                                formatFeedback.hidden = true;
+                            }
+                            const serverError = document.getElementById( 'emailServerError' );
+                            if ( serverError ) {
+                                serverError.hidden = true;
+                            }
                         } );
 
                         emailInput.addEventListener( 'keypress', ( e ) => {

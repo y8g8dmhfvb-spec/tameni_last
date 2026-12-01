@@ -3,9 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\Admin;
-use App\Models\Department;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class InitialSeeder extends Seeder
 {
@@ -16,26 +16,31 @@ class InitialSeeder extends Seeder
      */
     public function run()
     {
-        $password = Hash::make('12345678');
+        $email = config('admin.seeding.super_admin.email');
+        $password = config('admin.seeding.super_admin.password');
+        $phone = config('admin.seeding.super_admin.phone');
 
-        // ============================================================================
-        // ============================ Super Admin Section ===========================
-        // ============================================================================
-        Admin::create([
+        if (! is_string($password) || trim($password) === '') {
+            throw new RuntimeException('Set ADMIN_SUPER_PASSWORD before seeding the super admin.');
+        }
+
+        if (! is_string($email) || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            throw new RuntimeException('Set ADMIN_SUPER_EMAIL to a valid email address.');
+        }
+
+        $admin = Admin::firstOrNew(['email' => $email]);
+        if (is_string($phone) && trim($phone) !== '') {
+            $admin->phone = trim($phone);
+        } elseif (! $admin->exists || trim((string) $admin->phone) === '') {
+            throw new RuntimeException('Set ADMIN_SUPER_PHONE before creating the super admin.');
+        }
+
+        $admin->fill([
             'name' => 'Super Admin',
-            'email' => 'super_admin@insurance.com',
-            'phone' => '0797210065',
-            'type' => 1, // 1 => Super Admin
-            'status' => 1, // 1 => Active
-            'password' => $password,
-        ]);
-
-      
-
-      
-
-      
-
-    
+            'email' => $email,
+            'type' => 1,
+            'status' => 1,
+            'password' => Hash::make($password),
+        ])->save();
     }
 }

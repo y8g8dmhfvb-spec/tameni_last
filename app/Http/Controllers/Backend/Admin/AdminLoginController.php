@@ -108,7 +108,7 @@ class AdminLoginController extends Controller
         }
 
         return back()
-            ->withErrors(['email' => 'بيانات الاعتماد غير صحيحة'])
+            ->withErrors(['credentials' => __('auth.invalid_credentials')])
             ->withInput($request->only('email', 'remember'));
     }
 

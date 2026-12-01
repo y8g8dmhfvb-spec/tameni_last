@@ -140,7 +140,7 @@ class FormValidationTest extends TestCase
                 'captcha_token' => 'test-captcha-token',
             ]);
 
-        $response->assertSessionHasErrors(['email']);
+        $response->assertSessionHasErrors(['credentials']);
     }
 
     /**

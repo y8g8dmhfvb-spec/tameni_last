@@ -72,4 +72,14 @@ return [
         'login_events_limit' => 50,
     ],
 
+    'seeding' => [
+        'super_admin' => [
+            'email' => env('ADMIN_SUPER_EMAIL', 'admin@tamin.sa'),
+            'phone' => env('ADMIN_SUPER_PHONE'),
+            'password' => env('ADMIN_SUPER_PASSWORD'),
+        ],
+        'manager_password' => env('ADMIN_MANAGER_PASSWORD'),
+        'viewer_password' => env('ADMIN_VIEWER_PASSWORD'),
+    ],
+
 ];

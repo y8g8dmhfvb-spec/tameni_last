@@ -3,9 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\Admin;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class TestSuperAdminSeeder extends Seeder
 {
@@ -14,20 +14,35 @@ class TestSuperAdminSeeder extends Seeder
      */
     public function run(): void
     {
-        // Create or update test admin (super_admin)
-        Admin::updateOrCreate(
-            ['email' => 'admin@insurance.com'],
-            [
-                'name' => 'Test Admin',
-                'password' => Hash::make('password123'),
-                'status' => 1, // 1 = Active
-                'type' => 1, // 1 = Super Admin
-                'phone' => '0500000000',
-            ]
-        );
+        $superAdminConfig = config('admin.seeding.super_admin', []);
+        $email = $superAdminConfig['email'] ?? null;
+        $phone = $superAdminConfig['phone'] ?? null;
+        $password = $superAdminConfig['password'] ?? null;
 
-        $this->command->info('✅ Test Admin created successfully!');
-        $this->command->info('📧 Email: admin@insurance.com');
-        $this->command->info('🔑 Password: password123');
+        if (! is_string($email) || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            throw new RuntimeException('Set ADMIN_SUPER_EMAIL to a valid email address.');
+        }
+
+        if (! is_string($password) || trim($password) === '') {
+            throw new RuntimeException('Set ADMIN_SUPER_PASSWORD before seeding the super admin.');
+        }
+
+        $admin = Admin::firstOrNew(['email' => $email]);
+        if (is_string($phone) && trim($phone) !== '') {
+            $admin->phone = trim($phone);
+        } elseif (! $admin->exists || trim((string) $admin->phone) === '') {
+            throw new RuntimeException('Set ADMIN_SUPER_PHONE before creating the super admin.');
+        }
+
+        $admin->fill([
+            'name' => 'Super Admin',
+            'email' => $email,
+            'password' => Hash::make($password),
+            'status' => 1,
+            'type' => 1,
+        ])->save();
+
+        $this->command->info('Super admin created or updated successfully.');
+        $this->command->info('Email: ' . $email);
     }
 }
