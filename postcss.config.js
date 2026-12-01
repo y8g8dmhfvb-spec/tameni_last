@@ -6,6 +6,7 @@ export default {
         ...(process.env.NODE_ENV === 'production' ? {
             cssnano: {
                 preset: ['default', {
+                    calc: false,
                     discardComments: { removeAll: true },
                     normalizeWhitespace: true,
                     minifySelectors: true,
