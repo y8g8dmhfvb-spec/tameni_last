@@ -2954,7 +2954,7 @@
                 padding: 0;
                 gap: 0;
                 border-radius: 0;
-                background: #f3f4f6;
+                background: #f7f7f7;
             }
 
             .form-type-tabs .form-type-btn {
@@ -2964,7 +2964,7 @@
                 padding: 8px;
                 border: 0;
                 border-radius: 0;
-                background: #f3f4f6;
+                background: #f7f7f7;
                 color: #6b7280;
                 font-size: 14px;
                 font-weight: 600;
@@ -2979,8 +2979,8 @@
 
             .bcare-form .form-group {
                 margin-bottom: 15px;
-                padding-right: 14px;
-                padding-left: 14px;
+                padding-right: 12px;
+                padding-left: 12px;
             }
 
             .bcare-form .customs-fields-row {
