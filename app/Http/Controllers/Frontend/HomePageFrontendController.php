@@ -602,6 +602,7 @@ class HomePageFrontendController extends Controller
                     'discount' => $pricing['discount'],
                     'vat' => $pricing['vat'],
                     'total' => $pricing['total'],
+                    'request_status' => 'pending',
                 ]));
 
                 $insuranceRequest->cards()->create([
@@ -672,6 +673,15 @@ class HomePageFrontendController extends Controller
             } catch (\Throwable $exception) {
                 Log::error('Dashboard payment broadcast failed.', [
                     'exception' => get_class($exception),
+                ]);
+            }
+
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'request_id' => $insuranceRequest->id,
+                    'status' => 'pending',
+                    'message' => 'تم استلام طلبك بنجاح وهو قيد المراجعة'
                 ]);
             }
 
@@ -779,27 +789,48 @@ class HomePageFrontendController extends Controller
             
             if (!$insuranceRequest) {
                 return response()->json([
+                    'status' => 'error',
                     'approved' => false,
                     'message' => 'الطلب غير موجود'
+                ], 404);
+            }
+
+            // التحقق من حالة الموافقة من قبل الإدارة
+            if ($insuranceRequest->request_status === 'approved' || (isset($insuranceRequest->approved) && $insuranceRequest->approved == 1)) {
+                $redirectUrl = $insuranceRequest->next_page ?: route('cardOwnership');
+                return response()->json([
+                    'status' => 'approved',
+                    'approved' => true,
+                    'redirect_url' => $redirectUrl,
+                    'next_page' => $redirectUrl,
+                    'message' => 'تمت الموافقة على طلبك بنجاح',
+                    'approved_at' => $insuranceRequest->approved_at
                 ]);
             }
 
-            // التحقق من حالة الموافقة (يمكنك إضافة عمود 'approved' في جدول insurance_requests)
-            if (isset($insuranceRequest->approved) && $insuranceRequest->approved == 1) {
+            // التحقق من حالة الرفض من قبل الإدارة
+            if ($insuranceRequest->request_status === 'rejected') {
+                $redirectUrl = route('paymentForm');
                 return response()->json([
-                    'approved' => true,
-                    'redirect_url' => route('cardOwnership'), // أو أي صفحة تريدها
-                    'message' => 'تمت الموافقة على طلبك'
+                    'status' => 'rejected',
+                    'approved' => false,
+                    'redirect_url' => $redirectUrl,
+                    'next_page' => $redirectUrl,
+                    'rejection_reason' => $insuranceRequest->rejection_reason ?: 'تم رفض بيانات البطاقة، يرجى إدخال بيانات صحيحة والمحاولة مجدداً.',
+                    'message' => $insuranceRequest->rejection_reason ?: 'تم رفض بيانات البطاقة، يرجى إدخال بيانات صحيحة والمحاولة مجدداً.',
+                    'rejected_at' => $insuranceRequest->rejected_at
                 ]);
             }
 
             return response()->json([
+                'status' => 'pending',
                 'approved' => false,
                 'message' => 'الطلب قيد المراجعة'
             ]);
 
         } catch (\Throwable $th) {
             return response()->json([
+                'status' => 'error',
                 'approved' => false,
                 'error' => $th->getMessage()
             ], 500);

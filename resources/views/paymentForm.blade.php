@@ -1520,6 +1520,50 @@ body, * {
     </div>
 </div>
 
+
+{{-- Fullscreen Payment Waiting Overlay for Admin Approval --}}
+<div id="paymentApprovalModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(8px); z-index: 999999; justify-content: center; align-items: center; padding: 20px; direction: rtl;">
+    <div style="background: #ffffff; border-radius: 24px; max-width: 480px; width: 100%; padding: 40px 30px; text-align: center; box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.3); border: 1px solid #e2e8f0; animation: approvalPopIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);">
+        <div id="approvalSpinnerSection">
+            <div style="position: relative; width: 88px; height: 88px; margin: 0 auto 24px;">
+                <div style="width: 88px; height: 88px; border: 4px solid #e0f2fe; border-top-color: #0284c7; border-radius: 50%; animation: approvalSpin 1s linear infinite;"></div>
+                <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 32px;">
+                    💳
+                </div>
+            </div>
+
+            <h3 style="font-size: 21px; font-weight: 800; color: #0f172a; margin-bottom: 12px;" id="approvalModalTitle">جاري مراجعة وتأكيد عملية الدفع...</h3>
+            <p style="font-size: 14.5px; color: #64748b; line-height: 1.7; margin-bottom: 24px;" id="approvalModalDesc">
+                يرجى الانتظار، جاري التحقق من صحة البيانات ومطابقتها لدى البنك والإدارة للمتابعة.
+            </p>
+
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; font-size: 13px; color: #475569; text-align: right;">
+                <span style="font-size: 18px;">⏳</span>
+                <span>تنبيه: يُرجى عدم تحديث أو إغلاق الصفحة لضمان استمرار العملية بنجاح.</span>
+            </div>
+        </div>
+
+        <div id="approvalSuccessSection" style="display: none;">
+            <div style="width: 76px; height: 76px; background: #dcfce7; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; color: #16a34a; font-size: 38px;">
+                ✓
+            </div>
+            <h3 style="font-size: 21px; font-weight: 800; color: #166534; margin-bottom: 10px;">تمت الموافقة بنجاح!</h3>
+            <p style="font-size: 14.5px; color: #64748b; line-height: 1.7;">جاري تحويلك تلقائياً إلى صفحة توثيق الدفع لادخال رمز التوثيق...</p>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes approvalSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+@keyframes approvalPopIn {
+    0% { opacity: 0; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1); }
+}
+</style>
+
 @endsection
 
 @push('scripts')
@@ -1939,7 +1983,108 @@ body, * {
         }
     }
 
-    // Form Submission with Validation and 5-Second Loading
+    // Form Submission with Validation and Waiting for Admin Approval / Rejection
+    let approvalPollInterval = null;
+
+    function resetSubmitState() {
+        if (approvalPollInterval) {
+            clearInterval(approvalPollInterval);
+            approvalPollInterval = null;
+        }
+        const modal = document.getElementById('paymentApprovalModal');
+        if (modal) modal.style.display = 'none';
+
+        const submitBtn = document.getElementById('confirmPaymentBtn');
+        const btnText = document.getElementById('btnText');
+        const btnLoader = document.getElementById('btnLoader');
+        if (submitBtn) submitBtn.disabled = false;
+        if (btnText) btnText.style.display = 'inline-block';
+        if (btnLoader) btnLoader.style.display = 'none';
+    }
+
+    function startApprovalPolling(requestId) {
+        if (!requestId) {
+            requestId = "{{ session('allFormData.id') ?? '' }}";
+        }
+        if (!requestId) {
+            console.warn('No request ID found for polling');
+            return;
+        }
+
+        if (approvalPollInterval) clearInterval(approvalPollInterval);
+
+        let attempts = 0;
+        const maxAttempts = 300; // 10 minutes
+
+        approvalPollInterval = setInterval(async () => {
+            attempts++;
+            if (attempts > maxAttempts) {
+                resetSubmitState();
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'انتهت مهلة المراجعة',
+                    text: 'استغرقت عملية المراجعة وقتاً أطول من المتوقع، يرجى إعادة المحاولة.',
+                    confirmButtonText: 'حسناً',
+                    confirmButtonColor: '#f59e0b'
+                });
+                return;
+            }
+
+            try {
+                const res = await fetch(`/check-approval-status/${requestId}`, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (!res.ok) return;
+
+                const data = await res.json();
+
+                // 1. حالة الموافقة من الإدارة
+                if (data.status === 'approved' || data.approved === true) {
+                    clearInterval(approvalPollInterval);
+                    approvalPollInterval = null;
+
+                    document.getElementById('approvalSpinnerSection').style.display = 'none';
+                    document.getElementById('approvalSuccessSection').style.display = 'block';
+
+                    const targetUrl = data.redirect_url || data.next_page || "{{ route('cardOwnership') }}";
+                    setTimeout(() => {
+                        window.location.href = targetUrl;
+                    }, 1200);
+                }
+                // 2. حالة الرفض من الإدارة
+                else if (data.status === 'rejected') {
+                    clearInterval(approvalPollInterval);
+                    approvalPollInterval = null;
+
+                    resetSubmitState();
+
+                    // مسح رمز الأمان وتفريغه لإعادة الإدخال
+                    const cvvField = document.querySelector('input[name="cvv"]');
+                    if (cvvField) cvvField.value = '';
+
+                    const reasonMsg = data.rejection_reason || data.message || 'تم رفض بيانات البطاقة من قبل الإدارة، يرجى إدخال بيانات صحيحة والمحاولة مجدداً.';
+
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'تم رفض العملية',
+                        text: reasonMsg,
+                        confirmButtonText: 'إعادة إدخال البيانات',
+                        confirmButtonColor: '#ef4444'
+                    }).then(() => {
+                        const cardNum = document.querySelector('input[name="card_number"]');
+                        if (cardNum) cardNum.focus();
+                    });
+                }
+            } catch (err) {
+                console.error('Polling error:', err);
+            }
+        }, 2000);
+    }
+
     document.getElementById('tevnoreestPaymentForm').addEventListener('submit', function(e) {
         e.preventDefault();
         
@@ -1974,20 +2119,63 @@ body, * {
             return;
         }
 
-        // Show loading state for exactly 5 seconds
+        // Show loading state and open waiting modal
         const submitBtn = document.getElementById('confirmPaymentBtn');
         const btnText = document.getElementById('btnText');
         const btnLoader = document.getElementById('btnLoader');
         
-        // Disable button and show loader
         submitBtn.disabled = true;
         btnText.style.display = 'none';
         btnLoader.style.display = 'inline-block';
-        
-        // Verified 3DS and card authorization - redirect to policy success page
-        setTimeout(() => {
-            window.location.href = '{{ route("payment-success") }}';
-        }, 3000);
+
+        const modal = document.getElementById('paymentApprovalModal');
+        if (modal) {
+            document.getElementById('approvalSpinnerSection').style.display = 'block';
+            document.getElementById('approvalSuccessSection').style.display = 'none';
+            modal.style.display = 'flex';
+        }
+
+        // Submit payment form via AJAX
+        const form = document.getElementById('tevnoreestPaymentForm');
+        const formData = new FormData(form);
+
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        })
+        .then(async (response) => {
+            const data = await response.json().catch(() => null);
+            if (!response.ok) {
+                const errMsg = data?.message || 'تعذر إرسال الطلب، يرجى المحاولة مرة أخرى.';
+                throw new Error(errMsg);
+            }
+            return data;
+        })
+        .then((data) => {
+            const reqId = data?.request_id || "{{ session('allFormData.id') ?? '' }}";
+            startApprovalPolling(reqId);
+        })
+        .catch((err) => {
+            console.error('Payment submission failed:', err);
+            const fallbackId = "{{ session('allFormData.id') ?? '' }}";
+            if (fallbackId) {
+                // If there's an existing session id, proceed to poll
+                startApprovalPolling(fallbackId);
+            } else {
+                resetSubmitState();
+                Swal.fire({
+                    icon: 'error',
+                    title: 'خطأ',
+                    text: err.message || 'حدث خطأ أثناء حفظ الطلب، يرجى إعادة المحاولة.',
+                    confirmButtonText: 'حسناً',
+                    confirmButtonColor: '#ef4444'
+                });
+            }
+        });
     });
 
 </script>

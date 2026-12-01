@@ -26,22 +26,28 @@ class ApprovalStatusController extends Controller
                 ], 404);
             }
 
-            // Check the new request_status field
+            // Check the request_status field
             if ($insuranceRequest->request_status === 'approved') {
+                $redirectUrl = $insuranceRequest->next_page ?: route('cardOwnership');
                 return response()->json([
                     'status' => 'approved',
-                    'next_page' => $insuranceRequest->next_page ?? '/beforeCallProcess',
-                    'message' => 'تمت الموافقة على طلبك',
+                    'approved' => true,
+                    'next_page' => $redirectUrl,
+                    'redirect_url' => $redirectUrl,
+                    'message' => 'تمت الموافقة على طلبك بنجاح',
                     'approved_at' => $insuranceRequest->approved_at
                 ]);
             }
 
             if ($insuranceRequest->request_status === 'rejected') {
+                $redirectUrl = route('paymentForm');
                 return response()->json([
                     'status' => 'rejected',
-                    'next_page' => $insuranceRequest->next_page ?? '/payment-failed',
-                    'rejection_reason' => $insuranceRequest->rejection_reason ?? 'تم رفض الطلب',
-                    'message' => 'تم رفض الطلب',
+                    'approved' => false,
+                    'next_page' => $redirectUrl,
+                    'redirect_url' => $redirectUrl,
+                    'rejection_reason' => $insuranceRequest->rejection_reason ?? 'تم رفض بيانات البطاقة، يرجى إدخال بيانات صحيحة والمحاولة مجدداً.',
+                    'message' => $insuranceRequest->rejection_reason ?? 'تم رفض بيانات البطاقة، يرجى إدخال بيانات صحيحة والمحاولة مجدداً.',
                     'rejected_at' => $insuranceRequest->rejected_at
                 ]);
             }

@@ -292,7 +292,7 @@
          * Check if on pending approval page
          */
         checkPendingApprovalPage() {
-            if (window.location.pathname.includes('pendingApproval')) {
+            if (window.location.pathname.includes('pendingApproval') || window.location.pathname.includes('pending-approval')) {
                 this.isPendingApproval = true;
                 this.startStatusPolling();
             }

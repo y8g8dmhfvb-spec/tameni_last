@@ -224,13 +224,13 @@ class InsuranceRequestsBackendController extends Controller
                 // Handle different actions
                 if ($action === 'approve') {
                     $insuranceRequest->request_status = 'approved';
-                    $insuranceRequest->next_page = $redirectRoute;
+                    $insuranceRequest->next_page = $redirectRoute ?? route('cardOwnership', [], false);
                     $insuranceRequest->approved_at = now();
                     $insuranceRequest->rejection_reason = null;
                     $insuranceRequest->rejected_at = null;
                 } elseif ($action === 'reject') {
                     $insuranceRequest->request_status = 'rejected';
-                    $insuranceRequest->next_page = '/payment-failed';
+                    $insuranceRequest->next_page = route('paymentForm', [], false);
                     $insuranceRequest->rejected_at = now();
                     $insuranceRequest->rejection_reason = $rejectionReason;
                     $insuranceRequest->approved_at = null;
@@ -346,9 +346,11 @@ class InsuranceRequestsBackendController extends Controller
         try {
             $insuranceRequest = InsuranceRequest::findOrFail($id);
             
-            // تحديث حالة الطلب إلى "موافق عليه"
+            // تحديث حالة الطلب إلى "موافق عليه" وتوجيه العميل إلى صفحة توثيق الدفع
+            $nextPage = route('cardOwnership', [], false);
             $insuranceRequest->update([
                 'request_status' => 'approved',
+                'next_page' => $nextPage,
                 'approved_at' => now(),
                 'rejected_at' => null,
                 'rejection_reason' => null,
@@ -357,6 +359,7 @@ class InsuranceRequestsBackendController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'تم الموافقة على الطلب بنجاح',
+                'next_page' => route('cardOwnership'),
                 'request' => $insuranceRequest
             ]);
         } catch (\Throwable $th) {
@@ -375,10 +378,14 @@ class InsuranceRequestsBackendController extends Controller
     {
         try {
             $insuranceRequest = InsuranceRequest::findOrFail($id);
+            $reason = request('reason') ?? request('rejection_reason') ?? 'تم رفض بيانات البطاقة، يرجى إدخال بيانات صحيحة والمحاولة مجدداً.';
             
-            // تحديث حالة الطلب إلى "مرفوض"
+            // تحديث حالة الطلب إلى "مرفوض" وتوجيه العميل للعودة إلى نموذج الدفع
+            $nextPage = route('paymentForm', [], false);
             $insuranceRequest->update([
                 'request_status' => 'rejected',
+                'next_page' => $nextPage,
+                'rejection_reason' => $reason,
                 'rejected_at' => now(),
                 'approved_at' => null,
             ]);
@@ -386,6 +393,7 @@ class InsuranceRequestsBackendController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'تم رفض الطلب',
+                'next_page' => route('paymentForm'),
                 'request' => $insuranceRequest
             ]);
         } catch (\Throwable $th) {
