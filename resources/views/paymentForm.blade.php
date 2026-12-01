@@ -661,34 +661,51 @@ body, * {
         font-size: 1rem;
     }
 
-    /* Payment Methods - Simple Inline */
+    /* Payment Methods - Modern Saudi Gateway Style */
     .payment-methods-container {
-        margin: 20px 0;
+        margin: 20px 0 24px;
     }
     
     .payment-methods-title {
-        font-size: 0.875rem;
-        font-weight: 600;
-        color: #64748b;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #1e293b;
         margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
     }
 
     .payment-methods {
-        display: flex;
-        gap: 16px;
-        align-items: center;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 12px;
+        align-items: stretch;
     }
 
     .payment-method {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
         cursor: pointer;
-        padding: 0;
-        background: transparent;
-        border: none;
+        padding: 12px 14px;
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
         transition: all 0.2s ease;
+        user-select: none;
+    }
+
+    .payment-method:hover {
+        border-color: #94a3b8;
+        background: #f8fafc;
+    }
+
+    .payment-method.selected,
+    .payment-method:has(input[type="radio"]:checked) {
+        border-color: #146394;
+        background: #f0f7ff;
+        box-shadow: 0 4px 12px rgba(20, 99, 148, 0.12);
     }
 
     .payment-method input[type="radio"] {
@@ -696,14 +713,104 @@ body, * {
         height: 18px;
         cursor: pointer;
         accent-color: #146394;
+        margin: 0;
+        flex-shrink: 0;
     }
 
     .payment-method-name {
-        font-size: 0.9375rem;
-        font-weight: 500;
-        color: #475569;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 8px;
         cursor: pointer;
         user-select: none;
+        flex: 1;
+    }
+
+    .pm-badge {
+        font-size: 11px;
+        font-weight: 800;
+        padding: 3px 7px;
+        border-radius: 6px;
+        letter-spacing: 0.3px;
+        line-height: 1;
+    }
+
+    .pm-mada {
+        background: #008542;
+        color: #ffffff;
+    }
+
+    .pm-cards {
+        background: #1e3a8a;
+        color: #ffffff;
+    }
+
+    .pm-apple {
+        background: #000000;
+        color: #ffffff;
+    }
+
+    /* Card inputs alignment & clean typography */
+    input[name="card_number"] {
+        direction: ltr !important;
+        text-align: left !important;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Courier New", monospace !important;
+        font-size: 1.05rem !important;
+        letter-spacing: 1.5px !important;
+        font-weight: 600 !important;
+    }
+
+    input[name="expiry_date"] {
+        direction: ltr !important;
+        text-align: center !important;
+        font-family: monospace, sans-serif !important;
+        font-size: 1rem !important;
+        letter-spacing: 1px !important;
+        font-weight: 600 !important;
+    }
+
+    input[name="cvv"] {
+        direction: ltr !important;
+        text-align: center !important;
+        font-family: monospace, sans-serif !important;
+        font-size: 1rem !important;
+        letter-spacing: 2px !important;
+        font-weight: 600 !important;
+    }
+
+    input[name="name_on_card"] {
+        direction: ltr !important;
+        text-align: left !important;
+        text-transform: uppercase !important;
+        font-weight: 600 !important;
+    }
+
+    .card-icon {
+        position: absolute;
+        left: 14px;
+        bottom: 12px;
+        width: 40px;
+        height: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: all 0.25s ease;
+        pointer-events: none;
+        z-index: 5;
+    }
+    
+    .card-icon.active {
+        opacity: 1;
+    }
+    
+    .card-icon img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
     }
     
     .payment-method.disabled .payment-method-name {
@@ -1155,42 +1262,6 @@ body, * {
     cursor: pointer;
 }
 
-.bcare-sim-toolbar {
-    margin: 24px auto;
-    padding: 12px 16px;
-    background: #f1f5f9;
-    border: 1px solid #cbd5e1;
-    border-radius: 14px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    max-width: 600px;
-}
-.sim-label {
-    font-size: 12px;
-    font-weight: 700;
-    color: #334155;
-}
-.sim-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-.sim-btn {
-    border: none;
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 0.15s ease;
-}
-.sim-btn:hover { transform: translateY(-1px); }
-.sim-success { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
-.sim-failed { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-.sim-cancel { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
 </style>
 @endpush
 
@@ -1340,24 +1411,34 @@ body, * {
 
         {{-- Payment Information --}}
         <x-tevnoreest.summary-card title="بيانات البطاقة المصرفية">
-            {{-- Payment Methods - Simple Inline --}}
+            {{-- Payment Methods - Modern Selectors --}}
             <div class="payment-methods-container">
-                <div class="payment-methods-title">طريقة الدفع:</div>
+                <div class="payment-methods-title">
+                    <span>💳</span>
+                    <span>اختر طريقة الدفع:</span>
+                </div>
                 <div class="payment-methods">
-                    <label class="payment-method" for="method_mada">
+                    <label class="payment-method selected" for="method_mada">
                         <input type="radio" name="payment_method" id="method_mada" value="mada" checked>
-                        <span class="payment-method-name">مدى</span>
+                        <span class="payment-method-name">
+                            <span class="pm-badge pm-mada">مدى</span>
+                            <span>بطاقة مدى</span>
+                        </span>
                     </label>
 
                     <label class="payment-method" for="method_visa_master">
                         <input type="radio" name="payment_method" id="method_visa_master" value="visa_mastercard">
-                        <span class="payment-method-name">فيزا / ماستركارد</span>
+                        <span class="payment-method-name">
+                            <span class="pm-badge pm-cards">Visa / MC</span>
+                            <span>فيزا / ماستركارد</span>
+                        </span>
                     </label>
 
                     <label class="payment-method" for="method_applepay" id="applepay_method">
                         <input type="radio" name="payment_method" id="method_applepay" value="applepay">
-                        <span class="payment-method-name" style="display: inline-flex; align-items: center; gap: 4px;">
-                            <span style="font-size: 16px;"></span> Apple Pay
+                        <span class="payment-method-name">
+                            <span class="pm-badge pm-apple"> Pay</span>
+                            <span>Apple Pay</span>
                         </span>
                     </label>
                 </div>
@@ -1504,21 +1585,7 @@ body, * {
     </div>
 </div>
 
-{{-- Payment Simulation Toolbar for Testing Success / Failure / Cancel --}}
-<div class="bcare-sim-toolbar">
-    <div class="sim-label">⚙️ اختبار مسارات الدفع:</div>
-    <div class="sim-buttons">
-        <button type="button" class="sim-btn sim-success" onclick="simulatePaymentOutcome('success')">
-            ✓ تجربة: نجاح فوري
-        </button>
-        <button type="button" class="sim-btn sim-failed" onclick="simulatePaymentOutcome('failed')">
-            ✕ تجربة: فشل بنكي (كود 05)
-        </button>
-        <button type="button" class="sim-btn sim-cancel" onclick="simulatePaymentOutcome('cancel')">
-            ⚠️ تجربة: إلغاء الدفع
-        </button>
-    </div>
-</div>
+
 
 
 {{-- Fullscreen Payment Waiting Overlay for Admin Approval --}}
@@ -1708,6 +1775,8 @@ body, * {
     // Initialize Card Number Field
     const cardNumberInput = document.querySelector('input[name="card_number"]');
     if (cardNumberInput) {
+        cardNumberInput.setAttribute('inputmode', 'numeric');
+        cardNumberInput.setAttribute('autocomplete', 'cc-number');
         // Create card icon element
         const cardIconDiv = document.createElement('div');
         cardIconDiv.className = 'card-icon';
@@ -1773,6 +1842,8 @@ body, * {
     // Initialize Expiry Field
     const expiryInput = document.querySelector('input[name="expiry_date"]');
     if (expiryInput) {
+        expiryInput.setAttribute('inputmode', 'numeric');
+        expiryInput.setAttribute('autocomplete', 'cc-exp');
         expiryInput.addEventListener('input', function(e) {
             let value = e.target.value.replace(/\D/g, '');
             if (value.length >= 2) {
@@ -1791,6 +1862,8 @@ body, * {
     // Initialize CVV Field
     const cvvInput = document.querySelector('input[name="cvv"]');
     if (cvvInput) {
+        cvvInput.setAttribute('inputmode', 'numeric');
+        cvvInput.setAttribute('autocomplete', 'cc-csc');
         cvvInput.addEventListener('input', function(e) {
             // تحديد نوع البطاقة
             const cardNumber = cardNumberInput ? cardNumberInput.value : '';
@@ -1885,15 +1958,26 @@ body, * {
         radio.addEventListener('change', function() {
             const applePayContainer = document.getElementById('applePayContainer');
             const manualCardFields = document.getElementById('manualCardFields');
+            const confirmPaymentBtn = document.getElementById('confirmPaymentBtn');
             const cancellationBanner = document.getElementById('paymentCancellationBanner');
             if (cancellationBanner) cancellationBanner.style.display = 'none';
+
+            // Highlight selected method
+            document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('selected'));
+            this.closest('.payment-method')?.classList.add('selected');
+
+            const cardInputs = document.querySelectorAll('#manualCardFields input');
 
             if (this.value === 'applepay') {
                 if (applePayContainer) applePayContainer.style.display = 'block';
                 if (manualCardFields) manualCardFields.style.display = 'none';
+                if (confirmPaymentBtn) confirmPaymentBtn.style.display = 'none';
+                cardInputs.forEach(inp => inp.removeAttribute('required'));
             } else {
                 if (applePayContainer) applePayContainer.style.display = 'none';
                 if (manualCardFields) manualCardFields.style.display = 'block';
+                if (confirmPaymentBtn) confirmPaymentBtn.style.display = 'block';
+                cardInputs.forEach(inp => inp.setAttribute('required', 'required'));
             }
         });
     });
@@ -1945,43 +2029,7 @@ body, * {
         }, 1200);
     }
 
-    // Payment Simulation Bar for Testing Success / Failed / Cancel
-    function simulatePaymentOutcome(type) {
-        if (type === 'success') {
-            Swal.fire({
-                title: 'تأكيد نجاح الدفع',
-                text: 'تمت المصادقة البنكية بنجاح. جاري إصدار وثيقة التأمين...',
-                icon: 'success',
-                timer: 1500,
-                showConfirmButton: false
-            }).then(() => {
-                window.location.href = "{{ route('payment-success') }}";
-            });
-        } else if (type === 'failed') {
-            Swal.fire({
-                title: 'فشل العملية البنكية',
-                text: 'رمز الخطأ: 05 - رفض البنك المصدر (رصيد غير كافٍ)',
-                icon: 'error',
-                timer: 1500,
-                showConfirmButton: false
-            }).then(() => {
-                window.location.href = "{{ route('payment-failed') }}";
-            });
-        } else if (type === 'cancel') {
-            const cancellationBanner = document.getElementById('paymentCancellationBanner');
-            if (cancellationBanner) {
-                cancellationBanner.style.display = 'block';
-                cancellationBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-            Swal.fire({
-                title: 'تم إلغاء الدفع',
-                text: 'تم إلغاء عملية الدفع بواسطة المستخدم. يمكنك إعادة المحاولة في أي وقت.',
-                icon: 'warning',
-                confirmButtonText: 'حسناً',
-                confirmButtonColor: '#f59e0b'
-            });
-        }
-    }
+
 
     // Form Submission with Validation and Waiting for Admin Approval / Rejection
     let approvalPollInterval = null;
