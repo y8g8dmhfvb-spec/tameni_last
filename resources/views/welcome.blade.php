@@ -202,6 +202,7 @@
                                                                         {{ $isArabic ? 'سنة صنع المركبة' : 'Manufacture Year' }}
                                                                     </label>
                                                                     <select class="form-input" id="manufacturing_year" name="manufacturing_year"
+                                                                            style="font-size: 16px;"
                                                                             {{ old('vehicle_registration') === 'customs' ? 'required' : '' }}
                                                                             {{ old('vehicle_registration') === 'customs' ? '' : 'disabled' }}>
                                                                         <option value="">{{ $isArabic ? 'اختر السنة' : 'Select year' }}</option>
@@ -224,6 +225,7 @@
                                                                            inputmode="numeric"
                                                                            pattern="[0-9]{10}"
                                                                            maxlength="10"
+                                                                           style="font-size: 16px;"
                                                                            {{ old('vehicle_registration') === 'customs' ? 'required' : '' }}
                                                                            {{ old('vehicle_registration') === 'customs' ? '' : 'disabled' }}>
                                                                     @error('customs_number')
@@ -3018,6 +3020,11 @@
                 border: 1px solid #d1d5db !important;
                 border-radius: 7px !important;
                 font-size: 15px !important;
+            }
+
+            .bcare-form #manufacturing_year,
+            .bcare-form #customs_number {
+                font-size: 16px !important;
             }
 
             .bcare-form .form-input::placeholder {
