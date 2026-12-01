@@ -1,14 +1,14 @@
- @extends('layouts.insurance-Statements')
+@extends('layouts.insurance-Statements')
 
 @push('styles')
     {{-- Preload Critical Stylesheets --}}
     <link rel="preload" href="{{ asset('style_files/frontend/css/bcare-colors.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <link rel="preload" href="{{ asset('style_files/frontend/css/bcare-theme.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    
+
     {{-- Non-Critical Styles - Load Async --}}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" media="print" onload="this.media='all'">
-    
+
     {{-- Fallback for No-JS --}}
     <noscript>
         <link rel="stylesheet" href="{{ asset('style_files/frontend/css/bcare-colors.css') }}">
@@ -150,11 +150,11 @@
             left: -100%;
             width: 200%;
             height: 3px;
-            background: linear-gradient(90deg, 
-                transparent 0%, 
-                rgba(20, 99, 148, 0.3) 25%, 
-                rgba(20, 99, 148, 0.6) 50%, 
-                rgba(20, 99, 148, 0.3) 75%, 
+            background: linear-gradient(90deg,
+                transparent 0%,
+                rgba(20, 99, 148, 0.3) 25%,
+                rgba(20, 99, 148, 0.6) 50%,
+                rgba(20, 99, 148, 0.3) 75%,
                 transparent 100%
             );
             animation: shimmer 3s infinite linear;
@@ -167,7 +167,7 @@
             gap: 12px;
             z-index: 2;
             flex-shrink: 0;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: opacity 0.4s ease, transform 0.4s ease;
         }
 
         .step-circle {
@@ -179,7 +179,7 @@
             justify-content: center;
             font-weight: 700;
             font-size: 18px;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
             position: relative;
             font-family: 'Cairo', sans-serif;
         }
@@ -257,7 +257,7 @@
             font-size: 14px;
             font-family: 'Cairo', sans-serif;
             text-align: center;
-            transition: all 0.3s ease;
+            transition: color 0.3s ease;
             white-space: nowrap;
         }
 
@@ -269,7 +269,7 @@
             margin: 0 10px;
             border-radius: 2px;
             position: relative;
-            transition: all 0.4s ease;
+            transition: background-color 0.4s ease, box-shadow 0.4s ease;
             align-self: flex-start;
             margin-top: 23px;
         }
@@ -397,7 +397,7 @@
             font-weight: 700;
             font-size: 1.3rem;
             color: #9ca3af;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
             position: relative;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
         }
@@ -409,7 +409,7 @@
             height: 100%;
             border-radius: 50%;
             background: transparent;
-            transition: all 0.4s ease;
+            transition: background-color 0.4s ease, opacity 0.4s ease, transform 0.4s ease;
         }
 
         .step.completed .step-number {
@@ -434,14 +434,14 @@
         }
 
         @keyframes checkmark {
-            0% { 
+            0% {
                 opacity: 0;
                 transform: scale(0) rotate(-45deg);
             }
             50% {
                 transform: scale(1.2) rotate(0deg);
             }
-            100% { 
+            100% {
                 opacity: 1;
                 transform: scale(1) rotate(0deg);
             }
@@ -488,7 +488,7 @@
             font-weight: 500;
             text-align: center;
             font-family: 'Cairo', sans-serif;
-            transition: all 0.3s ease;
+            transition: color 0.3s ease, transform 0.3s ease;
             max-width: 100px;
         }
 
@@ -627,7 +627,7 @@
             border-radius: 12px;
             padding: 0 1.25rem;
             font-size: 1rem;
-            transition: all 0.3s ease;
+            transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
             background: #f7fafc;
             font-family: 'Cairo', sans-serif;
             color: #2d3748;
@@ -745,7 +745,7 @@
             border: 2px solid #e2e8f0;
             border-radius: 12px;
             background: #f7fafc;
-            transition: all 0.3s ease;
+            transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
             min-height: 120px;
             justify-content: center;
             position: relative;
@@ -766,7 +766,7 @@
             width: 32px;
             height: 32px;
             stroke: #a0aec0;
-            transition: all 0.3s ease;
+            transition: color 0.3s ease, stroke 0.3s ease;
         }
 
         .radio-card input:checked+.radio-card-content svg {
@@ -838,7 +838,7 @@
             justify-content: center;
             gap: 0.75rem;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
             box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
             position: relative;
             overflow: hidden;
@@ -909,7 +909,7 @@
             justify-content: center;
             gap: 0.75rem;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease, opacity 0.3s ease;
             box-shadow: 0 4px 15px rgba(20, 99, 148, 0.3);
             position: relative;
             overflow: hidden;
@@ -977,15 +977,6 @@
             }
         }
 
-        @keyframes progress {
-            from {
-                stroke-dashoffset: 314;
-            }
-            to {
-                stroke-dashoffset: 0;
-            }
-        }
-
         .spinner-path {
             animation: spin 1s linear infinite;
             transform-origin: center;
@@ -1014,7 +1005,7 @@
             justify-content: center;
             gap: 0.75rem;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
             padding: 0 2rem;
             font-family: 'Cairo', sans-serif;
         }
@@ -1024,7 +1015,7 @@
             height: 18px;
             stroke: #4a5568;
             fill: none;
-            transition: all 0.3s ease;
+            transition: stroke 0.3s ease, transform 0.3s ease;
         }
 
         .btn-back:hover {
@@ -1098,24 +1089,27 @@
         /* Error Message Style */
         .error-message {
             display: none;
-            color: #dc3545;
+            align-items: center;
+            gap: 0.5rem;
+            color: #ef4444;
             font-size: 0.875rem;
-            margin-top: 0.5rem;
+            margin-top: 8px;
             font-family: 'Cairo', sans-serif;
             font-weight: 500;
+            background: rgba(239, 68, 68, 0.1);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border-right: 3px solid #ef4444;
             animation: fadeIn 0.3s ease;
         }
 
         .error-message.show {
             display: flex;
-            align-items: center;
-            gap: 0.5rem;
         }
 
-        .error-message svg {
-            width: 16px;
-            height: 16px;
-            flex-shrink: 0;
+        .error-message::before {
+            content: '⚠';
+            font-size: 1rem;
         }
 
         @keyframes fadeIn {
@@ -1162,7 +1156,7 @@
             font-size: 0.95rem;
             color: #0f2040;
             position: relative;
-            transition: all 0.3s ease;
+            transition: color 0.3s ease;
             flex-direction: row-reverse;
         }
 
@@ -1178,7 +1172,7 @@
             margin-right: 10px;
             margin-left: 0;
             position: relative;
-            transition: all 0.3s ease;
+            transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
             background: white;
         }
 
@@ -1273,28 +1267,9 @@
             text-align: right;
         }
 
-        .error-message {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: #ef4444;
-            font-size: 0.875rem;
-            margin-top: 8px;
-            font-weight: 500;
-            background: rgba(239, 68, 68, 0.1);
-            padding: 8px 12px;
-            border-radius: 8px;
-            border-right: 3px solid #ef4444;
-        }
-
-        .error-message::before {
-            content: '⚠';
-            font-size: 1rem;
-        }
-
-        .form-group:has(.error-message) .form-control,
-        .form-group:has(.error-message) .modern-input,
-        .form-group:has(.error-message) .modern-select {
+        .form-group:has(.error-message.show) .form-control,
+        .form-group:has(.error-message.show) .modern-input,
+        .form-group:has(.error-message.show) .modern-select {
             border-color: #ef4444;
             background: rgba(239, 68, 68, 0.05);
         }
@@ -1383,341 +1358,11 @@
             }
         }
 
-        .overlayLoader {
-            position: fixed;
-            inset: 0;
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(8px);
-            z-index: 9999;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            direction: rtl;
-            font-family: "Tajawal", "Cairo", sans-serif;
-            transition: opacity 0.3s ease;
-            animation: fadeIn 0.3s ease-out;
-        }
-
-        .overlayLoader.active {
-            display: flex;
-            opacity: 1;
-        }
-
-        .overlayContent {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 16px;
-            background: white;
-            padding: 40px 50px;
-            border-radius: 20px;
-            box-shadow: 0 10px 40px rgba(20, 99, 148, 0.15);
-            border: 2px solid rgba(20, 99, 148, 0.1);
-        }
-
-        .overlayLogo {
-            width: 80px;
-            height: auto;
-            animation: pulse 1.6s infinite ease-in-out;
-        }
-
-        .overlayLogo img {
-            width: 100%;
-            height: auto;
-            display: block;
-            filter: drop-shadow(0 2px 8px rgba(20, 99, 148, 0.2));
-        }
-
-        .overlayText {
-            color: #0f2040;
-            font-size: 1.05rem;
-            font-weight: 600;
-            letter-spacing: -0.3px;
-            animation: fade 1.8s infinite alternate;
-            text-align: center;
-            max-width: 300px;
-        }
-
-        .overlaySpinner {
-            width: 26px;
-            height: 26px;
-            border: 3px solid rgba(20, 99, 148, 0.2);
-            border-top-color: #146394;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
-            to {
-                opacity: 1;
-            }
-        }
-
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        @keyframes pulse {
-            0%, 100% {
-                transform: scale(1);
-                opacity: 0.85;
-            }
-            50% {
-                transform: scale(1.08);
-                opacity: 1;
-            }
-        }
-
-        @keyframes fade {
-            0% {
-                opacity: 0.5;
-            }
-            100% {
-                opacity: 1;
-            }
-        }
-
-        .packages-page {
-            width: 100%;
-            min-height: 100vh;
-            background: #f7f9fc;
-        }
-
-        .btn-back-packages {
-            background: #e5e7eb;
-            color: #4b5563;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 10px;
-            font-weight: 600;
-            cursor: pointer;
-            margin-bottom: 30px;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-family: 'Tajawal', sans-serif;
-            transition: all 0.3s;
-        }
-
-        .btn-back-packages:hover {
-            background: #d1d5db;
-            transform: translateX(5px);
-        }
-
-        .packages-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 30px;
-            margin-top: 40px;
-        }
-
-        .package-card {
-            background: white;
-            border-radius: 20px;
-            padding: 30px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-            border: 2px solid #e5e7eb;
-            position: relative;
-            transition: all 0.3s;
-        }
-
-        .package-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 30px rgba(20, 99, 148, 0.15);
-            border-color: #146394;
-        }
-
-        .package-card.featured {
-            border: 2px solid #146394;
-            background: linear-gradient(135deg, rgba(20, 99, 148, 0.03) 0%, rgba(245, 158, 11, 0.03) 100%);
-        }
-
-        .package-badge {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            background: linear-gradient(135deg, #146394 0%, #0c4a6e 100%);
-            color: white;
-            padding: 6px 16px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 700;
-        }
-
-        .package-badge.premium {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-        }
-
-        .package-header {
-            margin-bottom: 20px;
-        }
-
-        .package-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #1f2937;
-            margin-bottom: 8px;
-        }
-
-        .package-subtitle {
-            font-size: 0.95rem;
-            color: #6b7280;
-        }
-
-        .package-price {
-            text-align: center;
-            padding: 25px;
-            background: linear-gradient(135deg, rgba(20, 99, 148, 0.05) 0%, rgba(12, 74, 110, 0.05) 100%);
-            border-radius: 15px;
-            margin-bottom: 25px;
-        }
-
-        .price-amount {
-            font-size: 3rem;
-            font-weight: 900;
-            color: #146394;
-            line-height: 1;
-        }
-
-        .price-currency {
-            font-size: 1.2rem;
-            color: #6b7280;
-            margin-right: 5px;
-        }
-
-        .price-period {
-            display: block;
-            font-size: 0.9rem;
-            color: #6b7280;
-            margin-top: 8px;
-        }
-
-        .package-features {
-            list-style: none;
-            padding: 0;
-            margin: 0 0 25px 0;
-        }
-
-        .package-features li {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 0;
-            border-bottom: 1px solid #f3f4f6;
-            color: #4b5563;
-            font-size: 0.95rem;
-        }
-
-        .package-features li:last-child {
-            border-bottom: none;
-        }
-
-        .package-features svg {
-            width: 20px;
-            height: 20px;
-            fill: #10b981;
-            flex-shrink: 0;
-        }
-
-        .btn-select-package {
-            width: 100%;
-            height: 55px;
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-            border: none;
-            border-radius: 12px;
-            color: white;
-            font-size: 1.1rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-family: 'Tajawal', sans-serif;
-        }
-
-        .btn-select-package:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
-        }
-
-        .package-card.featured .btn-select-package {
-            background: linear-gradient(135deg, #146394 0%, #0c4a6e 100%);
-        }
-
-        @media (max-width: 640px) {
-            .overlayContent {
-                padding: 30px 35px;
-                margin: 0 20px;
-            }
-
-            .overlayLogo {
-                width: 64px;
-            }
-
-            .overlayText {
-                font-size: 0.9rem;
-                max-width: 250px;
-            }
-
-            .overlaySpinner {
-                width: 22px;
-                height: 22px;
-            }
-
-            .packages-grid {
-                grid-template-columns: 1fr;
-                gap: 20px;
-            }
-
-            .package-card {
-                padding: 20px;
-            }
-
-            .price-amount {
-                font-size: 2.5rem;
-            }
-
-            #paymentPage .container > div[style*="grid"] {
-                grid-template-columns: 1fr !important;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .overlayContent {
-                padding: 25px 30px;
-            }
-
-            .overlayLogo {
-                width: 56px;
-            }
-
-            .overlayText {
-                font-size: 0.85rem;
-            }
-        }
     </style>
 
 @endpush
 
 @section('content')
-    {{-- Loading Overlay --}}
-    <div class="overlayLoader" id="overlay2">
-        <div class="overlayContent">
-            <div class="overlayLogo">
-                <img src="{{ asset('style_files/frontend/img/icon/loader.png') }}" alt="BCare Logo">
-            </div>
-            <div class="overlayText">جاري التحميل...</div>
-            <div class="overlaySpinner">
-                <div class="spinner-ring"></div>
-                <div class="spinner-ring"></div>
-                <div class="spinner-ring"></div>
-            </div>
-        </div>
-    </div>
-
     <div class="bcare-breadcrumb">
         <div class="breadcrumb-content">
             <h1 class="breadcrumb-title" style="color: white;">بيانات التأمين</h1>
@@ -1730,15 +1375,15 @@
             <!-- Step 1: الرئيسية -->
             <div class="progress-step completed">
                 <div class="step-circle">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" class="checkmark-icon">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" class="checkmark-icon">
                         <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
                 </div>
                 <span class="step-text">الرئيسية</span>
             </div>
-            
+
             <div class="progress-line completed"></div>
-            
+
             <!-- Step 2: بيانات التأمين -->
             <div class="progress-step active">
                 <div class="step-circle">
@@ -1746,9 +1391,9 @@
                 </div>
                 <span class="step-text">بيانات التأمين</span>
             </div>
-            
+
             <div class="progress-line pending"></div>
-            
+
             <!-- Step 3: باقات التأمين -->
             <div class="progress-step pending">
                 <div class="step-circle">
@@ -1756,9 +1401,9 @@
                 </div>
                 <span class="step-text">باقات التأمين</span>
             </div>
-            
+
             <div class="progress-line pending"></div>
-            
+
             <!-- Step 4: الملخص -->
             <div class="progress-step pending">
                 <div class="step-circle">
@@ -1766,9 +1411,9 @@
                 </div>
                 <span class="step-text">الملخص</span>
             </div>
-            
+
             <div class="progress-line pending"></div>
-            
+
             <!-- Step 5: الدفع -->
             <div class="progress-step pending">
                 <div class="step-circle">
@@ -1785,7 +1430,7 @@
             @if ($errors->any())
                 <div class="alert alert-danger" style="background: #fee2e2; border: 1px solid #ef4444; border-radius: 12px; padding: 20px; margin-bottom: 30px; color: #dc2626;">
                     <h4 style="color: #dc2626; font-weight: 700; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 24px; height: 24px;">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 24px; height: 24px;">
                             <circle cx="12" cy="12" r="10"></circle>
                             <line x1="12" y1="8" x2="12" y2="12"></line>
                             <line x1="12" y1="16" x2="12.01" y2="16"></line>
@@ -1799,7 +1444,7 @@
                     </ul>
                 </div>
             @endif
-            
+
             <div class="form-card">
                 <form action="{{ route('insuranceStatementsRequest') }}" method="POST" id="insuranceForm">
                     @csrf
@@ -1807,7 +1452,7 @@
                     {{-- Personal Information Section --}}
                     <div class="form-section">
                         <h3 class="section-title">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                 <circle cx="12" cy="7" r="4"></circle>
                             </svg>
@@ -1818,7 +1463,7 @@
                             {{-- Full Name --}}
                             <div class="form-group">
                                 <label class="form-label required" for="full_name">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                         <circle cx="12" cy="7" r="4"></circle>
                                     </svg>
@@ -1865,7 +1510,7 @@
                             {{-- Mobile Number --}}
                             <div class="form-group">
                                 <label class="form-label required" for="mobile_number">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
                                         <line x1="12" y1="18" x2="12.01" y2="18"></line>
                                     </svg>
@@ -1880,7 +1525,7 @@
                             {{-- Birth Date --}}
                             <div class="form-group">
                                 <label class="form-label required" for="birth_date">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                                         <line x1="16" y1="2" x2="16" y2="6"></line>
                                         <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -1897,7 +1542,7 @@
                             {{-- Region - قائمة منسدلة عادية --}}
                             <div class="form-group">
                                 <label class="form-label required" for="region">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                                         <circle cx="12" cy="10" r="3"></circle>
                                     </svg>
@@ -1916,7 +1561,7 @@
                             {{-- City - سيتم تفعيله تلقائياً عند اختيار المنطقة --}}
                             <div class="form-group">
                                 <label class="form-label required" for="city">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                                     </svg>
                                     المدينة
@@ -1932,7 +1577,7 @@
                             {{-- Driving Years --}}
                             <div class="form-group">
                                 <label class="form-label required" for="driving_years">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <circle cx="12" cy="12" r="10"></circle>
                                         <polyline points="12 6 12 12 16 14"></polyline>
                                     </svg>
@@ -1954,7 +1599,7 @@
                     {{-- Insurance Information Section --}}
                     <div class="form-section">
                         <h3 class="section-title">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                             </svg>
                             التغطية والمركبة
@@ -1995,7 +1640,7 @@
                             {{-- Usage Category --}}
                             <div class="form-group">
                                 <label class="form-label required" for="usage_category">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M7 7h10v10H7z"></path>
                                         <path d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"></path>
                                     </svg>
@@ -2015,7 +1660,7 @@
                             {{-- Policy Start Date --}}
                             <div class="form-group">
                                 <label class="form-label required" for="policy_start_date">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                                         <line x1="16" y1="2" x2="16" y2="6"></line>
                                         <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -2030,7 +1675,7 @@
                             {{-- Vehicle Type --}}
                             <div class="form-group">
                                 <label class="form-label required" for="vehicle_type">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M5 17h14v-5H5v5zM3 10l2-4h14l2 4H3z"></path>
                                         <circle cx="7.5" cy="17" r="2.5"></circle>
                                         <circle cx="16.5" cy="17" r="2.5"></circle>
@@ -2106,7 +1751,7 @@
                             {{-- Vehicle Model --}}
                             <div class="form-group">
                                 <label class="form-label required" for="vehicle_model">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M5 17h14v-5H5v5zM3 10l2-4h14l2 4H3z"></path>
                                     </svg>
                                     موديل المركبة
@@ -2119,7 +1764,7 @@
                             {{-- Manufacturing Year --}}
                             <div class="form-group">
                                 <label class="form-label required" for="manufacturing_year">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                                         <line x1="16" y1="2" x2="16" y2="6"></line>
                                         <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -2143,7 +1788,7 @@
                             {{-- Maintenance Type --}}
                             <div class="form-group">
                                 <label class="form-label required" for="maintenance_type">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
                                     </svg>
                                     الصيانة
@@ -2158,7 +1803,7 @@
                             {{-- Approximate Price --}}
                             <div class="form-group">
                                 <label class="form-label required" for="approximate_price">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <line x1="12" y1="1" x2="12" y2="23"></line>
                                         <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
                                     </svg>
@@ -2167,9 +1812,9 @@
                                 <div class="input-with-icon">
                                     <input type="number" class="form-control" id="approximate_price" name="approximate_price"
                                            value="{{ old('approximate_price', '') }}"
-                                           min="1000" 
-                                           max="99999999" 
-                                           step="1000" 
+                                           min="1000"
+                                           max="99999999"
+                                           step="1000"
                                            required>
                                     <span class="input-suffix">ريال</span>
                                 </div>
@@ -2180,7 +1825,7 @@
                             {{-- Additional Driver --}}
                             <div class="form-group">
                                 <label class="form-label" for="has_additional_driver">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                                         <circle cx="9" cy="7" r="4"></circle>
                                         <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
@@ -2199,7 +1844,7 @@
                         <div id="additionalDriverSection" style="display: none;">
                             <div class="additional-driver-section">
                                 <h4 style="color: #146394; font-weight: 700; margin-bottom: 20px; font-size: 1.1rem;">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px; vertical-align: middle; margin-left: 8px;">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px; vertical-align: middle; margin-left: 8px;">
                                         <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                                         <circle cx="8.5" cy="7" r="4"></circle>
                                         <line x1="20" y1="8" x2="20" y2="14"></line>
@@ -2211,7 +1856,7 @@
                                 <div class="form-row">
                                     <div class="form-group">
                                         <label class="form-label" for="driver_name">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                                 <circle cx="12" cy="7" r="4"></circle>
                                             </svg>
@@ -2223,7 +1868,7 @@
 
                                     <div class="form-group">
                                         <label class="form-label" for="driver_identity_number">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                 <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
                                                 <line x1="1" y1="10" x2="23" y2="10"></line>
                                             </svg>
@@ -2238,7 +1883,7 @@
                                 <div class="form-row">
                                     <div class="form-group">
                                         <label class="form-label" for="driver_mobile_number">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                 <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
                                                 <line x1="12" y1="18" x2="12.01" y2="18"></line>
                                             </svg>
@@ -2251,7 +1896,7 @@
 
                                     <div class="form-group">
                                         <label class="form-label" for="driver_birth_date">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                 <circle cx="12" cy="12" r="10"></circle>
                                                 <line x1="12" y1="8" x2="12" y2="16"></line>
                                                 <line x1="8" y1="12" x2="16" y2="12"></line>
@@ -2266,7 +1911,7 @@
                                 <div class="form-row">
                                     <div class="form-group">
                                         <label class="form-label" for="driver_driving_years">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                                                 <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                                             </svg>
@@ -2284,7 +1929,7 @@
 
                                     <div class="form-group">
                                         <label class="form-label" for="driver_driving_percentage">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                 <circle cx="12" cy="12" r="10"></circle>
                                                 <polyline points="12 6 12 12 16 14"></polyline>
                                             </svg>
@@ -2301,9 +1946,9 @@
 
                     {{-- Form Actions --}}
                     <div class="form-actions" style="justify-content: center;">
-                        <button type="submit" class="btn-submit" id="submitBtn" style="max-width: 400px;">
+                        <button type="submit" class="btn-submit" id="submitBtn" style="max-width: 400px;" aria-label="إظهار عروض التأمين">
                             <span style="position: relative; z-index: 1;">إظهار عروض التأمين</span>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position: relative; z-index: 1;">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position: relative; z-index: 1;">
                                 <line x1="19" y1="12" x2="5" y2="12"></line>
                                 <polyline points="12 5 5 12 12 19"></polyline>
                             </svg>
@@ -2316,7 +1961,7 @@
     <!-- End insurance Form -->
 
     <!-- Loading/Waiting Page -->
-    <div id="loadingPage" class="packages-page" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100vw; height: 100vh; background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%); z-index: 9999; overflow-y: auto; -webkit-overflow-scrolling: touch;">
+    <div id="loadingPage" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100vw; height: 100vh; background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%); z-index: 9999; overflow-y: auto; -webkit-overflow-scrolling: touch;">
         <div class="bcare-breadcrumb" style="margin-bottom: 0; min-height: auto;">
             <div class="breadcrumb-content">
                 <h1 class="breadcrumb-title" style="color: white; font-size: 2rem; margin-bottom: 0.5rem;">جارٍ البحث عن أفضل العروض</h1>
@@ -2328,41 +1973,41 @@
             <div style="max-width: 700px; margin: 0 auto; text-align: center; padding: 0 15px;">
                 <!-- Modern Circular Progress -->
                 <div class="loading-animation" style="margin-bottom: 40px; position: relative;">
-                    <svg width="180" height="180" viewBox="0 0 180 180" style="margin: 0 auto; max-width: 100%;">
+                    <svg aria-hidden="true" width="180" height="180" viewBox="0 0 180 180" style="margin: 0 auto; max-width: 100%;">
                         <!-- Background Circle -->
                         <circle cx="90" cy="90" r="75" fill="none" stroke="#e5e7eb" stroke-width="10"/>
-                        
+
                         <!-- Rotating Progress Circle -->
                         <g style="animation: rotateWheel 2s linear infinite; transform-origin: center;">
-                            <circle cx="90" cy="90" r="75" fill="none" stroke="url(#progressGrad)" stroke-width="10" 
+                            <circle cx="90" cy="90" r="75" fill="none" stroke="url(#progressGrad)" stroke-width="10"
                                     stroke-dasharray="120 351" stroke-linecap="round"
                                     style="transform: rotate(-90deg); transform-origin: center;"/>
                         </g>
-                        
+
                         <!-- Progress Fill Circle (slower) -->
-                        <circle cx="90" cy="90" r="75" fill="none" stroke="url(#progressGrad2)" stroke-width="10" 
+                        <circle cx="90" cy="90" r="75" fill="none" stroke="url(#progressGrad2)" stroke-width="10"
                                 stroke-dasharray="471" stroke-dashoffset="471" stroke-linecap="round"
                                 style="transform: rotate(-90deg); transform-origin: center; opacity: 0.3; animation: progressFill 10s linear forwards;">
                             <animate attributeName="stroke-dashoffset" from="471" to="0" dur="10s" fill="freeze"/>
                         </circle>
-                        
+
                         <!-- Inner Glow Circle -->
                         <circle cx="90" cy="90" r="65" fill="url(#innerGrad)" opacity="0.1"/>
-                        
+
                         <!-- Logo Background -->
                         <circle cx="90" cy="90" r="55" fill="white" filter="url(#shadow)"/>
-                        
+
                         <!-- Logo Image (Fixed, not rotating) - Circular Clipped -->
                         <defs>
                             <clipPath id="circleClip">
                                 <circle cx="90" cy="90" r="50"/>
                             </clipPath>
                         </defs>
-                        <image href="{{ asset('style_files/frontend/img/icon/icon-7.png') }}" 
+                        <image href="{{ asset('style_files/frontend/img/icon/icon-7.png') }}"
                                x="40" y="40" width="100" height="100"
                                clip-path="url(#circleClip)"
                                style="object-fit: cover;"/>
-                        
+
                         <defs>
                             <linearGradient id="progressGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                                 <stop offset="0%" style="stop-color:#146394;stop-opacity:1" />
@@ -2383,7 +2028,7 @@
                             </filter>
                         </defs>
                     </svg>
-                    
+
                     <!-- Counter Below Circle -->
                     <div style="margin-top: 20px; text-align: center;">
                         <div style="display: inline-flex; align-items: center; gap: 8px; background: white; padding: 12px 24px; border-radius: 50px; box-shadow: 0 4px 16px rgba(0,0,0,0.1);">
@@ -2391,16 +2036,16 @@
                             <span style="font-size: 1rem; font-weight: 600; color: #6b7280;">ثانية</span>
                         </div>
                     </div>
-                    
+
                     <!-- Floating Icons Animation -->
                     <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none;">
                         <div style="position: absolute; animation: float1 3s ease-in-out infinite;">
-                            <svg width="30" height="30" viewBox="0 0 24 24" fill="#ff8c00" opacity="0.4" style="filter: blur(0.5px);">
+                            <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="#ff8c00" opacity="0.4" style="filter: blur(0.5px);">
                                 <path d="M12 2L2 7L12 12L22 7L12 2Z"/>
                             </svg>
                         </div>
                         <div style="position: absolute; animation: float2 3.5s ease-in-out infinite;">
-                            <svg width="25" height="25" viewBox="0 0 24 24" fill="#146394" opacity="0.3" style="filter: blur(0.5px);">
+                            <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="#146394" opacity="0.3" style="filter: blur(0.5px);">
                                 <circle cx="12" cy="12" r="10"/>
                             </svg>
                         </div>
@@ -2409,9 +2054,9 @@
 
                 <!-- Modern Progress Steps -->
                 <div style="background: white; padding: 35px 30px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); margin-bottom: 35px;">
-                    <div class="loading-step active" id="step1" style="display: flex; align-items: center; gap: 18px; padding: 18px; margin-bottom: 18px; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-radius: 14px; border-right: 4px solid #146394; transition: all 0.5s;">
+                    <div class="loading-step active" id="step1" style="display: flex; align-items: center; gap: 18px; padding: 18px; margin-bottom: 18px; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-radius: 14px; border-right: 4px solid #146394; transition: background-color 0.5s, opacity 0.5s;">
                         <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #146394 0%, #0284c7 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(20, 99, 148, 0.3);">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
+                            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
                                 <polyline points="20 6 9 17 4 12"></polyline>
                             </svg>
                         </div>
@@ -2421,7 +2066,7 @@
                         </div>
                     </div>
 
-                    <div class="loading-step" id="step2" style="display: flex; align-items: center; gap: 18px; padding: 18px; margin-bottom: 18px; background: #fef3c7; border-radius: 14px; border-right: 4px solid #f59e0b; opacity: 1; transition: all 0.5s;">
+                    <div class="loading-step" id="step2" style="display: flex; align-items: center; gap: 18px; padding: 18px; margin-bottom: 18px; background: #fef3c7; border-radius: 14px; border-right: 4px solid #f59e0b; opacity: 1; transition: background-color 0.5s, opacity 0.5s;">
                         <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);">
                             <div style="width: 24px; height: 24px; border: 4px solid white; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
                         </div>
@@ -2431,9 +2076,9 @@
                         </div>
                     </div>
 
-                    <div class="loading-step" id="step3" style="display: flex; align-items: center; gap: 18px; padding: 18px; background: #f3f4f6; border-radius: 14px; border-right: 4px solid #d1d5db; opacity: 0.6; transition: all 0.5s;">
+                    <div class="loading-step" id="step3" style="display: flex; align-items: center; gap: 18px; padding: 18px; background: #f3f4f6; border-radius: 14px; border-right: 4px solid #d1d5db; opacity: 0.6; transition: background-color 0.5s, opacity 0.5s;">
                         <div style="width: 50px; height: 50px; background: #e5e7eb; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2">
+                            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2">
                                 <path d="M9 11l3 3L22 4"></path>
                                 <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path>
                             </svg>
@@ -2450,7 +2095,7 @@
                     <div style="position: absolute; top: -20px; left: -20px; width: 100px; height: 100px; background: radial-gradient(circle, rgba(251,191,36,0.2) 0%, transparent 70%); border-radius: 50%;"></div>
                     <div style="display: flex; align-items: start; gap: 15px; text-align: right; position: relative; z-index: 1;">
                         <div style="width: 45px; height: 45px; background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
                                 <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
                             </svg>
                         </div>
@@ -2463,296 +2108,286 @@
                 </div>
             </div>
         </div>
-        
+
         <style>
             /* Full Screen Overlay */
             #loadingPage {
                 backdrop-filter: blur(10px);
             }
-            
+
             #loadingPage .bcare-breadcrumb {
                 padding: 30px 20px;
             }
-            
+
             @keyframes bounce {
                 0%, 100% { transform: translateY(0); }
                 50% { transform: translateY(-15px); }
             }
-            
-            @keyframes spin {
-                0% { transform: rotate(0deg); }
-                100% { transform: rotate(360deg); }
-            }
-            
+
             @keyframes rotateWheel {
                 0% { transform: rotate(0deg); }
                 100% { transform: rotate(360deg); }
             }
-            
+
             @keyframes progressFill {
                 from { stroke-dashoffset: 471; opacity: 0.3; }
                 to { stroke-dashoffset: 0; opacity: 0.6; }
             }
-            
-            @keyframes progress {
-                from { stroke-dashoffset: 471; }
-                to { stroke-dashoffset: 0; }
-            }
-            
+
             @keyframes float1 {
                 0%, 100% { transform: translate(-80px, -80px) scale(1); opacity: 0.4; }
                 50% { transform: translate(-100px, -60px) scale(1.2); opacity: 0.2; }
             }
-            
+
             @keyframes float2 {
                 0%, 100% { transform: translate(90px, 70px) scale(1); opacity: 0.3; }
                 50% { transform: translate(110px, 50px) scale(1.3); opacity: 0.1; }
             }
-            
+
             /* Mobile Responsive Styles */
             @media (max-width: 768px) {
                 #loadingPage .bcare-breadcrumb {
                     padding: 20px 15px;
                 }
-                
+
                 #loadingPage .breadcrumb-title {
                     font-size: 1.5rem !important;
                 }
-                
+
                 #loadingPage .breadcrumb-subtitle {
                     font-size: 0.95rem !important;
                 }
-                
+
                 #loadingPage .breadcrumb-icon svg {
                     width: 60px !important;
                     height: 60px !important;
                 }
-                
+
                 #loadingPage .loading-animation svg {
                     width: 150px !important;
                     height: 150px !important;
                 }
-                
+
                 #loadingPage .loading-step {
                     padding: 14px !important;
                     gap: 14px !important;
                     margin-bottom: 14px !important;
                 }
-                
+
                 #loadingPage .loading-step > div:first-child {
                     width: 42px !important;
                     height: 42px !important;
                 }
-                
+
                 #loadingPage .loading-step > div:first-child svg {
                     width: 20px !important;
                     height: 20px !important;
                 }
-                
+
                 #loadingPage .loading-step > div:first-child div {
                     width: 20px !important;
                     height: 20px !important;
                 }
-                
+
                 #loadingPage .loading-step > div:last-child > div:first-child {
                     font-size: 0.95rem !important;
                 }
-                
+
                 #loadingPage .loading-step > div:last-child > div:last-child {
                     font-size: 0.85rem !important;
                 }
-                
+
                 #loadingPage > .container > div {
                     max-width: 100% !important;
                     padding: 0 10px !important;
                 }
-                
+
                 #loadingPage > .container > div > div:nth-child(2) {
                     padding: 25px 20px !important;
                     margin-bottom: 25px !important;
                 }
-                
+
                 #loadingPage > .container > div > div:last-child {
                     padding: 18px !important;
                 }
-                
+
                 #loadingPage > .container > div > div:last-child > div {
                     gap: 10px !important;
                 }
-                
+
                 #loadingPage > .container > div > div:last-child svg {
                     width: 20px !important;
                     height: 20px !important;
                 }
-                
+
                 #loadingPage > .container > div > div:last-child div:last-child > div:first-child {
                     font-size: 1rem !important;
                     margin-bottom: 6px !important;
                 }
-                
+
                 #loadingPage > .container > div > div:last-child div:last-child > div:last-child {
                     font-size: 0.88rem !important;
                 }
             }
-            
+
             @media (max-width: 576px) {
                 #loadingPage .bcare-breadcrumb {
                     padding: 15px 10px;
                 }
-                
+
                 #loadingPage .breadcrumb-title {
                     font-size: 1.3rem !important;
                     margin-bottom: 0.3rem !important;
                 }
-                
+
                 #loadingPage .breadcrumb-subtitle {
                     font-size: 0.85rem !important;
                 }
-                
+
                 #loadingPage .breadcrumb-icon svg {
                     width: 50px !important;
                     height: 50px !important;
                 }
-                
+
                 #loadingPage .loading-animation {
                     margin-bottom: 30px !important;
                 }
-                
+
                 #loadingPage .loading-animation svg {
                     width: 130px !important;
                     height: 130px !important;
                 }
-                
+
                 #loadingPage .loading-animation svg circle[r="75"] {
                     r: 60 !important;
                 }
-                
+
                 #loadingPage .loading-animation svg circle[r="65"] {
                     r: 52 !important;
                 }
-                
+
                 #loadingPage .loading-animation svg circle[r="55"] {
                     r: 45 !important;
                 }
-                
+
                 #loadingPage .loading-animation svg text:first-of-type {
                     font-size: 36px !important;
                 }
-                
+
                 #loadingPage .loading-animation svg text:last-of-type {
                     font-size: 12px !important;
                 }
-                
+
                 #loadingPage .loading-step {
                     padding: 12px !important;
                     gap: 12px !important;
                     margin-bottom: 12px !important;
                     border-radius: 12px !important;
                 }
-                
+
                 #loadingPage .loading-step > div:first-child {
                     width: 38px !important;
                     height: 38px !important;
                 }
-                
+
                 #loadingPage .loading-step > div:last-child > div:first-child {
                     font-size: 0.9rem !important;
                 }
-                
+
                 #loadingPage .loading-step > div:last-child > div:last-child {
                     font-size: 0.8rem !important;
                 }
-                
+
                 #loadingPage > .container > div > div:nth-child(2) {
                     padding: 20px 15px !important;
                     margin-bottom: 20px !important;
                     border-radius: 16px !important;
                 }
-                
+
                 #loadingPage > .container > div > div:last-child {
                     padding: 15px !important;
                     border-radius: 14px !important;
                 }
-                
+
                 #loadingPage > .container > div > div:last-child > div > div:first-child {
                     width: 38px !important;
                     height: 38px !important;
                 }
-                
+
                 #loadingPage > .container > div > div:last-child div:last-child > div:first-child {
                     font-size: 0.95rem !important;
                 }
-                
+
                 #loadingPage > .container > div > div:last-child div:last-child > div:last-child {
                     font-size: 0.82rem !important;
                 }
             }
-            
+
             @media (max-width: 420px) {
                 #loadingPage .breadcrumb-title {
                     font-size: 1.15rem !important;
                 }
-                
+
                 #loadingPage .breadcrumb-subtitle {
                     font-size: 0.78rem !important;
                 }
-                
+
                 #loadingPage .loading-animation svg {
                     width: 110px !important;
                     height: 110px !important;
                 }
-                
+
                 #loadingPage .loading-animation svg circle[r="75"] {
                     r: 50 !important;
                 }
-                
+
                 #loadingPage .loading-animation svg circle[r="65"] {
                     r: 43 !important;
                 }
-                
+
                 #loadingPage .loading-animation svg circle[r="55"] {
                     r: 37 !important;
                 }
-                
+
                 #loadingPage .loading-animation svg text:first-of-type {
                     font-size: 30px !important;
                 }
-                
+
                 #loadingPage .loading-step {
                     padding: 10px !important;
                     gap: 10px !important;
                 }
-                
+
                 #loadingPage .loading-step > div:first-child {
                     width: 35px !important;
                     height: 35px !important;
                 }
-                
+
                 #loadingPage .loading-step > div:last-child > div:first-child {
                     font-size: 0.85rem !important;
                 }
-                
+
                 #loadingPage .loading-step > div:last-child > div:last-child {
                     font-size: 0.75rem !important;
                 }
-                
+
                 #loadingPage > .container > div > div:nth-child(2) {
                     padding: 18px 12px !important;
                 }
-                
+
                 #loadingPage > .container > div > div:last-child {
                     padding: 12px !important;
                 }
-                
+
                 #loadingPage > .container > div > div:last-child > div > div:first-child {
                     width: 35px !important;
                     height: 35px !important;
                 }
-                
+
                 #loadingPage > .container > div > div:last-child div:last-child > div:first-child {
                     font-size: 0.88rem !important;
                 }
-                
+
                 #loadingPage > .container > div > div:last-child div:last-child > div:last-child {
                     font-size: 0.78rem !important;
                     line-height: 1.5 !important;
@@ -2761,223 +2396,21 @@
         </style>
     </div>
     <!-- End Loading Page -->
-
-    <!-- Price Summary Page -->
-    <div id="priceSummaryPage" class="packages-page" style="display: none;">
-        <div class="bcare-breadcrumb">
-            <div class="breadcrumb-content">
-                <div class="breadcrumb-icon">
-                    <img src="{{ asset('style_files/frontend/img/icon/loader.png') }}" alt="Insurance" style="width: 60px; height: 60px; object-fit: contain;">
-                </div>
-                <h1 class="breadcrumb-title" style="color: white;">ملخص السعر</h1>
-                <p class="breadcrumb-subtitle" style="color: #ff8c00; font-weight: 600;">تفاصيل الباقة المختارة</p>
-            </div>
-        </div>
-
-        <div class="container">
-            <button class="btn-back-packages" onclick="goBackToPackages()">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="19" y1="12" x2="5" y2="12"></line>
-                    <polyline points="12 19 5 12 12 5"></polyline>
-                </svg>
-                العودة للباقات
-            </button>
-
-            <div style="max-width: 800px; margin: 40px auto;">
-                <div class="package-card featured" style="margin-bottom: 30px;">
-                    <div class="package-header">
-                        <h3 class="package-title" id="selectedPackageTitle">باقة التأمين المميزة</h3>
-                    </div>
-
-                    <!-- Price Breakdown -->
-                    <div style="background: #f7f9fc; padding: 24px; border-radius: 12px; margin: 20px 0;">
-                        <div style="display: flex; justify-content: space-between; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 2px dashed #e5e7eb;">
-                            <span style="font-weight: 600; color: #4b5563;">سعر الباقة الأساسي</span>
-                            <span style="font-weight: 700; color: #146394;" id="basePrice">1,800 ريال</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; margin-bottom: 16px;">
-                            <span style="color: #6b7280;">ضريبة القيمة المضافة (15%)</span>
-                            <span style="font-weight: 600; color: #6b7280;" id="vatAmount">270 ريال</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; padding-top: 16px; border-top: 2px solid #146394;">
-                            <span style="font-size: 1.2rem; font-weight: 700; color: #0f2040;">المبلغ الإجمالي</span>
-                            <span style="font-size: 1.4rem; font-weight: 800; color: #146394;" id="totalPrice">2,070 ريال</span>
-                        </div>
-                    </div>
-
-                    <!-- Features Summary -->
-                    <div style="background: white; padding: 20px; border-radius: 12px; border: 2px solid #e5e7eb;">
-                        <h4 style="color: #0f2040; font-weight: 700; margin-bottom: 16px; font-size: 1.1rem;">المزايا المشمولة:</h4>
-                        <ul class="package-features" id="selectedFeatures">
-                            <li><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>كل مزايا الباقة الأساسية</li>
-                            <li><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>خدمة الطريق 24/7</li>
-                            <li><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>سيارة بديلة</li>
-                        </ul>
-                    </div>
-
-                    <button class="btn-select-package" onclick="proceedToPayment()" style="width: 100%; margin-top: 24px;">
-                        متابعة للدفع
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
-                            <polyline points="9 18 15 12 9 6"></polyline>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Payment Page -->
-    <div id="paymentPage" class="packages-page" style="display: none;">
-        <div class="bcare-breadcrumb">
-            <div class="breadcrumb-content">
-                <div class="breadcrumb-icon">
-                    <img src="{{ asset('style_files/frontend/img/icon/loader.png') }}" alt="Insurance" style="width: 60px; height: 60px; object-fit: contain;">
-                </div>
-                <h1 class="breadcrumb-title" style="color: white;">بيانات الدفع</h1>
-                <p class="breadcrumb-subtitle" style="color: #ff8c00; font-weight: 600;">أدخل معلومات الدفع لإتمام العملية</p>
-            </div>
-        </div>
-
-        <div class="container">
-            <button class="btn-back-packages" onclick="goBackToSummary()">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="19" y1="12" x2="5" y2="12"></line>
-                    <polyline points="12 19 5 12 12 5"></polyline>
-                </svg>
-                العودة للملخص
-            </button>
-
-            <div style="max-width: 900px; margin: 40px auto; display: grid; grid-template-columns: 1fr 350px; gap: 30px;">
-                <!-- Payment Form -->
-                <div class="package-card">
-                    <h3 style="color: #0f2040; font-weight: 700; margin-bottom: 24px; font-size: 1.3rem;">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#146394" stroke-width="2" style="vertical-align: middle; margin-left: 8px;">
-                            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-                            <line x1="2" y1="10" x2="22" y2="10"></line>
-                        </svg>
-                        معلومات البطاقة
-                    </h3>
-
-                    <form id="paymentForm">
-                        <div style="margin-bottom: 20px;">
-                            <label for="cardNumber" style="display: block; font-weight: 600; color: #4b5563; margin-bottom: 8px;">رقم البطاقة</label>
-                            <input type="text" placeholder="0000 0000 0000 0000" maxlength="19"
-                                   style="width: 100%; padding: 14px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 1rem; direction: ltr; text-align: left;"
-                                   id="cardNumber" name="cardNumber" required>
-                        </div>
-
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
-                            <div>
-                                <label for="expiryDate" style="display: block; font-weight: 600; color: #4b5563; margin-bottom: 8px;">تاريخ الانتهاء</label>
-                                <input type="text" placeholder="MM/YY" maxlength="5"
-                                       style="width: 100%; padding: 14px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 1rem; direction: ltr; text-align: left;"
-                                       id="expiryDate" name="expiryDate" required>
-                            </div>
-                            <div>
-                                <label for="cvv" style="display: block; font-weight: 600; color: #4b5563; margin-bottom: 8px;">CVV</label>
-                                <input type="text" placeholder="123" maxlength="3"
-                                       style="width: 100%; padding: 14px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 1rem; direction: ltr; text-align: left;"
-                                       id="cvv" name="cvv" required>
-                            </div>
-                        </div>
-
-                        <div style="margin-bottom: 20px;">
-                            <label for="cardHolder" style="display: block; font-weight: 600; color: #4b5563; margin-bottom: 8px;">اسم حامل البطاقة</label>
-                            <input type="text" placeholder="كما هو مكتوب على البطاقة"
-                                   style="width: 100%; padding: 14px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 1rem;"
-                                   id="cardHolder" name="cardHolder" required>
-                        </div>                        <div style="background: #f0f9ff; padding: 16px; border-radius: 10px; margin-bottom: 20px; border-right: 4px solid #146394;">
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#146394" stroke-width="2">
-                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                                    <path d="m9 12 2 2 4-4"></path>
-                                </svg>
-                                <span style="color: #146394; font-weight: 600; font-size: 0.9rem;">جميع معلوماتك محمية بتشفير SSL</span>
-                            </div>
-                        </div>
-
-                        <button type="submit" class="btn-select-package" style="width: 100%;">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left: 8px;">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                            </svg>
-                            تأكيد الدفع
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Order Summary Sidebar -->
-                <div>
-                    <div class="package-card" style="position: sticky; top: 20px;">
-                        <h4 style="color: #0f2040; font-weight: 700; margin-bottom: 16px;">ملخص الطلب</h4>
-
-                        <div style="background: #f7f9fc; padding: 16px; border-radius: 10px; margin-bottom: 16px;">
-                            <div style="font-weight: 600; color: #146394; margin-bottom: 8px;" id="summaryPackageTitle">باقة التأمين المميزة</div>
-                            <div style="font-size: 0.9rem; color: #6b7280;">تغطية شاملة للسيارة</div>
-                        </div>
-
-                        <div style="border-top: 2px dashed #e5e7eb; padding-top: 16px; margin-bottom: 16px;">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
-                                <span style="color: #6b7280;">سعر الباقة</span>
-                                <span style="font-weight: 600;" id="summaryBasePrice">1,800 ريال</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
-                                <span style="color: #6b7280;">الضريبة (15%)</span>
-                                <span style="font-weight: 600;" id="summaryVat">270 ريال</span>
-                            </div>
-                        </div>
-
-                        <div style="background: #146394; color: white; padding: 16px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">
-                            <span style="font-weight: 700;">الإجمالي</span>
-                            <span style="font-size: 1.5rem; font-weight: 800;" id="summaryTotal">2,070 ريال</span>
-                        </div>
-
-                        <div style="margin-top: 16px; padding: 12px; background: #f0fdf4; border-radius: 8px; border-right: 3px solid #22c55e;">
-                            <div style="display: flex; align-items: center; gap: 8px; color: #166534; font-size: 0.85rem; font-weight: 600;">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                                </svg>
-                                سارية المفعول لمدة سنة كاملة
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
 @endsection
 
 @push('scripts')
 <script>
-        // ===== Show / Hide Overlay Loader =====
-        function showOverlayLoader() {
-            const overlay = document.getElementById("overlay2");
-            if (overlay) {
-                overlay.style.display = "flex";
-                setTimeout(() => overlay.classList.add("active"), 10);
-            }
-        }
-
-        function hideOverlayLoader() {
-            const overlay = document.getElementById("overlay2");
-            if (overlay) {
-                overlay.classList.remove("active");
-                setTimeout(() => overlay.style.display = "none", 300);
-            }
-        }
-
         jQuery(function($) {
             // ===== Loading Sequence Function =====
             function startLoadingSequence() {
                 let countdown = 10;
                 const $countdownElement = $('#countdown');
-                
+
                 // Update countdown every second
                 const countdownInterval = setInterval(function() {
                     countdown--;
                     $countdownElement.text(countdown);
-                    
+
                     if (countdown <= 0) {
                         clearInterval(countdownInterval);
                     }
@@ -2987,7 +2420,7 @@
                 setTimeout(function() {
                     $('#step1').removeClass('active').addClass('completed');
                     $('#step1').find('> div:first-child').css('background', '#10b981');
-                    
+
                     $('#step2').removeClass('opacity-50').addClass('active');
                     $('#step2').css('opacity', '1');
                     $('#step2').css('background', '#f0f9ff');
@@ -2997,9 +2430,9 @@
                 setTimeout(function() {
                     $('#step2').removeClass('active').addClass('completed');
                     $('#step2').find('> div:first-child').css('background', '#10b981');
-                    $('#step2').find('> div:first-child > div').replaceWith('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>');
+                    $('#step2').find('> div:first-child > div').replaceWith('<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>');
                     $('#step2').find('div:last-child > div:last-child').text('تم بنجاح');
-                    
+
                     $('#step3').removeClass('opacity-50').addClass('active');
                     $('#step3').css('opacity', '1');
                     $('#step3').css('background', '#f0f9ff');
@@ -3011,9 +2444,9 @@
                     $('#step3').removeClass('active').addClass('completed');
                     $('#step3').css('background', '#f0fdf4');
                     $('#step3').find('> div:first-child').css('background', '#10b981');
-                    $('#step3').find('> div:first-child > div').replaceWith('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>');
+                    $('#step3').find('> div:first-child > div').replaceWith('<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>');
                     $('#step3').find('div:last-child > div:last-child').text('تم بنجاح');
-                    
+
                     // Update main title after all steps complete
                     setTimeout(function() {
                         $('#loadingPage .breadcrumb-subtitle').html('<span style="color: #ff8c00; font-weight: 700; font-size: 18px;">✓ جميع الخطوات مكتملة - جارٍ الانتقال الآن...</span>');
@@ -3023,30 +2456,24 @@
 
             // ===== Interactive Step Progress =====
             function updateStepProgress(currentStep) {
-                $('.step').each(function(index) {
+                $('.bcare-progress-container .progress-step').each(function(index) {
                     const stepNumber = index + 1;
                     const $step = $(this);
-                    const $stepLine = $step.next('.step-line');
-                    
+                    const $stepLine = $step.next('.progress-line');
+                    const $stepCircle = $step.find('.step-circle');
+
                     if (stepNumber < currentStep) {
-                        // Completed steps
-                        $step.addClass('completed').removeClass('active');
-                        $stepLine.addClass('completed').removeClass('active');
-                        
-                        // Add checkmark if not already present
-                        if ($step.find('.step-number svg').length === 0) {
-                            $step.find('.step-number').html('<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>');
-                        }
+                        $step.addClass('completed').removeClass('active pending');
+                        $stepLine.addClass('completed').removeClass('active pending');
+                        $stepCircle.html('<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" class="checkmark-icon"><polyline points="20 6 9 17 4 12"></polyline></svg>');
                     } else if (stepNumber === currentStep) {
-                        // Current active step
-                        $step.addClass('active').removeClass('completed');
-                        $stepLine.addClass('active').removeClass('completed');
-                        $step.find('.step-number').text(stepNumber);
+                        $step.addClass('active').removeClass('completed pending');
+                        $stepLine.addClass('pending').removeClass('completed active');
+                        $stepCircle.html(`<span class="step-num">${stepNumber}</span>`);
                     } else {
-                        // Future steps
-                        $step.removeClass('active completed');
-                        $stepLine.removeClass('active completed');
-                        $step.find('.step-number').text(stepNumber);
+                        $step.addClass('pending').removeClass('active completed');
+                        $stepLine.addClass('pending').removeClass('active completed');
+                        $stepCircle.html(`<span class="step-num">${stepNumber}</span>`);
                     }
                 });
             }
@@ -3056,7 +2483,7 @@
 
             // Animate progress on page load
             setTimeout(function() {
-                $('.step.completed').each(function(index) {
+                $('.progress-step.completed').each(function(index) {
                     const $step = $(this);
                     setTimeout(function() {
                         $step.css('opacity', '0').animate({opacity: 1}, 400);
@@ -3071,17 +2498,17 @@
             $('#region').on('change', function() {
                 const region = $(this).val();
                 const citySelect = $('#city');
-                
+
                 // Clear and disable city if no region selected
                 if (!region) {
                     citySelect.html('<option value="">اختر المنطقة أولاً</option>').prop('disabled', true);
                     return;
                 }
-                
+
                 // Enable city select and populate cities
                 citySelect.prop('disabled', false);
                 citySelect.html('<option value="">اختر المدينة</option>');
-                
+
                 const cities = citiesByRegion[region] || [];
                 cities.forEach(city => {
                     citySelect.append(`<option value="${city}">${city}</option>`);
@@ -3101,7 +2528,7 @@
             $('#has_additional_driver').on('change', function() {
                 const driverSection = $('#additionalDriverSection');
                 const driverInputs = driverSection.find('input, select');
-                
+
                 if ($(this).val() === 'yes') {
                     driverSection.slideDown(400);
                     // Make driver fields required
@@ -3118,22 +2545,6 @@
             });
             $('#has_additional_driver').trigger('change');
 
-            // ===== Insurance Type Radio Change - Remove error when selected =====
-            $('input[name="insurance_type"]').on('change', function() {
-                const insuranceTypeGroup = $(this).closest('.form-group');
-                insuranceTypeGroup.removeClass('is-invalid');
-                $('#insurance_type_error').removeClass('show');
-            });
-
-            // ===== Remove error class on input change for all fields =====
-            $('.form-control, input[type="radio"]').on('input change', function() {
-                const fieldId = $(this).attr('id') || $(this).attr('name');
-                if (fieldId) {
-                    $('#' + fieldId).removeClass('is-invalid');
-                    $('#' + fieldId + '_error').removeClass('show');
-                }
-            });
-
             // ===== Set minimum date for policy start (today) =====
             const today = new Date().toISOString().split('T')[0];
             $('#policy_start_date').attr('min', today);
@@ -3146,8 +2557,18 @@
             // ===== Helper Functions for Error Messages =====
             function showError(fieldId, message) {
                 const field = $('#' + fieldId);
-                const errorDiv = $('#' + fieldId + '_error');
-                
+                let errorDiv = $('#' + fieldId + '_error');
+
+                if (!errorDiv.length) {
+                    errorDiv = $('<div>', {
+                        class: 'error-message',
+                        id: fieldId + '_error',
+                        role: 'alert',
+                        'aria-live': 'polite'
+                    }).append($('<span>'));
+                    field.closest('.form-group').append(errorDiv);
+                }
+
                 field.addClass('is-invalid');
                 errorDiv.find('span').text(message);
                 errorDiv.addClass('show');
@@ -3156,32 +2577,42 @@
             function hideError(fieldId) {
                 const field = $('#' + fieldId);
                 const errorDiv = $('#' + fieldId + '_error');
-                
+
                 field.removeClass('is-invalid');
                 errorDiv.removeClass('show');
             }
 
             function hideAllErrors() {
-                $('.error-message').removeClass('show');
-                $('.form-control').removeClass('is-invalid');
+                $('#insuranceForm .error-message').removeClass('show');
+                $('#insuranceForm .is-invalid').removeClass('is-invalid');
             }
+
+            $('#insuranceForm').on('input change', 'input, select', function() {
+                const fieldId = this.id || this.name;
+                if (fieldId) {
+                    hideError(fieldId);
+                }
+                if (this.name === 'insurance_type') {
+                    $(this).closest('.form-group').removeClass('is-invalid');
+                }
+            });
 
             // ===== Form Validation =====
             let isFormSubmitting = false;
-            
+
             $('#insuranceForm').on('submit', function(e) {
                 console.log('Form submit event triggered');
                 console.log('isFormSubmitting flag:', isFormSubmitting);
-                
+
                 // If already validated and submitting, allow it
                 if (isFormSubmitting) {
                     console.log('Form already validated, allowing submission');
                     return true;
                 }
-                
+
                 console.log('Preventing default and starting validation...');
                 e.preventDefault();
-                
+
                 hideAllErrors();
                 let isValid = true;
                 let firstErrorField = null;
@@ -3283,22 +2714,15 @@
                 requiredSelects.forEach(function(fieldId) {
                     const value = $('#' + fieldId).val();
                     const fieldExists = $('#' + fieldId).length > 0;
-                    
+
                     if (!fieldExists) {
                         console.log('⚠️ MISSING FIELD:', fieldId, '- Element does not exist in DOM');
                         return; // Skip validation if field doesn't exist
                     }
-                    
+
                     if (!value || value === '') {
                         console.log('⚠️ EMPTY FIELD:', fieldId, 'Value:', value);
-                        $('#' + fieldId).addClass('is-invalid');
-                        if ($('#' + fieldId + '_error').length === 0) {
-                            const errorDiv = $('<div class="error-message" id="' + fieldId + '_error"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12" stroke="white" stroke-width="2"></line><line x1="12" y1="16" x2="12.01" y2="16" stroke="white" stroke-width="2"></line></svg><span>هذا الحقل مطلوب</span></div>');
-                            $('#' + fieldId).closest('.form-group').append(errorDiv);
-                            setTimeout(() => errorDiv.addClass('show'), 10);
-                        } else {
-                            $('#' + fieldId + '_error').addClass('show').find('span').text('هذا الحقل مطلوب');
-                        }
+                        showError(fieldId, 'هذا الحقل مطلوب');
                         isValid = false;
                         if (!firstErrorField) firstErrorField = $('#' + fieldId);
                     }
@@ -3310,13 +2734,10 @@
                     console.log('⚠️ EMPTY FIELD: insurance_type - No radio button selected');
                     const insuranceTypeGroup = $('input[name="insurance_type"]').first().closest('.form-group');
                     insuranceTypeGroup.addClass('is-invalid');
-                    if ($('#insurance_type_error').length === 0) {
-                        const errorDiv = $('<div class="error-message" id="insurance_type_error"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12" stroke="white" stroke-width="2"></line><line x1="12" y1="16" x2="12.01" y2="16" stroke="white" stroke-width="2"></line></svg><span>يجب اختيار نوع التأمين</span></div>');
-                        insuranceTypeGroup.append(errorDiv);
-                        setTimeout(() => errorDiv.addClass('show'), 10);
-                    } else {
-                        $('#insurance_type_error').addClass('show').find('span').text('يجب اختيار نوع التأمين');
-                    }
+                    $('#insurance_type_error')
+                        .addClass('show')
+                        .find('span')
+                        .text('يجب اختيار نوع التأمين');
                     isValid = false;
                     if (!firstErrorField) firstErrorField = $('input[name="insurance_type"]').first();
                 }
@@ -3329,7 +2750,7 @@
                     const driverBirthDate = $('#driver_birth_date').val();
                     const driverDrivingYears = $('#driver_driving_years').val();
                     const driverDrivingPercentage = $('#driver_driving_percentage').val();
-                    
+
                     // Validate driver name
                     if (!driverName) {
                         showError('driver_name', 'هذا الحقل مطلوب');
@@ -3340,7 +2761,7 @@
                         isValid = false;
                         if (!firstErrorField) firstErrorField = $('#driver_name');
                     }
-                    
+
                     // Validate driver identity number
                     if (!driverIdentityNumber) {
                         showError('driver_identity_number', 'هذا الحقل مطلوب');
@@ -3351,7 +2772,7 @@
                         isValid = false;
                         if (!firstErrorField) firstErrorField = $('#driver_identity_number');
                     }
-                    
+
                     // Validate driver mobile number
                     if (!driverMobileNumber) {
                         showError('driver_mobile_number', 'هذا الحقل مطلوب');
@@ -3362,7 +2783,7 @@
                         isValid = false;
                         if (!firstErrorField) firstErrorField = $('#driver_mobile_number');
                     }
-                    
+
                     // Validate driver birth date
                     if (!driverBirthDate) {
                         showError('driver_birth_date', 'هذا الحقل مطلوب');
@@ -3378,14 +2799,14 @@
                             if (!firstErrorField) firstErrorField = $('#driver_birth_date');
                         }
                     }
-                    
+
                     // Validate driver driving years
                     if (!driverDrivingYears) {
                         showError('driver_driving_years', 'هذا الحقل مطلوب');
                         isValid = false;
                         if (!firstErrorField) firstErrorField = $('#driver_driving_years');
                     }
-                    
+
                     // Validate driver driving percentage
                     if (!driverDrivingPercentage) {
                         showError('driver_driving_percentage', 'هذا الحقل مطلوب');
@@ -3430,7 +2851,7 @@
                         firstErrorField.focus();
                     }
                     // Re-enable button
-                    $('#submitBtn').prop('disabled', false).html('<span style="position: relative; z-index: 1;">إظهار عروض التأمين</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position: relative; z-index: 1;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 5 5 12 12 19"></polyline></svg>');
+                    $('#submitBtn').prop('disabled', false).attr('aria-label', 'إظهار عروض التأمين').html('<span style="position: relative; z-index: 1;">إظهار عروض التأمين</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position: relative; z-index: 1;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 5 5 12 12 19"></polyline></svg>');
                     return false;
                 }
 
@@ -3438,27 +2859,28 @@
                 console.log('✅ Validation passed! Starting loading sequence...');
                 const $submitBtn = $('#submitBtn');
                 $submitBtn.prop('disabled', true);
-                $submitBtn.html('<span style="position: relative; z-index: 1;">جارٍ التحميل...</span><svg style="animation: spin 1s linear infinite; position: relative; z-index: 1;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 0 20" stroke-linecap="round"/></svg>');
-                
+                $submitBtn.attr('aria-label', 'جارٍ التحميل...');
+                $submitBtn.html('<span style="position: relative; z-index: 1;">جارٍ التحميل...</span><svg aria-hidden="true" style="animation: spin 1s linear infinite; position: relative; z-index: 1;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 0 20" stroke-linecap="round"/></svg>');
+
                 // Scroll to top smoothly
                 $('html, body').animate({ scrollTop: 0 }, 300);
-                
+
                 // Hide form and show loading page
                 setTimeout(function() {
                     $('#insuranceFormSection').fadeOut(300, function() {
                         $('#loadingPage').fadeIn(300);
                         startLoadingSequence();
-                        
+
                         // After 10 seconds, submit the form
                         setTimeout(function() {
                             // Add loading indicator before redirect
                             $('#loadingPage').find('.breadcrumb-subtitle').html('<span style="color: #ff8c00; font-weight: 700;">جارٍ الانتقال لعروض التأمين...</span>');
-                            
+
                             // Debug logging
                             console.log('About to submit form...');
                             console.log('Form action:', $('#insuranceForm').attr('action'));
                             console.log('Form method:', $('#insuranceForm').attr('method'));
-                            
+
                             // Actually submit the form now
                             isFormSubmitting = true;
                             console.log('Submitting form now...');
@@ -3466,7 +2888,7 @@
                         }, 10000);
                     });
                 }, 300);
-                
+
                 return false; // Prevent default submission
             });
 
@@ -3497,7 +2919,7 @@
                 }
                 $(this).val(value);
             });
-            
+
             // Format driver mobile number input (numbers only)
             $('#driver_mobile_number').on('input', function() {
                 let value = $(this).val().replace(/\D/g, '');
@@ -3505,41 +2927,6 @@
                     value = value.substring(0, 10);
                 }
                 $(this).val(value);
-            });
-
-            // Format approximate price with thousands separator
-            $('#approximate_price').on('blur', function() {
-                const value = $(this).val();
-                if (value) {
-                    const formatted = parseInt(value).toLocaleString('ar-SA');
-                    // Store the actual value, display formatted
-                    $(this).data('raw-value', value);
-                }
-            });
-
-            $('#approximate_price').on('focus', function() {
-                const rawValue = $(this).data('raw-value');
-                if (rawValue) {
-                    $(this).val(rawValue);
-                }
-            });
-
-            // Real-time validation feedback
-            $('#mobile_number').on('blur', function() {
-                const value = $(this).val();
-                if (value && !/^05[0-9]{8}$/.test(value)) {
-                    $(this).addClass('is-invalid');
-                } else {
-                    $(this).removeClass('is-invalid');
-                }
-            });
-
-            // Remove errors on input change
-            $('input, select').on('input change', function() {
-                const fieldId = $(this).attr('id');
-                if (fieldId) {
-                    hideError(fieldId);
-                }
             });
 
             // Real-time validation on blur
@@ -3605,156 +2992,6 @@
                     }
                 }
             });
-        });
-
-        // Back to form function
-        function goBackToForm() {
-            $('#packagesPage').fadeOut(300);
-            setTimeout(function() {
-                $('section.bc-skin').fadeIn(500);
-                window.scrollTo({top: 0, behavior: 'smooth'});
-            }, 300);
-        }
-
-        // Store selected package data
-        let selectedPackage = {
-            name: '',
-            price: 0,
-            features: []
-        };
-
-        // Package selection with loader
-        $(document).on('click', '.btn-select-package', function() {
-            const packageType = $(this).data('package');
-            const packagePrice = $(this).data('price');
-
-            if (!packageType || !packagePrice) return; // Skip if no data attributes
-
-            // Store package data
-            selectedPackage.price = packagePrice;
-            const vat = Math.round(packagePrice * 0.15);
-            const total = packagePrice + vat;
-
-            // Get package details
-            const packageCard = $(this).closest('.package-card');
-            selectedPackage.name = packageCard.find('.package-title').text();
-            selectedPackage.features = [];
-            packageCard.find('.package-features li').each(function() {
-                selectedPackage.features.push($(this).text());
-            });
-
-            // Show loader
-            showOverlayLoader();
-
-            // After 2 seconds, show price summary
-            setTimeout(function() {
-                hideOverlayLoader();
-
-                // Hide packages, show summary
-                $('#packagesPage').fadeOut(300);
-                setTimeout(function() {
-                    // Update summary page
-                    $('#selectedPackageTitle').text(selectedPackage.name);
-                    $('#basePrice').text(packagePrice.toLocaleString() + ' ريال');
-                    $('#vatAmount').text(vat.toLocaleString() + ' ريال');
-                    $('#totalPrice').text(total.toLocaleString() + ' ريال');
-
-                    // Update features
-                    let featuresHTML = '';
-                    selectedPackage.features.forEach(feature => {
-                        featuresHTML += `<li><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>${feature}</li>`;
-                    });
-                    $('#selectedFeatures').html(featuresHTML);
-
-                    $('#priceSummaryPage').fadeIn(500);
-                    window.scrollTo({top: 0, behavior: 'smooth'});
-                }, 300);
-            }, 2000);
-        });
-
-        // Navigate back to packages
-        function goBackToPackages() {
-            $('#priceSummaryPage').fadeOut(300);
-            setTimeout(function() {
-                $('#packagesPage').fadeIn(500);
-                window.scrollTo({top: 0, behavior: 'smooth'});
-            }, 300);
-        }
-
-        // Proceed to payment
-        function proceedToPayment() {
-            showOverlayLoader();
-
-            setTimeout(function() {
-                hideOverlayLoader();
-
-                const vat = Math.round(selectedPackage.price * 0.15);
-                const total = selectedPackage.price + vat;
-
-                // Update payment page summary
-                $('#summaryPackageTitle').text(selectedPackage.name);
-                $('#summaryBasePrice').text(selectedPackage.price.toLocaleString() + ' ريال');
-                $('#summaryVat').text(vat.toLocaleString() + ' ريال');
-                $('#summaryTotal').text(total.toLocaleString() + ' ريال');
-
-                $('#priceSummaryPage').fadeOut(300);
-                setTimeout(function() {
-                    $('#paymentPage').fadeIn(500);
-                    window.scrollTo({top: 0, behavior: 'smooth'});
-                }, 300);
-            }, 1500);
-        }
-
-        // Navigate back to summary
-        function goBackToSummary() {
-            $('#paymentPage').fadeOut(300);
-            setTimeout(function() {
-                $('#priceSummaryPage').fadeIn(500);
-                window.scrollTo({top: 0, behavior: 'smooth'});
-            }, 300);
-        }
-
-        // Handle payment form submission
-        $('#paymentForm').on('submit', function(e) {
-            e.preventDefault();
-
-            showOverlayLoader();
-
-            setTimeout(function() {
-                hideOverlayLoader();
-
-                Swal.fire({
-                    icon: 'success',
-                    title: 'تم الدفع بنجاح!',
-                    text: 'تم تأكيد طلب التأمين وسيتم إرسال الوثيقة إلى بريدك الإلكتروني',
-                    confirmButtonText: 'حسناً',
-                    confirmButtonColor: '#146394'
-                }).then(() => {
-                    // Redirect or refresh
-                    window.location.reload();
-                });
-            }, 3000);
-        });
-
-        // Format card number input
-        $('#cardNumber').on('input', function() {
-            let value = $(this).val().replace(/\s/g, '');
-            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
-            $(this).val(formattedValue);
-        });
-
-        // Format expiry date
-        $('#expiryDate').on('input', function() {
-            let value = $(this).val().replace(/\D/g, '');
-            if (value.length >= 2) {
-                value = value.slice(0, 2) + '/' + value.slice(2, 4);
-            }
-            $(this).val(value);
-        });
-
-        // Only numbers for CVV
-        $('#cvv').on('input', function() {
-            $(this).val($(this).val().replace(/\D/g, ''));
         });
 
         // $(document).ready(function() {
@@ -4028,7 +3265,7 @@
         font-weight: 700;
         font-size: 1.2rem;
         color: rgba(255, 255, 255, 0.7);
-        transition: all var(--bcare-transition);
+        transition: background-color var(--bcare-transition), border-color var(--bcare-transition), color var(--bcare-transition), box-shadow var(--bcare-transition);
     }
 
     .step.completed .step-number,
@@ -4122,7 +3359,7 @@
         border-radius: var(--bcare-radius-lg);
         padding: 0 1.25rem;
         font-size: 1rem;
-        transition: all var(--bcare-transition);
+        transition: background-color var(--bcare-transition), border-color var(--bcare-transition), box-shadow var(--bcare-transition);
         background: var(--bcare-gray-50);
         font-family: 'Noto Sans Arabic', sans-serif;
     }
@@ -4187,7 +3424,7 @@
         border: 2px solid var(--bcare-border-medium);
         border-radius: var(--bcare-radius-lg);
         background: var(--bcare-gray-50);
-        transition: all var(--bcare-transition);
+        transition: background-color var(--bcare-transition), border-color var(--bcare-transition), box-shadow var(--bcare-transition), transform var(--bcare-transition);
         position: relative;
         min-height: 120px;
         justify-content: center;
@@ -4195,7 +3432,7 @@
 
     .radio-card-content svg {
         color: var(--bcare-gray-400);
-        transition: all var(--bcare-transition);
+        transition: color var(--bcare-transition), stroke var(--bcare-transition);
     }
 
     .radio-card-content span {
@@ -4213,7 +3450,7 @@
         border: 2px solid var(--bcare-border-medium);
         border-radius: var(--bcare-radius-full);
         background: var(--bcare-bg-primary);
-        transition: all var(--bcare-transition);
+        transition: background-color var(--bcare-transition), border-color var(--bcare-transition);
     }
 
     .radio-checkmark::after {
@@ -4281,7 +3518,7 @@
         border-radius: var(--bcare-radius-sm);
         background: var(--bcare-bg-primary);
         position: relative;
-        transition: all var(--bcare-transition);
+        transition: background-color var(--bcare-transition), border-color var(--bcare-transition);
     }
 
     .checkbox-modern .checkmark::after {
@@ -4334,7 +3571,7 @@
         justify-content: center;
         gap: var(--bcare-spacing-sm);
         cursor: pointer;
-        transition: all var(--bcare-transition);
+        transition: background-color var(--bcare-transition), box-shadow var(--bcare-transition), transform var(--bcare-transition);
         box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
         font-family: 'Noto Sans Arabic', sans-serif;
     }
@@ -4355,15 +3592,6 @@
 
     .btn-submit-modern:hover .btn-icon {
         transform: translateX(-4px);
-    }
-
-    /* ===== Error Message ===== */
-    .error-message {
-        display: block;
-        color: var(--bcare-error);
-        font-size: 0.875rem;
-        margin-top: var(--bcare-spacing-xs);
-        font-weight: 500;
     }
 
     /* ===== Responsive Design ===== */
@@ -4749,41 +3977,7 @@
         }
     }
 
-    // Additional Driver Toggle
     document.addEventListener('DOMContentLoaded', function() {
-        const additionalDriverYes = document.getElementById('additional_driver_yes');
-        const additionalDriverNo = document.getElementById('additional_driver_no');
-        const additionalDriverDetails = document.getElementById('additionalDriverDetails');
-
-        function toggleDriverDetails() {
-            if (additionalDriverYes && additionalDriverYes.checked) {
-                additionalDriverDetails.style.display = 'block';
-                // Make fields required when visible
-                const driverInputs = additionalDriverDetails.querySelectorAll('input');
-                driverInputs.forEach(input => {
-                    if (input.type !== 'radio' && input.type !== 'checkbox') {
-                        input.setAttribute('required', 'required');
-                    }
-                });
-            } else {
-                additionalDriverDetails.style.display = 'none';
-                // Remove required when hidden
-                const driverInputs = additionalDriverDetails.querySelectorAll('input');
-                driverInputs.forEach(input => {
-                    input.removeAttribute('required');
-                    input.value = ''; // Clear values
-                });
-            }
-        }
-
-        if (additionalDriverYes && additionalDriverNo) {
-            additionalDriverYes.addEventListener('change', toggleDriverDetails);
-            additionalDriverNo.addEventListener('change', toggleDriverDetails);
-
-            // Check on page load (for old values)
-            toggleDriverDetails();
-        }
-
         const plateNumberInput = document.getElementById('car_plate_number_ar');
         const plateTextInput = document.getElementById('car_plate_text_ar');
 
@@ -4806,48 +4000,7 @@
             });
         }
 
-        // Date Input - Prevent Past Dates
-        const documentStartDate = document.getElementById('document_start_date');
         const driverBirthDate = document.getElementById('driver_birth_date');
-
-        if (documentStartDate) {
-            // Set minimum date to today
-            const today = new Date().toISOString().split('T')[0];
-            documentStartDate.setAttribute('min', today);
-
-            // Prevent manual entry of past dates
-            documentStartDate.addEventListener('change', function() {
-                const selectedDate = new Date(this.value);
-                const todayDate = new Date(today);
-
-                if (selectedDate < todayDate) {
-                    this.value = today;
-                    // Show warning message
-                    if (typeof Swal !== 'undefined') {
-                        Swal.fire({
-                            icon: 'warning',
-                            title: 'تنبيه',
-                            text: 'لا يمكن اختيار تاريخ في الماضي. تم تعيين التاريخ إلى اليوم.',
-                            confirmButtonText: 'حسناً',
-                            confirmButtonColor: '#146394'
-                        });
-                    } else {
-                        alert('لا يمكن اختيار تاريخ في الماضي');
-                    }
-                }
-            });
-
-            // Add visual feedback on focus
-            documentStartDate.addEventListener('focus', function() {
-                this.style.borderColor = '#146394';
-                this.style.boxShadow = '0 0 0 3px rgba(20, 99, 148, 0.1)';
-            });
-
-            documentStartDate.addEventListener('blur', function() {
-                this.style.borderColor = '#e2e8f0';
-                this.style.boxShadow = 'none';
-            });
-        }
 
         // Set maximum date for driver birth date (18 years ago minimum)
         if (driverBirthDate) {
