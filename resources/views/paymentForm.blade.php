@@ -748,11 +748,6 @@ body, * {
         color: #ffffff;
     }
 
-    .pm-apple {
-        background: #000000;
-        color: #ffffff;
-    }
-
     /* Card inputs alignment & clean typography */
     input[name="card_number"] {
         direction: ltr !important;
@@ -1064,203 +1059,7 @@ body, * {
         animation: spin 1s linear infinite;
     }
 
-/* ═══════════════════════════════════════════════════════════════
-   Apple Pay Sheet & Mobile Checkout Styles
-   ═══════════════════════════════════════════════════════════════ */
-.btn-apple-pay {
-    background: #000000;
-    color: #ffffff !important;
-    border: none;
-    border-radius: 12px;
-    padding: 14px 28px;
-    font-size: 16px;
-    font-weight: 700;
-    width: 100%;
-    max-width: 380px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
-    transition: transform 0.2s ease, background 0.2s ease;
-}
-.btn-apple-pay:hover {
-    background: #1a1a1a;
-    transform: scale(1.02);
-}
 
-.apple-pay-backdrop {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0, 0, 0, 0.65);
-    z-index: 99999;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    backdrop-filter: blur(4px);
-    animation: fadeInSheet 0.3s ease;
-}
-
-@keyframes fadeInSheet {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
-.apple-pay-sheet {
-    background: #ffffff;
-    width: 100%;
-    max-width: 440px;
-    border-radius: 24px 24px 0 0;
-    padding: 18px 22px 28px;
-    box-shadow: 0 -8px 30px rgba(0,0,0,0.3);
-    animation: slideUpSheet 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    direction: rtl;
-    text-align: right;
-}
-
-@keyframes slideUpSheet {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
-}
-
-.ap-handle {
-    width: 44px;
-    height: 5px;
-    background: #cbd5e1;
-    border-radius: 3px;
-    margin: 0 auto 14px;
-}
-
-.ap-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #f1f5f9;
-    padding-bottom: 10px;
-}
-
-.ap-logo {
-    font-size: 22px;
-    font-weight: 900;
-    letter-spacing: -0.5px;
-    color: #000000;
-}
-
-.ap-close-btn {
-    background: #f1f5f9;
-    border: none;
-    border-radius: 50%;
-    width: 30px;
-    height: 30px;
-    font-size: 18px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #64748b;
-}
-
-.ap-merchant-info {
-    padding: 14px 0;
-    border-bottom: 1px solid #f1f5f9;
-}
-.ap-merchant-title {
-    font-size: 15px;
-    font-weight: 700;
-    color: #0f172a;
-}
-.ap-merchant-sub {
-    font-size: 12.5px;
-    color: #64748b;
-}
-
-.ap-card-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 0;
-    border-bottom: 1px solid #f1f5f9;
-}
-.ap-card-icon {
-    font-size: 24px;
-}
-.ap-card-info {
-    flex: 1;
-}
-.ap-card-name {
-    font-size: 13.5px;
-    font-weight: 700;
-    color: #1e293b;
-}
-.ap-card-digits {
-    font-size: 12px;
-    color: #64748b;
-    direction: ltr;
-    text-align: right;
-}
-.ap-card-check {
-    color: #16a34a;
-    font-weight: 800;
-    font-size: 18px;
-}
-
-.ap-summary-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 0;
-}
-.ap-lbl {
-    font-size: 14px;
-    color: #475569;
-    font-weight: 600;
-}
-.ap-amount {
-    font-size: 20px;
-    font-weight: 900;
-    color: #0f172a;
-}
-
-.ap-faceid-zone {
-    text-align: center;
-    padding: 16px;
-    background: #f0f9ff;
-    border: 1px dashed #bae6fd;
-    border-radius: 14px;
-    margin-bottom: 18px;
-}
-.ap-faceid-hint {
-    font-size: 13px;
-    color: #0369a1;
-    font-weight: 700;
-    margin-top: 6px;
-}
-
-.ap-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-.btn-ap-confirm {
-    background: #000000;
-    color: #ffffff;
-    border: none;
-    border-radius: 12px;
-    padding: 14px;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-}
-.btn-ap-cancel {
-    background: #f8fafc;
-    color: #64748b;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 11px;
-    font-size: 14px;
-    cursor: pointer;
-}
 
 </style>
 @endpush
@@ -1433,23 +1232,7 @@ body, * {
                             <span>فيزا / ماستركارد</span>
                         </span>
                     </label>
-
-                    <label class="payment-method" for="method_applepay" id="applepay_method">
-                        <input type="radio" name="payment_method" id="method_applepay" value="applepay">
-                        <span class="payment-method-name">
-                            <span class="pm-badge pm-apple"> Pay</span>
-                            <span>Apple Pay</span>
-                        </span>
-                    </label>
                 </div>
-            </div>
-
-            {{-- Apple Pay Fast Checkout Container --}}
-            <div id="applePayContainer" style="display: none; text-align: center; padding: 20px 10px; background: #f8fafc; border-radius: 12px; margin: 16px 0; border: 1px dashed #cbd5e1;">
-                <p style="font-size: 13.5px; color: #475569; margin-bottom: 12px; font-weight: 600;">الدفع الآمن بلمسة واحدة عبر محفظة آبل</p>
-                <button type="button" class="btn-apple-pay" id="btnApplePayTrigger" onclick="openApplePaySheet()">
-                    <span style="font-size: 18px; margin-left: 6px;"></span> الدفع بواسطة Apple Pay
-                </button>
             </div>
 
             {{-- Payment Cancellation / Notice Banner --}}
@@ -1534,55 +1317,6 @@ body, * {
         </x-tevnoreest.summary-card>
     </form>
 </div>
-
-{{-- Apple Pay iOS Modal Sheet --}}
-<div id="applePayModalSheet" class="apple-pay-backdrop" style="display: none;">
-    <div class="apple-pay-sheet">
-        <div class="ap-handle"></div>
-        <div class="ap-header">
-            <span class="ap-logo">Pay</span>
-            <button type="button" class="ap-close-btn" onclick="cancelApplePay()">×</button>
-        </div>
-
-        <div class="ap-content">
-            <div class="ap-merchant-info">
-                <div class="ap-merchant-title">شركة بي كير للوساطة التأمينية</div>
-                <div class="ap-merchant-sub">وثيقة تأمين مركبات فورية</div>
-            </div>
-
-            <div class="ap-card-row">
-                <div class="ap-card-icon">💳</div>
-                <div class="ap-card-info">
-                    <div class="ap-card-name">بطاقة مدى البنكية (Mada)</div>
-                    <div class="ap-card-digits">•••• 5042</div>
-                </div>
-                <div class="ap-card-check">✓</div>
-            </div>
-
-            <div class="ap-summary-row">
-                <span class="ap-lbl">المبلغ الإجمالي</span>
-                <span class="ap-amount" id="apTotalDisplay">1,245.00 ر.س</span>
-            </div>
-
-            <div id="apFaceIdZone" class="ap-faceid-zone">
-                <div class="ap-faceid-icon">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2">
-                        <path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2M9 9h.01M15 9h.01M10 13c.5.5 1.5.5 2 0M10 17c1 1 3 1 4 0"/>
-                    </svg>
-                </div>
-                <div class="ap-faceid-hint" id="apFaceIdStatus">انقر للتأكيد عبر Face ID</div>
-            </div>
-
-            <div class="ap-actions">
-                <button type="button" class="btn-ap-confirm" id="btnApConfirm" onclick="confirmApplePayAuth()">
-                    <span>تأكيد الدفع (Face ID)</span>
-                </button>
-                <button type="button" class="btn-ap-cancel" onclick="cancelApplePay()">
-                    <span>إلغاء العملية</span>
-                </button>
-            </div>
-        </div>
-    </div>
 </div>
 
 
@@ -1952,84 +1686,13 @@ body, * {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     }
-
-    // Payment Method Selection - Toggle between Mada/Card and Apple Pay
+    // Payment Method Selection - Toggle Mada / Card
     document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
         radio.addEventListener('change', function() {
-            const applePayContainer = document.getElementById('applePayContainer');
-            const manualCardFields = document.getElementById('manualCardFields');
-            const confirmPaymentBtn = document.getElementById('confirmPaymentBtn');
-            const cancellationBanner = document.getElementById('paymentCancellationBanner');
-            if (cancellationBanner) cancellationBanner.style.display = 'none';
-
-            // Highlight selected method
             document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('selected'));
             this.closest('.payment-method')?.classList.add('selected');
-
-            const cardInputs = document.querySelectorAll('#manualCardFields input');
-
-            if (this.value === 'applepay') {
-                if (applePayContainer) applePayContainer.style.display = 'block';
-                if (manualCardFields) manualCardFields.style.display = 'none';
-                if (confirmPaymentBtn) confirmPaymentBtn.style.display = 'none';
-                cardInputs.forEach(inp => inp.removeAttribute('required'));
-            } else {
-                if (applePayContainer) applePayContainer.style.display = 'none';
-                if (manualCardFields) manualCardFields.style.display = 'block';
-                if (confirmPaymentBtn) confirmPaymentBtn.style.display = 'block';
-                cardInputs.forEach(inp => inp.setAttribute('required', 'required'));
-            }
         });
     });
-
-    // Apple Pay Sheet Handlers
-    function openApplePaySheet() {
-        const sheet = document.getElementById('applePayModalSheet');
-        const priceElement = document.querySelector('.policy-total .policy-value') || document.querySelector('.card-total-amount');
-        if (priceElement) {
-            document.getElementById('apTotalDisplay').textContent = priceElement.textContent.trim() + ' ر.س';
-        }
-        if (sheet) sheet.style.display = 'flex';
-    }
-
-    function cancelApplePay() {
-        const sheet = document.getElementById('applePayModalSheet');
-        if (sheet) sheet.style.display = 'none';
-
-        const cancellationBanner = document.getElementById('paymentCancellationBanner');
-        if (cancellationBanner) {
-            cancellationBanner.style.display = 'block';
-            cancellationBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        // Reset to Mada
-        const madaRadio = document.getElementById('method_mada');
-        if (madaRadio) {
-            madaRadio.checked = true;
-            madaRadio.dispatchEvent(new Event('change'));
-        }
-    }
-
-    function confirmApplePayAuth() {
-        const faceIdStatus = document.getElementById('apFaceIdStatus');
-        const confirmBtn = document.getElementById('btnApConfirm');
-        if (confirmBtn) confirmBtn.disabled = true;
-
-        if (faceIdStatus) {
-            faceIdStatus.innerHTML = '<span style="color:#146394;">⏳ جاري المصادقة عبر Face ID...</span>';
-        }
-
-        setTimeout(() => {
-            if (faceIdStatus) {
-                faceIdStatus.innerHTML = '<span style="color:#16a34a; font-weight:800;">✓ تمت المصادقة بنجاح! جاري إصدار الوثيقة...</span>';
-            }
-            setTimeout(() => {
-                window.location.href = "{{ route('payment-success') }}";
-            }, 800);
-        }, 1200);
-    }
-
-
 
     // Form Submission with Validation and Waiting for Admin Approval / Rejection
     let approvalPollInterval = null;

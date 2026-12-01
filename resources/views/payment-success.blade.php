@@ -12,7 +12,7 @@
     $insuredName = $allFormData['insured_name'] ?? ($payment->card_holder_name ?? 'محمد عبد الله الشمري');
     $identityNumber = $allFormData['identity_number'] ?? '1098765432';
     $totalPaid = isset($payment->total_amount) ? number_format($payment->total_amount, 2) : '1,245.00';
-    $paymentMethod = $payment->payment_method ?? ($allFormData['payment_method'] ?? 'applepay');
+    $paymentMethod = $payment->payment_method ?? ($allFormData['payment_method'] ?? 'mada');
     $txnNumber = 'TXN-' . date('ymd') . '-' . rand(1000, 9999);
     $startDate = date('Y/m/d');
     $endDate = date('Y/m/d', strtotime('+1 year'));
@@ -422,8 +422,8 @@
         </div>
         <div style="text-align: left;">
             <div class="payment-pill-method">
-                @if($paymentMethod === 'applepay')
-                    <span style="background: black; padding: 3px 8px; border-radius: 6px; font-size: 11px;"> Pay</span>
+                @if($paymentMethod === 'visa_mastercard')
+                    <span style="background: #0f2444; padding: 3px 8px; border-radius: 6px; font-size: 11px;">Visa / Mastercard</span>
                 @else
                     <span style="background: #2563eb; padding: 3px 8px; border-radius: 6px; font-size: 11px;">مدى</span>
                 @endif

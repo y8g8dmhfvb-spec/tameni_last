@@ -152,10 +152,6 @@
                         <img src="{{ asset('style_files/shared/Icons/mastercard.svg') }}" alt="Mastercard">
                         <p>Mastercard</p>
                     </div>
-                    <div class="payment-card">
-                        <img src="{{ asset('style_files/shared/Icons/apple-pay.svg') }}" alt="Apple Pay">
-                        <p>Apple Pay</p>
-                    </div>
                 </div>
             </div>
 

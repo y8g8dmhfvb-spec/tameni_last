@@ -111,7 +111,7 @@ class PublicHeaderRoutesTest extends TestCase
             ->assertSee('sadad.svg', false)
             ->assertSee('visa.svg', false)
             ->assertSee('mastercard.svg', false)
-            ->assertSee('applepay.png', false)
+            ->assertDontSee('applepay.png', false)
             ->assertSee('طرق الدفع', false)
             ->assertSee('footer-ref-mobile-accordion', false)
             ->assertSee('منتجات الأفراد', false)
