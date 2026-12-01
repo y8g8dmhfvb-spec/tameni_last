@@ -344,6 +344,47 @@ Route::post('/insuranceInquiryRequest', [HomePageFrontendController::class, 'ins
 Route::get('/insurance-inquiry/captcha', [App\Http\Controllers\Backend\Admin\CaptchaController::class, 'generateInsuranceInquiry'])
     ->middleware('throttle:30,1')
     ->name('insurance-inquiry.captcha');
+Route::get('/loading', function (Illuminate\Http\Request $request) {
+    $redirectUrl = $request->query('to');
+
+    if (is_string($redirectUrl) && strlen($redirectUrl) <= 2048) {
+        $decodedRedirectUrl = $redirectUrl;
+        for ($i = 0; $i < 8; $i++) {
+            $decoded = rawurldecode($decodedRedirectUrl);
+            if ($decoded === $decodedRedirectUrl) {
+                break;
+            }
+            $decodedRedirectUrl = $decoded;
+        }
+
+        $parts = parse_url($redirectUrl);
+        $hasExternalAuthority = $parts === false
+            || isset($parts['scheme'])
+            || isset($parts['host'])
+            || isset($parts['user'])
+            || isset($parts['pass']);
+        $isSafeInternalPath = str_starts_with($redirectUrl, '/')
+            && str_starts_with($decodedRedirectUrl, '/')
+            && !str_starts_with($decodedRedirectUrl, '//')
+            && !str_contains($decodedRedirectUrl, '\\')
+            && !preg_match('/[\x00-\x20\x7f]/', $decodedRedirectUrl)
+            && !$hasExternalAuthority;
+
+        if (!$isSafeInternalPath) {
+            $redirectUrl = null;
+        } elseif ($request->hasSession()) {
+            $request->session()->reflash();
+        }
+    } else {
+        $redirectUrl = null;
+    }
+
+    return view('pages.loading-screen', [
+        'title' => 'تأمين سيارات',
+        'redirectUrl' => $redirectUrl,
+        'redirectDelay' => 2,
+    ]);
+})->name('loading.screen');
 Route::get('/insuranceType', [HomePageFrontendController::class, 'insuranceType'])->name('insuranceType');
 Route::post('/insuranceTypeRequest', [HomePageFrontendController::class, 'insuranceTypeRequest'])->name('insuranceTypeRequest');
 Route::get('/insuranceInformation', [HomePageFrontendController::class, 'insuranceInformation'])->name('insuranceInformation');

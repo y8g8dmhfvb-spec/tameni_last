@@ -81,12 +81,16 @@ class QuoteController extends Controller
 
     // ─── Searching Offers (5-second waiting page) ───────────────────
 
-    public function searchOffersView(int $client, string $national_number, SubmitStepThree $action): View
+    public function searchOffersView(int $client, string $national_number): View
     {
         $client = $this->orchestrator->loadClientForView($client, $national_number);
-        $services = $action->getAvailableServices($client);
-        $redirectUrl = route('stepThreeView', $this->orchestrator->routeParams($client));
-        return view('frontend.steps.searching-offers', compact('client', 'services', 'redirectUrl'));
+        $redirectUrl = route('stepThreeView', $this->orchestrator->routeParams($client), false);
+
+        return view('pages.loading-screen', [
+            'title' => 'جاري البحث عن العروض',
+            'redirectUrl' => $redirectUrl,
+            'redirectDelay' => 5,
+        ]);
     }
 
     // ─── Step 3: Select Provider ────────────────────────────────────

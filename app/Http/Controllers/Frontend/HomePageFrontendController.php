@@ -693,7 +693,9 @@ class HomePageFrontendController extends Controller
                 ]);
             }
 
-            return redirect()->route('pendingApproval')->with('success', 'تم استلام طلبك بنجاح وهو قيد المراجعة');
+            return redirect()->route('loading.screen', [
+                'to' => route('pendingApproval', [], false),
+            ])->with('success', 'تم استلام طلبك بنجاح وهو قيد المراجعة');
         } catch (QueryException $exception) {
             Log::error('Unable to save the insurance payment.', [
                 'exception' => get_class($exception),
