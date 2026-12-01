@@ -1,4 +1,4 @@
-<header class="bcare-header responsive-container{{ request()->routeIs('welcome', 'welcome.en') ? ' bcare-home-header' : '' }}">
+<header class="bcare-header responsive-container">
     <div class="header-content">
         <div class="logo-section">
             <a href="{{ url('/') }}" aria-label="BCare" class="logo-link">
@@ -1020,86 +1020,6 @@
         }
     }
 
-    .bcare-home-header .menu-section {
-        display: none;
-    }
-
-    .bcare-home-header .header-content {
-        flex-wrap: nowrap;
-        gap: 0;
-    }
-
-    .bcare-home-header .logo-section {
-        flex: 0 0 auto;
-        text-align: end;
-    }
-
-    .bcare-home-header .logo {
-        height: 42px;
-        max-width: 150px;
-    }
-
-    .bcare-home-header .header-actions {
-        flex: 0 0 auto;
-        flex-basis: auto;
-        justify-content: flex-start;
-        order: 0;
-    }
-
-    .bcare-home-header .language-button {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        min-width: 0;
-        padding: 0;
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        box-shadow: none;
-        font-size: 15px;
-    }
-
-    .bcare-home-header .language-button::before {
-        display: none;
-    }
-
-    .bcare-home-header .language-button:hover,
-    .bcare-home-header .language-button:active {
-        transform: none;
-        background: transparent;
-        box-shadow: none;
-    }
-
-    .bcare-home-header .language-button svg {
-        width: 20px;
-        height: 20px;
-    }
-
-    @media (max-width: 900px) {
-        .bcare-home-header {
-            padding: 16px 0;
-        }
-
-        .bcare-home-header .header-content {
-            flex-wrap: nowrap;
-        }
-
-        .bcare-home-header .logo-section,
-        .bcare-home-header .header-actions {
-            order: 0;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .bcare-home-header .logo {
-            height: 40px;
-            max-width: 125px;
-        }
-
-        .bcare-home-header .language-button {
-            font-size: 14px;
-        }
-    }
 </style>
 
 @php

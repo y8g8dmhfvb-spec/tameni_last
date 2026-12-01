@@ -33,6 +33,19 @@ class PublicHeaderRoutesTest extends TestCase
             ->assertSee('id="langSwitchBtn"', false);
     }
 
+    public function test_homepage_and_insurance_statements_render_the_same_header(): void
+    {
+        $this->withSession(['insuranceRequest' => ['id' => 1]]);
+
+        foreach ([route('welcome'), route('insuranceStatements')] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('class="bcare-header responsive-container"', false)
+                ->assertSee('id="burgerMenuBtn"', false)
+                ->assertSee('id="langSwitchBtn"', false);
+        }
+    }
+
     public function test_customer_policy_lookup_is_limited_to_ten_requests_per_minute(): void
     {
         for ($attempt = 0; $attempt < 10; $attempt++) {
