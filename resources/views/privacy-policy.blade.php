@@ -21,6 +21,7 @@
     
     {{-- Tailwind CSS - Local Version --}}
     <link rel="stylesheet" href="{{ asset('style_files/frontend/css/tailwind.css') }}">
+    <link rel="stylesheet" href="{{ asset('style_files/frontend/css/bcare-footer.css') }}?v={{ config('app.asset_version') }}">
 
     {{-- Noto Sans Arabic Font - Official Typography --}}
     <link rel="stylesheet" href="{{ asset('css/noto-sans-arabic.css') }}">
@@ -1050,6 +1051,10 @@
             </div>
         </div>
     </main>
+
+    <div class="no-print">
+        @include('layouts.footer')
+    </div>
 
     {{-- Back to Top Button --}}
     <button id="backToTop" 

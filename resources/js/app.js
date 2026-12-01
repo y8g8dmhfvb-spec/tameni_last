@@ -8,6 +8,7 @@ import './echo';
 // ========== BCare Custom Styles ==========
 import '../css/bcare-core.css';
 import '../css/bcare-components.css';
+import '../css/bcare-footer.css';
 
 // ========== jQuery - استخدم الموجود في الصفحة (لتجنب التعارض) ==========
 // import $ from 'jquery';

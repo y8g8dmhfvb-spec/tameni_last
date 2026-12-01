@@ -44,6 +44,8 @@ class QuoteWizardTest extends TestCase
         $response->assertSee('id="burgerMenuBtn"', false);
         $response->assertSee('id="burgerSidebar"', false);
         $response->assertSee('id="langSwitchBtn"', false);
+        $response->assertSee('class="bcare-ref-footer"', false);
+        $response->assertSee('bcare-footer.css?v=', false);
     }
 
     public function test_privacy_policy_uses_shared_header_and_keeps_document_actions(): void
@@ -54,6 +56,8 @@ class QuoteWizardTest extends TestCase
         $response->assertSee('id="burgerMenuBtn"', false);
         $response->assertSee('onclick="window.print()"', false);
         $response->assertSee('onclick="downloadPDF()"', false);
+        $response->assertSee('class="bcare-ref-footer"', false);
+        $response->assertSee('bcare-footer.css?v=', false);
     }
 
     public function test_step_two_view_loads(): void

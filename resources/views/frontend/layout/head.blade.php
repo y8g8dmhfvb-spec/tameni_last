@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="{{ asset('frontend') }}/src/css/custom/style.rtl.css">
     <!-- Modern Libraries CSS (Toastify + Swiper + Datepicker) -->
     <link rel="stylesheet" href="{{ asset('frontend') }}/assets/css/libraries.css">
+    <link rel="stylesheet" href="{{ asset('style_files/frontend/css/bcare-footer.css') }}?v={{ config('app.asset_version') }}">
     @yield('style')
 
     {{-- 🔍 Browser Error Logger — يظهر الأخطاء والمشاكل في console --}}
