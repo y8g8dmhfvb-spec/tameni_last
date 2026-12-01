@@ -97,6 +97,7 @@
                 </div>
             @endif
 
+            @if (!($offersUnavailable ?? false))
     <div class="insurance-tabs">
                 <div class="tabs-navigation">
                     <button class="tab-btn {{ ($thirdPartyInsurances ?? collect())->isNotEmpty() || ($fullInsurances ?? collect())->isEmpty() ? 'active' : '' }}" data-tab="tab1">
@@ -318,6 +319,7 @@
                     @endif
                 </div>
             </div>
+            @endif
         </div>
     </section>
 

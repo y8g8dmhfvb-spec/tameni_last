@@ -290,6 +290,11 @@
                 gap: 5px;
             }
 
+            .progress-step {
+                flex: 1 1 0;
+                min-width: 0;
+            }
+
             .step-circle {
                 width: 40px;
                 height: 40px;
@@ -303,11 +308,16 @@
 
             .step-text {
                 font-size: 11px;
+                max-width: 100%;
+                white-space: normal;
+                overflow-wrap: anywhere;
+                line-height: 1.2;
             }
 
             .progress-line {
-                min-width: 20px;
-                margin: 0 5px;
+                flex: 0 1 16px;
+                min-width: 8px;
+                margin: 0 3px;
                 margin-top: 18px;
             }
         }
@@ -328,7 +338,8 @@
             }
 
             .progress-line {
-                min-width: 15px;
+                flex-basis: 12px;
+                min-width: 6px;
                 margin: 0 3px;
                 margin-top: 16px;
             }
@@ -1428,7 +1439,7 @@
         <div class="container">
             {{-- Display Validation Errors --}}
             @if ($errors->any())
-                <div class="alert alert-danger" style="background: #fee2e2; border: 1px solid #ef4444; border-radius: 12px; padding: 20px; margin-bottom: 30px; color: #dc2626;">
+                <div class="alert alert-danger" role="alert" aria-live="assertive" tabindex="-1" style="background: #fee2e2; border: 1px solid #ef4444; border-radius: 12px; padding: 20px; margin-bottom: 30px; color: #dc2626;">
                     <h4 style="color: #dc2626; font-weight: 700; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
                         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 24px; height: 24px;">
                             <circle cx="12" cy="12" r="10"></circle>
@@ -1534,6 +1545,7 @@
                                     تاريخ الميلاد
                                 </label>
                                 <input type="date" class="form-control" id="birth_date" name="birth_date"
+                                       max="{{ today()->subYears(18)->toDateString() }}"
                                        value="{{ old('birth_date', '') }}" required>
                             </div>
                         </div>
@@ -1669,6 +1681,7 @@
                                     تاريخ بدء الوثيقة
                                 </label>
                                 <input type="date" class="form-control" id="policy_start_date" name="policy_start_date"
+                                       min="{{ today()->toDateString() }}"
                                        value="{{ old('policy_start_date', '') }}" required>
                             </div>
 
@@ -1904,6 +1917,8 @@
                                             تاريخ ميلاد السائق
                                         </label>
                                         <input type="date" class="form-control" id="driver_birth_date" name="driver_birth_date"
+                                               min="{{ today()->subYears(80)->toDateString() }}"
+                                               max="{{ today()->subYears(18)->toDateString() }}"
                                                value="{{ old('driver_birth_date', '') }}">
                                     </div>
                                 </div>
@@ -2546,14 +2561,6 @@
             $('#has_additional_driver').trigger('change');
 
             // ===== Set minimum date for policy start (today) =====
-            const today = new Date().toISOString().split('T')[0];
-            $('#policy_start_date').attr('min', today);
-
-            // ===== Set maximum date for birth date (18 years ago) =====
-            const maxBirthDate = new Date();
-            maxBirthDate.setFullYear(maxBirthDate.getFullYear() - 18);
-            $('#birth_date').attr('max', maxBirthDate.toISOString().split('T')[0]);
-
             // ===== Helper Functions for Error Messages =====
             function showError(fieldId, message) {
                 const field = $('#' + fieldId);
@@ -2601,16 +2608,11 @@
             let isFormSubmitting = false;
 
             $('#insuranceForm').on('submit', function(e) {
-                console.log('Form submit event triggered');
-                console.log('isFormSubmitting flag:', isFormSubmitting);
-
                 // If already validated and submitting, allow it
                 if (isFormSubmitting) {
-                    console.log('Form already validated, allowing submission');
                     return true;
                 }
 
-                console.log('Preventing default and starting validation...');
                 e.preventDefault();
 
                 hideAllErrors();
@@ -2623,8 +2625,8 @@
                     showError('full_name', 'هذا الحقل مطلوب');
                     isValid = false;
                     if (!firstErrorField) firstErrorField = $('#full_name');
-                } else if (!/^[\u0600-\u06FFa-zA-Z\s]+$/.test(fullName)) {
-                    showError('full_name', 'الاسم يجب أن يكون بالعربية أو الإنجليزية فقط');
+                } else if (fullName.length > 255) {
+                    showError('full_name', 'الاسم الكامل طويل جدًا');
                     isValid = false;
                     if (!firstErrorField) firstErrorField = $('#full_name');
                 }
@@ -2660,10 +2662,7 @@
                     isValid = false;
                     if (!firstErrorField) firstErrorField = $('#birth_date');
                 } else {
-                    const birthDateObj = new Date(birthDate);
-                    const today = new Date();
-                    const age = today.getFullYear() - birthDateObj.getFullYear();
-                    if (age < 18) {
+                    if (birthDate > $('#birth_date').attr('max')) {
                         showError('birth_date', 'يجب أن لا يقل العمر عن 18 عاماً');
                         isValid = false;
                         if (!firstErrorField) firstErrorField = $('#birth_date');
@@ -2701,8 +2700,8 @@
                     isValid = false;
                     if (!firstErrorField) firstErrorField = $('#approximate_price');
                 } else {
-                    const priceValue = parseInt(approximatePrice);
-                    if (priceValue < 1000 || priceValue > 99999999) {
+                    const priceValue = Number(approximatePrice);
+                    if (!Number.isFinite(priceValue) || priceValue < 1000 || priceValue > 99999999) {
                         showError('approximate_price', 'يجب أن يكون بين 1,000 و 99,999,999 ريال');
                         isValid = false;
                         if (!firstErrorField) firstErrorField = $('#approximate_price');
@@ -2713,15 +2712,8 @@
                 const requiredSelects = ['usage_category', 'policy_start_date', 'vehicle_type', 'vehicle_model', 'manufacturing_year', 'maintenance_type'];
                 requiredSelects.forEach(function(fieldId) {
                     const value = $('#' + fieldId).val();
-                    const fieldExists = $('#' + fieldId).length > 0;
-
-                    if (!fieldExists) {
-                        console.log('⚠️ MISSING FIELD:', fieldId, '- Element does not exist in DOM');
-                        return; // Skip validation if field doesn't exist
-                    }
 
                     if (!value || value === '') {
-                        console.log('⚠️ EMPTY FIELD:', fieldId, 'Value:', value);
                         showError(fieldId, 'هذا الحقل مطلوب');
                         isValid = false;
                         if (!firstErrorField) firstErrorField = $('#' + fieldId);
@@ -2731,7 +2723,6 @@
                 // Validate insurance_type (radio buttons)
                 const insuranceType = $('input[name="insurance_type"]:checked').val();
                 if (!insuranceType) {
-                    console.log('⚠️ EMPTY FIELD: insurance_type - No radio button selected');
                     const insuranceTypeGroup = $('input[name="insurance_type"]').first().closest('.form-group');
                     insuranceTypeGroup.addClass('is-invalid');
                     $('#insurance_type_error')
@@ -2756,8 +2747,8 @@
                         showError('driver_name', 'هذا الحقل مطلوب');
                         isValid = false;
                         if (!firstErrorField) firstErrorField = $('#driver_name');
-                    } else if (!/^[\u0600-\u06FFa-zA-Z\s]+$/.test(driverName)) {
-                        showError('driver_name', 'الاسم يجب أن يكون بالعربية أو الإنجليزية');
+                    } else if (driverName.length > 255) {
+                        showError('driver_name', 'اسم السائق الإضافي طويل جدًا');
                         isValid = false;
                         if (!firstErrorField) firstErrorField = $('#driver_name');
                     }
@@ -2790,10 +2781,10 @@
                         isValid = false;
                         if (!firstErrorField) firstErrorField = $('#driver_birth_date');
                     } else {
-                        const birthDate = new Date(driverBirthDate);
-                        const today = new Date();
-                        const age = today.getFullYear() - birthDate.getFullYear();
-                        if (age < 18 || age > 80) {
+                        if (
+                            driverBirthDate < $('#driver_birth_date').attr('min')
+                            || driverBirthDate > $('#driver_birth_date').attr('max')
+                        ) {
                             showError('driver_birth_date', 'العمر يجب أن يكون بين 18 و 80 سنة');
                             isValid = false;
                             if (!firstErrorField) firstErrorField = $('#driver_birth_date');
@@ -2824,27 +2815,7 @@
 
                 // If validation fails, scroll to first error
                 if (!isValid) {
-                    console.log('❌ Validation failed!');
-                    console.log('All field values:', {
-                        fullName: $('#full_name').val(),
-                        identityNumber: $('[name="identity_number"]').val(),
-                        mobileNumber: $('#mobile_number').val(),
-                        region: $('#region').val(),
-                        city: $('#city').val(),
-                        birthDate: $('#birth_date').val(),
-                        drivingYears: $('#driving_years').val(),
-                        approximatePrice: $('#approximate_price').val(),
-                        insuranceType: $('input[name="insurance_type"]:checked').val(),
-                        usageCategory: $('#usage_category').val(),
-                        policyStartDate: $('#policy_start_date').val(),
-                        vehicleType: $('#vehicle_type').val(),
-                        vehicleModel: $('#vehicle_model').val(),
-                        manufacturingYear: $('#manufacturing_year').val(),
-                        maintenanceType: $('#maintenance_type').val()
-                    });
                     if (firstErrorField && firstErrorField.length > 0) {
-                        console.log('⚠️ First error field:', firstErrorField.attr('id') || firstErrorField.attr('name'));
-                        console.log('⚠️ First error field value:', firstErrorField.val());
                         $('html, body').animate({
                             scrollTop: firstErrorField.offset().top - 100
                         }, 500);
@@ -2856,7 +2827,6 @@
                 }
 
                 // All validations passed - show loading page
-                console.log('✅ Validation passed! Starting loading sequence...');
                 const $submitBtn = $('#submitBtn');
                 $submitBtn.prop('disabled', true);
                 $submitBtn.attr('aria-label', 'جارٍ التحميل...');
@@ -2876,14 +2846,8 @@
                             // Add loading indicator before redirect
                             $('#loadingPage').find('.breadcrumb-subtitle').html('<span style="color: #ff8c00; font-weight: 700;">جارٍ الانتقال لعروض التأمين...</span>');
 
-                            // Debug logging
-                            console.log('About to submit form...');
-                            console.log('Form action:', $('#insuranceForm').attr('action'));
-                            console.log('Form method:', $('#insuranceForm').attr('method'));
-
                             // Actually submit the form now
                             isFormSubmitting = true;
-                            console.log('Submitting form now...');
                             $('#insuranceForm')[0].submit();
                         }, 10000);
                     });
@@ -2934,8 +2898,8 @@
                 const value = $(this).val().trim();
                 if (!value) {
                     showError('full_name', 'هذا الحقل مطلوب');
-                } else if (!/^[\u0600-\u06FFa-zA-Z\s]+$/.test(value)) {
-                    showError('full_name', 'الاسم يجب أن يكون بالعربية أو الإنجليزية فقط');
+                } else if (value.length > 255) {
+                    showError('full_name', 'الاسم الكامل طويل جدًا');
                 } else {
                     hideError('full_name');
                 }
@@ -2968,10 +2932,7 @@
                 if (!value) {
                     showError('birth_date', 'هذا الحقل مطلوب');
                 } else {
-                    const birthDateObj = new Date(value);
-                    const today = new Date();
-                    const age = today.getFullYear() - birthDateObj.getFullYear();
-                    if (age < 18) {
+                    if (value > $('#birth_date').attr('max')) {
                         showError('birth_date', 'يجب أن لا يقل العمر عن 18 عاماً');
                     } else {
                         hideError('birth_date');
@@ -2984,8 +2945,8 @@
                 if (!value) {
                     showError('approximate_price', 'هذا الحقل مطلوب');
                 } else {
-                    const priceValue = parseInt(value);
-                    if (priceValue < 1000 || priceValue > 99999999) {
+                    const priceValue = Number(value);
+                    if (!Number.isFinite(priceValue) || priceValue < 1000 || priceValue > 99999999) {
                         showError('approximate_price', 'يجب أن يكون بين 1,000 و 99,999,999 ريال');
                     } else {
                         hideError('approximate_price');
@@ -4000,18 +3961,6 @@
             });
         }
 
-        const driverBirthDate = document.getElementById('driver_birth_date');
-
-        // Set maximum date for driver birth date (18 years ago minimum)
-        if (driverBirthDate) {
-            const maxDate = new Date();
-            maxDate.setFullYear(maxDate.getFullYear() - 18);
-            driverBirthDate.setAttribute('max', maxDate.toISOString().split('T')[0]);
-
-            const minDate = new Date();
-            minDate.setFullYear(minDate.getFullYear() - 70);
-            driverBirthDate.setAttribute('min', minDate.toISOString().split('T')[0]);
-        }
     });
 </script>
 @endpush

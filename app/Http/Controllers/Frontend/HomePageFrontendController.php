@@ -289,6 +289,14 @@ class HomePageFrontendController extends Controller
             ]);
 
             return redirect()->route('insuranceType');
+        } catch (QueryException $exception) {
+            Log::error('Unable to save insurance statements request.', [
+                'exception' => get_class($exception),
+            ]);
+
+            return redirect()->back()
+                ->withInput()
+                ->with('danger', 'تعذر حفظ بياناتك الآن بسبب مشكلة مؤقتة. يرجى المحاولة مرة أخرى.');
         } catch (\Throwable $th) {
             $function_name = $route->getActionName();
             $error_description = 'Failed to save insurance statements request.';

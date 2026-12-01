@@ -6,7 +6,10 @@ use App\Models\Insurance;
 use App\Models\InsuranceBenefit;
 use App\Models\InsuranceRequest;
 use App\Models\Payment;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class InsurancePricingFlowTest extends TestCase
@@ -125,6 +128,43 @@ class InsurancePricingFlowTest extends TestCase
             ])
             ->assertRedirect(route('insuranceType'))
             ->assertSessionHasErrors('insurance_id');
+    }
+
+    public function test_packages_page_shows_a_clear_message_when_no_offers_are_available(): void
+    {
+        $insuranceRequest = $this->createInsuranceRequest();
+
+        $this->withSession([
+            'allFormData' => ['id' => $insuranceRequest->id],
+        ])->get(route('insuranceType'))
+            ->assertOk()
+            ->assertSeeText('No offers are currently available')
+            ->assertViewHas('offersUnavailable', false);
+    }
+
+    public function test_packages_page_shows_a_temporary_unavailable_message_when_offer_service_fails(): void
+    {
+        $insuranceRequest = $this->createInsuranceRequest();
+        $failureRaised = false;
+        DB::listen(function (QueryExecuted $query) use (&$failureRaised): void {
+            if (! $failureRaised && str_contains(strtolower($query->sql), 'insurances')) {
+                $failureRaised = true;
+                throw new QueryException(
+                    DB::getDefaultConnection(),
+                    $query->sql,
+                    $query->bindings,
+                    new \RuntimeException('Simulated database outage')
+                );
+            }
+        });
+
+        $this->withSession([
+            'allFormData' => ['id' => $insuranceRequest->id],
+        ])->get(route('insuranceType'))
+            ->assertOk()
+            ->assertSeeText('Offers are temporarily unavailable')
+            ->assertDontSeeText('لا توجد عروض متاحة')
+            ->assertViewHas('offersUnavailable', true);
     }
 
     private function createInsuranceRequest(): InsuranceRequest

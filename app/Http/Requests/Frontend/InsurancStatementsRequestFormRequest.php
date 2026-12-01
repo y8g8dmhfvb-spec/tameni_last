@@ -57,7 +57,11 @@ class InsurancStatementsRequestFormRequest extends FormRequest
             'full_name' => 'required|string|max:255',
             'identity_number' => 'required|string|regex:/^[12][0-9]{9}$/',
             'mobile_number' => 'required|string|regex:/^05[0-9]{8}$/',
-            'birth_date' => 'required|date|before:-18 years',
+            'birth_date' => [
+                'required',
+                'date_format:Y-m-d',
+                'before_or_equal:' . today()->subYears(18)->toDateString(),
+            ],
             'region' => ['required', 'string', Rule::in(array_keys($regions))],
             'city' => ['required', 'string', Rule::in($regions[$region]['cities'] ?? [])],
             'driving_years' => ['required', 'string', Rule::in(['1', '2', '3', '5', '10', '10+'])],
@@ -65,7 +69,7 @@ class InsurancStatementsRequestFormRequest extends FormRequest
             // Insurance Information
             'insurance_type' => 'required|integer|in:1,2',
             'usage_category' => 'required|string|in:personal,commercial,taxi,transport',
-            'policy_start_date' => 'required|date|after_or_equal:today',
+            'policy_start_date' => 'required|date_format:Y-m-d|after_or_equal:today',
             
             // Vehicle Information
             'vehicle_type' => 'required|string|in:sedan,suv,truck,van,coupe,hatchback',
@@ -94,9 +98,9 @@ class InsurancStatementsRequestFormRequest extends FormRequest
             'driver_birth_date' => [
                 'exclude_unless:has_additional_driver,yes',
                 'required',
-                'date',
-                'before:-18 years',
-                'after:-80 years',
+                'date_format:Y-m-d',
+                'before_or_equal:' . today()->subYears(18)->toDateString(),
+                'after_or_equal:' . today()->subYears(80)->toDateString(),
             ],
             'driver_driving_years' => [
                 'exclude_unless:has_additional_driver,yes',
@@ -143,8 +147,8 @@ class InsurancStatementsRequestFormRequest extends FormRequest
             'mobile_number.regex' => 'رقم الجوال يجب أن يبدأ بـ 05 ويتكون من 10 أرقام',
             
             'birth_date.required' => 'تاريخ الميلاد مطلوب',
-            'birth_date.date' => 'تاريخ الميلاد غير صحيح',
-            'birth_date.before' => 'يجب أن يكون العمر 18 عامًا على الأقل',
+            'birth_date.date_format' => 'تاريخ الميلاد غير صحيح',
+            'birth_date.before_or_equal' => 'يجب أن يكون العمر 18 عامًا على الأقل',
             
             'region.required' => 'المنطقة مطلوبة',
             'region.in' => 'المنطقة المختارة غير صحيحة',
@@ -162,7 +166,7 @@ class InsurancStatementsRequestFormRequest extends FormRequest
             'usage_category.in' => 'فئة الاستعمال غير صالحة',
             
             'policy_start_date.required' => 'تاريخ بدء الوثيقة مطلوب',
-            'policy_start_date.date' => 'تاريخ بدء الوثيقة غير صحيح',
+            'policy_start_date.date_format' => 'تاريخ بدء الوثيقة غير صحيح',
             'policy_start_date.after_or_equal' => 'تاريخ بدء الوثيقة يجب أن يكون من اليوم أو بعده',
             
             // Vehicle Information
@@ -192,13 +196,15 @@ class InsurancStatementsRequestFormRequest extends FormRequest
             'has_additional_driver.required' => 'يرجى تحديد ما إذا كان هناك سائق إضافي',
             'has_additional_driver.in' => 'اختيار السائق الإضافي غير صحيح',
             'driver_name.required' => 'اسم السائق الإضافي مطلوب',
+            'driver_name.max' => 'اسم السائق الإضافي طويل جدًا',
             'driver_identity_number.required' => 'رقم هوية السائق الإضافي مطلوب',
             'driver_identity_number.regex' => 'رقم الهوية يجب أن يكون 10 أرقام ويبدأ بـ 1 أو 2',
             'driver_mobile_number.required' => 'رقم جوال السائق الإضافي مطلوب',
             'driver_mobile_number.regex' => 'رقم الجوال يجب أن يبدأ بـ 05 ويتكون من 10 أرقام',
             'driver_birth_date.required' => 'تاريخ ميلاد السائق الإضافي مطلوب',
-            'driver_birth_date.before' => 'يجب أن يكون عمر السائق الإضافي 18 عامًا على الأقل',
-            'driver_birth_date.after' => 'عمر السائق الإضافي يجب ألا يتجاوز 80 عامًا',
+            'driver_birth_date.date_format' => 'تاريخ ميلاد السائق الإضافي غير صحيح',
+            'driver_birth_date.before_or_equal' => 'يجب أن يكون عمر السائق الإضافي 18 عامًا على الأقل',
+            'driver_birth_date.after_or_equal' => 'عمر السائق الإضافي يجب ألا يتجاوز 80 عامًا',
             'driver_driving_years.required' => 'عدد سنوات قيادة السائق الإضافي مطلوب',
             'driver_driving_years.in' => 'عدد سنوات قيادة السائق الإضافي غير صحيح',
             'driver_driving_percentage.required' => 'نسبة قيادة السائق الإضافي مطلوبة',

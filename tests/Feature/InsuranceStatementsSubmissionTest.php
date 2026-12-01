@@ -7,7 +7,10 @@ use App\Models\Client;
 use App\Models\Insurance;
 use App\Models\InsuranceRequest;
 use App\Models\User;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class InsuranceStatementsSubmissionTest extends TestCase
@@ -34,6 +37,10 @@ class InsuranceStatementsSubmissionTest extends TestCase
             'customs_number' => '1234567890',
         ]);
 
+        $payload = $this->validPayload();
+        $payload['insurance_id'] = 999;
+        $payload['total'] = 1;
+
         $response = $this->from(route('insuranceStatements'))
             ->withSession([
             'insuranceRequest' => [
@@ -43,7 +50,7 @@ class InsuranceStatementsSubmissionTest extends TestCase
                 'serial_number' => 'SERIAL-123',
                 'customs_number' => '1234567890',
             ],
-            ])->post(route('insuranceStatementsRequest'), $this->validPayload());
+            ])->post(route('insuranceStatementsRequest'), $payload);
 
         if (! $response->isRedirect()) {
             $message = $response->isView()
@@ -54,6 +61,12 @@ class InsuranceStatementsSubmissionTest extends TestCase
         }
 
         $response->assertSessionHasNoErrors()->assertRedirect(route('insuranceType'));
+
+        $this->get(route('insuranceType'))->assertOk();
+        $this->get(route('insuranceType'))->assertOk();
+        $this->get(route('insuranceStatements'))
+            ->assertOk()
+            ->assertSee('id="insuranceForm"', false);
 
         $this->assertDatabaseHas('insurance_requests', [
             'id' => $request->id,
@@ -77,6 +90,8 @@ class InsuranceStatementsSubmissionTest extends TestCase
             'driver_name' => 'سائق إضافي',
             'driver_identity_number' => '2234567890',
             'driver_mobile_number' => '0512345679',
+            'insurance_id' => $insurance->id,
+            'total' => null,
             'driver_birth_date' => '1990-04-05',
             'driver_driving_years' => '6-10',
             'driver_driving_percentage' => 25,
@@ -153,6 +168,119 @@ class InsuranceStatementsSubmissionTest extends TestCase
             'region' => null,
             'car_plate_number_ar' => null,
         ]);
+    }
+
+    public function test_server_validation_rejects_invalid_dates_and_missing_required_fields_and_displays_errors(): void
+    {
+        $request = InsuranceRequest::create([
+            'insurance_category' => 1,
+            'identity_number' => '1234567890',
+            'applicant_name' => 'اختبار العميل',
+            'phone' => '0511111111',
+            'date_of_birth' => '1990-01-01',
+        ]);
+        $payload = $this->validPayload();
+        $payload['birth_date'] = 'not-a-date';
+        $payload['policy_start_date'] = today()->subDay()->toDateString();
+        unset($payload['vehicle_model']);
+
+        $this->from(route('insuranceStatements'))
+            ->withSession(['insuranceRequest' => ['id' => $request->id]])
+            ->post(route('insuranceStatementsRequest'), $payload)
+            ->assertRedirect(route('insuranceStatements'))
+            ->assertSessionHasErrors(['birth_date', 'policy_start_date', 'vehicle_model']);
+
+        $this->get(route('insuranceStatements'))
+            ->assertOk()
+            ->assertSeeText('تاريخ الميلاد غير صحيح')
+            ->assertSeeText('تاريخ بدء الوثيقة يجب أن يكون من اليوم أو بعده')
+            ->assertSeeText('موديل المركبة مطلوب')
+            ->assertSee('role="alert" aria-live="assertive"', false);
+    }
+
+    public function test_exact_minimum_and_maximum_allowed_driver_ages_pass_validation(): void
+    {
+        $request = InsuranceRequest::create([
+            'insurance_category' => 1,
+            'identity_number' => '1234567890',
+            'applicant_name' => 'اختبار العميل',
+            'phone' => '0511111111',
+            'date_of_birth' => '1990-01-01',
+        ]);
+        $payload = $this->validPayload();
+        $payload['birth_date'] = today()->subYears(18)->toDateString();
+        $payload['driver_birth_date'] = today()->subYears(80)->toDateString();
+
+        $this->withSession(['insuranceRequest' => ['id' => $request->id]])
+            ->post(route('insuranceStatementsRequest'), $payload)
+            ->assertRedirect(route('insuranceType'))
+            ->assertSessionHasNoErrors();
+    }
+
+    public function test_additional_driver_details_are_optional_when_the_customer_selects_no(): void
+    {
+        $request = InsuranceRequest::create([
+            'insurance_category' => 1,
+            'identity_number' => '1234567890',
+            'applicant_name' => 'اختبار العميل',
+            'phone' => '0511111111',
+            'date_of_birth' => '1990-01-01',
+        ]);
+        $payload = $this->validPayload();
+        $payload['has_additional_driver'] = 'no';
+        unset(
+            $payload['driver_name'],
+            $payload['driver_identity_number'],
+            $payload['driver_mobile_number'],
+            $payload['driver_birth_date'],
+            $payload['driver_driving_years'],
+            $payload['driver_driving_percentage']
+        );
+
+        $this->withSession(['insuranceRequest' => ['id' => $request->id]])
+            ->post(route('insuranceStatementsRequest'), $payload)
+            ->assertRedirect(route('insuranceType'))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('insurance_requests', [
+            'id' => $request->id,
+            'has_additional_driver' => false,
+            'driver_name' => null,
+            'driver_identity_number' => null,
+            'driver_mobile_number' => null,
+            'driver_birth_date' => null,
+            'driver_driving_years' => null,
+            'driver_driving_percentage' => null,
+        ]);
+    }
+
+    public function test_database_failure_during_submission_returns_a_safe_retry_message(): void
+    {
+        $request = InsuranceRequest::create([
+            'insurance_category' => 1,
+            'identity_number' => '1234567890',
+            'applicant_name' => 'اختبار العميل',
+            'phone' => '0511111111',
+            'date_of_birth' => '1990-01-01',
+        ]);
+        DB::listen(function (QueryExecuted $query): void {
+            if (str_contains(strtolower($query->sql), 'insurance_requests')) {
+                throw new QueryException(
+                    DB::getDefaultConnection(),
+                    $query->sql,
+                    $query->bindings,
+                    new \RuntimeException('Simulated database outage')
+                );
+            }
+        });
+
+        $this->from(route('insuranceStatements'))
+            ->withSession(['insuranceRequest' => ['id' => $request->id]])
+            ->post(route('insuranceStatementsRequest'), $this->validPayload())
+            ->assertRedirect(route('insuranceStatements'))
+            ->assertSessionHas('danger', 'تعذر حفظ بياناتك الآن بسبب مشكلة مؤقتة. يرجى المحاولة مرة أخرى.');
+
+        $this->assertDatabaseCount('support_tickets', 0);
     }
 
     private function validPayload(): array
