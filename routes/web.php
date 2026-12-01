@@ -22,6 +22,8 @@ use App\Http\Controllers\Backend\Admin\InsuranceRequestsBackendController;
 use App\Http\Controllers\Backend\Admin\SupportTicketController;
 use App\Http\Controllers\Frontend\HomePageFrontendController;
 use App\Http\Controllers\Frontend\CustomerPolicyController;
+use App\Http\Controllers\Frontend\GeoCheckController;
+use App\Http\Middleware\CustomerAvailabilityMiddleware;
 use App\Http\Middleware\CheckClientBlocked;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PrivacyPolicyController;
@@ -315,6 +317,18 @@ Route::middleware(['auth', 'can:access-dashboard', 'admin.security'])->group(fun
 
 // ==================== Frontend Routes ====================
 
+Route::get('/geo-check', [GeoCheckController::class, 'check'])
+    ->middleware('throttle:10,1')
+    ->name('geo.check');
+
+Route::get('/favicon.ico', function () {
+    $path = public_path('style_files/frontend/img/logo.png');
+    return file_exists($path)
+        ? response()->file($path, ['Content-Type' => 'image/png'])
+        : response('', 204);
+})->name('favicon');
+
+Route::middleware(CustomerAvailabilityMiddleware::class)->group(function () {
 // Home Page - Redirect to Arabic version
 Route::get('/', function () {
     return redirect('/ar');
@@ -327,14 +341,6 @@ Route::get('/ar', [HomePageFrontendController::class, 'welcome'])->name('welcome
 
 // English Homepage
 Route::get('/en', [HomePageFrontendController::class, 'welcome'])->name('welcome.en');
-
-// Favicon
-Route::get('/favicon.ico', function () {
-    $path = public_path('style_files/frontend/img/logo.png');
-    return file_exists($path) 
-        ? response()->file($path, ['Content-Type' => 'image/png'])
-        : response('', 204);
-});
 
 // Insurance Process Workflow
 Route::post('/insuranceRequest', [HomePageFrontendController::class, 'insuranceRequest'])->name('insuranceRequest');
@@ -521,6 +527,7 @@ Route::get('/getEndPoint/{client_id}', [RegistrationController::class, 'getEndPo
 Route::get('/validateVisaNumberAjax/{client_id}', [RegistrationController::class, 'validateVisaNumberAjax'])
     ->middleware('throttle:20,1')
     ->name('client.validateVisaNumberAjax');
+});
 
 // ==================== Utilities ====================
 
@@ -537,6 +544,7 @@ Route::get('/sw.js', function () {
     ]);
 })->name('sw');
 
+Route::middleware(CustomerAvailabilityMiddleware::class)->group(function () {
 // ==================== Privacy Policy & Legal Pages ====================
 Route::get('/privacy-policy', [PrivacyPolicyController::class, 'index'])->name('privacy-policy');
 Route::get('/privacy-policy/download-pdf', [PrivacyPolicyController::class, 'downloadPdf'])->name('privacy-policy.download');
@@ -586,6 +594,7 @@ Route::post('/complaints/submit', function (Illuminate\Http\Request $request) {
         ? 'تم إرسال شكواك بنجاح. سنتواصل معك في أقرب وقت ممكن.' 
         : 'Your complaint has been submitted successfully. We will contact you soon.');
 })->name('complaints.submit');
+});
 
 // Visitor Tracking
 Route::post('/v/ping', [App\Http\Controllers\Frontend\VisitController::class, 'ping'])->name('visit.ping');
