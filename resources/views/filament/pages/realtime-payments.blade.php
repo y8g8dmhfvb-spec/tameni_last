@@ -7,7 +7,7 @@
             // Listen for new payment broadcasts
             if (window.Echo) {
                 window.Echo.private('dashboard')
-                    .listen('.App\\Events\\DashboardUpdated', (e) => {
+                    .listen('.dashboard.updated', (e) => {
                         console.log('📡 Filament received dashboard event:', e);
                         
                         // If it's a payment form submission, refresh the table

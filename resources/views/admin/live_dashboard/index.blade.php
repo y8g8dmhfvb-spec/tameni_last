@@ -605,7 +605,7 @@ let dataTable;
 let currentUserId = null;
 
 if (window.Echo) {
-    window.Echo.channel('admin.live').listen('.visitor.event', function(payload) {
+    window.Echo.private('admin.live').listen('.visitor.event', function(payload) {
         if (dataTable) {
             dataTable.ajax.reload(null, false);
         }

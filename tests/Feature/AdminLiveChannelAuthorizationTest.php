@@ -28,10 +28,10 @@ class AdminLiveChannelAuthorizationTest extends TestCase
     public function test_unauthorized_web_user_is_forbidden_from_admin_live_channel(): void
     {
         $user = new User([
-            'id' => 101,
             'name' => 'Regular User',
             'email' => 'regular_user@example.com',
         ]);
+        $user->id = 101;
         $user->exists = true;
 
         $response = $this->actingAs($user, 'web')->postJson('/broadcasting/auth', [
@@ -48,10 +48,12 @@ class AdminLiveChannelAuthorizationTest extends TestCase
     public function test_super_admin_is_authorized_for_admin_live_channel(): void
     {
         $admin = new Admin([
-            'id' => 1,
             'name' => 'Super Admin',
             'email' => 'super_admin@example.com',
+            'status' => 1,
+            'type' => 1,
         ]);
+        $admin->id = 1;
         $admin->exists = true;
 
         $response = $this->actingAs($admin, 'super_admin')->postJson('/broadcasting/auth', [
@@ -69,10 +71,10 @@ class AdminLiveChannelAuthorizationTest extends TestCase
     public function test_web_user_with_access_dashboard_ability_is_authorized(): void
     {
         $user = new User([
-            'id' => 102,
             'name' => 'Dashboard Operator',
             'email' => 'dashboard_operator@example.com',
         ]);
+        $user->id = 102;
         $user->exists = true;
 
         Gate::define('access-dashboard', function ($authUser) use ($user) {
@@ -101,13 +103,15 @@ class AdminLiveChannelAuthorizationTest extends TestCase
         $this->assertFalse($regular->can('access-dashboard'));
 
         // 3. Super admin authentication
-        $admin = new Admin(['id' => 2]);
+        $admin = new Admin(['status' => 1, 'type' => 1]);
+        $admin->id = 2;
         $this->be($admin, 'super_admin');
         $this->assertTrue(auth('super_admin')->check());
 
         // 4. Web user with gate authorization
         Gate::define('access-dashboard', fn ($u) => (int)$u->id === 301);
-        $authorizedUser = new User(['id' => 301]);
+        $authorizedUser = new User();
+        $authorizedUser->id = 301;
         $this->be($authorizedUser, 'web');
         $this->assertTrue($authorizedUser->can('access-dashboard'));
     }

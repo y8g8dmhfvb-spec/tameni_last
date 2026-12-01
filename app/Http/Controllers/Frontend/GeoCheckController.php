@@ -13,7 +13,7 @@ class GeoCheckController extends Controller
     {
         $request->session()->reflash();
         $returnUrl = $this->safeCustomerReturnUrl($request->query('to'));
-        $countryCode = $geoLocation->countryCode((string) $request->ip());
+        $countryCode = $geoLocation->countryCodeForRequest($request);
 
         if ($countryCode === null) {
             $request->session()->forget('customer_availability');

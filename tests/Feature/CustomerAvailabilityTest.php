@@ -9,6 +9,9 @@ use App\Http\Middleware\TrackDevice;
 use App\Http\Middleware\TrackVisitor;
 use App\Services\GeoLocationService;
 use Illuminate\Http\Request;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
@@ -17,6 +20,20 @@ class CustomerAvailabilityTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        if (
+            config('database.default') === 'sqlite'
+            && config('database.connections.sqlite.database') === ':memory:'
+        ) {
+            Schema::create('insurances', function (Blueprint $table): void {
+                $table->id();
+                $table->softDeletes();
+            });
+            Schema::create('insurance_requests', function (Blueprint $table): void {
+                $table->id();
+                $table->softDeletes();
+            });
+        }
 
         Route::middleware(['web', CustomerAvailabilityMiddleware::class])
             ->get('/__customer-availability-test', fn () => response('customer page'));
@@ -38,7 +55,7 @@ class CustomerAvailabilityTest extends TestCase
     {
         $this->disableTrackingMiddleware();
         $this->mock(GeoLocationService::class)
-            ->shouldReceive('countryCode')
+            ->shouldReceive('countryCodeForRequest')
             ->once()
             ->andReturn('SA');
 
@@ -56,7 +73,7 @@ class CustomerAvailabilityTest extends TestCase
     {
         $this->disableTrackingMiddleware();
         $this->mock(GeoLocationService::class)
-            ->shouldReceive('countryCode')
+            ->shouldReceive('countryCodeForRequest')
             ->once()
             ->andReturn('US');
 
@@ -73,7 +90,7 @@ class CustomerAvailabilityTest extends TestCase
     {
         $this->disableTrackingMiddleware();
         $this->mock(GeoLocationService::class)
-            ->shouldReceive('countryCode')
+            ->shouldReceive('countryCodeForRequest')
             ->once()
             ->andReturn(null);
 
@@ -83,11 +100,59 @@ class CustomerAvailabilityTest extends TestCase
             ->assertJsonPath('message', 'تعذر التحقق من موقعك حاليًا. أعد المحاولة بعد التأكد من اتصالك.');
     }
 
+    public function test_cloudflare_country_header_is_used_only_for_a_configured_trusted_proxy(): void
+    {
+        $this->disableTrackingMiddleware();
+        config([
+            'trustedproxy.proxies' => ['1.1.1.10'],
+            'geolocation.cloudflare_proxies' => ['1.1.1.10'],
+            'geolocation.database_path' => storage_path('app/geoip/missing-test.mmdb'),
+        ]);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '1.1.1.10'])
+            ->withHeader('CF-IPCountry', 'SA')
+            ->getJson('/geo-check')
+            ->assertOk()
+            ->assertJsonPath('status', 'available');
+    }
+
+    public function test_cloudflare_country_header_is_ignored_for_an_untrusted_proxy(): void
+    {
+        $this->disableTrackingMiddleware();
+        config([
+            'trustedproxy.proxies' => ['1.1.1.11'],
+            'geolocation.cloudflare_proxies' => ['1.1.1.10'],
+            'geolocation.database_path' => storage_path('app/geoip/missing-test.mmdb'),
+        ]);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '1.1.1.10'])
+            ->withHeader('CF-IPCountry', 'SA')
+            ->getJson('/geo-check')
+            ->assertServiceUnavailable()
+            ->assertJsonPath('status', 'unavailable');
+    }
+
+    public function test_geoip_result_takes_precedence_over_the_cloudflare_country_header(): void
+    {
+        $this->disableTrackingMiddleware();
+        config([
+            'trustedproxy.proxies' => ['1.1.1.12'],
+            'geolocation.cloudflare_proxies' => ['1.1.1.12'],
+        ]);
+        Cache::put('customer-geo-country:' . hash('sha256', '1.1.1.12'), 'US', now()->addMinutes(5));
+
+        $this->withServerVariables(['REMOTE_ADDR' => '1.1.1.12'])
+            ->withHeader('CF-IPCountry', 'SA')
+            ->getJson('/geo-check')
+            ->assertForbidden()
+            ->assertJsonPath('status', 'outside');
+    }
+
     public function test_customer_form_submission_checks_location_without_intercepting_the_post(): void
     {
         $this->disableTrackingMiddleware();
         $this->mock(GeoLocationService::class)
-            ->shouldReceive('countryCode')
+            ->shouldReceive('countryCodeForRequest')
             ->once()
             ->andReturn('SA');
 
@@ -100,7 +165,7 @@ class CustomerAvailabilityTest extends TestCase
     {
         $this->disableTrackingMiddleware();
         $this->mock(GeoLocationService::class)
-            ->shouldReceive('countryCode')
+            ->shouldReceive('countryCodeForRequest')
             ->once()
             ->andReturn(null);
 

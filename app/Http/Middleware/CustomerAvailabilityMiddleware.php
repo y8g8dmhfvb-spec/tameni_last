@@ -40,7 +40,7 @@ class CustomerAvailabilityMiddleware
         }
 
         if (!$request->isMethodSafe()) {
-            $countryCode = $this->geoLocation->countryCode((string) $request->ip());
+            $countryCode = $this->geoLocation->countryCodeForRequest($request);
 
             if ($countryCode === 'SA') {
                 $request->session()->put('customer_availability', [

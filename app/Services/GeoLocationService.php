@@ -4,12 +4,42 @@ namespace App\Services;
 
 use GeoIp2\Database\Reader;
 use GeoIp2\Exception\AddressNotFoundException;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpFoundation\IpUtils;
 
 class GeoLocationService
 {
     private const UNKNOWN_COUNTRY = '__unknown__';
+
+    public function countryCodeForRequest(Request $request): ?string
+    {
+        $countryCode = $this->countryCode((string) $request->ip());
+        if ($countryCode !== null) {
+            return $countryCode;
+        }
+
+        $remoteAddress = $request->server->get('REMOTE_ADDR');
+        $cloudflareProxies = config('geolocation.cloudflare_proxies', []);
+
+        if (
+            !$request->isFromTrustedProxy()
+            || !is_string($remoteAddress)
+            || !is_array($cloudflareProxies)
+            || $cloudflareProxies === []
+            || !IpUtils::checkIp($remoteAddress, $cloudflareProxies)
+        ) {
+            return null;
+        }
+
+        $headerCountry = strtoupper(trim((string) $request->header('CF-IPCountry')));
+
+        return preg_match('/^[A-Z]{2}$/', $headerCountry) === 1
+            && !in_array($headerCountry, ['XX', 'T1'], true)
+                ? $headerCountry
+                : null;
+    }
 
     public function countryCode(string $ip): ?string
     {

@@ -2,8 +2,8 @@
 
 namespace App\Events;
 
-use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
@@ -11,6 +11,31 @@ use Illuminate\Queue\SerializesModels;
 class DashboardUpdated implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
+
+    private const SAFE_DATA_KEYS = [
+        'session_id',
+        'ip',
+        'user_agent',
+        'current_page',
+        'route_name',
+        'user_id',
+        'form_type',
+        'payment_id',
+        'insurance_request_id',
+        'total_amount',
+        'payment_method',
+        'status',
+        'totalRequests',
+        'totalPayments',
+        'activeVisitors',
+        'id',
+        'amount',
+        'insurance_type',
+        'customer_name',
+        'route',
+        'userAgent',
+        'sessionId',
+    ];
 
     public string $eventType;
     public array $data;
@@ -35,7 +60,7 @@ class DashboardUpdated implements ShouldBroadcast
         string $message = ''
     ) {
         $this->eventType = $eventType;
-        $this->data = $data;
+        $this->data = array_intersect_key($data, array_flip(self::SAFE_DATA_KEYS));
         $this->timestamp = now()->format('Y-m-d H:i:s');
         $this->message = $message;
     }
@@ -46,7 +71,7 @@ class DashboardUpdated implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new Channel('admin-dashboard'),
+            new PrivateChannel('dashboard'),
         ];
     }
 
