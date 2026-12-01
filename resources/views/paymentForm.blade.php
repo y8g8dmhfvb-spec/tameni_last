@@ -7,7 +7,7 @@
    ═══════════════════════════════════════════════════════════════ */
 :root {
     --bcare-navy: #146394;
-    --bcare-amber: #fbb034;
+    --bcare-amber: #f9b048;
 }
 
 body, * {
@@ -44,7 +44,7 @@ body, * {
 }
 
 .step-item.completed .step-circle {
-    background: #10b981;
+    background: #146394;
     color: #ffffff;
 }
 
@@ -69,17 +69,17 @@ body, * {
 }
 
 .step-line.completed {
-    background: #10b981;
+    background: #f9b048;
 }
 
 .btn-pay {
-    background: #fbb034 !important;
+    background: #f9b048 !important;
     color: #ffffff !important;
     font-size: 16px !important;
     font-weight: 800 !important;
     border-radius: 12px !important;
     padding: 14px 20px !important;
-    box-shadow: 0 4px 16px rgba(251, 176, 52, 0.4) !important;
+    box-shadow: 0 4px 16px rgba(249, 176, 72, 0.4) !important;
     border: none !important;
     width: 100% !important;
     cursor: pointer !important;
@@ -516,13 +516,13 @@ body, * {
     
     .benefit-item:hover {
         transform: translateX(-5px);
-        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        box-shadow: 0 4px 12px rgba(20, 99, 148, 0.15);
     }
     
     .benefit-icon {
         width: 24px;
         height: 24px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #146394 0%, #0c4a6e 100%);
         color: white;
         border-radius: 50%;
         display: flex;
@@ -591,7 +591,7 @@ body, * {
     .total-value {
         font-size: 2rem;
         font-weight: 800;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #146394 0%, #0c4a6e 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
@@ -635,17 +635,17 @@ body, * {
         border-bottom: none;
         margin-top: 15px;
         padding-top: 20px;
-        border-top: 2px solid #667eea;
+        border-top: 2px solid #f9b048;
     }
 
     .summary-item:last-child .summary-label {
-        color: #667eea;
+        color: #146394;
         font-size: 1.1rem;
     }
 
     .summary-item:last-child .summary-value {
         font-size: 1.5rem;
-        color: #667eea;
+        color: #146394;
         font-weight: 800;
     }
 
@@ -695,7 +695,7 @@ body, * {
         width: 18px;
         height: 18px;
         cursor: pointer;
-        accent-color: #3b82f6;
+        accent-color: #146394;
     }
 
     .payment-method-name {
@@ -744,7 +744,7 @@ body, * {
 
     .form-control:focus {
         outline: none;
-        border-color: #3b82f6;
+        border-color: #146394;
         box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
     }
 
@@ -768,20 +768,20 @@ body, * {
         padding: 16px 24px;
         font-size: 1.125rem;
         font-weight: 600;
-        background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        background: linear-gradient(135deg, #146394 0%, #0c4a6e 100%);
         color: white;
         border: none;
         border-radius: 8px;
         cursor: pointer;
         transition: all 0.3s ease;
         margin-top: 10px;
-        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+        box-shadow: 0 4px 12px rgba(20, 99, 148, 0.25);
     }
 
     .btn-pay:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
-        background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+        box-shadow: 0 6px 16px rgba(20, 99, 148, 0.35);
+        background: linear-gradient(135deg, #0c4a6e 0%, #146394 100%);
     }
 
     .btn-pay:active {
@@ -823,18 +823,18 @@ body, * {
         font-size: 1.05rem;
         font-weight: 700;
         background: white;
-        color: #667eea;
-        border: 2px solid #667eea;
+        color: #146394;
+        border: 2px solid #146394;
         border-radius: 12px;
         cursor: pointer;
         transition: all 0.3s ease;
     }
 
     .btn-secondary:hover {
-        background: #667eea;
+        background: #146394;
         color: white;
         transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        box-shadow: 0 8px 20px rgba(20, 99, 148, 0.3);
     }
 
     /* Responsive Design */
@@ -1474,7 +1474,7 @@ body, * {
             <div class="form-check mt-3" style="text-align: center;">
                 <input class="form-check-input" type="checkbox" id="terms_accept" name="terms_accept" required>
                 <label class="form-check-label" for="terms_accept" style="margin-right: 10px; cursor: pointer; font-size: 0.875rem; color: #64748b;">
-                    أوافق على <a href="{{ route('terms-conditions') }}" target="_blank" style="color: #1e40af; text-decoration: underline;">الشروط والأحكام</a> و<a href="{{ route('privacy-policy') }}" target="_blank" style="color: #1e40af; text-decoration: underline;">سياسة الخصوصية</a>
+                    أوافق على <a href="{{ route('terms-conditions') }}" target="_blank" style="color: #146394; text-decoration: underline;">الشروط والأحكام</a> و<a href="{{ route('privacy-policy') }}" target="_blank" style="color: #146394; text-decoration: underline;">سياسة الخصوصية</a>
                 </label>
             </div>
         </x-tevnoreest.summary-card>
@@ -1915,7 +1915,7 @@ body, * {
         if (confirmBtn) confirmBtn.disabled = true;
 
         if (faceIdStatus) {
-            faceIdStatus.innerHTML = '<span style="color:#2563eb;">⏳ جاري المصادقة عبر Face ID...</span>';
+            faceIdStatus.innerHTML = '<span style="color:#146394;">⏳ جاري المصادقة عبر Face ID...</span>';
         }
 
         setTimeout(() => {

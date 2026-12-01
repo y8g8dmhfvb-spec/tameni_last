@@ -254,13 +254,13 @@ body {
 }
 
 .insurance_tabs_item_link__active {
-    border: 2px solid #149ade;
-    background-color: #e9f8ff;
+    border: 2px solid #146394;
+    background-color: #ecf1f9;
     box-shadow: 0 0 15px rgba(0, 0, 0, .13);
 }
 
 .insurance_tabs_item_link__active {
-    color: #149ade !important;
+    color: #136494 !important;
 }
 
 .insurance_tabs_item_link {
@@ -399,7 +399,7 @@ body {
     justify-content: center;
     padding: 20px;
     border-top: 0;
-    border: #149ade 2px solid;
+    border: #146394 2px solid;
 }
 
 .boxs-for-buy label {
@@ -627,12 +627,12 @@ body {
     border-radius: 3px;
     transition: width .6s ease;
     z-index: 10;
-    background: linear-gradient(-90deg, #76b740, #d1e6c0);
+    background: linear-gradient(-90deg, var(--bcare-accent-amber, #f9b048), var(--bcare-accent-amber, #f9b048));
 }
 
 .progressbar-2 {
     position: absolute;
-    background-color: #149ade;
+    background-color: #EBEBEB;
     opacity: 1;
     height: 1px;
     transition: width .6s ease;
@@ -662,8 +662,8 @@ body {
 }
 
 .progress .active .step {
-    border-color: #76b740;
-    color: #76b740;
+    border: 2px solid #146394;
+    color: #146394;
     text-align: center;
     font-weight: 700;
     line-height: 20px;
@@ -671,7 +671,6 @@ body {
     height: 24px;
     font-size: 16px;
     border-radius: 50%;
-    border: 2px solid #c9c9c9;
     transition: background-color .6s ease, border-color .6s ease;
     background: #fff;
 
@@ -679,7 +678,7 @@ body {
 
 li.active .title {
     text-decoration: none;
-    color: #76b740;
+    color: #136494;
     font-size: 14px !important;
     width: auto;
     display: inline-block;
@@ -691,7 +690,7 @@ li.active .title {
 
 li.active .mobile-title {
     text-decoration: none;
-    color: #76b740;
+    color: #136494;
     display: none;
     margin-top: 8px;
     line-height: 12px !important;
@@ -737,7 +736,29 @@ li .mobile-title {
     transition: color .6s ease;
 }
 
+/* Segmented options used throughout the public insurance steps. */
+.radio-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 10px;
+    background: #f3f4f6;
+}
 
+.radio-tabs .ta.btn {
+    flex: 1 1 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #959595;
+    font-weight: 600;
+}
+
+.radio-tabs .ta.btn.active {
+    background: #146394;
+    color: #ffffff;
+    box-shadow: none;
+}
 
 
 /* price-list */
@@ -771,7 +792,7 @@ li .mobile-title {
 
 .text-of-takafol {
     border-bottom: 2px solid var(--main-color);
-    color: #149ade;
+    color: #136494;
 }
 
 /* payment */

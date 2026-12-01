@@ -148,15 +148,15 @@ class InsuranceInquiryRequest extends FormRequest
             'vehicle_registration.in' => 'نوع تسجيل المركبة غير متاح مع نوع التأمين المختار.',
 
             // identity_number
-            'identity_number.required' => 'رقم الهوية/الإقامة مطلوب.',
-            'identity_number.size' => 'رقم الهوية/الإقامة يجب أن يكون 10 أرقام.',
+            'identity_number.required' => 'رقم الهوية / الإقامة مطلوب',
+            'identity_number.size' => 'رقم الهوية / الإقامة غير صحيحة',
 
             // seller_identity_number
             'seller_identity_number.required_if' => 'رقم هوية/إقامة البائع مطلوب عند اختيار نقل ملكية.',
-            'seller_identity_number.size' => 'رقم هوية/إقامة البائع يجب أن يكون 10 أرقام.',
+            'seller_identity_number.size' => 'رقم هوية البائع غير صحيحة.',
 
             // serial_number
-            'serial_number.required_if' => 'الرقم التسلسلي مطلوب عند اختيار الاستمارة.',
+            'serial_number.required_if' => 'الرقم التسلسلي مطلوب',
             'serial_number.prohibited_if' => 'لا يمكن إدخال الرقم التسلسلي عند اختيار البطاقة الجمركية.',
             'serial_number.min' => 'الرقم التسلسلي يجب أن يكون على الأقل 6 أرقام.',
             'serial_number.max' => 'الرقم التسلسلي يجب ألا يتجاوز 10 أرقام.',

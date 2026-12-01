@@ -186,9 +186,9 @@
 
         /* Completed Step Style */
         .progress-step.completed .step-circle {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
-            border: 3px solid #d1fae5;
+            background: linear-gradient(135deg, #146394 0%, #0c4a6e 100%);
+            box-shadow: 0 6px 20px rgba(20, 99, 148, 0.4);
+            border: 3px solid #dbeafe;
         }
 
         .progress-step.completed .step-circle::before {
@@ -197,7 +197,7 @@
             width: 100%;
             height: 100%;
             border-radius: 50%;
-            background: rgba(16, 185, 129, 0.3);
+            background: rgba(20, 99, 148, 0.3);
             animation: ripple 2s infinite;
         }
 
@@ -208,7 +208,7 @@
         }
 
         .progress-step.completed .step-text {
-            color: #10b981;
+            color: #146394;
             font-weight: 700;
         }
 
@@ -275,8 +275,8 @@
         }
 
         .progress-line.completed {
-            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
-            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.3);
+            background: linear-gradient(90deg, #f9b048 0%, #f9b048 100%);
+            box-shadow: 0 2px 10px rgba(249, 176, 72, 0.3);
         }
 
         .progress-line.pending {
@@ -413,15 +413,15 @@
         }
 
         .step.completed .step-number {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            background: linear-gradient(135deg, #146394 0%, #0c4a6e 100%);
             color: white;
-            border-color: #10b981;
-            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+            border-color: #146394;
+            box-shadow: 0 6px 20px rgba(20, 99, 148, 0.4);
             transform: scale(1.05);
         }
 
         .step.completed .step-number::before {
-            background: rgba(16, 185, 129, 0.2);
+            background: rgba(20, 99, 148, 0.2);
             transform: scale(1.3);
         }
 
@@ -493,7 +493,7 @@
         }
 
         .step.completed .step-label {
-            color: #10b981;
+            color: #146394;
             font-weight: 700;
         }
 
@@ -522,22 +522,22 @@
             left: 0;
             height: 100%;
             width: 0;
-            background: linear-gradient(90deg, #146394 0%, #10b981 100%);
+            background: linear-gradient(90deg, #146394 0%, #f9b048 100%);
             transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .step-line.active::before {
             width: 100%;
-            background: linear-gradient(90deg, #146394 0%, #10b981 100%);
+            background: linear-gradient(90deg, #146394 0%, #f9b048 100%);
         }
 
         .step-line.completed {
-            background: #10b981;
+            background: #f9b048;
         }
 
         .step-line.completed::before {
             width: 100%;
-            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            background: linear-gradient(90deg, #f9b048 0%, #f9b048 100%);
         }
 
         .form-card {
@@ -545,7 +545,7 @@
             border-radius: 20px;
             padding: 40px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-            border: 1px solid rgba(0, 102, 161, 0.08);
+            border: 1px solid rgba(20, 99, 148, 0.08);
             position: relative;
             overflow: hidden;
             max-width: 100%;
@@ -558,7 +558,7 @@
             right: 0;
             width: 200px;
             height: 200px;
-            background: radial-gradient(circle, rgba(0, 102, 161, 0.05) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(20, 99, 148, 0.05) 0%, transparent 70%);
             pointer-events: none;
         }
 
@@ -576,7 +576,7 @@
             margin-bottom: 2rem;
             padding-bottom: 1rem;
             border-bottom: 3px solid transparent;
-            border-image: linear-gradient(90deg, #0066a1 0%, #e2e8f0 100%);
+            border-image: linear-gradient(90deg, #146394 0%, #e2e8f0 100%);
             border-image-slice: 1;
             font-family: 'Cairo', sans-serif;
         }
@@ -584,8 +584,8 @@
         .section-title svg {
             width: 26px;
             height: 26px;
-            stroke: #0066a1;
-            background: rgba(0, 102, 161, 0.1);
+            stroke: #146394;
+            background: rgba(20, 99, 148, 0.1);
             padding: 5px;
             border-radius: 8px;
         }
@@ -615,7 +615,7 @@
         .form-label svg {
             width: 18px;
             height: 18px;
-            stroke: #0066a1;
+            stroke: #146394;
         }
 
         .form-control,
@@ -643,10 +643,10 @@
         .form-control:focus,
         .modern-input:focus,
         .modern-select:focus {
-            border-color: #0066a1;
+            border-color: #146394;
             background: white;
             outline: none;
-            box-shadow: 0 0 0 3px rgba(0, 102, 161, 0.1);
+            box-shadow: 0 0 0 3px rgba(20, 99, 148, 0.1);
             transform: translateY(-1px);
         }
 
@@ -676,7 +676,7 @@
         }
 
         input[type="date"].form-control {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230066a1' stroke-width='2'%3E%3Crect x='3' y='4' width='18' height='18' rx='2' ry='2'%3E%3C/rect%3E%3Cline x1='16' y1='2' x2='16' y2='6'%3E%3C/line%3E%3Cline x1='8' y1='2' x2='8' y2='6'%3E%3C/line%3E%3Cline x1='3' y1='10' x2='21' y2='10'%3E%3C/line%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23146394' stroke-width='2'%3E%3Crect x='3' y='4' width='18' height='18' rx='2' ry='2'%3E%3C/rect%3E%3Cline x1='16' y1='2' x2='16' y2='6'%3E%3C/line%3E%3Cline x1='8' y1='2' x2='8' y2='6'%3E%3C/line%3E%3Cline x1='3' y1='10' x2='21' y2='10'%3E%3C/line%3E%3C/svg%3E");
             background-repeat: no-repeat;
             background-position: left 1rem center;
             background-size: 20px;
@@ -696,8 +696,8 @@
         }
 
         input[type="date"].form-control:hover {
-            border-color: #0066a1;
-            background-color: rgba(0, 102, 161, 0.02);
+            border-color: #146394;
+            background-color: rgba(20, 99, 148, 0.02);
         }
 
         .input-with-icon {
@@ -713,11 +713,11 @@
             left: 1.25rem;
             top: 50%;
             transform: translateY(-50%);
-            color: #0066a1;
+            color: #146394;
             font-weight: 700;
             font-size: 1.1rem;
             font-family: 'Arial', sans-serif;
-            background: rgba(0, 102, 161, 0.1);
+            background: rgba(20, 99, 148, 0.1);
             padding: 4px 10px;
             border-radius: 6px;
         }
@@ -752,14 +752,14 @@
         }
 
         .radio-card:hover .radio-card-content {
-            border-color: #0066a1;
-            background: rgba(0, 102, 161, 0.05);
+            border-color: #146394;
+            background: rgba(20, 99, 148, 0.05);
         }
 
         .radio-card input:checked+.radio-card-content {
-            border-color: #0066a1;
-            background: linear-gradient(135deg, rgba(0, 102, 161, 0.1) 0%, rgba(0, 77, 122, 0.1) 100%);
-            box-shadow: 0 4px 15px rgba(0, 102, 161, 0.15);
+            border-color: #146394;
+            background: linear-gradient(135deg, rgba(20, 99, 148, 0.1) 0%, rgba(12, 74, 110, 0.1) 100%);
+            box-shadow: 0 4px 15px rgba(20, 99, 148, 0.15);
         }
 
         .radio-card-content svg {
@@ -770,7 +770,7 @@
         }
 
         .radio-card input:checked+.radio-card-content svg {
-            stroke: #0066a1;
+            stroke: #146394;
         }
 
         .radio-card-content span {
@@ -780,11 +780,11 @@
         }
 
         .radio-card input:checked+.radio-card-content span {
-            color: #0066a1;
+            color: #146394;
         }
 
         .consent-box {
-            background: linear-gradient(135deg, rgba(0, 102, 161, 0.05) 0%, rgba(0, 77, 122, 0.05) 100%);
+            background: linear-gradient(135deg, rgba(20, 99, 148, 0.05) 0%, rgba(12, 74, 110, 0.05) 100%);
             border: 2px solid #e2e8f0;
             border-radius: 12px;
             padding: 1.5rem;
@@ -802,7 +802,7 @@
             width: 24px;
             height: 24px;
             cursor: pointer;
-            accent-color: #0066a1;
+            accent-color: #146394;
             flex-shrink: 0;
             margin-top: 2px;
         }
@@ -819,7 +819,7 @@
         .consent-text svg {
             width: 20px;
             height: 20px;
-            stroke: #0066a1;
+            stroke: #146394;
             flex-shrink: 0;
             margin-top: 2px;
         }
@@ -898,7 +898,7 @@
         .btn-submit {
             flex: 1;
             height: 58px;
-            background: linear-gradient(135deg, #0066a1 0%, #004d7a 100%);
+            background: linear-gradient(135deg, #146394 0%, #0c4a6e 100%);
             border: none;
             border-radius: 12px;
             color: white;
@@ -910,7 +910,7 @@
             gap: 0.75rem;
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0, 102, 161, 0.3);
+            box-shadow: 0 4px 15px rgba(20, 99, 148, 0.3);
             position: relative;
             overflow: hidden;
             font-family: 'Cairo', sans-serif;
@@ -936,7 +936,7 @@
 
         .btn-submit:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 25px rgba(0, 102, 161, 0.5);
+            box-shadow: 0 6px 25px rgba(20, 99, 148, 0.5);
         }
 
         .btn-submit:active {
@@ -965,7 +965,7 @@
 
         .btn-submit:disabled:hover {
             transform: none;
-            box-shadow: 0 4px 15px rgba(0, 102, 161, 0.3);
+            box-shadow: 0 4px 15px rgba(20, 99, 148, 0.3);
         }
 
         @keyframes spin {
@@ -1028,15 +1028,15 @@
         }
 
         .btn-back:hover {
-            border-color: #0066a1;
-            color: #0066a1;
-            background: rgba(0, 102, 161, 0.05);
+            border-color: #146394;
+            color: #146394;
+            background: rgba(20, 99, 148, 0.05);
             transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(0, 102, 161, 0.1);
+            box-shadow: 0 4px 12px rgba(20, 99, 148, 0.1);
         }
 
         .btn-back:hover svg {
-            stroke: #0066a1;
+            stroke: #146394;
             transform: translateX(3px);
         }
 
@@ -1063,10 +1063,10 @@
         .additional-driver-section {
             margin-top: 1.5rem;
             padding: 1.75rem 2rem;
-            background: linear-gradient(135deg, rgba(0, 102, 161, 0.05) 0%, rgba(15, 32, 64, 0.05) 100%);
+            background: linear-gradient(135deg, rgba(20, 99, 148, 0.05) 0%, rgba(15, 32, 64, 0.05) 100%);
             border-radius: 12px;
-            border: 2px solid rgba(0, 102, 161, 0.2);
-            box-shadow: 0 2px 10px rgba(0, 102, 161, 0.08);
+            border: 2px solid rgba(20, 99, 148, 0.2);
+            box-shadow: 0 2px 10px rgba(20, 99, 148, 0.08);
             direction: rtl;
             font-family: 'Cairo', sans-serif;
         }
@@ -1173,7 +1173,7 @@
         .custom-radio-bcare {
             width: 22px;
             height: 22px;
-            border: 2px solid #0066a1;
+            border: 2px solid #146394;
             border-radius: 50%;
             margin-right: 10px;
             margin-left: 0;
@@ -1183,9 +1183,9 @@
         }
 
         .radio-option-bcare input:checked + .custom-radio-bcare {
-            border-color: #0066a1;
-            background-color: #0066a1;
-            box-shadow: 0 0 0 4px rgba(0, 102, 161, 0.1);
+            border-color: #146394;
+            background-color: #146394;
+            box-shadow: 0 0 0 4px rgba(20, 99, 148, 0.1);
         }
 
         .radio-option-bcare input:checked + .custom-radio-bcare::after {
@@ -1220,8 +1220,8 @@
         }
 
         .radio-option-bcare:hover .custom-radio-bcare {
-            border-color: #004d7a;
-            box-shadow: 0 0 0 4px rgba(0, 102, 161, 0.08);
+            border-color: #0c4a6e;
+            box-shadow: 0 0 0 4px rgba(20, 99, 148, 0.08);
         }
 
         .additional-driver-details {
@@ -1229,8 +1229,8 @@
             padding: 1.5rem;
             background: white;
             border-radius: 12px;
-            border: 2px solid #0066a1;
-            box-shadow: 0 4px 15px rgba(0, 102, 161, 0.1);
+            border: 2px solid #146394;
+            box-shadow: 0 4px 15px rgba(20, 99, 148, 0.1);
             animation: slideDownDriver 0.4s ease-out;
             direction: rtl;
             text-align: right;
@@ -1260,7 +1260,7 @@
         }
 
         .section-header-driver svg {
-            stroke: #0066a1;
+            stroke: #146394;
             fill: none;
         }
 
@@ -1411,8 +1411,8 @@
             background: white;
             padding: 40px 50px;
             border-radius: 20px;
-            box-shadow: 0 10px 40px rgba(0, 102, 161, 0.15);
-            border: 2px solid rgba(0, 102, 161, 0.1);
+            box-shadow: 0 10px 40px rgba(20, 99, 148, 0.15);
+            border: 2px solid rgba(20, 99, 148, 0.1);
         }
 
         .overlayLogo {
@@ -1425,7 +1425,7 @@
             width: 100%;
             height: auto;
             display: block;
-            filter: drop-shadow(0 2px 8px rgba(0, 102, 161, 0.2));
+            filter: drop-shadow(0 2px 8px rgba(20, 99, 148, 0.2));
         }
 
         .overlayText {
@@ -1441,8 +1441,8 @@
         .overlaySpinner {
             width: 26px;
             height: 26px;
-            border: 3px solid rgba(0, 102, 161, 0.2);
-            border-top-color: #0066a1;
+            border: 3px solid rgba(20, 99, 148, 0.2);
+            border-top-color: #146394;
             border-radius: 50%;
             animation: spin 1s linear infinite;
         }
@@ -1528,20 +1528,20 @@
 
         .package-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 8px 30px rgba(0, 102, 161, 0.15);
-            border-color: #0066a1;
+            box-shadow: 0 8px 30px rgba(20, 99, 148, 0.15);
+            border-color: #146394;
         }
 
         .package-card.featured {
-            border: 2px solid #0066a1;
-            background: linear-gradient(135deg, rgba(0, 102, 161, 0.03) 0%, rgba(245, 158, 11, 0.03) 100%);
+            border: 2px solid #146394;
+            background: linear-gradient(135deg, rgba(20, 99, 148, 0.03) 0%, rgba(245, 158, 11, 0.03) 100%);
         }
 
         .package-badge {
             position: absolute;
             top: 20px;
             left: 20px;
-            background: linear-gradient(135deg, #0066a1 0%, #004d7a 100%);
+            background: linear-gradient(135deg, #146394 0%, #0c4a6e 100%);
             color: white;
             padding: 6px 16px;
             border-radius: 20px;
@@ -1572,7 +1572,7 @@
         .package-price {
             text-align: center;
             padding: 25px;
-            background: linear-gradient(135deg, rgba(0, 102, 161, 0.05) 0%, rgba(0, 77, 122, 0.05) 100%);
+            background: linear-gradient(135deg, rgba(20, 99, 148, 0.05) 0%, rgba(12, 74, 110, 0.05) 100%);
             border-radius: 15px;
             margin-bottom: 25px;
         }
@@ -1580,7 +1580,7 @@
         .price-amount {
             font-size: 3rem;
             font-weight: 900;
-            color: #0066a1;
+            color: #146394;
             line-height: 1;
         }
 
@@ -1644,7 +1644,7 @@
         }
 
         .package-card.featured .btn-select-package {
-            background: linear-gradient(135deg, #0066a1 0%, #004d7a 100%);
+            background: linear-gradient(135deg, #146394 0%, #0c4a6e 100%);
         }
 
         @media (max-width: 640px) {
@@ -2129,7 +2129,7 @@
                         {{-- Additional Driver Form (Hidden by default) --}}
                         <div id="additionalDriverSection" style="display: none;">
                             <div class="additional-driver-section">
-                                <h4 style="color: #0066a1; font-weight: 700; margin-bottom: 20px; font-size: 1.1rem;">
+                                <h4 style="color: #146394; font-weight: 700; margin-bottom: 20px; font-size: 1.1rem;">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px; vertical-align: middle; margin-left: 8px;">
                                         <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                                         <circle cx="8.5" cy="7" r="4"></circle>
@@ -2292,18 +2292,18 @@
                         
                         <defs>
                             <linearGradient id="progressGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" style="stop-color:#0066a1;stop-opacity:1" />
+                                <stop offset="0%" style="stop-color:#146394;stop-opacity:1" />
                                 <stop offset="50%" style="stop-color:#0284c7;stop-opacity:1" />
                                 <stop offset="100%" style="stop-color:#0ea5e9;stop-opacity:1" />
                             </linearGradient>
                             <linearGradient id="progressGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
                                 <stop offset="0%" style="stop-color:#0ea5e9;stop-opacity:1" />
                                 <stop offset="50%" style="stop-color:#0284c7;stop-opacity:1" />
-                                <stop offset="100%" style="stop-color:#0066a1;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#146394;stop-opacity:1" />
                             </linearGradient>
                             <radialGradient id="innerGrad">
-                                <stop offset="0%" style="stop-color:#0066a1;stop-opacity:0.3" />
-                                <stop offset="100%" style="stop-color:#0066a1;stop-opacity:0" />
+                                <stop offset="0%" style="stop-color:#146394;stop-opacity:0.3" />
+                                <stop offset="100%" style="stop-color:#146394;stop-opacity:0" />
                             </radialGradient>
                             <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
                                 <feDropShadow dx="0" dy="4" stdDeviation="8" flood-opacity="0.1"/>
@@ -2314,7 +2314,7 @@
                     <!-- Counter Below Circle -->
                     <div style="margin-top: 20px; text-align: center;">
                         <div style="display: inline-flex; align-items: center; gap: 8px; background: white; padding: 12px 24px; border-radius: 50px; box-shadow: 0 4px 16px rgba(0,0,0,0.1);">
-                            <span id="countdown" style="font-size: 1.8rem; font-weight: 800; color: #0066a1; font-family: Cairo, sans-serif; line-height: 1;">10</span>
+                            <span id="countdown" style="font-size: 1.8rem; font-weight: 800; color: #146394; font-family: Cairo, sans-serif; line-height: 1;">10</span>
                             <span style="font-size: 1rem; font-weight: 600; color: #6b7280;">ثانية</span>
                         </div>
                     </div>
@@ -2327,7 +2327,7 @@
                             </svg>
                         </div>
                         <div style="position: absolute; animation: float2 3.5s ease-in-out infinite;">
-                            <svg width="25" height="25" viewBox="0 0 24 24" fill="#0066a1" opacity="0.3" style="filter: blur(0.5px);">
+                            <svg width="25" height="25" viewBox="0 0 24 24" fill="#146394" opacity="0.3" style="filter: blur(0.5px);">
                                 <circle cx="12" cy="12" r="10"/>
                             </svg>
                         </div>
@@ -2336,14 +2336,14 @@
 
                 <!-- Modern Progress Steps -->
                 <div style="background: white; padding: 35px 30px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); margin-bottom: 35px;">
-                    <div class="loading-step active" id="step1" style="display: flex; align-items: center; gap: 18px; padding: 18px; margin-bottom: 18px; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-radius: 14px; border-right: 4px solid #0066a1; transition: all 0.5s;">
-                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #0066a1 0%, #0284c7 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0, 102, 161, 0.3);">
+                    <div class="loading-step active" id="step1" style="display: flex; align-items: center; gap: 18px; padding: 18px; margin-bottom: 18px; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-radius: 14px; border-right: 4px solid #146394; transition: all 0.5s;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #146394 0%, #0284c7 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(20, 99, 148, 0.3);">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
                                 <polyline points="20 6 9 17 4 12"></polyline>
                             </svg>
                         </div>
                         <div style="text-align: right; flex: 1;">
-                            <div style="font-weight: 800; color: #0066a1; margin-bottom: 5px; font-size: 1.05rem;">مراجعة البيانات المدخلة</div>
+                            <div style="font-weight: 800; color: #146394; margin-bottom: 5px; font-size: 1.05rem;">مراجعة البيانات المدخلة</div>
                             <div style="font-size: 0.9rem; color: #0284c7; font-weight: 600;">✓ تم بنجاح</div>
                         </div>
                     </div>
@@ -2720,15 +2720,15 @@
                     <div style="background: #f7f9fc; padding: 24px; border-radius: 12px; margin: 20px 0;">
                         <div style="display: flex; justify-content: space-between; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 2px dashed #e5e7eb;">
                             <span style="font-weight: 600; color: #4b5563;">سعر الباقة الأساسي</span>
-                            <span style="font-weight: 700; color: #0066a1;" id="basePrice">1,800 ريال</span>
+                            <span style="font-weight: 700; color: #146394;" id="basePrice">1,800 ريال</span>
                         </div>
                         <div style="display: flex; justify-content: space-between; margin-bottom: 16px;">
                             <span style="color: #6b7280;">ضريبة القيمة المضافة (15%)</span>
                             <span style="font-weight: 600; color: #6b7280;" id="vatAmount">270 ريال</span>
                         </div>
-                        <div style="display: flex; justify-content: space-between; padding-top: 16px; border-top: 2px solid #0066a1;">
+                        <div style="display: flex; justify-content: space-between; padding-top: 16px; border-top: 2px solid #146394;">
                             <span style="font-size: 1.2rem; font-weight: 700; color: #0f2040;">المبلغ الإجمالي</span>
-                            <span style="font-size: 1.4rem; font-weight: 800; color: #0066a1;" id="totalPrice">2,070 ريال</span>
+                            <span style="font-size: 1.4rem; font-weight: 800; color: #146394;" id="totalPrice">2,070 ريال</span>
                         </div>
                     </div>
 
@@ -2778,7 +2778,7 @@
                 <!-- Payment Form -->
                 <div class="package-card">
                     <h3 style="color: #0f2040; font-weight: 700; margin-bottom: 24px; font-size: 1.3rem;">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0066a1" stroke-width="2" style="vertical-align: middle; margin-left: 8px;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#146394" stroke-width="2" style="vertical-align: middle; margin-left: 8px;">
                             <rect x="2" y="5" width="20" height="14" rx="2"></rect>
                             <line x1="2" y1="10" x2="22" y2="10"></line>
                         </svg>
@@ -2813,13 +2813,13 @@
                             <input type="text" placeholder="كما هو مكتوب على البطاقة"
                                    style="width: 100%; padding: 14px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 1rem;"
                                    id="cardHolder" name="cardHolder" required>
-                        </div>                        <div style="background: #f0f9ff; padding: 16px; border-radius: 10px; margin-bottom: 20px; border-right: 4px solid #0066a1;">
+                        </div>                        <div style="background: #f0f9ff; padding: 16px; border-radius: 10px; margin-bottom: 20px; border-right: 4px solid #146394;">
                             <div style="display: flex; align-items: center; gap: 10px;">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0066a1" stroke-width="2">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#146394" stroke-width="2">
                                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                                     <path d="m9 12 2 2 4-4"></path>
                                 </svg>
-                                <span style="color: #0066a1; font-weight: 600; font-size: 0.9rem;">جميع معلوماتك محمية بتشفير SSL</span>
+                                <span style="color: #146394; font-weight: 600; font-size: 0.9rem;">جميع معلوماتك محمية بتشفير SSL</span>
                             </div>
                         </div>
 
@@ -2838,7 +2838,7 @@
                         <h4 style="color: #0f2040; font-weight: 700; margin-bottom: 16px;">ملخص الطلب</h4>
 
                         <div style="background: #f7f9fc; padding: 16px; border-radius: 10px; margin-bottom: 16px;">
-                            <div style="font-weight: 600; color: #0066a1; margin-bottom: 8px;" id="summaryPackageTitle">باقة التأمين المميزة</div>
+                            <div style="font-weight: 600; color: #146394; margin-bottom: 8px;" id="summaryPackageTitle">باقة التأمين المميزة</div>
                             <div style="font-size: 0.9rem; color: #6b7280;">تغطية شاملة للسيارة</div>
                         </div>
 
@@ -2853,7 +2853,7 @@
                             </div>
                         </div>
 
-                        <div style="background: #0066a1; color: white; padding: 16px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="background: #146394; color: white; padding: 16px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">
                             <span style="font-weight: 700;">الإجمالي</span>
                             <span style="font-size: 1.5rem; font-weight: 800;" id="summaryTotal">2,070 ريال</span>
                         </div>
@@ -3661,7 +3661,7 @@
                     title: 'تم الدفع بنجاح!',
                     text: 'تم تأكيد طلب التأمين وسيتم إرسال الوثيقة إلى بريدك الإلكتروني',
                     confirmButtonText: 'حسناً',
-                    confirmButtonColor: '#0066a1'
+                    confirmButtonColor: '#146394'
                 }).then(() => {
                     // Redirect or refresh
                     window.location.reload();
@@ -3759,8 +3759,8 @@
 @push('styles')
 <style>
     :root {
-        --bcare-tab-blue: var(--bcare-primary, #0066a1);
-        --bcare-tab-blue-hover: var(--bcare-primary-dark, #004d7a);
+        --bcare-tab-blue: var(--bcare-primary, #146394);
+        --bcare-tab-blue-hover: var(--bcare-primary-dark, #0c4a6e);
         --bcare-tab-yellow: #FFB800;
         --tab-h: 64px;
         --tab-ico: 22px;
@@ -3890,11 +3890,11 @@
         justify-content: center;
         width: 70px;
         height: 70px;
-        background: rgba(0, 102, 161, 0.15);
+        background: rgba(20, 99, 148, 0.15);
         border-radius: 50%;
         margin-bottom: 1.25rem;
         backdrop-filter: blur(10px);
-        border: 2px solid rgba(0, 102, 161, 0.2);
+        border: 2px solid rgba(20, 99, 148, 0.2);
     }
 
     .breadcrumb-icon svg {
@@ -4064,12 +4064,12 @@
     .form-control.modern-select:focus {
         border-color: var(--bcare-primary);
         background: var(--bcare-bg-primary);
-        box-shadow: 0 0 0 3px rgba(0, 102, 161, 0.1);
+        box-shadow: 0 0 0 3px rgba(20, 99, 148, 0.1);
         outline: none;
     }
 
     .form-control.modern-select {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%230066a1' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23146394' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
         background-repeat: no-repeat;
         background-position: left 1rem center;
         background-size: 20px;
@@ -4513,7 +4513,7 @@
                             title: 'تنبيه',
                             text: 'لا يمكن اختيار تاريخ في الماضي. تم تعيين التاريخ إلى اليوم.',
                             confirmButtonText: 'حسناً',
-                            confirmButtonColor: '#0066a1'
+                            confirmButtonColor: '#146394'
                         });
                     } else {
                         alert('لا يمكن اختيار تاريخ في الماضي');
@@ -4523,8 +4523,8 @@
 
             // Add visual feedback on focus
             documentStartDate.addEventListener('focus', function() {
-                this.style.borderColor = '#0066a1';
-                this.style.boxShadow = '0 0 0 3px rgba(0, 102, 161, 0.1)';
+                this.style.borderColor = '#146394';
+                this.style.boxShadow = '0 0 0 3px rgba(20, 99, 148, 0.1)';
             });
 
             documentStartDate.addEventListener('blur', function() {

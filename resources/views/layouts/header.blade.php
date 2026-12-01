@@ -178,13 +178,13 @@
     
     .bcare-header {
         background: #ffffff;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        box-shadow: var(--bcare-header-shadow, 0 5px 99px rgba(42, 101, 136, 0.188));
         padding: 16px 0;
         position: sticky;
         top: 0;
         width: 100%;
         z-index: 1000;
-        border-bottom: 1px solid rgba(20, 99, 148, 0.08);
+        border-bottom: 0;
         animation: headerSlideDown 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     }
 

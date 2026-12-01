@@ -18,16 +18,22 @@ class KsaNationalIdRule implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
+        $message = match ($attribute) {
+            'identity_number' => 'رقم الهوية / الإقامة غير صحيحة',
+            'seller_identity_number' => 'رقم هوية البائع غير صحيحة',
+            default => 'رقم الهوية غير صحيح',
+        };
+
         // تحقق من أن القيمة 10 أرقام
         if (!preg_match('/^\d{10}$/', $value)) {
-            $fail('رقم :attribute يجب أن يكون 10 أرقام.');
+            $fail($message);
             return;
         }
 
         // تحقق من أن الرقم يبدأ بـ 1 أو 2
         $firstDigit = (int) $value[0];
         if (!in_array($firstDigit, [1, 2])) {
-            $fail('رقم :attribute يجب أن يبدأ بـ 1 (مواطن) أو 2 (مقيم).');
+            $fail($message);
             return;
         }
     }

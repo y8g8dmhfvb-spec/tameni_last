@@ -1241,36 +1241,54 @@ body, * {
 
 .tabs-navigation {
     display: flex;
-    gap: 1.5rem;
+    gap: 0;
     justify-content: center;
     margin-bottom: 3rem;
     flex-wrap: wrap;
+    border-bottom: 1px solid #EBEBEB;
 }
 
 .tab-btn {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 1rem;
-    padding: 1.25rem 2.5rem;
-    background: white;
-    border: 2px solid #e2e8f0;
-    border-radius: 16px;
+    justify-content: center;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.5rem 1rem 0.75rem;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
     cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    min-width: 200px;
+    transition: color 0.3s ease;
+    position: relative;
+    flex: 1 1 0;
+    color: var(--bcare-text-muted, #959595);
 }
 
 .tab-btn:hover {
-    border-color: #146394;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(20, 99, 148, 0.2);
+    color: #136494;
 }
 
 .tab-btn.active {
-    background: linear-gradient(135deg, #146394 0%, #0f4570 100%);
-    border-color: #146394;
-    box-shadow: 0 6px 20px rgba(20, 99, 148, 0.4);
+    background: transparent;
+    color: #136494;
+}
+
+.tab-btn::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    border-radius: 10px 10px 0 0;
+    background: transparent;
+    transition: background-color 0.2s ease;
+}
+
+.tab-btn.active::after {
+    background: var(--bcare-accent-amber, #f9b048);
 }
 
 .tab-icon {
@@ -1278,38 +1296,43 @@ body, * {
 }
 
 .tab-icon svg {
-    color: #146394;
+    width: 24px;
+    height: 24px;
+    color: var(--bcare-text-muted, #959595);
     transition: color 0.3s ease;
 }
 
 .tab-btn.active .tab-icon svg {
-    color: white;
+    color: var(--bcare-accent-pink, #cd5b91);
 }
 
 .tab-content-text {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    text-align: right;
+    align-items: center;
+    text-align: center;
 }
 
 .tab-title {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #2d3748;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--bcare-text-muted, #959595);
     transition: color 0.3s ease;
     font-family: 'Noto Sans Arabic', sans-serif;
 }
 
 .tab-subtitle {
     font-size: 0.85rem;
-    color: #718096;
+    color: var(--bcare-text-muted, #959595);
     transition: color 0.3s ease;
 }
 
-.tab-btn.active .tab-title,
+.tab-btn.active .tab-title {
+    color: #136494;
+}
+
 .tab-btn.active .tab-subtitle {
-    color: white;
+    color: var(--bcare-text-muted, #959595);
 }
 
 /* Tab Panels */
@@ -2070,15 +2093,26 @@ body, * {
     }
 
     .tabs-navigation {
-        flex-direction: column;
-        gap: 1rem;
+        flex-direction: row;
+        gap: 0;
     }
 
     .tab-btn {
-        width: 100%;
+        width: auto;
+        flex: 1 1 50%;
+        min-width: 0;
         justify-content: center;
-        font-size: 1.05rem;
-        padding: 1rem 1.5rem;
+        font-size: 1rem;
+        padding: 0.5rem 0.25rem 0.75rem;
+    }
+
+    .tab-icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .tab-title {
+        font-size: 0.875rem;
     }
 
     .insurance-cards-grid {

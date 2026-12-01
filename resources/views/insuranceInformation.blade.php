@@ -547,9 +547,9 @@ html, body {
 }
 
 .progress-step.completed .step-circle {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
-    border: 3px solid #d1fae5;
+    background: linear-gradient(135deg, #146394 0%, #0c4a6e 100%);
+    box-shadow: 0 6px 20px rgba(20, 99, 148, 0.4);
+    border: 3px solid #dbeafe;
 }
 
 .checkmark-icon {
@@ -558,7 +558,7 @@ html, body {
 }
 
 .progress-step.completed .step-text {
-    color: #10b981;
+    color: #146394;
     font-weight: 700;
 }
 
@@ -618,7 +618,7 @@ html, body {
 }
 
 .progress-line.completed {
-    background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+    background: linear-gradient(90deg, #f9b048 0%, #f9b048 100%);
 }
 
 .progress-line.pending {

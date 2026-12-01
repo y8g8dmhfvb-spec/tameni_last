@@ -82,20 +82,6 @@
                                              aria-labelledby="vehicles-tab">
                                             <div class="form-card">
 
-                                                {{-- عرض أخطاء الـ Backend --}}
-                                                @if ($errors->any())
-                                                    <div class="alert alert-danger" style="background-color: #fee; border: 1px solid #fcc; padding: 15px; margin-bottom: 20px; border-radius: 8px;">
-                                                        <h4 style="color: #c00; margin-bottom: 10px;">
-                                                            {{ $isArabic ? '⚠ يوجد أخطاء في البيانات المدخلة:' : '⚠ There are errors in the entered data:' }}
-                                                        </h4>
-                                                        <ul style="margin: 0; padding-{{ $isArabic ? 'right' : 'left' }}: 20px; color: #c00;">
-                                                            @foreach ($errors->all() as $error)
-                                                                <li>{{ $error }}</li>
-                                                            @endforeach
-                                                        </ul>
-                                                    </div>
-                                                @endif
-
                                 <form action="{{ route('insuranceInquiryRequest') }}" method="POST"
                                                       id="vehicles-form" class="bcare-form" novalidate>
                                                     @csrf
@@ -126,10 +112,10 @@
                                                                        placeholder="1xxxxxxxxx"
                                                                        maxlength="10"
                                                                        inputmode="numeric"
+                                                                       aria-describedby="seller-identity-error"
+                                                                       aria-invalid="{{ $errors->has('seller_identity_number') ? 'true' : 'false' }}"
                                                                        {{ old('form_type') === 'transfer' ? 'required' : '' }}>
-                                                                @error('seller_identity_number')
-                                                                    <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
-                                                                @enderror
+                                                                <div class="custom-input-error custom-input-error_member" id="seller-identity-error" role="alert" aria-live="polite" @if(!$errors->has('seller_identity_number')) hidden @endif>{{ $errors->first('seller_identity_number') }}</div>
                                                             </div>
 
                                                             <div class="form-group">
@@ -146,11 +132,11 @@
                                                                            maxlength="10"
                                                                            inputmode="numeric"
                                                                            required
+                                                                           aria-describedby="identity-error"
+                                                                           aria-invalid="{{ $errors->has('identity_number') ? 'true' : 'false' }}"
                                                                            autocomplete="username">
                                                                 </div>
-                                                                @error('identity_number')
-                                                                    <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
-                                                                @enderror
+                                                                <div class="custom-input-error" id="identity-error" role="alert" aria-live="polite" @if(!$errors->has('identity_number')) hidden @endif>{{ $errors->first('identity_number') }}</div>
                                                             </div>
                                                         </div>
 
@@ -174,6 +160,7 @@
                                                                         <span>{{ $isArabic ? 'بطاقة جمركية' : 'Customs Card' }}</span>
                                                                     </label>
                                                                 </div>
+                                                                <div class="custom-input-error" id="vehicle-registration-error" role="alert" aria-live="polite" @if(!$errors->has('vehicle_registration')) hidden @endif>{{ $errors->first('vehicle_registration') }}</div>
                                                             </div>
 
                                                             <div class="form-group {{ old('vehicle_registration', 'serial') === 'serial' ? '' : 'd-none' }}" id="serial_number_group">
@@ -188,12 +175,12 @@
                                                                            minlength="6"
                                                                            maxlength="10"
                                                                            inputmode="numeric"
+                                                                           aria-describedby="serial-number-error"
+                                                                           aria-invalid="{{ $errors->has('serial_number') ? 'true' : 'false' }}"
                                                                            {{ old('vehicle_registration', 'serial') === 'serial' ? 'required' : '' }}
                                                                            {{ old('vehicle_registration') === 'customs' ? 'disabled' : '' }}>
                                                                 </div>
-                                                                @error('serial_number')
-                                                                    <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
-                                                                @enderror
+                                                                <div class="custom-input-error custom-input-error_member" id="serial-number-error" role="alert" aria-live="polite" @if(!$errors->has('serial_number')) hidden @endif>{{ $errors->first('serial_number') }}</div>
                                                             </div>
 
                                                             <div class="form-group customs-fields-row" id="customs_fields_group">
@@ -203,6 +190,8 @@
                                                                     </label>
                                                                     <select class="form-input" id="manufacturing_year" name="manufacturing_year"
                                                                             style="font-size: 16px;"
+                                                                            aria-describedby="manufacturing-year-error"
+                                                                            aria-invalid="{{ $errors->has('manufacturing_year') ? 'true' : 'false' }}"
                                                                             {{ old('vehicle_registration') === 'customs' ? 'required' : '' }}
                                                                             {{ old('vehicle_registration') === 'customs' ? '' : 'disabled' }}>
                                                                         <option value="">{{ $isArabic ? 'اختر السنة' : 'Select year' }}</option>
@@ -210,9 +199,7 @@
                                                                             <option value="{{ $year }}" {{ (string) old('manufacturing_year') === (string) $year ? 'selected' : '' }}>{{ $year }}</option>
                                                                         @endfor
                                                                     </select>
-                                                                    @error('manufacturing_year')
-                                                                        <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
-                                                                    @enderror
+                                                                    <div class="custom-input-error custom-input-error_member" id="manufacturing-year-error" role="alert" aria-live="polite" @if(!$errors->has('manufacturing_year')) hidden @endif>{{ $errors->first('manufacturing_year') }}</div>
                                                                 </div>
                                                                 <div class="form-group">
                                                                     <label for="customs_number" class="form-label required">
@@ -226,11 +213,11 @@
                                                                            pattern="[0-9]{10}"
                                                                            maxlength="10"
                                                                            style="font-size: 16px;"
+                                                                           aria-describedby="customs-number-error"
+                                                                           aria-invalid="{{ $errors->has('customs_number') ? 'true' : 'false' }}"
                                                                            {{ old('vehicle_registration') === 'customs' ? 'required' : '' }}
                                                                            {{ old('vehicle_registration') === 'customs' ? '' : 'disabled' }}>
-                                                                    @error('customs_number')
-                                                                        <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
-                                                                    @enderror
+                                                                    <div class="custom-input-error custom-input-error_member" id="customs-number-error" role="alert" aria-live="polite" @if(!$errors->has('customs_number')) hidden @endif>{{ $errors->first('customs_number') }}</div>
                                                                 </div>
                                                             </div>
 
@@ -260,9 +247,12 @@
                                                                            placeholder="{{ $isArabic ? 'أدخل الرمز' : 'Enter the code' }}"
                                                                            maxlength="4"
                                                                            required
+                                                                           aria-describedby="captcha-error captcha-expire-error"
+                                                                           aria-invalid="{{ $errors->has('captcha_verification') ? 'true' : 'false' }}"
                                                                            autocomplete="off">
                                                                 </div>
-                                                                <div class="error-message" id="captcha-error"></div>
+                                                                <div class="custom-input-error" id="captcha-error" role="alert" aria-live="polite" @if(!$errors->has('captcha_verification')) hidden @endif>{{ $errors->first('captcha_verification') }}</div>
+                                                                <div class="captchaExpireError mb-4" id="captcha-expire-error" role="alert" aria-live="polite" hidden>{{ $isArabic ? 'انتهت صلاحية رمز التحقق' : 'Verification code has expired' }}</div>
                                                             </div>
 
 
@@ -278,9 +268,7 @@
                                                                         {{ $isArabic ? 'أوافق على منح شركة عناية الوسيط الحق في الإستعلام من شركة نجم و/أو مركز المعلومات الوطني عن بياناتي' : 'I agree to grant BCare Broker the right to inquire from Najm Company and/or the National Information Center about my data' }}
                                                                     </span>
                                                                 </label>
-                                                                @error('agreement')
-                                                                    <div class="custom-input-error custom-input-error_member">{{ $message }}</div>
-                                                                @enderror
+                                                                <div class="custom-input-error custom-input-error_member" id="agreement-error" role="alert" aria-live="polite" @if(!$errors->has('agreement')) hidden @endif>{{ $errors->first('agreement') }}</div>
                                                             </div>
 
                                                             <button type="submit" class="submit-btn" id="submit-btn" disabled>
@@ -1390,14 +1378,6 @@
             font-size: 20px;
         }
 
-        /* Error Messages */
-        .error-message {
-            color: #DC2626;
-            font-size: 12px;
-            margin-top: 5px;
-            display: block;
-        }
-
         /* RTL/LTR Support for general text elements */
         .rtl h1, .rtl h2, .rtl h3, .rtl h4, .rtl h5, .rtl h6,
         .rtl p, .rtl span, .rtl div, .rtl label {
@@ -1418,22 +1398,32 @@
         }
 
 
-        /* Custom Input Error - Angular Style */
-        .custom-input-error {
-            color: #DC2626;
-            font-size: 12px;
-            margin-top: 6px;
+        .custom-input-error,
+        .captchaExpireError {
             display: block;
-            font-weight: 400;
-            line-height: 1.4;
+            width: 100%;
+            border: 0;
+            border-radius: 0 0 5px 5px;
+            padding: 5px 8px;
+            color: #DC2626 !important;
+            background-color: #ffd9d9 !important;
+            font-size: 12px !important;
+            line-height: 16px !important;
+            font-weight: 600 !important;
+        }
+
+        .custom-input-error[hidden],
+        .captchaExpireError[hidden] {
+            display: none !important;
         }
 
         .custom-input-error_member {
-            /* Additional styling for member-specific errors */
-            padding: 6px 10px;
-            background: rgba(220, 38, 38, 0.05);
-            border-right: 3px solid #DC2626;
-            border-radius: 4px;
+            padding-inline-start: 8px;
+        }
+
+        .form-input.is-invalid,
+        .form-input[aria-invalid="true"] {
+            border-color: #fca5a5 !important;
         }
 
         /* تحسين تباعد النماذج */
@@ -3201,25 +3191,31 @@
                     form: '#vehicles-form',
                     formTypeBtns: '.form-type-btn',
                     vehicleRegistrationRadios: 'input[name="vehicle_registration"]',
+                    vehicleRegistrationError: '#vehicle-registration-error',
                     serialNumberGroup: '#serial_number_group',
                     customsFieldsGroup: '#customs_fields_group',
                     captchaCanvas: '#captcha-canvas',
                     captchaRefresh: '#captcha-refresh',
                     captchaInput: '#captcha_input',
                     captchaError: '#captcha-error',
+                    captchaExpireError: '#captcha-expire-error',
                     submitBtn: '#submit-btn',
                     scrollTopBtn: '#scroll-top-btn',
                     loadingOverlay: '#loading-overlay',
                     identityInput: '#identity_number',
+                    identityError: '#identity-error',
                     sellerIdentityInput: '#seller_identity_number',
+                    sellerIdentityError: '#seller-identity-error',
                     phoneInput: '#phone',
                     serialNumberInput: '#serial_number',
+                    serialNumberError: '#serial-number-error',
                     customsNumberInput: '#customs_number',
+                    customsNumberError: '#customs-number-error',
                     manufacturingYearInput: '#manufacturing_year',
+                    manufacturingYearError: '#manufacturing-year-error',
                     dateOfBirthInput: '#date_of_birth',
                     agreementCheckbox: '#agreement',
-                    captchaInput: '#captcha_input',
-                    captchaError: '#captcha-error'
+                    agreementError: '#agreement-error'
                 },
                 classes: {
                     active: 'active',
@@ -3235,7 +3231,9 @@
                     characters: '0123456789',
                     canvasWidth: 80,
                     canvasHeight: 40,
-                    sessionKey: 'bcareVehiclesCaptcha'
+                    sessionKey: 'bcareVehiclesCaptcha',
+                    expirySessionKey: 'bcareVehiclesCaptchaExpiresAt',
+                    expiresInMilliseconds: 600000
                 },
                 validation: {
                     identity: {
@@ -3341,6 +3339,7 @@
             // ========== Captcha Manager Module ==========
             const CaptchaManager = {
                 code: '',
+                expiryTimer: null,
 
                 init() {
                     this.generate();
@@ -3402,14 +3401,30 @@
 
                     // Store in session
                     sessionStorage.setItem(CONFIG.captcha.sessionKey, this.code);
+                    const expiresAt = Date.now() + CONFIG.captcha.expiresInMilliseconds;
+                    sessionStorage.setItem(CONFIG.captcha.expirySessionKey, String(expiresAt));
+
+                    if (this.expiryTimer) {
+                        window.clearTimeout(this.expiryTimer);
+                    }
+                    this.expiryTimer = window.setTimeout(() => {
+                        FormValidator.showCaptchaExpired();
+                        FormValidator.updateSubmitState();
+                    }, CONFIG.captcha.expiresInMilliseconds);
                     console.log('✅ Captcha generated');
                 },
 
                 setupRefresh() {
                     $(CONFIG.selectors.captchaRefresh).on('click', () => {
                         this.generate();
-                        $(CONFIG.selectors.captchaInput).val('').removeClass(CONFIG.classes.error);
-                        $(CONFIG.selectors.captchaError).text('');
+                        $(CONFIG.selectors.captchaInput).val('');
+                        FormValidator.setFieldError(
+                            CONFIG.selectors.captchaInput,
+                            CONFIG.selectors.captchaError,
+                            ''
+                        );
+                        $(CONFIG.selectors.captchaExpireError).prop('hidden', true);
+                        FormValidator.updateSubmitState();
 
                         // Animation
                         $(CONFIG.selectors.captchaRefresh).addClass('spinning');
@@ -3419,14 +3434,98 @@
                     });
                 },
 
-                verify(input) {
+                status(input) {
                     const storedCode = sessionStorage.getItem(CONFIG.captcha.sessionKey);
-                    return input.toUpperCase() === storedCode.toUpperCase();
+                    const expiresAt = Number(sessionStorage.getItem(CONFIG.captcha.expirySessionKey));
+
+                    if (!storedCode || !Number.isFinite(expiresAt) || Date.now() >= expiresAt) {
+                        return 'expired';
+                    }
+
+                    return String(input || '').toUpperCase() === storedCode.toUpperCase()
+                        ? 'valid'
+                        : 'invalid';
+                },
+
+                verify(input) {
+                    return this.status(input) === 'valid';
                 }
             };
 
             // ========== Form Validator Module ==========
             const FormValidator = {
+                setFieldError(inputSelector, errorSelector, message) {
+                    const hasError = Boolean(message);
+                    $(errorSelector).text(message || '').prop('hidden', !hasError);
+                    $(inputSelector)
+                        .toggleClass('is-invalid', hasError)
+                        .attr('aria-invalid', hasError ? 'true' : 'false');
+                },
+
+                validateIdentityField(inputSelector, errorSelector, requiredMessage, invalidMessage) {
+                    const value = $(inputSelector).val().trim();
+                    const message = !value
+                        ? requiredMessage
+                        : (!CONFIG.validation.identity.pattern.test(value) ? invalidMessage : '');
+
+                    this.setFieldError(inputSelector, errorSelector, message);
+                    return message;
+                },
+
+                validateSerialField() {
+                    const value = $(CONFIG.selectors.serialNumberInput).val().trim();
+                    const message = !value
+                        ? "{{ $isArabic ? 'الرقم التسلسلي مطلوب' : 'Serial number is required' }}"
+                        : (!CONFIG.validation.serialNumber.pattern.test(value) ||
+                            value.length < CONFIG.validation.serialNumber.minLength
+                            ? "{{ $isArabic ? 'الرقم التسلسلي غير صحيح' : 'Serial number is invalid' }}"
+                            : '');
+
+                    this.setFieldError(
+                        CONFIG.selectors.serialNumberInput,
+                        CONFIG.selectors.serialNumberError,
+                        message
+                    );
+                    return message;
+                },
+
+                validateCaptchaField() {
+                    const value = ($(CONFIG.selectors.captchaInput).val() || '').trim();
+                    const status = CaptchaManager.status(value);
+                    const expiredMessage = "{{ $isArabic ? 'انتهت صلاحية رمز التحقق' : 'Verification code has expired' }}";
+
+                    if (status === 'expired') {
+                        this.showCaptchaExpired();
+                        return expiredMessage;
+                    }
+
+                    $(CONFIG.selectors.captchaExpireError).prop('hidden', true);
+                    const message = !value
+                        ? "{{ $isArabic ? 'رمز التحقق مطلوب' : 'Verification code is required' }}"
+                        : (status === 'invalid'
+                            ? "{{ $isArabic ? 'رمز التحقق غير صحيح' : 'Verification code is incorrect' }}"
+                            : '');
+
+                    this.setFieldError(
+                        CONFIG.selectors.captchaInput,
+                        CONFIG.selectors.captchaError,
+                        message
+                    );
+                    return message;
+                },
+
+                showCaptchaExpired() {
+                    this.setFieldError(
+                        CONFIG.selectors.captchaInput,
+                        CONFIG.selectors.captchaError,
+                        ''
+                    );
+                    $(CONFIG.selectors.captchaExpireError).prop('hidden', false);
+                    $(CONFIG.selectors.captchaInput)
+                        .addClass('is-invalid')
+                        .attr('aria-invalid', 'true');
+                },
+
                 init() {
                     this.setupVehicleRegistrationToggle();
                     this.setupRealTimeValidation();
@@ -3447,6 +3546,21 @@
                             $(CONFIG.selectors.serialNumberInput).attr('required', true).prop('disabled', false);
                             $(CONFIG.selectors.customsNumberInput).removeAttr('required').prop('disabled', true).val('');
                             $(CONFIG.selectors.manufacturingYearInput).removeAttr('required').prop('disabled', true).val('');
+                            FormValidator.setFieldError(
+                                CONFIG.selectors.customsNumberInput,
+                                CONFIG.selectors.customsNumberError,
+                                ''
+                            );
+                            FormValidator.setFieldError(
+                                CONFIG.selectors.manufacturingYearInput,
+                                CONFIG.selectors.manufacturingYearError,
+                                ''
+                            );
+                            FormValidator.setFieldError(
+                                CONFIG.selectors.vehicleRegistrationRadios,
+                                CONFIG.selectors.vehicleRegistrationError,
+                                ''
+                            );
                             
                         } else if (isCustoms) {
                             $(CONFIG.selectors.serialNumberGroup).addClass(CONFIG.classes.dNone);
@@ -3456,6 +3570,16 @@
                             $(CONFIG.selectors.manufacturingYearInput).attr('required', true).prop('disabled', false);
                             
                             $(CONFIG.selectors.serialNumberInput).val('');
+                            FormValidator.setFieldError(
+                                CONFIG.selectors.serialNumberInput,
+                                CONFIG.selectors.serialNumberError,
+                                ''
+                            );
+                            FormValidator.setFieldError(
+                                CONFIG.selectors.vehicleRegistrationRadios,
+                                CONFIG.selectors.vehicleRegistrationError,
+                                ''
+                            );
 
                             // Force "تأمين جديد" when customs is selected
                             const transferBtn = $('.form-type-btn[data-form-type="transfer"]');
@@ -3507,7 +3631,24 @@
                             value = value.slice(0, CONFIG.validation.identity.maxLength);
                         }
                         $(this).val(value);
+                        if ($(this).data('touched')) {
+                            FormValidator.validateIdentityField(
+                                CONFIG.selectors.identityInput,
+                                CONFIG.selectors.identityError,
+                                "{{ $isArabic ? 'رقم الهوية / الإقامة مطلوب' : 'ID / Iqama number is required' }}",
+                                "{{ $isArabic ? 'رقم الهوية / الإقامة غير صحيحة' : 'ID / Iqama number is invalid' }}"
+                            );
+                        }
                         FormValidator.updateSubmitState();
+                    });
+                    $(CONFIG.selectors.identityInput).on('blur', function() {
+                        $(this).data('touched', true);
+                        FormValidator.validateIdentityField(
+                            CONFIG.selectors.identityInput,
+                            CONFIG.selectors.identityError,
+                            "{{ $isArabic ? 'رقم الهوية / الإقامة مطلوب' : 'ID / Iqama number is required' }}",
+                            "{{ $isArabic ? 'رقم الهوية / الإقامة غير صحيحة' : 'ID / Iqama number is invalid' }}"
+                        );
                     });
 
                     // Seller identity validation (for transfer ownership only)
@@ -3517,7 +3658,24 @@
                             value = value.slice(0, CONFIG.validation.identity.maxLength);
                         }
                         $(this).val(value);
+                        if ($(this).data('touched')) {
+                            FormValidator.validateIdentityField(
+                                CONFIG.selectors.sellerIdentityInput,
+                                CONFIG.selectors.sellerIdentityError,
+                                "{{ $isArabic ? 'رقم هوية البائع مطلوب' : 'Seller ID / Iqama number is required' }}",
+                                "{{ $isArabic ? 'رقم هوية البائع غير صحيحة' : 'Seller ID / Iqama number is invalid' }}"
+                            );
+                        }
                         FormValidator.updateSubmitState();
+                    });
+                    $(CONFIG.selectors.sellerIdentityInput).on('blur', function() {
+                        $(this).data('touched', true);
+                        FormValidator.validateIdentityField(
+                            CONFIG.selectors.sellerIdentityInput,
+                            CONFIG.selectors.sellerIdentityError,
+                            "{{ $isArabic ? 'رقم هوية البائع مطلوب' : 'Seller ID / Iqama number is required' }}",
+                            "{{ $isArabic ? 'رقم هوية البائع غير صحيحة' : 'Seller ID / Iqama number is invalid' }}"
+                        );
                     });
 
                     // Phone validation (optional)
@@ -3535,7 +3693,14 @@
                         let value = $(this).val().replace(/\D/g, '');
                         value = value.slice(0, CONFIG.validation.serialNumber.maxLength);
                         $(this).val(value);
+                        if ($(this).data('touched')) {
+                            FormValidator.validateSerialField();
+                        }
                         FormValidator.updateSubmitState();
+                    });
+                    $(CONFIG.selectors.serialNumberInput).on('blur', function() {
+                        $(this).data('touched', true);
+                        FormValidator.validateSerialField();
                     });
 
                     // Customs card number: 10 digits, preserving leading zeroes.
@@ -3543,10 +3708,38 @@
                         let value = $(this).val().replace(/\D/g, '');
                         value = value.slice(0, CONFIG.validation.customsNumber.length);
                         $(this).val(value);
+                        if ($(this).data('touched')) {
+                            const message = value.length === CONFIG.validation.customsNumber.length
+                                ? ''
+                                : "{{ $isArabic ? 'الرقم الجمركي يجب أن يتكون من 10 أرقام' : 'Customs card number must contain 10 digits' }}";
+                            FormValidator.setFieldError(
+                                CONFIG.selectors.customsNumberInput,
+                                CONFIG.selectors.customsNumberError,
+                                message
+                            );
+                        }
                         FormValidator.updateSubmitState();
+                    });
+                    $(CONFIG.selectors.customsNumberInput).on('blur', function() {
+                        $(this).data('touched', true);
+                        if ($(this).val().trim().length !== CONFIG.validation.customsNumber.length) {
+                            FormValidator.setFieldError(
+                                CONFIG.selectors.customsNumberInput,
+                                CONFIG.selectors.customsNumberError,
+                                "{{ $isArabic ? 'الرقم الجمركي يجب أن يتكون من 10 أرقام' : 'Customs card number must contain 10 digits' }}"
+                            );
+                        }
                     });
 
                     $(CONFIG.selectors.manufacturingYearInput).on('change', function() {
+                        $(this).data('touched', true);
+                        FormValidator.setFieldError(
+                            CONFIG.selectors.manufacturingYearInput,
+                            CONFIG.selectors.manufacturingYearError,
+                            $(this).val()
+                                ? ''
+                                : "{{ $isArabic ? 'سنة صنع المركبة مطلوبة' : 'Manufacture year is required' }}"
+                        );
                         FormValidator.updateSubmitState();
                     });
 
@@ -3557,122 +3750,138 @@
                         // keep digits only (numeric captcha)
                         let value = $(this).val().replace(/\D/g, '').slice(0, CONFIG.captcha.length);
                         $(this).val(value);
+                        if ($(this).data('touched')) {
+                            FormValidator.validateCaptchaField();
+                        }
                         FormValidator.updateSubmitState();
+                    });
+                    $(CONFIG.selectors.captchaInput).on('blur', function() {
+                        $(this).data('touched', true);
+                        FormValidator.validateCaptchaField();
                     });
 
                     // Agreement checkbox
                     $(CONFIG.selectors.agreementCheckbox).on('change', function() {
+                        FormValidator.setFieldError(
+                            CONFIG.selectors.agreementCheckbox,
+                            CONFIG.selectors.agreementError,
+                            $(this).is(':checked')
+                                ? ''
+                                : "{{ $isArabic ? 'يجب الموافقة على الشروط' : 'You must agree to the terms' }}"
+                        );
                         FormValidator.updateSubmitState();
+                    });
+
+                    [
+                        CONFIG.selectors.identityInput,
+                        CONFIG.selectors.sellerIdentityInput,
+                        CONFIG.selectors.serialNumberInput,
+                        CONFIG.selectors.customsNumberInput,
+                        CONFIG.selectors.captchaInput
+                    ].forEach((selector) => {
+                        const input = $(selector);
+                        if (input.attr('aria-invalid') === 'true') {
+                            input.data('touched', true);
+                        }
                     });
                 },
 
                 validateForm() {
-                    let isValid = true;
                     const errors = [];
-
-                    // Get current form type
                     const formType = $('#form_type').val();
                     const selectedReg = $(CONFIG.selectors.vehicleRegistrationRadios + ':checked').val();
 
-                    // 1️⃣ FORM TYPE VALIDATION (new insurance vs transfer ownership)
-                    if (formType === 'new') {
-                        // ✅ تأمين جديد: رقم الهوية فقط مطلوب
-                        const identity = $(CONFIG.selectors.identityInput).val().trim();
-                        if (!identity) {
-                            errors.push("{{ $isArabic ? 'رقم الهوية مطلوب' : 'Identity number is required' }}");
-                            isValid = false;
-                        } else if (!CONFIG.validation.identity.pattern.test(identity)) {
-                            errors.push("{{ $isArabic ? 'رقم الهوية غير صحيح (يجب أن يبدأ بـ 1 أو 2 ويتكون من 10 أرقام)' : 'Invalid identity number (must start with 1 or 2 and contain 10 digits)' }}");
-                            isValid = false;
-                        }
+                    const identityError = this.validateIdentityField(
+                        CONFIG.selectors.identityInput,
+                        CONFIG.selectors.identityError,
+                        "{{ $isArabic ? 'رقم الهوية / الإقامة مطلوب' : 'ID / Iqama number is required' }}",
+                        "{{ $isArabic ? 'رقم الهوية / الإقامة غير صحيحة' : 'ID / Iqama number is invalid' }}"
+                    );
+                    if (identityError) errors.push(identityError);
 
-                    } else if (formType === 'transfer') {
-                        // ✅ نقل ملكية: رقم هوية البائع + رقم هوية المشتري + يجب اختيار "استمارة"
-                        
-                        // Check seller identity
-                        const sellerIdentity = $(CONFIG.selectors.sellerIdentityInput).val().trim();
-                        if (!sellerIdentity) {
-                            errors.push("{{ $isArabic ? 'رقم هوية البائع مطلوب' : 'Seller identity number is required' }}");
-                            isValid = false;
-                        } else if (!CONFIG.validation.identity.pattern.test(sellerIdentity)) {
-                            errors.push("{{ $isArabic ? 'رقم هوية البائع غير صحيح (يجب أن يبدأ بـ 1 أو 2 ويتكون من 10 أرقام)' : 'Invalid seller identity number' }}");
-                            isValid = false;
-                        }
-
-                        // Check buyer identity
-                        const buyerIdentity = $(CONFIG.selectors.identityInput).val().trim();
-                        if (!buyerIdentity) {
-                            errors.push("{{ $isArabic ? 'رقم هوية المشتري مطلوب' : 'Buyer identity number is required' }}");
-                            isValid = false;
-                        } else if (!CONFIG.validation.identity.pattern.test(buyerIdentity)) {
-                            errors.push("{{ $isArabic ? 'رقم هوية المشتري غير صحيح (يجب أن يبدأ بـ 1 أو 2 ويتكون من 10 أرقام)' : 'Invalid buyer identity number' }}");
-                            isValid = false;
-                        }
-
-                        // Force "استمارة" selection for transfer
-                        if (selectedReg !== 'serial') {
-                            errors.push("{{ $isArabic ? 'نقل الملكية يتطلب اختيار نوع التسجيل: استمارة' : 'Transfer ownership requires registration type: Serial Number' }}");
-                            isValid = false;
-                        }
+                    if (formType === 'transfer') {
+                        const sellerIdentityError = this.validateIdentityField(
+                            CONFIG.selectors.sellerIdentityInput,
+                            CONFIG.selectors.sellerIdentityError,
+                            "{{ $isArabic ? 'رقم هوية البائع مطلوب' : 'Seller ID / Iqama number is required' }}",
+                            "{{ $isArabic ? 'رقم هوية البائع غير صحيحة' : 'Seller ID / Iqama number is invalid' }}"
+                        );
+                        if (sellerIdentityError) errors.push(sellerIdentityError);
+                    } else {
+                        this.setFieldError(
+                            CONFIG.selectors.sellerIdentityInput,
+                            CONFIG.selectors.sellerIdentityError,
+                            ''
+                        );
                     }
 
-                    // 2️⃣ REGISTRATION TYPE VALIDATION (serial vs customs)
                     if (selectedReg === 'serial') {
-                        // ✅ استمارة: الرقم التسلسلي مطلوب فقط
-                        const serial = $(CONFIG.selectors.serialNumberInput).val().trim();
-                        if (!serial) {
-                            errors.push("{{ $isArabic ? 'الرقم التسلسلي مطلوب' : 'Serial number is required' }}");
-                            isValid = false;
-                        } else if (!CONFIG.validation.serialNumber.pattern.test(serial) || serial.length < CONFIG.validation.serialNumber.minLength) {
-                            errors.push("{{ $isArabic ? 'الرقم التسلسلي يجب أن يتكون من 6 إلى 10 أرقام' : 'Serial number must contain 6 to 10 digits' }}");
-                            isValid = false;
-                        }
-
+                        const serialError = this.validateSerialField();
+                        if (serialError) errors.push(serialError);
+                        this.setFieldError(
+                            CONFIG.selectors.customsNumberInput,
+                            CONFIG.selectors.customsNumberError,
+                            ''
+                        );
+                        this.setFieldError(
+                            CONFIG.selectors.manufacturingYearInput,
+                            CONFIG.selectors.manufacturingYearError,
+                            ''
+                        );
                     } else if (selectedReg === 'customs') {
                         const customsNumber = $(CONFIG.selectors.customsNumberInput).val().trim();
-                        const manufacturingYear = Number($(CONFIG.selectors.manufacturingYearInput).val());
-                        if (!customsNumber) {
-                            errors.push("{{ $isArabic ? 'الرقم الجمركي مطلوب' : 'Customs card number is required' }}");
-                            isValid = false;
-                        } else if (!CONFIG.validation.customsNumber.pattern.test(customsNumber)) {
-                            errors.push("{{ $isArabic ? 'الرقم الجمركي يجب أن يتكون من 10 أرقام' : 'Customs card number must contain 10 digits' }}");
-                            isValid = false;
-                        }
+                        const yearValue = $(CONFIG.selectors.manufacturingYearInput).val();
+                        const manufacturingYear = Number(yearValue);
+                        const customsError = !customsNumber
+                            ? "{{ $isArabic ? 'الرقم الجمركي مطلوب' : 'Customs card number is required' }}"
+                            : (!CONFIG.validation.customsNumber.pattern.test(customsNumber)
+                                ? "{{ $isArabic ? 'الرقم الجمركي يجب أن يتكون من 10 أرقام' : 'Customs card number must contain 10 digits' }}"
+                                : '');
+                        this.setFieldError(
+                            CONFIG.selectors.customsNumberInput,
+                            CONFIG.selectors.customsNumberError,
+                            customsError
+                        );
+                        if (customsError) errors.push(customsError);
 
+                        let yearError = '';
                         if (!manufacturingYear) {
-                            errors.push("{{ $isArabic ? 'سنة صنع المركبة مطلوبة' : 'Manufacture year is required' }}");
-                            isValid = false;
+                            yearError = "{{ $isArabic ? 'سنة صنع المركبة مطلوبة' : 'Manufacture year is required' }}";
                         } else if (!Number.isInteger(manufacturingYear) ||
                             manufacturingYear < CONFIG.validation.manufacturingYear.min ||
                             manufacturingYear > CONFIG.validation.manufacturingYear.max) {
-                            errors.push("{{ $isArabic ? 'سنة صنع المركبة غير صحيحة' : 'Manufacture year is invalid' }}");
-                            isValid = false;
+                            yearError = "{{ $isArabic ? 'سنة صنع المركبة غير صحيحة' : 'Manufacture year is invalid' }}";
                         }
-
+                        this.setFieldError(
+                            CONFIG.selectors.manufacturingYearInput,
+                            CONFIG.selectors.manufacturingYearError,
+                            yearError
+                        );
+                        if (yearError) errors.push(yearError);
                     } else {
-                        errors.push("{{ $isArabic ? 'يرجى اختيار نوع تسجيل المركبة' : 'Please select vehicle registration type' }}");
-                        isValid = false;
+                        const registrationError = "{{ $isArabic ? 'يرجى اختيار نوع تسجيل المركبة' : 'Please select vehicle registration type' }}";
+                        this.setFieldError(
+                            CONFIG.selectors.vehicleRegistrationRadios,
+                            CONFIG.selectors.vehicleRegistrationError,
+                            registrationError
+                        );
+                        errors.push(registrationError);
                     }
 
-                    // 3️⃣ CAPTCHA VALIDATION (always required)
-                    const captchaInput = ($(CONFIG.selectors.captchaInput).val() || '').trim();
-                    if (!captchaInput) {
-                        errors.push("{{ $isArabic ? 'رمز التحقق مطلوب' : 'Verification code is required' }}");
-                        $(CONFIG.selectors.captchaError).text("{{ $isArabic ? 'رمز التحقق مطلوب' : 'Verification code is required' }}");
-                        isValid = false;
-                    } else if (!CaptchaManager.verify(captchaInput)) {
-                        errors.push("{{ $isArabic ? 'رمز التحقق غير صحيح' : 'Verification code is incorrect' }}");
-                        $(CONFIG.selectors.captchaError).text("{{ $isArabic ? 'رمز التحقق غير صحيح' : 'Verification code is incorrect' }}");
-                        isValid = false;
-                    }
+                    const captchaError = this.validateCaptchaField();
+                    if (captchaError) errors.push(captchaError);
 
-                    // 4️⃣ AGREEMENT VALIDATION (always required)
-                    if (!$(CONFIG.selectors.agreementCheckbox).is(':checked')) {
-                        errors.push("{{ $isArabic ? 'يجب الموافقة على الشروط' : 'You must agree to the terms' }}");
-                        isValid = false;
-                    }
+                    const agreementError = $(CONFIG.selectors.agreementCheckbox).is(':checked')
+                        ? ''
+                        : "{{ $isArabic ? 'يجب الموافقة على الشروط' : 'You must agree to the terms' }}";
+                    this.setFieldError(
+                        CONFIG.selectors.agreementCheckbox,
+                        CONFIG.selectors.agreementError,
+                        agreementError
+                    );
+                    if (agreementError) errors.push(agreementError);
 
-                    return { isValid, errors };
+                    return { isValid: errors.length === 0, errors };
                 },
 
                 // Lightweight validity check used to enable/disable submit button in real-time
@@ -3681,12 +3890,14 @@
                     const selectedReg = $(CONFIG.selectors.vehicleRegistrationRadios + ':checked').val();
                     
                     // Check captcha (must have value)
-                    const captchaFilled = $(CONFIG.selectors.captchaInput).val().trim().length > 0;
+                    const captchaValid = CaptchaManager.status(
+                        $(CONFIG.selectors.captchaInput).val()
+                    ) === 'valid';
                     
                     // Check agreement (must be checked)
                     const agreementChecked = $(CONFIG.selectors.agreementCheckbox).is(':checked');
                     
-                    if (!captchaFilled || !agreementChecked) {
+                    if (!captchaValid || !agreementChecked) {
                         return false;
                     }
 
@@ -3760,16 +3971,13 @@
 
                         if (!validation.isValid) {
                             console.log('❌ Validation failed:', validation.errors);
-                            Swal.fire({
-                                title: "{{ $isArabic ? '⚠ خطأ في البيانات' : '⚠ Data Error' }}",
-                                html: validation.errors.map(err => `<p>${err}</p>`).join(''),
-                                icon: 'error',
-                                showConfirmButton: false,
-                                timer: 2500,
-                                timerProgressBar: true
-                            });
-                            CaptchaManager.generate();
-                            $(CONFIG.selectors.captchaInput).val('');
+                            const firstInvalid = document.querySelector(
+                                '#vehicles-form [aria-invalid="true"]:not(:disabled)'
+                            );
+                            if (firstInvalid) {
+                                firstInvalid.focus();
+                                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            }
                             return;
                         }
 

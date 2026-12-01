@@ -26,6 +26,13 @@
     --bcare-secondary: #ff8c00;
     --bcare-secondary-light: #ffa726;
     --bcare-secondary-dark: #e67700;
+
+    /* Reference UI accents */
+    --bcare-accent-pink: #cd5b91;
+    --bcare-accent-amber: #f9b048;
+    --bcare-text-muted: #959595;
+    --bcare-header-shadow: 0 5px 99px rgba(42, 101, 136, 0.188);
+    --bcare-motor-header-gradient: linear-gradient(180deg, #ffffff 0%, #ecf1f9 100%);
     
     /* ═══ Accent Colors ═══ */
     --bcare-gold: #f59e0b;
