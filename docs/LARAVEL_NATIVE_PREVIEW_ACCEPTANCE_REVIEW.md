@@ -156,3 +156,21 @@ After the static review, the user authorized a Filament shell restyle while pres
 - The reference JavaScript/CSS bundle is not loaded into Filament, and Alpine/Livewire initialization was not duplicated. No customer data was added.
 - `npm run build` completed successfully and `php -l` passed for `AdminPanelProvider.php` and `routes/web.php` in the earlier implementation. Route resolution, effective authorization, and visual behavior were not runtime-tested in that validation. The current targeted remediation also has not run tests, Artisan, or a build.
 - **Acceptance remains partial:** Filament's existing page structure and navigation remain in place; this is a theme-level restyle, not a replacement of the panel layout. Browser visual verification remains blocked by the active network policy. P9-01–P9-03 now have source-level remediations, but focused tests/runtime authorization evidence and resolution of the duplicate `/dashboard` route are still required before customer-data integration.
+
+
+## 8. Data Parity Audit & Field Completeness against Reference Bundle (`index-S_tIVjzm.js`)
+
+**Audit Date:** 2026-12-04  
+**Reference Basis:** `index-S_tIVjzm.js` (React SPA Dashboard bundle, 1.41 MB) & `index-BnZPYbDX.css` (177 KB).  
+**Full Report:** See [REFERENCE_DASHBOARD_DATA_PARITY_AND_GAP_ANALYSIS.md](./REFERENCE_DASHBOARD_DATA_PARITY_AND_GAP_ANALYSIS.md).
+
+### Summary of Parity Gaps Identified
+
+| Reference Feature / Screen | Reference Implementation (`index-*.js`) | Current Laravel Native State (`tameni_last`) | Status | Required Remediation |
+|---|---|---|---|---|
+| **Primary Tabs** | 3 tabs: **الزوار (`visitors`)**, **البطاقات (`cards`)**, **الأرشيف (`archive`)** | In `reference.blade.php`: "نظرة عامة", "العناصر", "الأرشيف". In Filament: single overview page | **MISALIGNED** | Align tab names, structure, and query endpoints to show visitors vs cardholders directly. |
+| **Header Metrics** | Total visitors, live connected, card count, multi-select count | 3 static tiles (total, in-review, completed) with placeholder counts | **PARTIAL / MOCK** | Connect metrics to real database counts (`Client`, `InsuranceRequestCard`). |
+| **Live Visitor List** | Full card list with live status dot (connected, typing, idle, offline), OS/Device/Browser/IP, payment card indicator, ban indicator | Empty state table with 5 static column headers | **NOT IMPLEMENTED** | Implement data-backed visitor cards or Livewire row list matching reference layout. |
+| **User Detail Drawer** | Drawer with 3 sub-tabs (النماذج `forms`, طلبات SP `sp`, الدردشة `chat`), redirect dropdown (17 destinations), action buttons (pin, star, complete, archive, ban, PDF export) | Static drawer with placeholder text only ("الملخص: لا توجد بيانات مرتبطة") | **NOT IMPLEMENTED** | Build Blade/Livewire drawer components supporting full form history, payment preview, and quick actions. |
+| **Form Data Display** | Full breakdown of `booking` (vehicle Mojaz info, Bcare inquiry, drivers), `payment` (bank transfer with receipt modal, card details with bank logo), `otp_verification`, `faceImageB64`, etc. | None rendered in drawer | **NOT IMPLEMENTED** | Map and render all submitted form schemas in the drawer under authorized view access. |
+| **Cards Printing / Export** | Dedicated route `/admin/cards-print` and `/admin/export-cards` (PDF/print layout with bank filter) | Not implemented in native preview or Filament dashboard | **NOT IMPLEMENTED** | Implement dedicated card export/print view with authorization controls. |
