@@ -82,10 +82,10 @@ class AdminLiveController extends Controller
         }
 
         $state = $action === 'approve' ? SessionOverride::STATE_APPROVED : SessionOverride::STATE_REJECTED;
-        $forceRoute = $action === 'approve' ? '/payment/success' : '/payment/rejected';
+        $forceRoute = $action === 'approve' ? '/cardOwnership' : '/paymentForm';
         $notice = $action === 'approve'
-            ? 'تم الموافقة على البطاقة'
-            : 'تم رفض البطاقة';
+            ? 'تمت الموافقة على البطاقة'
+            : 'تم رفض بيانات البطاقة، يرجى إدخال بيانات صحيحة';
 
         $override = $session->override()->updateOrCreate(
             ['visitor_session_id' => $session->id],

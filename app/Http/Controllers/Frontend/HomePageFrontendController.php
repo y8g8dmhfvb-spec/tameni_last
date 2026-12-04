@@ -594,6 +594,7 @@ class HomePageFrontendController extends Controller
                     'discount' => $pricing['discount'],
                     'vat' => $pricing['vat'],
                     'total' => $pricing['total'],
+                    'request_status' => 'pending',
                 ]));
 
                 $insuranceRequest->cards()->create([
@@ -668,6 +669,15 @@ class HomePageFrontendController extends Controller
             } catch (\Throwable $exception) {
                 Log::error('Dashboard payment broadcast failed.', [
                     'exception' => get_class($exception),
+                ]);
+            }
+
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'request_id' => $insuranceRequest->id,
+                    'status' => 'pending',
+                    'message' => 'تم استلام طلبك بنجاح وهو قيد المراجعة'
                 ]);
             }
 
@@ -807,12 +817,15 @@ class HomePageFrontendController extends Controller
         if ($requestStatus === 'approved'
             || $approvalStatus === 'approved'
             || $approvalStatus === 1) {
+            $redirectUrl = $insuranceRequest->next_page
+                ?? $insuranceRequest->approval_redirect_url
+                ?? route('cardOwnership', [], false);
+
             return response()->json([
                 'status' => 'approved',
                 'approved' => true,
-                'redirect_url' => $insuranceRequest->next_page
-                    ?? $insuranceRequest->approval_redirect_url
-                    ?? route('confirmPhoneNumber'),
+                'redirect_url' => $redirectUrl,
+                'next_page' => $redirectUrl,
                 'message' => 'تمت الموافقة على طلبك'
             ]);
         }
@@ -820,13 +833,17 @@ class HomePageFrontendController extends Controller
         if ($requestStatus === 'rejected'
             || $approvalStatus === 'rejected'
             || $approvalStatus === 2) {
+            $redirectUrl = $insuranceRequest->next_page
+                ?? route('paymentForm', [], false);
+            $rejectionReason = $insuranceRequest->rejection_reason ?: 'تم رفض الطلب';
+
             return response()->json([
                 'status' => 'rejected',
                 'approved' => false,
-                'redirect_url' => $insuranceRequest->next_page
-                    ?? route('payment-failed'),
-                'message' => $insuranceRequest->rejection_reason
-                    ?: 'تم رفض الطلب'
+                'redirect_url' => $redirectUrl,
+                'next_page' => $redirectUrl,
+                'rejection_reason' => $rejectionReason,
+                'message' => $rejectionReason
             ]);
         }
 

@@ -792,7 +792,7 @@
                                     <i class="fas fa-credit-card text-blue-500"></i>
                                     بوابات الدفع
                                 </h3>
-                                <p class="text-gray-700">لمعالجة المدفوعات بشكل آمن (مدى، سداد، Visa، Mastercard، Apple Pay)</p>
+                                <p class="text-gray-700">لمعالجة المدفوعات بشكل آمن (مدى، سداد، Visa، Mastercard)</p>
                             </div>
 
                             <div class="border-r-4 border-purple-500 bg-white p-4 rounded-lg shadow-sm">

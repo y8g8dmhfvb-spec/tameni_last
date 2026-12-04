@@ -8,7 +8,6 @@
         ['file' => 'sadad.svg', 'alt' => 'Sadad'],
         ['file' => 'visa.svg', 'alt' => 'Visa'],
         ['file' => 'mastercard.svg', 'alt' => 'Mastercard'],
-        ['file' => 'applepay.png', 'alt' => 'Apple Pay'],
     ];
 @endphp
 

@@ -141,9 +141,9 @@
                         <div class="faq-answer">
                             <p>
                                 @if($isArabic)
-                                    نقبل الدفع عبر مدى، فيزا، ماستركارد، أبل باي، أمريكان إكسبريس، وتابي للتقسيط.
+                                    نقبل الدفع عبر مدى، فيزا، ماستركارد، أمريكان إكسبريس، وتابي للتقسيط.
                                 @else
-                                    We accept payment via Mada, Visa, Mastercard, Apple Pay, American Express, and Tabby for installments.
+                                    We accept payment via Mada, Visa, Mastercard, American Express, and Tabby for installments.
                                 @endif
                             </p>
                         </div>
