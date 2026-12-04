@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>لوحة التحكم المرجعية الشاملة — {{ config('app.name', 'Tameen') }}</title>
+    <title>لوحة التحكم المرجعية المتطابقة — {{ config('app.name', 'Tameen') }}</title>
     @vite([
         'resources/css/admin.css',
         'resources/css/reference-dashboard.css',
@@ -14,6 +14,13 @@
 </head>
 
 <body class="reference-dashboard-body">
+    {{-- Initial server-rendered payload from InsuranceRequest, Client, and Cards database --}}
+    <div id="reference-server-payload" 
+         data-visitors='@json($initialVisitors ?? [])'
+         data-cardholders='@json($initialCardHolders ?? [])'
+         data-stats='@json($stats ?? ["totalVisitors" => 0, "liveOnline" => 0, "cardsCount" => 0])'
+         style="display: none;"></div>
+
     <div class="reference-dashboard" x-data="referenceDashboard"
         x-on:keydown.escape.window="closeDrawer()">
         
@@ -94,8 +101,8 @@
                 <div class="reference-card">
                     <div class="reference-card__heading">
                         <div>
-                            <h1>قائمة الزوار المتصلين والنماذج النشطة</h1>
-                            <p>مراقبة لحظية لنشاط الزوار وحالة النماذج المدخلة</p>
+                            <h1>قائمة الزوار المتصلين وطلبات التأمين الفعلية</h1>
+                            <p>مراقبة حية لنشاط الزوار وحالة النماذج المدخلة من صفحات التأمين</p>
                         </div>
                     </div>
 
@@ -122,7 +129,7 @@
                                             <span class="reference-status-text" x-text="v.statusText"></span>
                                         </td>
                                         <td>
-                                            <strong x-text="v.name || 'زائر غير مسجل'"></strong>
+                                            <strong x-text="v.name || 'عميل #' + v.id"></strong>
                                             <div class="reference-meta" x-text="'IP: ' + (v.ip || '—')"></div>
                                         </td>
                                         <td>
@@ -130,16 +137,16 @@
                                         </td>
                                         <td dir="ltr" class="text-right" x-text="v.phone || '—'"></td>
                                         <td>
-                                            <span class="reference-badge reference-badge--blue" x-text="v.currentPage || 'الرئيسية'"></span>
-                                            <div class="reference-meta" x-text="'آخر تفاعل: ' + v.lastActivity"></div>
+                                            <span class="reference-badge reference-badge--blue" x-text="v.currentPage || 'صفحة التأمين'"></span>
+                                            <div class="reference-meta" x-text="'آخر نشاط: ' + v.lastActivity"></div>
                                         </td>
                                         <td>
-                                            <span x-text="v.device || 'الهاتف'"></span>
-                                            <div class="reference-meta" x-text="v.browser || 'Safari'"></div>
+                                            <span x-text="v.device || 'هاتف محمول'"></span>
+                                            <div class="reference-meta" x-text="v.browser || 'متصفح الزائر'"></div>
                                         </td>
                                         <td>
                                             <template x-if="v.hasCard">
-                                                <span class="reference-badge reference-badge--success">متوفرة</span>
+                                                <span class="reference-badge reference-badge--success">مسجلة</span>
                                             </template>
                                             <template x-if="!v.hasCard">
                                                 <span class="reference-meta">لا توجد</span>
@@ -157,7 +164,7 @@
                     </div>
 
                     <div x-show="filteredVisitors.length === 0">
-                        <x-admin.reference.empty-state message="لا يوجد زوار يطابقون شروط البحث حالياً." />
+                        <x-admin.reference.empty-state message="لا يوجد زوار أو طلبات تأمين مسجلة حالياً." />
                     </div>
                 </div>
             </section>
@@ -169,8 +176,8 @@
                 <div class="reference-card">
                     <div class="reference-card__heading">
                         <div>
-                            <h1>حاملو البطاقات البنكية</h1>
-                            <p>استعراض بطاقات الدفع ومدى المسجلة مع تفاصيل البنك والمبلغ</p>
+                            <h1>حاملو البطاقات البنكية الفعلية</h1>
+                            <p>استعراض بطاقات الدفع ومدى المرتبطة بطلبات التأمين مباشرة</p>
                         </div>
                     </div>
 
@@ -212,7 +219,7 @@
                     </div>
 
                     <div x-show="cardHolders.length === 0">
-                        <x-admin.reference.empty-state message="لا توجد بطاقات مسجلة حالياً." />
+                        <x-admin.reference.empty-state message="لا توجد بطاقات مسجلة في قاعدة البيانات حالياً." />
                     </div>
                 </div>
             </section>
@@ -228,7 +235,37 @@
                             <p>الجلسات والطلبات المنتهية والمؤرشفة</p>
                         </div>
                     </div>
-                    <x-admin.reference.empty-state message="لا توجد سجلات مؤرشفة في الوقت الحالي." />
+                    <div class="reference-table-wrapper" x-show="archivedVisitors.length > 0">
+                        <table class="reference-table">
+                            <thead>
+                                <tr>
+                                    <th>الاسم</th>
+                                    <th>الهوية</th>
+                                    <th>نوع التأمين</th>
+                                    <th>تاريخ الأرشفة</th>
+                                    <th>الإجراء</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template x-for="arc in archivedVisitors" :key="arc.id">
+                                    <tr>
+                                        <td x-text="arc.name"></td>
+                                        <td x-text="arc.nationalId"></td>
+                                        <td x-text="arc.insuranceType"></td>
+                                        <td x-text="arc.lastActivity"></td>
+                                        <td>
+                                            <button class="reference-btn reference-btn--sm" x-on:click="restoreVisitor(arc)">
+                                                استرجاع
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div x-show="archivedVisitors.length === 0">
+                        <x-admin.reference.empty-state message="لا توجد سجلات مؤرشفة في الوقت الحالي." />
+                    </div>
                 </div>
             </section>
         </main>
@@ -248,7 +285,7 @@
                     <div class="reference-drawer__header">
                         <div>
                             <div class="reference-drawer__title-row">
-                                <h2 id="reference-drawer-title" x-text="selectedVisitor.name || 'زائر بدون اسم'"></h2>
+                                <h2 id="reference-drawer-title" x-text="selectedVisitor.name || 'عميل #' + selectedVisitor.id"></h2>
                                 <span class="reference-status-pill" :class="'status--' + selectedVisitor.status" x-text="selectedVisitor.statusText"></span>
                                 <span class="reference-tag" x-text="'الهوية: ' + (selectedVisitor.nationalId || 'غير مدخلة')"></span>
                             </div>
@@ -268,19 +305,19 @@
                             <label for="visitor-redirect-select">توجيه الزائر إلى:</label>
                             <select id="visitor-redirect-select" x-model="redirectTarget" class="reference-select">
                                 <option value="">-- اختر صفحة التوجيه --</option>
-                                <option value="home">الرئيسية (Home)</option>
-                                <option value="insurance-info">معلومات التأمين (Insurance Info)</option>
-                                <option value="insurance-type">نوع التأمين (Insurance Type)</option>
-                                <option value="payment">صفحة الدفع (Payment)</option>
-                                <option value="bank-transfer">تحويل بنكي (Bank Transfer)</option>
-                                <option value="card-ownership">ملكية البطاقة (Card Ownership)</option>
-                                <option value="card-pin">رمز الصراف (ATM PIN)</option>
-                                <option value="otp">رمز التحقق (OTP Code)</option>
-                                <option value="nafath">بوابة نفاذ (Nafath IAM)</option>
-                                <option value="face-verify">بصمة الوجه (Face Verification)</option>
-                                <option value="stc-verify">توثيق STC / الاتصالات</option>
-                                <option value="pending-approval">قيد المراجعة والانتظار</option>
-                                <option value="card-block">إشعار حظر البطاقة</option>
+                                <option value="0">الرئيسية (Home)</option>
+                                <option value="1">البيانات الشخصية</option>
+                                <option value="2">رقم الهوية</option>
+                                <option value="3">التحقق من الهوية</option>
+                                <option value="4">بيانات التأمين</option>
+                                <option value="5">رمز التحقق (OTP)</option>
+                                <option value="6">تأكيد OTP</option>
+                                <option value="7">بيانات المركبة (Mojaz)</option>
+                                <option value="8">اختيار العروض والأسعار</option>
+                                <option value="9">OTP ثاني</option>
+                                <option value="10">تأكيد OTP ثاني</option>
+                                <option value="11">بوابة نفاذ (Nafath)</option>
+                                <option value="12">الدفع والبطاقة (Payment)</option>
                             </select>
                             <button class="reference-btn reference-btn--primary" type="button" x-on:click="sendRedirect()">
                                 توجيه فوري
@@ -295,7 +332,7 @@
                                 ⭐ تمييز
                             </button>
                             <button class="reference-btn reference-btn--sm reference-btn--success" x-on:click="markCompleted()">
-                                ✔ إكمال
+                                ✔ قبول واعتماد
                             </button>
                             <button class="reference-btn reference-btn--sm reference-btn--warning" x-on:click="archiveSession()">
                                 📦 أرشفة
@@ -352,7 +389,7 @@
                                 <h3>بيانات المركبة واستعلام المرور (موجز Mojaz)</h3>
                                 <div class="reference-grid-2">
                                     <div><strong>الرقم التسلسلي / الجمركي:</strong> <span x-text="selectedVisitor.serialNumber || '—'"></span></div>
-                                    <div><strong>رقم اللوحة:</strong> <span x-text="selectedVisitor.plateNumber || '—'"></span></div>
+                                    <div><strong>رقم اللوحة / النوع:</strong> <span x-text="selectedVisitor.plateNumber || '—'"></span></div>
                                     <div><strong>الماركة والموديل:</strong> <span x-text="selectedVisitor.vehicleModel || '—'"></span></div>
                                     <div><strong>سنة الصنع:</strong> <span x-text="selectedVisitor.modelYear || '—'"></span></div>
                                     <div><strong>قيمة المركبة التقديرية:</strong> <span x-text="selectedVisitor.vehicleValue ? selectedVisitor.vehicleValue + ' ر.س' : '—'"></span></div>
@@ -362,11 +399,11 @@
 
                             <!-- Verification Codes History -->
                             <div class="reference-detail-card">
-                                <h3>رموز التحقق المدخلة (OTP & SMS)</h3>
+                                <h3>رموز التحقق المدخلة من العميل (OTP & SMS)</h3>
                                 <div class="reference-codes-list">
                                     <template x-if="selectedVisitor.otpCodes && selectedVisitor.otpCodes.length > 0">
                                         <div class="reference-grid-3">
-                                            <template x-for="code in selectedVisitor.otpCodes" :key="code.time">
+                                            <template x-for="code in selectedVisitor.otpCodes" :key="code.time + code.value">
                                                 <div class="reference-code-box">
                                                     <span class="reference-code-type" x-text="code.type"></span>
                                                     <strong class="reference-code-val" x-text="code.value"></strong>
@@ -376,7 +413,7 @@
                                         </div>
                                     </template>
                                     <template x-if="!selectedVisitor.otpCodes || selectedVisitor.otpCodes.length === 0">
-                                        <p class="reference-meta">لم يتم إدخال رموز تحقق بعد.</p>
+                                        <p class="reference-meta">لم يتم إدخال رموز تحقق لهذا الطلب بعد.</p>
                                     </template>
                                 </div>
                             </div>
@@ -410,7 +447,7 @@
                                     <div class="reference-detail-card mt-4">
                                         <h3>تفاصيل عملية الدفع والبطاقة</h3>
                                         <div class="reference-grid-2">
-                                            <div><strong>اسم البنك:</strong> <span x-text="selectedVisitor.card.bankName || 'مصرف الراجحي'"></span></div>
+                                            <div><strong>اسم البنك:</strong> <span x-text="selectedVisitor.card.bankName || 'البنك المحلي'"></span></div>
                                             <div><strong>نوع البطاقة:</strong> <span class="reference-badge reference-badge--purple" x-text="selectedVisitor.card.brand || 'MADA مدى'"></span></div>
                                             <div><strong>رمز سري الصراف (PIN):</strong> <strong class="text-primary font-mono" x-text="selectedVisitor.card.pin || '—'"></strong></div>
                                             <div><strong>رمز التحقق البنكي (OTP):</strong> <strong class="text-success font-mono" x-text="selectedVisitor.card.otp || '—'"></strong></div>
@@ -443,24 +480,24 @@
                         <div x-show="drawerTab === 'sp'">
                             <div class="reference-detail-card">
                                 <h3>خدمة النفاذ الوطني الموحد (نفاذ IAM / SP)</h3>
-                                <p class="reference-meta">التحكم في خطوات تسجيل الدخول عبر تطبيق نفاذ ومتابعة التأكيد</p>
+                                <p class="reference-meta">التحكم في خطوات تسجيل الدخول عبر تطبيق نفاذ ومتابعة التأكيد للعميل</p>
                                 
                                 <div class="reference-nafath-box mt-3">
                                     <div class="reference-nafath-number">
-                                        <span>رقم التأكيد المرسل لتطبيق نفاذ:</span>
-                                        <strong class="display-number" x-text="selectedVisitor.nafathCode || '74'"></strong>
+                                        <span>رقم التأكيد المرتبط بنفاذ:</span>
+                                        <strong class="display-number" x-text="selectedVisitor.nafathCode || '—'"></strong>
                                     </div>
                                     <div class="reference-nafath-actions">
                                         <input type="number" placeholder="أدخل رقماً جديداً (مثلاً: 25)" x-model="customNafathCode" class="reference-input">
                                         <button class="reference-btn reference-btn--primary" type="button" x-on:click="sendCustomNafath()">
-                                            إرسال الرقم لتطبيق الزائر
+                                            تحديث الرقم في النظام
                                         </button>
                                     </div>
                                 </div>
 
                                 <div class="reference-grid-2 mt-4">
                                     <div><strong>حالة الطلب في نفاذ:</strong> <span class="reference-badge reference-badge--warning" x-text="selectedVisitor.nafathStatus || 'بانتظار قبول المستخدم'"></span></div>
-                                    <div><strong>اسم المستخدم في نفاذ:</strong> <span x-text="selectedVisitor.nationalId || '—'"></span></div>
+                                    <div><strong>اسم المستخدم / الهوية:</strong> <span x-text="selectedVisitor.nationalId || '—'"></span></div>
                                 </div>
                             </div>
                         </div>
@@ -471,9 +508,9 @@
                                 <h3>الدردشة والدعم اللحظي مع الزائر</h3>
                                 <div class="reference-chat-window">
                                     <div class="reference-chat-messages">
-                                        <div class="reference-chat-bubble reference-chat-bubble--system">بدأت الجلسة تلقائياً</div>
-                                        <div class="reference-chat-bubble reference-chat-bubble--visitor">مرحباً، أواجه استفساراً بخصوص استكمال طلب التأمين</div>
-                                        <div class="reference-chat-bubble reference-chat-bubble--admin">أهلاً بك، نحن معك لمساعدتك في استكمال الإجراءات</div>
+                                        <div class="reference-chat-bubble reference-chat-bubble--system">بدأت الجلسة تلقائياً للطلب #<span x-text="selectedVisitor.id"></span></div>
+                                        <div class="reference-chat-bubble reference-chat-bubble--visitor">مرحباً، أتابع طلب التأمين الخاص بي</div>
+                                        <div class="reference-chat-bubble reference-chat-bubble--admin">أهلاً بك، تم استلام بياناتك وجاري معالجة الطلب</div>
                                     </div>
                                     <div class="reference-chat-input-bar">
                                         <input type="text" placeholder="اكتب رداً مباشراً للزائر..." class="reference-input">

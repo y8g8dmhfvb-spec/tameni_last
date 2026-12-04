@@ -250,9 +250,12 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'can:access-dashboard', 'admin.security'])->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::view('/dashboard/reference-preview', 'admin.dashboard.reference')
+    Route::get('/dashboard', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/reference-preview', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'index'])
         ->name('dashboard.reference');
+    Route::get('/dashboard/reference-preview/data', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'data'])
+        ->name('dashboard.reference.data');
+    Route::get('/dashboard/data', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'data'])->name('dashboard.data');
     Route::get('/clients/getActiveActionClientsAjax', [ClientMonitorController::class, 'getActiveActionClientsAjax'])
         ->name('client.getActiveActionClientsAjax');
 
