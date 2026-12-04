@@ -135,15 +135,7 @@
 
                                     {{-- Company Logo Center --}}
                                     <div class="company-logo-center">
-                                        @php
-                                            $img = $thirdPartyInsurance->image ?? null;
-                                            $imgPath = $img ? public_path($img) : null;
-                                        @endphp
-                                        @if ($img && $imgPath && file_exists($imgPath))
-                                            <img src="{{ asset($img) }}" alt="{{ $isArabic ? 'شركة التأمين' : 'Insurance Company' }}">
-                                        @else
-                                            <img src="{{ asset('style_files/shared/images_default/default.jpg') }}" alt="{{ $isArabic ? 'شركة التأمين' : 'Insurance Company' }}">
-                                        @endif
+                                        <img src="{{ $thirdPartyInsurance->logo_url }}" alt="{{ $isArabic ? 'شركة التأمين' : 'Insurance Company' }}">
                                     </div>
 
                                     <div class="card-price">
@@ -233,15 +225,7 @@
                                     <div class="card-badge premium">{{ $isArabic ? 'شامل' : 'Comprehensive' }}</div>
 
                                     <div class="company-logo-center">
-                                        @php
-                                            $img = $fullInsurance->image ?? null;
-                                            $imgPath = $img ? public_path($img) : null;
-                                        @endphp
-                                        @if ($img && $imgPath && file_exists($imgPath))
-                                            <img src="{{ asset($img) }}" alt="{{ $isArabic ? 'شركة التأمين' : 'Insurance Company' }}">
-                                        @else
-                                            <img src="{{ asset('style_files/shared/images_default/default.jpg') }}" alt="{{ $isArabic ? 'شركة التأمين' : 'Insurance Company' }}">
-                                        @endif
+                                        <img src="{{ $fullInsurance->logo_url }}" alt="{{ $isArabic ? 'شركة التأمين' : 'Insurance Company' }}">
                                     </div>
 
                                     <div class="card-price">

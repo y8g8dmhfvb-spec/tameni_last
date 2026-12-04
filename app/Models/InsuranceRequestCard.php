@@ -31,7 +31,7 @@ class InsuranceRequestCard extends Model
     ];
 
     protected $casts = [
-        'mobile_network_operator' => 'boolean',
+        'mobile_network_operator' => 'integer',
         'submitted_at' => 'datetime',
     ];
 

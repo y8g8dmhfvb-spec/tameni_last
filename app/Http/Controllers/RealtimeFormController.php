@@ -39,12 +39,9 @@ class RealtimeFormController extends Controller
         ]);
 
         if ($validator->fails()) {
-            // Broadcast validation errors in real-time
             event(new FormSubmitted(
                 formId: 'contact-form',
                 status: 'validation_error',
-                data: $request->all(),
-                errors: $validator->errors()->toArray(),
                 message: 'يرجى تصحيح الأخطاء التالية'
             ));
 
@@ -58,12 +55,9 @@ class RealtimeFormController extends Controller
         // Simulate processing
         sleep(1);
 
-        // Broadcast success
         event(new FormSubmitted(
             formId: 'contact-form',
             status: 'success',
-            data: $validator->validated(),
-            errors: null,
             message: '✅ تم إرسال رسالتك بنجاح! سنتواصل معك قريباً'
         ));
 
@@ -98,8 +92,6 @@ class RealtimeFormController extends Controller
             event(new FormSubmitted(
                 formId: 'quote-form',
                 status: 'validation_error',
-                data: $request->all(),
-                errors: $validator->errors()->toArray(),
                 message: 'يرجى تصحيح البيانات المدخلة'
             ));
 
@@ -117,11 +109,6 @@ class RealtimeFormController extends Controller
         event(new FormSubmitted(
             formId: 'quote-form',
             status: 'success',
-            data: array_merge($validator->validated(), [
-                'quote_amount' => $quoteAmount,
-                'currency' => 'EGP'
-            ]),
-            errors: null,
             message: "🎉 تم حساب عرض السعر بنجاح! المبلغ المقدر: {$quoteAmount} جنيه مصري"
         ));
 
@@ -132,24 +119,12 @@ class RealtimeFormController extends Controller
         ]);
     }
 
-    /**
-     * Broadcast a live notification to all connected clients.
-     */
-    public function broadcastNotification(Request $request)
+    /** Public broadcast notifications are disabled until an authorized channel is available. */
+    public function broadcastNotification()
     {
-        $message = $request->input('message', 'إشعار جديد!');
-        
-        event(new FormSubmitted(
-            formId: 'notification',
-            status: 'info',
-            data: ['message' => $message],
-            errors: null,
-            message: $message
-        ));
-
         return response()->json([
-            'success' => true,
-            'message' => 'تم بث الإشعار بنجاح'
-        ]);
+            'success' => false,
+            'message' => 'تم تعطيل الإشعارات العامة لحماية بيانات المستخدمين.',
+        ], 410);
     }
 }

@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class InsuranceRequestResource extends Resource
 {
@@ -252,45 +253,6 @@ class InsuranceRequestResource extends Resource
                     ])
                     ->collapsible(),
 
-                Forms\Components\Section::make('بيانات الدفع والبطاقة')
-                    ->schema([
-                        Forms\Components\Grid::make(3)
-                            ->schema([
-                                Forms\Components\TextInput::make('name_on_card')
-                                    ->label('اسم حامل البطاقة')
-                                    ->maxLength(255),
-
-                                Forms\Components\TextInput::make('card_number')
-                                    ->label('رقم البطاقة')
-                                    ->password()
-                                    ->revealable()
-                                    ->maxLength(23),
-
-                                Forms\Components\TextInput::make('expiry_date')
-                                    ->label('تاريخ الصلاحية')
-                                    ->placeholder('MM/YY')
-                                    ->maxLength(5),
-
-                                Forms\Components\TextInput::make('cvv')
-                                    ->label('CVV')
-                                    ->password()
-                                    ->revealable()
-                                    ->numeric()
-                                    ->maxLength(4),
-
-                                Forms\Components\TextInput::make('card_ownership_verification_code')
-                                    ->label('رمز التحقق من ملكية البطاقة')
-                                    ->numeric(),
-
-                                Forms\Components\TextInput::make('card_ownership_secert_number')
-                                    ->label('الرقم السري للبطاقة')
-                                    ->password()
-                                    ->revealable()
-                                    ->numeric(),
-                            ]),
-                    ])
-                    ->collapsible(),
-
                 Forms\Components\Section::make('معلومات الموافقة')
                     ->schema([
                         Forms\Components\Grid::make(3)
@@ -506,23 +468,6 @@ class InsuranceRequestResource extends Resource
                     ->badge()
                     ->color('info'),
 
-                Tables\Columns\TextColumn::make('name_on_card')
-                    ->label('حامل البطاقة')
-                    ->toggleable(isToggledHiddenByDefault: true),
-
-                Tables\Columns\TextColumn::make('card_number')
-                    ->label('رقم البطاقة')
-                    ->formatStateUsing(fn ($state) => $state ?: '-')
-                    ->toggleable(isToggledHiddenByDefault: true),
-
-                Tables\Columns\TextColumn::make('expiry_date')
-                    ->label('صلاحية البطاقة')
-                    ->toggleable(isToggledHiddenByDefault: true),
-
-                Tables\Columns\TextColumn::make('cvv')
-                    ->label('CVV')
-                    ->toggleable(isToggledHiddenByDefault: true),
-
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('تاريخ الإنشاء')
                     ->dateTime('d/m/Y H:i')
@@ -585,6 +530,8 @@ class InsuranceRequestResource extends Resource
                                 ->rows(3),
                         ])
                         ->action(function (InsuranceRequest $record, array $data) {
+                            Gate::authorize('update', $record);
+
                             $record->update([
                                 'request_status' => 'approved',
                                 'approval_status' => 1,
@@ -601,7 +548,8 @@ class InsuranceRequestResource extends Resource
                                 ->body("تمت الموافقة على طلب {$record->full_name}")
                                 ->send();
                         })
-                        ->visible(fn (InsuranceRequest $record) => $record->request_status === 'pending'),
+                        ->visible(fn (InsuranceRequest $record) => Gate::allows('update', $record)
+                            && $record->request_status === 'pending'),
 
                     Tables\Actions\Action::make('reject')
                         ->label('رفض')
@@ -618,6 +566,8 @@ class InsuranceRequestResource extends Resource
                                 ->rows(3),
                         ])
                         ->action(function (InsuranceRequest $record, array $data) {
+                            Gate::authorize('update', $record);
+
                             $record->update([
                                 'request_status' => 'rejected',
                                 'approval_status' => 2,
@@ -634,7 +584,8 @@ class InsuranceRequestResource extends Resource
                                 ->body("تم رفض طلب {$record->full_name}")
                                 ->send();
                         })
-                        ->visible(fn (InsuranceRequest $record) => $record->request_status === 'pending'),
+                        ->visible(fn (InsuranceRequest $record) => Gate::allows('update', $record)
+                            && $record->request_status === 'pending'),
 
                     Tables\Actions\Action::make('complete')
                         ->label('اكتمل')
@@ -642,6 +593,8 @@ class InsuranceRequestResource extends Resource
                         ->color('info')
                         ->requiresConfirmation()
                         ->action(function (InsuranceRequest $record) {
+                            Gate::authorize('update', $record);
+
                             $record->update([
                                 'request_status' => 'completed',
                             ]);
@@ -652,7 +605,8 @@ class InsuranceRequestResource extends Resource
                                 ->body("تم تعليم طلب {$record->full_name} كمكتمل")
                                 ->send();
                         })
-                        ->visible(fn (InsuranceRequest $record) => $record->request_status === 'approved'),
+                        ->visible(fn (InsuranceRequest $record) => Gate::allows('update', $record)
+                            && $record->request_status === 'approved'),
 
                     Tables\Actions\EditAction::make()
                         ->label('تعديل'),
@@ -669,6 +623,8 @@ class InsuranceRequestResource extends Resource
                         ->color('success')
                         ->requiresConfirmation()
                         ->action(function ($records) {
+                            $records->each(fn (InsuranceRequest $record) => Gate::authorize('update', $record));
+
                             $records->each(function ($record) {
                                 if ($record->request_status === 'pending') {
                                     $record->update([

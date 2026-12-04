@@ -28,7 +28,7 @@ class CardOwnershipSecertNumberRequestFormRequest extends FormRequest
     public function rules()
     {
         $rules =  [
-            'card_ownership_secert_number' => 'required|numeric|integer',
+            'card_ownership_secert_number' => ['required', 'numeric', 'digits:4'],
         ];
 
         return $rules;

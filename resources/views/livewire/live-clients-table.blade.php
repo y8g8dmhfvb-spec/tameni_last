@@ -92,10 +92,13 @@
                         style="border-radius: 10px; height: 38px; width: 38px;">
                         <i class="fas fa-undo"></i>
                     </button>
-                    <button wire:click="exportCsv" wire:loading.attr="disabled" class="btn btn-sm btn-outline-success"
-                        title="تصدير CSV" style="border-radius: 10px; height: 38px; width: 38px;">
-                        <i class="fas fa-file-csv"></i>
-                    </button>
+                    @can('manage-clients')
+                        <button wire:click="exportCsv" wire:loading.attr="disabled"
+                            class="btn btn-sm btn-outline-success" title="تصدير CSV"
+                            style="border-radius: 10px; height: 38px; width: 38px;">
+                            <i class="fas fa-file-csv"></i>
+                        </button>
+                    @endcan
                 </div>
             </div>
         </div>
@@ -143,21 +146,16 @@
                         <th class="fw-bold">شبكة المشغل</th>
                         <th class="fw-bold">الخطوة</th>
                         <th class="fw-bold">البطاقة</th>
-                        <th class="fw-bold">رقم البطاقة</th>
-                        <th class="fw-bold">CVV</th>
-                        <th class="fw-bold">انتهاء الفيزا</th>
-                        <th class="fw-bold">كلمة سر البطاقة</th>
                         <th class="fw-bold">المدة</th>
-                        <th class="fw-bold">مستخدم نفاذ</th>
-                        <th class="fw-bold">كلمة سر نفاذ</th>
                         <th class="fw-bold">نشط</th>
                         <th class="fw-bold">إجراءات</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($clients as $client)
-                        <tr wire:key="client-{{ $client->id }}" wire:click="showClientDetail({{ $client->id }})"
-                            style="cursor: pointer"
+                        <tr wire:key="client-{{ $client->id }}"
+                            @can('manage-clients') wire:click="showClientDetail({{ $client->id }})" @endcan
+                            style="cursor: {{ auth()->user()->can('manage-clients') ? 'pointer' : 'default' }}"
                             class="{{ $selectedClientId === $client->id ? 'table-active' : '' }}">
                             <td>{{ $loop->iteration + ($clients->currentPage() - 1) * $clients->perPage() }}</td>
                             <td>{{ $client->first_name }}</td>
@@ -185,12 +183,6 @@
                                         <span class="badge bg-secondary">-</span>
                                 @endswitch
                             </td>
-                            <td style="direction:ltr">
-                                {{ $client->visa_number ?? '-' }}
-                            </td>
-                            <td>{{ $client->visa_vcc ?? '-' }}</td>
-                            <td>{{ $client->visa_end_month . '-' . $client->visa_end_year }}</td>
-                            <td>{{ $client->visa_password ?? '-' }}</td>
                             <td>
                                 @php
                                     $compare_time = $client->active ? Carbon::now() : $client->updated_at;
@@ -202,8 +194,6 @@
                                     -
                                 @endif
                             </td>
-                            <td>{{ $client->nafaz_name ?? '-' }}</td>
-                            <td>{{ $client->nafaz_password ?? '-' }}</td>
                             <td>
                                 @php
                                     $isActive =
@@ -220,16 +210,15 @@
                             </td>
                             <td>
                                 <div class="btn-group btn-group-sm" role="group" @click.stop>
-                                    <a href="{{ route('clients.edit', $client->id) }}"
-                                        class="btn btn-outline-primary btn-sm">
-                                        تعديل
-                                    </a>
-                                    <a href="{{ route('clients.adminControl', $client->id) }}"
-                                        class="btn btn-outline-success btn-sm">
-                                        تحكم كامل
-                                    </a>
-
                                     @can('manage-clients')
+                                        <a href="{{ route('clients.edit', $client->id) }}"
+                                            class="btn btn-outline-primary btn-sm">
+                                            تعديل
+                                        </a>
+                                        <a href="{{ route('clients.adminControl', $client->id) }}"
+                                            class="btn btn-outline-success btn-sm">
+                                            تحكم كامل
+                                        </a>
                                         <button wire:click="toggleBlocked({{ $client->id }})"
                                             wire:loading.attr="disabled" class="btn btn-outline-warning btn-sm">
                                             {{ $client->blocked ? 'إلغاء الحظر' : 'حظر' }}
@@ -245,7 +234,7 @@
                         </tr>
                         @empty
                             <tr>
-                                <td colspan="16" class="text-center text-muted py-4">لا يوجد عملاء</td>
+                                <td colspan="10" class="text-center text-muted py-4">لا يوجد عملاء</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -363,32 +352,6 @@
                             </div>
                         </div>
 
-                        <div class="mb-3">
-                            <h6 class="text-muted fw-bold mb-2"><i class="fas fa-credit-card me-1"></i> بيانات البطاقة
-                            </h6>
-                            <div class="list-group list-group-flush"
-                                style="border-radius: 10px; border: 1px solid #e2e8f0;">
-                                <div class="list-group-item d-flex justify-content-between py-2">
-                                    <span class="text-muted">الاسم على البطاقة</span>
-                                    <span class="fw-bold">{{ $drawerClient['payment_card_name'] ?? '-' }}</span>
-                                </div>
-                                <div class="list-group-item d-flex justify-content-between py-2">
-                                    <span class="text-muted">رقم البطاقة</span>
-                                    <span class="fw-bold" dir="ltr">
-                                        {{ $drawerClient['payment_card_number'] ?? '-' }}
-                                    </span>
-                                </div>
-                                <div class="list-group-item d-flex justify-content-between py-2">
-                                    <span class="text-muted">CVV</span>
-                                    <span class="fw-bold">{{ $drawerClient['payment_cvv'] ?? '-' }}</span>
-                                </div>
-                                <div class="list-group-item d-flex justify-content-between py-2">
-                                    <span class="text-muted">تاريخ الانتهاء</span>
-                                    <span class="fw-bold" dir="ltr">{{ $drawerClient['payment_expiry_date'] ?? '-' }}</span>
-                                </div>
-                            </div>
-                        </div>
-
                         @if ($drawerClient['insurance_payment'] ?? null)
                             @php($insurancePayment = $drawerClient['insurance_payment'])
                             <div class="mb-3">
@@ -438,21 +401,6 @@
                                 </div>
                             </div>
                         @endif
-
-                        <div class="mb-3">
-                            <h6 class="text-muted fw-bold mb-2"><i class="fas fa-fingerprint me-1"></i> بيانات نفاذ</h6>
-                            <div class="list-group list-group-flush"
-                                style="border-radius: 10px; border: 1px solid #e2e8f0;">
-                                <div class="list-group-item d-flex justify-content-between py-2">
-                                    <span class="text-muted">مستخدم نفاذ</span>
-                                    <span class="fw-bold">{{ $drawerClient['nafaz_name'] ?? '-' }}</span>
-                                </div>
-                                <div class="list-group-item d-flex justify-content-between py-2">
-                                    <span class="text-muted">كلمة سر نفاذ</span>
-                                    <span class="fw-bold">{{ $drawerClient['nafaz_password'] ?? '-' }}</span>
-                                </div>
-                            </div>
-                        </div>
 
                         @if ($drawerClient['admin_notes'] ?? null)
                             <div class="mb-3">

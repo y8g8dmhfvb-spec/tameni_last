@@ -57,11 +57,7 @@
                     <div class="card-body">
                         <center class="mt-4">
                             {{-- Image --}}
-                            @if (isset($insurance->image) && $insurance->image && file_exists($insurance->image))
-                                <img src="{{ asset($insurance->image) }}" width="200" height="150" />
-                            @else
-                                <img src="{{ asset('style_files/shared/images_default/default.jpg') }}" width="200"  height="150" />
-                            @endif
+                            <img src="{{ $insurance->logo_url }}" width="200" height="150" />
 
                             {{-- Insurance Type --}}
                             <small class="text-muted pt-4 db">Insurance Type</small>

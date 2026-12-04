@@ -54,33 +54,11 @@ $(function () {
         e.preventDefault();
     });
 
-    // Auto scroll to the active nav
-    // if ( $(window).width() > 768 || window.Touch) {
-    //      $('.scroll-sidebar').animate({
-    //         scrollTop: $("#sidebarnav .sidebar-item.selected").offset().top -250
-    //     }, 500);
-    // }
-
-    var selectedElement = $("#sidebarnav .sidebar-item.selected");
-    if (selectedElement.length > 0) {
-        var offset = selectedElement.offset();
-        if (offset) {
-            $('.scroll-sidebar').animate({
-                scrollTop: offset.top - 250
-            }, 500);
-        }
-    }
-
-    if ($(window).width() > 768 || window.Touch) {
-        var selectedElement = $("#sidebarnav .sidebar-item.selected");
-        if (selectedElement.length > 0) {
-            var offset = selectedElement.offset();
-            if (offset) {
-                $('.scroll-sidebar').animate({
-                    scrollTop: offset.top - 250
-                }, 500);
-            }
-        }
+    var selectedElement = document.querySelector("#sidebarnav .sidebar-item.selected");
+    if (selectedElement) {
+        window.requestAnimationFrame(function () {
+            selectedElement.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "auto" });
+        });
     }
 
 });

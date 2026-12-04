@@ -10,7 +10,6 @@
         "doctrine/dbal": "^3.10",
         "dymantic/laravel-instagram-feed": "^3.3",
         "filament/filament": "^3.2",
-        "geoip2/geoip2": "3.5",
         "giggsey/libphonenumber-for-php": "^8.13",
         "guzzlehttp/guzzle": "^7.8",
         "h4cc/wkhtmltoimage-amd64": "0.12.x",

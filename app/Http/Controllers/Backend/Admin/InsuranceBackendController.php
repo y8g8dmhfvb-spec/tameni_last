@@ -8,16 +8,15 @@ use App\Http\Requests\Backend\Insurances\StoreInsuranceFormRequest;
 use App\Http\Requests\Backend\Insurances\UpdateInsuranceFormRequest;
 use App\Models\Insurance;
 use App\Models\InsuranceBenefit;
+use App\Services\InsuranceLogoService;
 use Illuminate\Http\Request;
 use App\Models\SupportTicket;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Routing\Route;
-use App\Traits\UploadImageTrait;
+use Illuminate\Validation\ValidationException;
 
 class InsuranceBackendController extends Controller
 {
-    use UploadImageTrait;
-
     // ========================================================================
     // =========================== index Function =============================
     // ========================================================================
@@ -93,7 +92,7 @@ class InsuranceBackendController extends Controller
      * Store a newly created insurance in storage.
      * @param StoreInsuranceFormRequest $request Contains: insurance_type, price, status, image
      */
-    public function store(StoreInsuranceFormRequest $request, Route $route)
+    public function store(StoreInsuranceFormRequest $request, Route $route, InsuranceLogoService $logoService)
     {
         try {
             // Prepare Data - Using validated() to get validated data from FormRequest
@@ -105,20 +104,25 @@ class InsuranceBackendController extends Controller
             ];
 
             // Upload Image Section :
-            if (isset($request->image)) {
-                /** @var \Illuminate\Http\UploadedFile $orginal_image */
-                $orginal_image = $request->file('image');
-                $upload_location = 'storage/images/insurances/';
-                $last_image = $this->saveFile($orginal_image, $upload_location);
-                $created_data['image'] = $last_image;
+            $newLogoPath = null;
+            if ($request->hasFile('image')) {
+                $newLogoPath = $logoService->store($request->file('image'));
+                $created_data['image'] = $newLogoPath;
             }
 
             // Store in DB :
-            DB::transaction(function () use ($created_data) {
-                Insurance::create($created_data);
-            });
+            try {
+                DB::transaction(function () use ($created_data) {
+                    Insurance::create($created_data);
+                });
+            } catch (\Throwable $th) {
+                $this->discardFailedLogo($logoService, $newLogoPath);
+                throw $th;
+            }
 
             return redirect()->route('super_admin.insurances-index')->with('success', 'Record Added Successfully');
+        } catch (ValidationException $exception) {
+            throw $exception;
         } catch (\Throwable $th) {
             $function_name =  $route->getActionName();
             $check_old_errors = new SupportTicket();
@@ -226,7 +230,7 @@ class InsuranceBackendController extends Controller
      * Update the specified insurance in storage.
      * @param UpdateInsuranceFormRequest $request Contains: insurance_type, price, status, image (optional)
      */
-    public function update($id, UpdateInsuranceFormRequest $request, Route $route)
+    public function update($id, UpdateInsuranceFormRequest $request, Route $route, InsuranceLogoService $logoService)
     {
         try {
             $insurance = Insurance::find($id);
@@ -240,23 +244,34 @@ class InsuranceBackendController extends Controller
                 ];
 
                 // Upload Image Section :
-                if (isset($request->image)) {
-                    /** @var \Illuminate\Http\UploadedFile $orginal_image */
-                    $orginal_image = $request->file('image');
-                    $upload_location = 'storage/images/insurances/';
-                    $last_image = $this->saveFile($orginal_image, $upload_location);
-                    $updated_data['image'] = $last_image;
+                $newLogoPath = null;
+                $oldLogoPath = $insurance->image;
+                if ($request->hasFile('image')) {
+                    $newLogoPath = $logoService->store($request->file('image'));
+                    $updated_data['image'] = $newLogoPath;
                 }
 
                 // Update in DB :
-                DB::transaction(function () use ($updated_data, $insurance) {
-                    $insurance->update($updated_data);
-                });
+                try {
+                    DB::transaction(function () use ($updated_data, $insurance) {
+                        $insurance->update($updated_data);
+                    });
+                } catch (\Throwable $th) {
+                    $this->discardFailedLogo($logoService, $newLogoPath);
+                    throw $th;
+                }
+
+                if ($newLogoPath !== null && $oldLogoPath !== $newLogoPath) {
+                    DB::afterCommit(fn () => $logoService->deleteIfUnused($oldLogoPath));
+                }
 
                 return redirect()->route('super_admin.insurances-index')->with('success', 'The data has been successfully updated');
             } else {
                 return redirect()->route('super_admin.insurances-index')->with('danger', 'This record does not exist in the records');
             }
+
+        } catch (ValidationException $exception) {
+            throw $exception;
         } catch (\Throwable $th) {
             $function_name =  $route->getActionName();
             $check_old_errors = new SupportTicket();
@@ -279,6 +294,19 @@ class InsuranceBackendController extends Controller
                 $end_error_ticket = $check_old_errors->first();
             }
             return view('errors.support_tickets', compact('th', 'function_name', 'end_error_ticket'));
+        }
+    }
+
+    private function discardFailedLogo(InsuranceLogoService $logoService, ?string $path): void
+    {
+        if ($path === null) {
+            return;
+        }
+
+        try {
+            $logoService->deleteIfUnused($path);
+        } catch (\Throwable $cleanupException) {
+            report($cleanupException);
         }
     }
 

@@ -16,6 +16,7 @@ class AdminDashboardController extends Controller
         $insuranceRequests = InsuranceRequest::query()
             ->withCount('cards')
             ->with('latestCard')
+            ->with('cards')
             ->with(['payment' => static function ($query) {
                 $query->select([
                     'payments.id',

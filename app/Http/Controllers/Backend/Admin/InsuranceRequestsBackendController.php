@@ -349,6 +349,8 @@ class InsuranceRequestsBackendController extends Controller
             // تحديث حالة الطلب إلى "موافق عليه"
             $insuranceRequest->update([
                 'request_status' => 'approved',
+                'approval_status' => 'approved',
+                'next_page' => $insuranceRequest->next_page ?: '/cardOwnershipSecertNumber',
                 'approved_at' => now(),
                 'rejected_at' => null,
                 'rejection_reason' => null,
@@ -379,6 +381,8 @@ class InsuranceRequestsBackendController extends Controller
             // تحديث حالة الطلب إلى "مرفوض"
             $insuranceRequest->update([
                 'request_status' => 'rejected',
+                'approval_status' => 'rejected',
+                'next_page' => '/payment-failed',
                 'rejected_at' => now(),
                 'approved_at' => null,
             ]);

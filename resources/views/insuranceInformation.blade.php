@@ -60,11 +60,7 @@
                         </div>
                         
                         <div class="company-logo-section">
-                            @if (isset($insurance->image) && $insurance->image && file_exists(public_path($insurance->image)))
-                                <img src="{{ asset($insurance->image) }}" alt="شركة التأمين" class="company-logo">
-                            @else
-                                <img src="{{ asset('style_files/shared/images_default/default.jpg') }}" alt="شركة التأمين" class="company-logo">
-                            @endif
+                            <img src="{{ $insurance->logo_url }}" alt="شركة التأمين" class="company-logo">
                         </div>
 
                         <div class="insurance-rating">

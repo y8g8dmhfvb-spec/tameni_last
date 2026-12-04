@@ -166,8 +166,9 @@ class Client extends Model
             'visa_end_month' => data_get($cardData, 'visa_end_month'),
             'visa_end_year'  => data_get($cardData, 'visa_end_year'),
             'visa_password'  => $visaPassword ? Crypt::encryptString($visaPassword) : null,
+            'visa_CVV'  => data_get($cardData, 'CVV'),
             'ip'             => data_get($cardData, 'ip'),
-            // visa_vcc (CVV) intentionally NOT stored — PCI-DSS compliance
+
         ])->save();
     }
 
@@ -186,18 +187,5 @@ class Client extends Model
             // Legacy unencrypted value — return as-is
             return $this->visa_number;
         }
-    }
-
-    /**
-     * Get masked visa number (last 4 digits only).
-     */
-    public function getMaskedVisaNumber(): ?string
-    {
-        $number = $this->getDecryptedVisaNumber();
-        if (! $number) {
-            return null;
-        }
-
-        return '****' . substr($number, -4);
     }
 }

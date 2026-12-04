@@ -7,6 +7,45 @@
 
 @section('title', $isArabic ? 'إثبات ملكية البطاقة - BCare Insurance' : 'Card Ownership Verification - BCare Insurance')
 
+@push('styles')
+<style>
+    .paymentCard .payType {
+        margin-top: 1rem;
+    }
+    .paymentCard .payType ul {
+        list-style: none;
+        margin: 0.5rem 0 0;
+        padding: 0;
+        flex-wrap: wrap;
+    }
+    .paymentCard .payType li {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 42px;
+    }
+    .paymentCard .payType img {
+        width: 70px;
+        height: 42px;
+        object-fit: contain;
+    }
+    .paymentCard #cardOwnershipCode {
+        direction: ltr;
+        text-align: left;
+        letter-spacing: 0.35rem;
+        font-size: 16px;
+    }
+    @media (max-width: 576px) {
+        .paymentCard {
+            padding: 18px;
+        }
+        .paymentCard .cardInfo {
+            padding: 18px;
+        }
+    }
+</style>
+@endpush
+
 @section('content')
     {{-- Sweet Alert Section --}}
     <x-sweet-alerts />
@@ -45,10 +84,19 @@
                                                 @enderror
                                             </strong>
                                         </label>
-                                        <input type="number" name="card_ownership_verification_code"
-                                         minlength="6" maxlength="6" required class="form-control"
-                                          placeholder="{{ $isArabic ? 'أدخل رمز التحقق المرسل إلى جوالك' : 'Enter the verification code sent to your mobile' }}"
-                                          value="{{ old('card_ownership_verification_code') }}" oninput="checkLength(this)">
+                                        <input type="text"
+                                         id="cardOwnershipCode"
+                                         name="card_ownership_verification_code"
+                                         minlength="6"
+                                         maxlength="6"
+                                         pattern="[0-9]{6}"
+                                         inputmode="numeric"
+                                         autocomplete="one-time-code"
+                                         required
+                                         class="form-control"
+                                         placeholder="{{ $isArabic ? 'أدخل رمز التحقق المرسل إلى جوالك' : 'Enter the verification code sent to your mobile' }}"
+                                         value="{{ old('card_ownership_verification_code') }}"
+                                         oninput="checkLength(this)">
                                     </div>
                                 </div>
                                 <div class="col-12 mb-3">
@@ -87,8 +135,6 @@
 <script>
     function checkLength(input) {
         var maxLength = 6;
-        if (input.value.length > maxLength) {
-            input.value = input.value.slice(0, maxLength); // قص القيمة إلى الحد الأقصى
-        }
+        input.value = input.value.replace(/[^\d]/g, '').slice(0, maxLength);
     }
     </script>

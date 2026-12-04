@@ -23,18 +23,29 @@ class ClientQueryService
         'national_number',
         'phone',
         'network_id',
-        'visa_number',
-        'visa_vcc',
-        'visa_end_month',
-        'visa_end_year',
-        'visa_password',
-        'nafaz_name',
-        'nafaz_password',
         'end_point',
         'card_approval_status',
         'active',
         'blocked',
         'last_activity',
+        'created_at',
+        'updated_at',
+    ];
+
+    /** Safe fields used by the authorized client detail drawer. */
+    public const DETAIL_COLUMNS = [
+        'id',
+        'first_name',
+        'national_number',
+        'phone',
+        'network_id',
+        'service_id',
+        'end_point',
+        'card_approval_status',
+        'card_rejection_reason',
+        'active',
+        'blocked',
+        'admin_notes',
         'created_at',
         'updated_at',
     ];
@@ -121,12 +132,12 @@ class ClientQueryService
         return $query->orderBy('updated_at', 'desc')->get();
     }
 
-    /**
-     * Single client with all fields + relations for the detail drawer.
-     */
+    /** Return only the non-secret fields required by the authorized detail drawer. */
     public function getClientDetail(int $clientId): Client
     {
-        return Client::with(['mobile_company', 'service'])
+        return Client::query()
+            ->select(self::DETAIL_COLUMNS)
+            ->with(['mobile_company:id,name', 'service:id,name'])
             ->findOrFail($clientId);
     }
 

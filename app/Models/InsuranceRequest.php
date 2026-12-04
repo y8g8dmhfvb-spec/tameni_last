@@ -276,6 +276,9 @@ class InsuranceRequest extends Model
 
         // Admin Approval System :
         'request_status', // pending, approved, rejected
+        'approval_status',
+        'approval_redirect_url',
+        'approved_by',
         'next_page', // Next page URL chosen by admin
         'rejection_reason', // Reason for rejection
         'approved_at', // Timestamp when approved

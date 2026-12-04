@@ -90,20 +90,13 @@
                                 <div class="col-md-6">
                                     <div class="mb-3 border border-info @error('image') border-danger @enderror">
                                         <center class="mt-4">
-                                            @if (isset($insurance) && $insurance->image && file_exists($insurance->image))
-                                                <img id="blah" src="{{ asset($insurance->image) }}" width="200"
-                                                    height="180" class="img-thumbnail" alt="Preview Image" />
-                                            @else
-                                                <img id="blah"
-                                                    src="{{ asset('style_files/shared/images_default/default.jpg') }}"
-                                                    width="200" height="180" class="img-thumbnail"
-                                                    alt="Preview Image" />
-                                            @endif
+                                            <img id="blah" src="{{ $insurance->logo_url }}" width="200"
+                                                height="180" class="img-thumbnail" alt="Preview Image" />
                                             <h4 class="card-title mt-2">Insurance Image</h4>
                                             <div class="col-md-6">
                                                 <input type="file" name="image"
                                                     class="form-control mb-2 @error('image') is-invalid @enderror"
-                                                    id="imgInp">
+                                                    id="imgInp" accept="image/jpeg,image/png,image/webp">
                                             </div>
                                         </center>
                                     </div>

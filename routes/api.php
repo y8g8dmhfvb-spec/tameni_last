@@ -53,13 +53,12 @@ Route::prefix('track')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Realtime Forms API Routes
+| Form Submission API Routes
 |--------------------------------------------------------------------------
 |
-| These routes handle real-time form submissions with WebSocket broadcasting
-| - Contact form submissions
-| - Insurance quote form submissions
-| - Live notifications
+| These endpoints return submission results directly to the caller.
+| Public WebSocket broadcasts are disabled; the legacy notification route
+| returns HTTP 410 until an authorized channel contract is approved.
 |
 */
 
@@ -74,7 +73,7 @@ Route::prefix('forms')->group(function () {
     Route::post('/quote', [RealtimeFormController::class, 'submitQuoteForm'])
         ->name('api.forms.quote');
 
-    // Broadcast notification to all clients
+    // Retained as an explicit disabled response; this route does not broadcast.
     Route::post('/notify', [RealtimeFormController::class, 'broadcastNotification'])
         ->name('api.forms.notify');
 });

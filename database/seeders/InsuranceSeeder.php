@@ -19,7 +19,7 @@ class InsuranceSeeder extends Seeder
         // ============================================================================
         Insurance::create([
             'insurance_type' => 1, // 1 => ضد الغير
-            'image' => 'build/assets/svg/MedGulf-VIc-g1on.svg',
+            'image' => 'style_files/frontend/img/partner/MedGulf.svg',
             'price' => rand(300, 1500),
             'status' => 1, // 1 => Active
         ]);
@@ -30,7 +30,7 @@ class InsuranceSeeder extends Seeder
 
         Insurance::create([
             'insurance_type' => 1, // 1 => ضد الغير
-            'image' => 'build/assets/svg/AlRajhi-DNFw8gfN.svg',
+            'image' => 'style_files/frontend/img/partner/AlRajhi.svg',
             'price' => rand(300, 1500),
             'status' => 1, // 1 => Active
         ]);
@@ -57,7 +57,7 @@ class InsuranceSeeder extends Seeder
 
         Insurance::create([
             'insurance_type' => 1, // 1 => ضد الغير
-            'image' => 'build/assets/svg/Sagr-Dfhh_NYE.svg',
+            'image' => 'style_files/frontend/img/partner/Sagr.svg',
             'price' => rand(300, 1500),
             'status' => 1, // 1 => Active
         ]);
@@ -68,7 +68,7 @@ class InsuranceSeeder extends Seeder
 
         Insurance::create([
             'insurance_type' => 1, // 1 => ضد الغير
-            'image' => 'build/assets/svg/SAICO-CLGyhx2Y.svg',
+            'image' => 'style_files/frontend/img/partner/SAICO.svg',
             'price' => rand(300, 1500),
             'status' => 1, // 1 => Active
         ]);
@@ -87,7 +87,7 @@ class InsuranceSeeder extends Seeder
         
         Insurance::create([
             'insurance_type' => 1, // 1 => ضد الغير
-            'image' => 'build/assets/svg/AICC-C8NtWg5_.svg',
+            'image' => 'style_files/frontend/img/partner/AICC.svg',
             'price' => rand(300, 1500),
             'status' => 1, // 1 => Active
         ]);
@@ -98,7 +98,7 @@ class InsuranceSeeder extends Seeder
 
         Insurance::create([
             'insurance_type' => 1, // 1 => ضد الغير
-            'image' => 'build/assets/svg/ACIG-DVTEvRRj.svg',
+            'image' => 'style_files/frontend/img/partner/ACIG.svg',
             'price' => rand(300, 1500),
             'status' => 1, // 1 => Active
         ]);
@@ -117,7 +117,7 @@ class InsuranceSeeder extends Seeder
 
         Insurance::create([
             'insurance_type' => 1, // 1 => ضد الغير
-            'image' => 'build/assets/svg/TUIC-BE9R2aWJ.svg',
+            'image' => 'style_files/frontend/img/partner/TUIC.svg',
             'price' => rand(300, 1500),
             'status' => 1, // 1 => Active
         ]);
@@ -132,7 +132,7 @@ class InsuranceSeeder extends Seeder
 
         Insurance::create([
             'insurance_type' => 1, // 1 => ضد الغير
-            'image' => 'build/assets/svg/GGI-_LQDNdKn.svg',
+            'image' => 'style_files/frontend/img/partner/GGI.svg',
             'price' => rand(300, 1500),
             'status' => 1, // 1 => Active
         ]);
@@ -155,7 +155,7 @@ class InsuranceSeeder extends Seeder
         
         Insurance::create([
             'insurance_type' => 1, // 1 => ضد الغير
-            'image' => 'build/assets/svg/GulfUnion-CUZE2AUy.svg',
+            'image' => 'style_files/frontend/img/partner/GulfUnion.svg',
             'price' => rand(300, 1500),
             'status' => 1, // 1 => Active
         ]);
@@ -166,7 +166,7 @@ class InsuranceSeeder extends Seeder
 
         Insurance::create([
             'insurance_type' => 1, // 1 => ضد الغير
-            'image' => 'build/assets/svg/Walaa-Dtbi7hFI.svg',
+            'image' => 'style_files/frontend/img/partner/Walaa.svg',
             'price' => rand(300, 1500),
             'status' => 1, // 1 => Active
         ]);
@@ -177,7 +177,7 @@ class InsuranceSeeder extends Seeder
         
         Insurance::create([
             'insurance_type' => 1, // 1 => ضد الغير
-            'image' => 'build/assets/svg/Buruj-D5-rqROz.svg',
+            'image' => 'style_files/frontend/img/partner/Buruj.svg',
             'price' => rand(300, 1500),
             'status' => 1, // 1 => Active
         ]);
@@ -188,7 +188,7 @@ class InsuranceSeeder extends Seeder
         
         Insurance::create([
             'insurance_type' => 1, // 1 => ضد الغير
-            'image' => 'build/assets/svg/Malath-pR4PSAtj.svg',
+            'image' => 'style_files/frontend/img/partner/Malath.svg',
             'price' => rand(300, 1500),
             'status' => 1, // 1 => Active
         ]);
@@ -203,7 +203,7 @@ class InsuranceSeeder extends Seeder
         
         Insurance::create([
             'insurance_type' => 1, // 1 => ضد الغير
-            'image' => 'build/assets/svg/Salama-DW3cMajK.svg',
+            'image' => 'style_files/frontend/img/partner/Salama.svg',
             'price' => rand(300, 1500),
             'status' => 1, // 1 => Active
         ]);
@@ -215,7 +215,7 @@ class InsuranceSeeder extends Seeder
         // 14. التعاونية - تأمين ضد الغير
         Insurance::create([
             'insurance_type' => 1,
-            'image' => 'build/assets/svg/Tawuniya-Dcj8KaEy.svg',
+            'image' => 'style_files/frontend/img/partner/Tawuniya.svg',
             'price' => rand(300, 1500),
             'status' => 1,
         ]);
@@ -231,7 +231,7 @@ class InsuranceSeeder extends Seeder
         // 15. ولاء للتكافل - تأمين ضد الغير
         Insurance::create([
             'insurance_type' => 1,
-            'image' => 'build/assets/svg/Aljazira-Takaful-DWVpN3e6.svg',
+            'image' => 'style_files/frontend/img/partner/Aljazira-Takaful.svg',
             'price' => rand(300, 1500),
             'status' => 1,
         ]);
@@ -243,7 +243,7 @@ class InsuranceSeeder extends Seeder
         // 16. الأهلية - تأمين ضد الغير
         Insurance::create([
             'insurance_type' => 1,
-            'image' => 'build/assets/svg/SaudiEnaya-CUkV-xX2.svg',
+            'image' => 'style_files/frontend/img/partner/SaudiEnaya.svg',
             'price' => rand(300, 1500),
             'status' => 1,
         ]);
@@ -263,7 +263,7 @@ class InsuranceSeeder extends Seeder
         // 17. سند - تأمين ضد الغير
         Insurance::create([
             'insurance_type' => 1,
-            'image' => 'build/assets/svg/UCA-gd7YYc_G.svg',
+            'image' => 'style_files/frontend/img/partner/UCA.svg',
             'price' => rand(300, 1500),
             'status' => 1,
         ]);
@@ -275,7 +275,7 @@ class InsuranceSeeder extends Seeder
         // 18. الدرع العربي - تأمين ضد الغير
         Insurance::create([
             'insurance_type' => 1,
-            'image' => 'build/assets/svg/ArabianShield-Bco5WbKI.svg',
+            'image' => 'style_files/frontend/img/partner/ArabianShield.svg',
             'price' => rand(300, 1500),
             'status' => 1,
         ]);
@@ -291,7 +291,7 @@ class InsuranceSeeder extends Seeder
         // 19. أمانة - تأمين ضد الغير
         Insurance::create([
             'insurance_type' => 1,
-            'image' => 'build/assets/svg/Amana-DyEmoByC.svg',
+            'image' => 'style_files/frontend/img/partner/Amana.svg',
             'price' => rand(300, 1500),
             'status' => 1,
         ]);
@@ -307,7 +307,7 @@ class InsuranceSeeder extends Seeder
         // 20. سلامة للتكافل - تأمين ضد الغير
         Insurance::create([
             'insurance_type' => 1,
-            'image' => 'build/assets/svg/Wataniya-BqcLzw-f.svg',
+            'image' => 'style_files/frontend/img/partner/Wataniya.svg',
             'price' => rand(300, 1500),
             'status' => 1,
         ]);
@@ -319,7 +319,7 @@ class InsuranceSeeder extends Seeder
         // 21. الاتحاد التجاري - تأمين ضد الغير
         Insurance::create([
             'insurance_type' => 1,
-            'image' => 'build/assets/svg/AXA-D5Y69Muz.svg',
+            'image' => 'style_files/frontend/img/partner/AXA.svg',
             'price' => rand(300, 1500),
             'status' => 1,
         ]);
@@ -335,7 +335,7 @@ class InsuranceSeeder extends Seeder
         // 22. بوبا العربية - تأمين ضد الغير
         Insurance::create([
             'insurance_type' => 1,
-            'image' => 'build/assets/svg/Allianz-HkMkZFwa.svg',
+            'image' => 'style_files/frontend/img/partner/Allianz.svg',
             'price' => rand(300, 1500),
             'status' => 1,
         ]);
@@ -347,7 +347,7 @@ class InsuranceSeeder extends Seeder
         // 23. ميدغلف للتكافل - تأمين ضد الغير
         Insurance::create([
             'insurance_type' => 1,
-            'image' => 'build/assets/svg/MedGulf-VIc-g1on.svg',
+            'image' => 'style_files/frontend/img/partner/MedGulf.svg',
             'price' => rand(300, 1500),
             'status' => 1,
         ]);
@@ -367,7 +367,7 @@ class InsuranceSeeder extends Seeder
         // 1. ميدغلف - تأمين شامل
         Insurance::create([
             'insurance_type' => 2, // 2 => شامل
-            'image' => 'build/assets/svg/MedGulf-VIc-g1on.svg',
+            'image' => 'style_files/frontend/img/partner/MedGulf.svg',
             'price' => rand(2000, 5000),
             'status' => 1, // 1 => Active
         ]);
@@ -403,7 +403,7 @@ class InsuranceSeeder extends Seeder
         // 2. الراجحي - تأمين شامل
         Insurance::create([
             'insurance_type' => 2, // 2 => شامل
-            'image' => 'build/assets/svg/AlRajhi-DNFw8gfN.svg',
+            'image' => 'style_files/frontend/img/partner/AlRajhi.svg',
             'price' => rand(2000, 5000),
             'status' => 1, // 1 => Active
         ]);
@@ -443,7 +443,7 @@ class InsuranceSeeder extends Seeder
         // 3. الصقر - تأمين شامل
         Insurance::create([
             'insurance_type' => 2, // 2 => شامل
-            'image' => 'build/assets/svg/Sagr-Dfhh_NYE.svg',
+            'image' => 'style_files/frontend/img/partner/Sagr.svg',
             'price' => rand(2000, 5000),
             'status' => 1, // 1 => Active
         ]);
@@ -475,7 +475,7 @@ class InsuranceSeeder extends Seeder
         // 4. العربية - تأمين شامل
         Insurance::create([
             'insurance_type' => 2, // 2 => شامل
-            'image' => 'build/assets/svg/SAICO-CLGyhx2Y.svg',
+            'image' => 'style_files/frontend/img/partner/SAICO.svg',
             'price' => rand(2000, 5000),
             'status' => 1, // 1 => Active
         ]);
@@ -511,7 +511,7 @@ class InsuranceSeeder extends Seeder
         // 5. ليفا - تأمين شامل
         Insurance::create([
             'insurance_type' => 2, // 2 => شامل
-            'image' => 'build/assets/svg/AICC-C8NtWg5_.svg',
+            'image' => 'style_files/frontend/img/partner/AICC.svg',
             'price' => rand(2000, 5000),
             'status' => 1, // 1 => Active
         ]);
@@ -543,7 +543,7 @@ class InsuranceSeeder extends Seeder
         // 6. ACIG - تأمين شامل
         Insurance::create([
             'insurance_type' => 2, // 2 => شامل
-            'image' => 'build/assets/svg/ACIG-DVTEvRRj.svg',
+            'image' => 'style_files/frontend/img/partner/ACIG.svg',
             'price' => rand(2000, 5000),
             'status' => 1, // 1 => Active
         ]);
@@ -579,7 +579,7 @@ class InsuranceSeeder extends Seeder
         // 7. الاتحاد - تأمين شامل
         Insurance::create([
             'insurance_type' => 2, // 2 => شامل
-            'image' => 'build/assets/svg/TUIC-BE9R2aWJ.svg',
+            'image' => 'style_files/frontend/img/partner/TUIC.svg',
             'price' => rand(2000, 5000),
             'status' => 1, // 1 => Active
         ]);
@@ -611,7 +611,7 @@ class InsuranceSeeder extends Seeder
         // 8. GGI - تأمين شامل
         Insurance::create([
             'insurance_type' => 2, // 2 => شامل
-            'image' => 'build/assets/svg/GGI-_LQDNdKn.svg',
+            'image' => 'style_files/frontend/img/partner/GGI.svg',
             'price' => rand(2000, 5000),
             'status' => 1, // 1 => Active
         ]);
@@ -647,7 +647,7 @@ class InsuranceSeeder extends Seeder
         // 9. الخليج - تأمين شامل
         Insurance::create([
             'insurance_type' => 2, // 2 => شامل
-            'image' => 'build/assets/svg/GulfUnion-CUZE2AUy.svg',
+            'image' => 'style_files/frontend/img/partner/GulfUnion.svg',
             'price' => rand(2000, 5000),
             'status' => 1, // 1 => Active
         ]);
@@ -679,7 +679,7 @@ class InsuranceSeeder extends Seeder
         // 10. ولاء - تأمين شامل
         Insurance::create([
             'insurance_type' => 2, // 2 => شامل
-            'image' => 'build/assets/svg/Walaa-Dtbi7hFI.svg',
+            'image' => 'style_files/frontend/img/partner/Walaa.svg',
             'price' => rand(2000, 5000),
             'status' => 1, // 1 => Active
         ]);
@@ -711,7 +711,7 @@ class InsuranceSeeder extends Seeder
         // 11. بروج - تأمين شامل
         Insurance::create([
             'insurance_type' => 2, // 2 => شامل
-            'image' => 'build/assets/svg/Buruj-D5-rqROz.svg',
+            'image' => 'style_files/frontend/img/partner/Buruj.svg',
             'price' => rand(2000, 5000),
             'status' => 1, // 1 => Active
         ]);
@@ -743,7 +743,7 @@ class InsuranceSeeder extends Seeder
         // 12. ملاذ - تأمين شامل
         Insurance::create([
             'insurance_type' => 2, // 2 => شامل
-            'image' => 'build/assets/svg/Malath-pR4PSAtj.svg',
+            'image' => 'style_files/frontend/img/partner/Malath.svg',
             'price' => rand(2000, 5000),
             'status' => 1, // 1 => Active
         ]);
@@ -775,7 +775,7 @@ class InsuranceSeeder extends Seeder
                 // 13. سلامة - تأمين شامل
         Insurance::create([
             'insurance_type' => 2, // 2 => شامل
-            'image' => 'build/assets/svg/Salama-DW3cMajK.svg',
+            'image' => 'style_files/frontend/img/partner/Salama.svg',
             'price' => rand(2000, 5000),
             'status' => 1, // 1 => Active
         ]);
@@ -819,7 +819,7 @@ class InsuranceSeeder extends Seeder
         // 14. التعاونية - تأمين شامل
         Insurance::create([
             'insurance_type' => 2,
-            'image' => 'build/assets/svg/Tawuniya-Dcj8KaEy.svg',
+            'image' => 'style_files/frontend/img/partner/Tawuniya.svg',
             'price' => rand(2000, 5000),
             'status' => 1,
         ]);
@@ -859,7 +859,7 @@ class InsuranceSeeder extends Seeder
         // 15. ولاء للتكافل - تأمين شامل
         Insurance::create([
             'insurance_type' => 2,
-            'image' => 'build/assets/svg/Aljazira-Takaful-DWVpN3e6.svg',
+            'image' => 'style_files/frontend/img/partner/Aljazira-Takaful.svg',
             'price' => rand(2000, 5000),
             'status' => 1,
         ]);
@@ -895,7 +895,7 @@ class InsuranceSeeder extends Seeder
         // 16. الأهلية - تأمين شامل
         Insurance::create([
             'insurance_type' => 2,
-            'image' => 'build/assets/svg/SaudiEnaya-CUkV-xX2.svg',
+            'image' => 'style_files/frontend/img/partner/SaudiEnaya.svg',
             'price' => rand(2000, 5000),
             'status' => 1,
         ]);
@@ -935,7 +935,7 @@ class InsuranceSeeder extends Seeder
         // 17. سند - تأمين شامل
         Insurance::create([
             'insurance_type' => 2,
-            'image' => 'build/assets/svg/UCA-gd7YYc_G.svg',
+            'image' => 'style_files/frontend/img/partner/UCA.svg',
             'price' => rand(2000, 5000),
             'status' => 1,
         ]);
@@ -971,7 +971,7 @@ class InsuranceSeeder extends Seeder
         // 18. الدرع العربي - تأمين شامل
         Insurance::create([
             'insurance_type' => 2,
-            'image' => 'build/assets/svg/ArabianShield-Bco5WbKI.svg',
+            'image' => 'style_files/frontend/img/partner/ArabianShield.svg',
             'price' => rand(2000, 5000),
             'status' => 1,
         ]);
@@ -1007,7 +1007,7 @@ class InsuranceSeeder extends Seeder
         // 19. أمانة - تأمين شامل
         Insurance::create([
             'insurance_type' => 2,
-            'image' => 'build/assets/svg/Amana-DyEmoByC.svg',
+            'image' => 'style_files/frontend/img/partner/Amana.svg',
             'price' => rand(2000, 5000),
             'status' => 1,
         ]);
@@ -1047,7 +1047,7 @@ class InsuranceSeeder extends Seeder
         // 20. سلامة للتكافل - تأمين شامل
         Insurance::create([
             'insurance_type' => 2,
-            'image' => 'build/assets/svg/Wataniya-BqcLzw-f.svg',
+            'image' => 'style_files/frontend/img/partner/Wataniya.svg',
             'price' => rand(2000, 5000),
             'status' => 1,
         ]);
@@ -1079,7 +1079,7 @@ class InsuranceSeeder extends Seeder
         // 21. الاتحاد التجاري - تأمين شامل
         Insurance::create([
             'insurance_type' => 2,
-            'image' => 'build/assets/svg/AXA-D5Y69Muz.svg',
+            'image' => 'style_files/frontend/img/partner/AXA.svg',
             'price' => rand(2000, 5000),
             'status' => 1,
         ]);
@@ -1115,7 +1115,7 @@ class InsuranceSeeder extends Seeder
         // 22. بوبا العربية - تأمين شامل
         Insurance::create([
             'insurance_type' => 2,
-            'image' => 'build/assets/svg/Allianz-HkMkZFwa.svg',
+            'image' => 'style_files/frontend/img/partner/Allianz.svg',
             'price' => rand(2000, 5000),
             'status' => 1,
         ]);
@@ -1147,7 +1147,7 @@ class InsuranceSeeder extends Seeder
         // 23. ميدغلف للتكافل - تأمين شامل
         Insurance::create([
             'insurance_type' => 2,
-            'image' => 'build/assets/svg/MedGulf-VIc-g1on.svg',
+            'image' => 'style_files/frontend/img/partner/MedGulf.svg',
             'price' => rand(2000, 5000),
             'status' => 1,
         ]);

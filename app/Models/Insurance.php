@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\InsuranceLogoResolver;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
@@ -69,6 +70,11 @@ class Insurance extends Model
             return 'شامل';
         }
         return 'Unknown';
+    }
+
+    public function getLogoUrlAttribute(): string
+    {
+        return app(InsuranceLogoResolver::class)->url($this->image);
     }
 
     // ===================================================================================================================

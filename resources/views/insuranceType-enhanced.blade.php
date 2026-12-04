@@ -330,15 +330,7 @@
 
                                 <!-- Company Logo -->
                                 <div class="company-logo-enhanced">
-                                    @php
-                                        $img = $insurance->image ?? null;
-                                        $imgPath = $img ? public_path($img) : null;
-                                    @endphp
-                                    @if ($img && $imgPath && file_exists($imgPath))
-                                        <img src="{{ asset($img) }}" alt="شعار الشركة">
-                                    @else
-                                        <i class="fas fa-building fa-4x" style="color: #bdc3c7;"></i>
-                                    @endif
+                                    <img src="{{ $insurance->logo_url }}" alt="شعار الشركة">
                                 </div>
 
                                 <!-- Rating -->
@@ -420,15 +412,7 @@
 
                                 <!-- Company Logo -->
                                 <div class="company-logo-enhanced">
-                                    @php
-                                        $img = $insurance->image ?? null;
-                                        $imgPath = $img ? public_path($img) : null;
-                                    @endphp
-                                    @if ($img && $imgPath && file_exists($imgPath))
-                                        <img src="{{ asset($img) }}" alt="شعار الشركة">
-                                    @else
-                                        <i class="fas fa-shield-alt fa-4x" style="color: #bdc3c7;"></i>
-                                    @endif
+                                    <img src="{{ $insurance->logo_url }}" alt="شعار الشركة">
                                 </div>
 
                                 <!-- Rating -->

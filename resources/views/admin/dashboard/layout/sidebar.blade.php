@@ -23,7 +23,7 @@
 
                 @can('access-dashboard')
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('dashboard') || request()->routeIs('dashboard.alias') ? 'active' : '' }}"
+                        <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
                             href="{{ route('dashboard') }}" style="border-radius: 8px; margin: 2px 8px;">
                             <span class="nav-link-icon">
                                 <i class="fas fa-chart-line"></i>

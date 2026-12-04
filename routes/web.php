@@ -22,8 +22,6 @@ use App\Http\Controllers\Backend\Admin\InsuranceRequestsBackendController;
 use App\Http\Controllers\Backend\Admin\SupportTicketController;
 use App\Http\Controllers\Frontend\HomePageFrontendController;
 use App\Http\Controllers\Frontend\CustomerPolicyController;
-use App\Http\Controllers\Frontend\GeoCheckController;
-use App\Http\Middleware\CustomerAvailabilityMiddleware;
 use App\Http\Middleware\CheckClientBlocked;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PrivacyPolicyController;
@@ -252,8 +250,9 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'can:access-dashboard', 'admin.security'])->group(function () {
-    Route::get('/admin', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.alias');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::view('/dashboard/reference-preview', 'admin.dashboard.reference')
+        ->name('dashboard.reference');
     Route::get('/clients/getActiveActionClientsAjax', [ClientMonitorController::class, 'getActiveActionClientsAjax'])
         ->name('client.getActiveActionClientsAjax');
 
@@ -318,10 +317,6 @@ Route::middleware(['auth', 'can:access-dashboard', 'admin.security'])->group(fun
 
 // ==================== Frontend Routes ====================
 
-Route::get('/geo-check', [GeoCheckController::class, 'check'])
-    ->middleware('throttle:10,1')
-    ->name('geo.check');
-
 Route::get('/favicon.ico', function () {
     $path = public_path('style_files/frontend/img/logo.png');
     return file_exists($path)
@@ -329,7 +324,7 @@ Route::get('/favicon.ico', function () {
         : response('', 204);
 })->name('favicon');
 
-Route::middleware(CustomerAvailabilityMiddleware::class)->group(function () {
+Route::group([], function () {
     // Home Page - Redirect to Arabic version
     Route::get('/', function () {
         return redirect('/ar');
@@ -546,7 +541,7 @@ Route::get('/sw.js', function () {
     ]);
 })->name('sw');
 
-Route::middleware(CustomerAvailabilityMiddleware::class)->group(function () {
+Route::group([], function () {
     // ==================== Privacy Policy & Legal Pages ====================
     Route::get('/privacy-policy', [PrivacyPolicyController::class, 'index'])->name('privacy-policy');
     Route::get('/privacy-policy/download-pdf', [PrivacyPolicyController::class, 'downloadPdf'])->name('privacy-policy.download');

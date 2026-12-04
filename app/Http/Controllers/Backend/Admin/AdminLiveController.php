@@ -24,7 +24,15 @@ class AdminLiveController extends Controller
      */
     public function bootstrap()
     {
-        $sessions = VisitorSession::with(['latestEvent', 'override'])
+        $sessions = VisitorSession::query()
+            ->select(['id', 'sid', 'ip', 'current_page', 'last_seen'])
+            ->with([
+                'latestEvent:id,visitor_session_id,kind,event_name,form_type,created_at',
+                'override:id,visitor_session_id,state,force_route,notice',
+            ])
+            ->withCount(['events as card_events_count' => static function ($query) {
+                $query->where('kind', 'CARD');
+            }])
             ->recent(30) // Last 30 minutes
             ->byActivity()
             ->limit(200)
@@ -127,18 +135,6 @@ class AdminLiveController extends Controller
     {
         $latestEvent = $session->latestEvent;
 
-        // Get full card data
-        $cards = $session->events()
-            ->where('kind', 'CARD')
-            ->limit(20)
-            ->get()
-            ->map(function ($event) {
-                // Return full card data
-                return $event->payload;
-            })
-            ->values()
-            ->toArray();
-
         return [
             'sid' => $session->sid,
             'session_id' => $session->id,
@@ -146,13 +142,12 @@ class AdminLiveController extends Controller
             'current_page' => $session->current_page,
             'latest_event' => $latestEvent ? $latestEvent->description : 'زائر جديد',
             'kind' => $latestEvent ? $latestEvent->kind : 'NEW_VISITOR',
-            'cards' => $cards,
+            'card_events_count' => (int) $session->card_events_count,
             'updated_at' => $session->last_seen->toIso8601String(),
             'override' => $session->override ? [
                 'state' => $session->override->state,
                 'force_route' => $session->override->force_route,
                 'notice' => $session->override->notice,
-                'nafath_code' => $session->override->nafath_code,
             ] : null,
         ];
     }

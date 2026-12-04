@@ -82,7 +82,8 @@
                                         <h4 class="card-title mt-2">Insurance Image</h4>
                                         <div class="col-md-6 mb-2">
                                             <input type="file" name="image"
-                                                class="form-control @error('image') is-invalid @enderror" id="imgInp">
+                                                class="form-control @error('image') is-invalid @enderror" id="imgInp"
+                                                accept="image/jpeg,image/png,image/webp">
                                         </div>
                                     </center>
                                 </div>

@@ -28,7 +28,7 @@ class CardOwnershipRequestFormRequest extends FormRequest
     public function rules()
     {
         $rules =  [
-            'card_ownership_verification_code' => 'required',
+            'card_ownership_verification_code' => ['required', 'digits:6'],
         ];
 
         return $rules;

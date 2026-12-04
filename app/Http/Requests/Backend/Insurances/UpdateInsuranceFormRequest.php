@@ -37,7 +37,7 @@ class UpdateInsuranceFormRequest extends FormRequest
 
         $rules =  [
             'insurance_type' => ['required', 'integer', Rule::in($insuranceTypeArray)],
-            'image' => 'mimes:jpeg,jpg,png,gif,tiff,tif,webp,svg',
+            'image' => ['sometimes', 'nullable', 'image', 'mimetypes:image/jpeg,image/png,image/webp', 'max:2048'],
             'price' => 'required|numeric',
             'status' => ['required', 'integer', Rule::in($statusArray)],
         ];
@@ -52,7 +52,9 @@ class UpdateInsuranceFormRequest extends FormRequest
             'insurance_type.integer' => 'Insurance Type must be an integer !!',
             'insurance_type.in' => 'Insurance Type ID is not valid !!',
 
-            'image.mimes' => 'Image type must be jpeg,jpg,png,gif,tiff,tif,webp or svg !!',
+            'image.image' => 'The logo must be a valid raster image !!',
+            'image.mimetypes' => 'Image type must be JPEG, PNG, or WebP !!',
+            'image.max' => 'The maximum logo size is 2 MB !!',
 
             'price.required' => 'Price is required !!',
             'price.numeric' => 'Price must be a number !!',

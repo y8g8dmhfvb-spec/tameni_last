@@ -5,6 +5,8 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\InsuranceResource\Pages;
 use App\Filament\Resources\InsuranceResource\RelationManagers;
 use App\Models\Insurance;
+use App\Services\InsuranceLogoResolver;
+use App\Services\InsuranceLogoService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -12,6 +14,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class InsuranceResource extends Resource
 {
@@ -72,17 +75,41 @@ class InsuranceResource extends Resource
                     ->schema([
                         Forms\Components\FileUpload::make('image')
                             ->label('صورة الشعار')
+                            ->required()
                             ->image()
-                            ->directory('insurance-logos')
-                            ->preserveFilenames()
+                            ->disk(InsuranceLogoService::DISK)
+                            ->directory(InsuranceLogoService::DIRECTORY)
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->maxSize(2048)
+                            ->saveUploadedFileUsing(static function (
+                                Forms\Components\FileUpload $component,
+                                TemporaryUploadedFile $file,
+                            ): ?string {
+                                return app(InsuranceLogoService::class)->store($file);
+                            })
+                            ->deleteUploadedFileUsing(static function (
+                                Forms\Components\FileUpload $component,
+                                string|TemporaryUploadedFile $file,
+                            ): void {
+                                if (is_string($file)) {
+                                    app(InsuranceLogoService::class)->deleteIfUnused($file);
+                                }
+                            })
+                            ->getUploadedFileUsing(static function (
+                                Forms\Components\FileUpload $component,
+                                string $file,
+                                string|array|null $storedFileNames,
+                            ): array {
+                                return app(InsuranceLogoResolver::class)
+                                    ->filamentFileMetadata($file, $storedFileNames);
+                            })
                             ->imageEditor()
                             ->imageEditorAspectRatios([
                                 '16:9',
                                 '4:3',
                                 '1:1',
                             ])
-                            ->helperText('ارفع صورة الشعار (SVG, PNG, JPG - حد أقصى 2MB)')
+                            ->helperText('ارفع صورة PNG أو JPEG أو WebP (حد أقصى 2MB)')
                             ->columnSpanFull(),
                     ]),
             ]);
@@ -97,10 +124,9 @@ class InsuranceResource extends Resource
                     ->sortable()
                     ->searchable(),
 
-                Tables\Columns\ImageColumn::make('image')
+                Tables\Columns\ImageColumn::make('logo_url')
                     ->label('الشعار')
-                    ->circular()
-                    ->defaultImageUrl(url('/images/default-insurance.png')),
+                    ->circular(),
 
                 Tables\Columns\TextColumn::make('insurance_type')
                     ->label('نوع التأمين')

@@ -75,7 +75,7 @@
         rel="stylesheet">
 
     <!-- Custom CSS -->
-    @if (\Request::route()->getName() == 'super_admin.dashboard')
+    @if (\Request::route()?->getName() == 'super_admin.dashboard')
         <link rel="stylesheet" href="{{ asset('style_files/backend/src/assets/libs/apexcharts/dist/apexcharts.css') }}">
     @endif
 

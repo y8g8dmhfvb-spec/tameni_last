@@ -8,9 +8,10 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/js/app.js',
-                'resources/js/geoCheck.js',
                 'resources/css/admin.css',
                 'resources/js/admin.js',
+                'resources/css/reference-dashboard.css',
+                'resources/js/reference-dashboard.js',
                 'resources/css/filament/admin/theme.css',
             ],
             refresh: [

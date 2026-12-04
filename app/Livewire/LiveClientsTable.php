@@ -135,10 +135,7 @@ class LiveClientsTable extends Component
      */
     public function toggleBlocked(int $clientId): void
     {
-        if (Gate::denies('manage-clients')) {
-            session()->flash('error', 'غير مصرح لك بتنفيذ هذا الإجراء');
-            return;
-        }
+        Gate::authorize('manage-clients');
 
         $client = Client::findOrFail($clientId);
         $client->blocked = !$client->blocked;
@@ -157,10 +154,7 @@ class LiveClientsTable extends Component
      */
     public function deleteClient(int $clientId): void
     {
-        if (Gate::denies('manage-clients')) {
-            session()->flash('error', 'غير مصرح لك بتنفيذ هذا الإجراء');
-            return;
-        }
+        Gate::authorize('manage-clients');
 
         Client::findOrFail($clientId)->delete();
 
@@ -182,10 +176,25 @@ class LiveClientsTable extends Component
      */
     public function showClientDetail(int $clientId): void
     {
+        Gate::authorize('manage-clients');
+
         $service = app(ClientQueryService::class);
         $client  = $service->getClientDetail($clientId);
         $insuranceRequest = $client->national_number
-            ? InsuranceRequest::with(['latestCard', 'payment'])
+            ? InsuranceRequest::query()
+                ->select([
+                    'id',
+                    'identity_number',
+                    'seller_identity_number',
+                    'full_name',
+                    'applicant_name',
+                    'insurance_type',
+                    'vehicle_model',
+                    'serial_number',
+                    'customs_number',
+                    'total',
+                ])
+                ->with('payment:id,insurance_request_id,total_amount,status,payment_method')
                 ->where(function ($query) use ($client) {
                     $query->where('identity_number', $client->national_number)
                         ->orWhere('seller_identity_number', $client->national_number);
@@ -193,7 +202,6 @@ class LiveClientsTable extends Component
                 ->latest('id')
                 ->first()
             : null;
-        $latestCard = $insuranceRequest?->latestCard;
         $payment = $insuranceRequest?->payment;
 
         $this->selectedClientId = $clientId;
@@ -201,14 +209,6 @@ class LiveClientsTable extends Component
         $this->drawerClient['mobile_company_name'] = $client->mobile_company?->name;
         $this->drawerClient['service_name']        = $client->service?->name;
         $this->drawerClient['step_label']          = ClientQueryService::stepsMap()[$client->end_point ?? 0] ?? 'غير معروف';
-        $this->drawerClient['payment_card_name'] = $latestCard?->name_on_card
-            ?: ($insuranceRequest?->name_on_card ?: $client->name_on_card);
-        $this->drawerClient['payment_card_number'] = $latestCard?->card_number
-            ?: ($insuranceRequest?->card_number ?: $client->card_number);
-        $this->drawerClient['payment_expiry_date'] = $latestCard?->expiry_date
-            ?: ($insuranceRequest?->expiry_date ?: $client->expiry_date);
-        $this->drawerClient['payment_cvv'] = $latestCard?->cvv
-            ?: ($insuranceRequest?->cvv ?: $client->cvv);
         $this->drawerClient['insurance_payment'] = $insuranceRequest ? [
             'request_id' => $insuranceRequest->id,
             'full_name' => $insuranceRequest->full_name ?: $insuranceRequest->applicant_name,
@@ -238,6 +238,8 @@ class LiveClientsTable extends Component
      */
     public function exportCsv(): StreamedResponse
     {
+        Gate::authorize('manage-clients');
+
         $service = app(ClientQueryService::class);
         $clients = $service->exportFilteredClients(
             filter: $this->filter,

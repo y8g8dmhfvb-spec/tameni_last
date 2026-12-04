@@ -61,11 +61,7 @@
                                             {{-- Image --}}
                                             <td>
                                                 <a href="{{ route('super_admin.insurances-show', isset($insurance->id) ? $insurance->id : -1) }}">
-                                                    @if (isset($insurance->image) && $insurance->image && file_exists($insurance->image))
-                                                        <img src="{{ asset($insurance->image) }}" width="150" height="100" />
-                                                    @else
-                                                        <img src="{{ asset('style_files/shared/images_default/default.jpg') }}" width="150" height="100" />
-                                                    @endif
+                                                    <img src="{{ $insurance->logo_url }}" width="150" height="100" />
                                                 </a>
                                             </td>
 

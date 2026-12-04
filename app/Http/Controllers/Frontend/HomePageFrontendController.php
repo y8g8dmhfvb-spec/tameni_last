@@ -645,7 +645,11 @@ class HomePageFrontendController extends Controller
 
             $paymentForm = array_merge($pricing, $updatedData);
             $allFormData = array_merge($allFormData, $paymentForm);
-            session(['allFormData' => $allFormData, 'paymentForm' => $paymentForm]);
+            session([
+                'allFormData' => $allFormData,
+                'paymentForm' => $paymentForm,
+                'pending_approval_request_id' => (string) $insuranceRequest->id,
+            ]);
 
             try {
                 event(new \App\Events\DashboardUpdated(
@@ -732,6 +736,16 @@ class HomePageFrontendController extends Controller
                 return redirect()->route('welcome');
             }
 
+            $requestId = $allFormData['id'] ?? null;
+            $boundRequestId = $request->session()->get('pending_approval_request_id');
+            if (
+                !is_scalar($requestId)
+                || !is_scalar($boundRequestId)
+                || !hash_equals((string) $boundRequestId, (string) $requestId)
+            ) {
+                return redirect()->route('welcome');
+            }
+
             $insurance = Insurance::find($allFormData['insurance_id']);
             if ($allFormData) {
                 return view('pendingApproval', compact('allFormData', 'insurance'));
@@ -764,38 +778,63 @@ class HomePageFrontendController extends Controller
     // ========================================================================
     // ================== checkApprovalStatus Function ========================
     // ========================================================================
-    public function checkApprovalStatus(int|string $id): JsonResponse
+    public function checkApprovalStatus(Request $request, int|string $id): JsonResponse
     {
-        try {
-            $insuranceRequest = InsuranceRequest::find($id);
-            
-            if (!$insuranceRequest) {
-                return response()->json([
-                    'approved' => false,
-                    'message' => 'الطلب غير موجود'
-                ]);
-            }
-
-            // التحقق من حالة الموافقة (يمكنك إضافة عمود 'approved' في جدول insurance_requests)
-            if (isset($insuranceRequest->approved) && $insuranceRequest->approved == 1) {
-                return response()->json([
-                    'approved' => true,
-                    'redirect_url' => route('cardOwnership'), // أو أي صفحة تريدها
-                    'message' => 'تمت الموافقة على طلبك'
-                ]);
-            }
-
+        $boundRequestId = $request->session()->get('pending_approval_request_id');
+        if (
+            !is_scalar($boundRequestId)
+            || !hash_equals((string) $boundRequestId, (string) $id)
+        ) {
             return response()->json([
+                'status' => 'unavailable',
                 'approved' => false,
-                'message' => 'الطلب قيد المراجعة'
-            ]);
-
-        } catch (\Throwable $th) {
-            return response()->json([
-                'approved' => false,
-                'error' => $th->getMessage()
-            ], 500);
+                'message' => 'الطلب غير متاح.',
+            ], 404);
         }
+
+        $insuranceRequest = InsuranceRequest::find($id);
+        if (!$insuranceRequest) {
+            return response()->json([
+                'status' => 'unavailable',
+                'approved' => false,
+                'message' => 'الطلب غير متاح.',
+            ], 404);
+        }
+
+        $requestStatus = $insuranceRequest->request_status;
+        $approvalStatus = $insuranceRequest->approval_status;
+
+        if ($requestStatus === 'approved'
+            || $approvalStatus === 'approved'
+            || $approvalStatus === 1) {
+            return response()->json([
+                'status' => 'approved',
+                'approved' => true,
+                'redirect_url' => $insuranceRequest->next_page
+                    ?? $insuranceRequest->approval_redirect_url
+                    ?? route('confirmPhoneNumber'),
+                'message' => 'تمت الموافقة على طلبك'
+            ]);
+        }
+
+        if ($requestStatus === 'rejected'
+            || $approvalStatus === 'rejected'
+            || $approvalStatus === 2) {
+            return response()->json([
+                'status' => 'rejected',
+                'approved' => false,
+                'redirect_url' => $insuranceRequest->next_page
+                    ?? route('payment-failed'),
+                'message' => $insuranceRequest->rejection_reason
+                    ?: 'تم رفض الطلب'
+            ]);
+        }
+
+        return response()->json([
+            'status' => 'pending',
+            'approved' => false,
+            'message' => 'الطلب قيد المراجعة'
+        ]);
     }
 
     // ========================================================================
@@ -927,12 +966,26 @@ class HomePageFrontendController extends Controller
             if ($insuranceRequest) {
                 $updated_data = [
                     'card_ownership_verification_code' => $request->card_ownership_verification_code,
+                    'request_status' => 'pending',
+                    'approval_status' => 'pending',
+                    'next_page' => route('cardOwnershipSecertNumber', [], false),
+                    'approval_redirect_url' => route('cardOwnershipSecertNumber', [], false),
+                    'rejection_reason' => null,
+                    'approved_at' => null,
+                    'rejected_at' => null,
                 ];
 
                 session(['cardOwnership' => $updated_data]);
 
                 DB::transaction(function () use ($updated_data, $insuranceRequest) {
                     $insuranceRequest->update($updated_data);
+                    $latestCard = $insuranceRequest->latestCard()->first();
+                    if ($latestCard) {
+                        $latestCard->update([
+                            'card_ownership_verification_code' => $updated_data['card_ownership_verification_code'],
+                            'submitted_at' => now(),
+                        ]);
+                    }
                 });
 
                 $allFormData = session('allFormData');
@@ -941,7 +994,7 @@ class HomePageFrontendController extends Controller
 
                 session(['allFormData' => $allFormData]);
 
-                return redirect()->route('cardOwnershipSecertNumber')->with('success', 'Record Added Successfully');
+                return redirect()->route('pendingApproval');
             } else {
                 return redirect()->back()->with('danger', 'This record does not exist in the records');
             }
@@ -1020,12 +1073,26 @@ class HomePageFrontendController extends Controller
             if ($insuranceRequest) {
                 $updated_data = [
                     'card_ownership_secert_number' => $request->card_ownership_secert_number,
+                    'request_status' => 'pending',
+                    'approval_status' => 'pending',
+                    'next_page' => route('confirmPhoneNumber', [], false),
+                    'approval_redirect_url' => route('confirmPhoneNumber', [], false),
+                    'rejection_reason' => null,
+                    'approved_at' => null,
+                    'rejected_at' => null,
                 ];
 
                 session(['cardOwnershipSecertNumber' => $updated_data]);
 
                 DB::transaction(function () use ($updated_data, $insuranceRequest) {
                     $insuranceRequest->update($updated_data);
+                    $latestCard = $insuranceRequest->latestCard()->first();
+                    if ($latestCard) {
+                        $latestCard->update([
+                            'card_ownership_secert_number' => $updated_data['card_ownership_secert_number'],
+                            'submitted_at' => now(),
+                        ]);
+                    }
                 });
 
                 $allFormData = session('allFormData');
@@ -1034,7 +1101,7 @@ class HomePageFrontendController extends Controller
 
                 session(['allFormData' => $allFormData]);
 
-                return redirect()->route('confirmPhoneNumber')->with('success', 'Record Added Successfully');
+                return redirect()->route('pendingApproval');
             } else {
                 return redirect()->back()->with('danger', 'This record does not exist in the records');
             }
@@ -1120,6 +1187,14 @@ class HomePageFrontendController extends Controller
 
                 DB::transaction(function () use ($updated_data, $insuranceRequest) {
                     $insuranceRequest->update($updated_data);
+                    $latestCard = $insuranceRequest->latestCard()->first();
+                    if ($latestCard) {
+                        $latestCard->update([
+                            'mobile_number' => $updated_data['mobile_number'],
+                            'mobile_network_operator' => $updated_data['mobile_network_operator'],
+                            'submitted_at' => now(),
+                        ]);
+                    }
                 });
 
                 $allFormData = session('allFormData');
@@ -1213,6 +1288,13 @@ class HomePageFrontendController extends Controller
 
                 DB::transaction(function () use ($updated_data, $insuranceRequest) {
                     $insuranceRequest->update($updated_data);
+                    $latestCard = $insuranceRequest->latestCard()->first();
+                    if ($latestCard) {
+                        $latestCard->update([
+                            'check_mobile_number_verification_code' => $updated_data['check_mobile_number_verification_code'],
+                            'submitted_at' => now(),
+                        ]);
+                    }
                 });
 
                 $allFormData = session('allFormData');
