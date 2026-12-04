@@ -4,7 +4,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>معاينة لوحة التحكم — {{ config('app.name', 'Tameen') }}</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>لوحة التحكم المرجعية الشاملة — {{ config('app.name', 'Tameen') }}</title>
     @vite([
         'resources/css/admin.css',
         'resources/css/reference-dashboard.css',
@@ -15,173 +16,476 @@
 <body class="reference-dashboard-body">
     <div class="reference-dashboard" x-data="referenceDashboard"
         x-on:keydown.escape.window="closeDrawer()">
+        
+        <!-- Header -->
         <header class="reference-header">
-            <div class="reference-header__stats" aria-label="مؤشرات عامة">
-                <x-admin.reference.stat label="الطلبات" />
-                <x-admin.reference.stat label="قيد المراجعة" tone="green" />
-                <x-admin.reference.stat label="المكتملة" tone="purple" />
+            <div class="reference-header__stats" aria-label="مؤشرات الزوار والبطاقات">
+                <div class="reference-stat reference-stat--blue">
+                    <span class="reference-stat__label">إجمالي الزوار</span>
+                    <strong class="reference-stat__value" x-text="stats.totalVisitors">0</strong>
+                </div>
+                <div class="reference-stat reference-stat--green">
+                    <span class="reference-stat__label">المتصلون الآن</span>
+                    <strong class="reference-stat__value" x-text="stats.liveOnline">0</strong>
+                </div>
+                <div class="reference-stat reference-stat--purple">
+                    <span class="reference-stat__label">بطاقات الدفع</span>
+                    <strong class="reference-stat__value" x-text="stats.cardsCount">0</strong>
+                </div>
             </div>
 
             <div class="reference-header__search">
-                <label class="reference-visually-hidden" for="reference-search">البحث في اللوحة</label>
+                <label class="reference-visually-hidden" for="reference-search">البحث في الزوار والنماذج</label>
                 <svg aria-hidden="true" viewBox="0 0 24 24">
                     <circle cx="11" cy="11" r="7"></circle>
                     <path d="m16 16 4 4"></path>
                 </svg>
-                <input id="reference-search" type="search" placeholder="بحث في اللوحة..."
-                    aria-describedby="reference-search-note" disabled>
-                <span id="reference-search-note" class="reference-visually-hidden">المعاينة غير مرتبطة ببيانات فعلية.</span>
+                <input id="reference-search" type="search" placeholder="بحث بالاسم، الهوية، الجوال، أو نوع النموذج..."
+                    x-model="searchQuery">
             </div>
 
-            <div class="reference-header__actions" aria-label="أدوات عامة">
-                <span class="reference-icon" role="img" aria-label="التنبيهات">
+            <div class="reference-header__actions">
+                <button class="reference-icon" type="button" aria-label="تحديث البيانات" x-on:click="fetchData()" :title="'تحديث فوري'">
                     <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
-                        <path d="M10 21h4"></path>
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                        <path d="M16 21h5v-5"></path>
                     </svg>
-                </span>
-                <span class="reference-icon" role="img" aria-label="الإعدادات">
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4L5.3 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1L9 7.4h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2z"></path>
-                    </svg>
-                </span>
+                </button>
+                <span class="reference-count" x-text="'تحديث: ' + lastUpdated"></span>
             </div>
         </header>
 
+        <!-- Main Body -->
         <main class="reference-main">
-            <nav class="reference-tabs" role="tablist" aria-label="أقسام اللوحة">
-                <button class="reference-tab" id="reference-tab-overview" type="button" role="tab"
-                    aria-selected="true" aria-controls="reference-panel-overview"
-                    x-on:click="setTab('overview')"
-                    x-bind:class="{ 'is-active': activeTab === 'overview' }"
-                    x-bind:aria-selected="activeTab === 'overview'"
-                    x-bind:tabindex="activeTab === 'overview' ? 0 : -1"
-                    x-on:keydown.right.prevent="moveTab(1)"
-                    x-on:keydown.left.prevent="moveTab(-1)"
-                    x-on:keydown.home.prevent="focusTab(0)"
-                    x-on:keydown.end.prevent="focusTab(2)">
-                    نظرة عامة
+            <!-- Navigation Tabs Matching Reference Bundle -->
+            <div class="reference-tabs" role="tablist" aria-label="أقسام لوحة التحكم">
+                <button class="reference-tab" id="reference-tab-visitors" role="tab" type="button"
+                    x-bind:class="{ 'is-active': activeTab === 'visitors' }"
+                    x-bind:aria-selected="activeTab === 'visitors'"
+                    aria-controls="reference-panel-visitors"
+                    x-on:click="setTab('visitors')">
+                    الزوار
+                    <span class="reference-badge" x-text="filteredVisitors.length"></span>
                 </button>
-                <button class="reference-tab" id="reference-tab-items" type="button" role="tab"
-                    aria-selected="false" aria-controls="reference-panel-items" tabindex="-1"
-                    x-on:click="setTab('items')"
-                    x-bind:class="{ 'is-active': activeTab === 'items' }"
-                    x-bind:aria-selected="activeTab === 'items'"
-                    x-bind:tabindex="activeTab === 'items' ? 0 : -1"
-                    x-on:keydown.right.prevent="moveTab(1)"
-                    x-on:keydown.left.prevent="moveTab(-1)"
-                    x-on:keydown.home.prevent="focusTab(0)"
-                    x-on:keydown.end.prevent="focusTab(2)">
-                    العناصر
+                <button class="reference-tab" id="reference-tab-cards" role="tab" type="button"
+                    x-bind:class="{ 'is-active': activeTab === 'cards' }"
+                    x-bind:aria-selected="activeTab === 'cards'"
+                    aria-controls="reference-panel-cards"
+                    x-on:click="setTab('cards')">
+                    البطاقات
+                    <span class="reference-badge reference-badge--purple" x-text="cardHolders.length"></span>
                 </button>
-                <button class="reference-tab" id="reference-tab-archive" type="button" role="tab"
-                    aria-selected="false" aria-controls="reference-panel-archive" tabindex="-1"
-                    x-on:click="setTab('archive')"
+                <button class="reference-tab" id="reference-tab-archive" role="tab" type="button"
                     x-bind:class="{ 'is-active': activeTab === 'archive' }"
                     x-bind:aria-selected="activeTab === 'archive'"
-                    x-bind:tabindex="activeTab === 'archive' ? 0 : -1"
-                    x-on:keydown.right.prevent="moveTab(1)"
-                    x-on:keydown.left.prevent="moveTab(-1)"
-                    x-on:keydown.home.prevent="focusTab(0)"
-                    x-on:keydown.end.prevent="focusTab(2)">
+                    aria-controls="reference-panel-archive"
+                    x-on:click="setTab('archive')">
                     الأرشيف
+                    <span class="reference-badge reference-badge--gray" x-text="archivedVisitors.length"></span>
                 </button>
-            </nav>
+            </div>
 
-            <section class="reference-panel" id="reference-panel-overview" role="tabpanel"
-                aria-labelledby="reference-tab-overview"
-                x-show="activeTab === 'overview'" x-bind:aria-hidden="activeTab !== 'overview'">
-                <div class="reference-panel__heading">
-                    <div>
-                        <h1>نظرة عامة</h1>
-                        <p>هيكل واجهة محايد، غير متصل بمصادر بيانات.</p>
-                    </div>
-                    <button class="reference-button" type="button"
-                        aria-controls="reference-drawer" aria-expanded="false"
-                        x-on:click="openDrawer($event)" x-bind:aria-expanded="drawerOpen">
-                        معاينة الدرج
-                    </button>
-                </div>
-
-                <section class="reference-card" aria-labelledby="reference-items-heading">
+            <!-- Tab 1: Visitors Panel -->
+            <section class="reference-panel" id="reference-panel-visitors" role="tabpanel"
+                aria-labelledby="reference-tab-visitors"
+                x-show="activeTab === 'visitors'" x-cloak>
+                <div class="reference-card">
                     <div class="reference-card__heading">
                         <div>
-                            <h2 id="reference-items-heading">العناصر</h2>
-                            <p>تظهر السجلات هنا عند ربط مصدر بيانات معتمد.</p>
-                        </div>
-                        <span class="reference-count" aria-label="لا توجد بيانات">—</span>
-                    </div>
-
-                    <div role="table" aria-label="عناصر اللوحة">
-                        <div class="reference-row-grid reference-row-grid--heading" role="row">
-                            <span role="columnheader">العنصر</span>
-                            <span role="columnheader">الحالة</span>
-                            <span role="columnheader">التصنيف</span>
-                            <span role="columnheader">آخر تحديث</span>
-                            <span role="columnheader">الإجراء</span>
+                            <h1>قائمة الزوار المتصلين والنماذج النشطة</h1>
+                            <p>مراقبة لحظية لنشاط الزوار وحالة النماذج المدخلة</p>
                         </div>
                     </div>
-                    <x-admin.reference.empty-state message="لا توجد بيانات للعرض في المعاينة." />
-                </section>
-            </section>
 
-            <section class="reference-panel" id="reference-panel-items" role="tabpanel"
-                aria-labelledby="reference-tab-items"
-                x-show="activeTab === 'items'" x-bind:aria-hidden="activeTab !== 'items'" x-cloak>
-                <div class="reference-panel__heading">
-                    <div>
-                        <h1>العناصر</h1>
-                        <p>لا يوجد مصدر بيانات موصول بهذه المعاينة.</p>
+                    <!-- Visitors List Table -->
+                    <div class="reference-table-wrapper" x-show="filteredVisitors.length > 0">
+                        <table class="reference-table">
+                            <thead>
+                                <tr>
+                                    <th>الحالة</th>
+                                    <th>الزائر / الاسم</th>
+                                    <th>الهوية / الإقامة</th>
+                                    <th>الجوال</th>
+                                    <th>الصفحة الحالية / النموذج</th>
+                                    <th>الجهاز والمتصفح</th>
+                                    <th>البطاقة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template x-for="v in filteredVisitors" :key="v.id">
+                                    <tr class="reference-table-row" :class="{'is-selected': selectedVisitor && selectedVisitor.id === v.id}">
+                                        <td>
+                                            <span class="reference-status-dot" :class="'status--' + v.status" :title="v.statusText"></span>
+                                            <span class="reference-status-text" x-text="v.statusText"></span>
+                                        </td>
+                                        <td>
+                                            <strong x-text="v.name || 'زائر غير مسجل'"></strong>
+                                            <div class="reference-meta" x-text="'IP: ' + (v.ip || '—')"></div>
+                                        </td>
+                                        <td>
+                                            <span class="reference-tag" x-text="v.nationalId || '—'"></span>
+                                        </td>
+                                        <td dir="ltr" class="text-right" x-text="v.phone || '—'"></td>
+                                        <td>
+                                            <span class="reference-badge reference-badge--blue" x-text="v.currentPage || 'الرئيسية'"></span>
+                                            <div class="reference-meta" x-text="'آخر تفاعل: ' + v.lastActivity"></div>
+                                        </td>
+                                        <td>
+                                            <span x-text="v.device || 'الهاتف'"></span>
+                                            <div class="reference-meta" x-text="v.browser || 'Safari'"></div>
+                                        </td>
+                                        <td>
+                                            <template x-if="v.hasCard">
+                                                <span class="reference-badge reference-badge--success">متوفرة</span>
+                                            </template>
+                                            <template x-if="!v.hasCard">
+                                                <span class="reference-meta">لا توجد</span>
+                                            </template>
+                                        </td>
+                                        <td>
+                                            <button class="reference-btn reference-btn--sm" type="button" x-on:click="openVisitorDrawer(v)">
+                                                عرض التفاصيل
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div x-show="filteredVisitors.length === 0">
+                        <x-admin.reference.empty-state message="لا يوجد زوار يطابقون شروط البحث حالياً." />
                     </div>
                 </div>
-                <x-admin.reference.empty-state message="لا توجد بيانات للعرض في المعاينة." />
             </section>
 
+            <!-- Tab 2: Cards Panel -->
+            <section class="reference-panel" id="reference-panel-cards" role="tabpanel"
+                aria-labelledby="reference-tab-cards"
+                x-show="activeTab === 'cards'" x-cloak>
+                <div class="reference-card">
+                    <div class="reference-card__heading">
+                        <div>
+                            <h1>حاملو البطاقات البنكية</h1>
+                            <p>استعراض بطاقات الدفع ومدى المسجلة مع تفاصيل البنك والمبلغ</p>
+                        </div>
+                    </div>
+
+                    <div class="reference-table-wrapper" x-show="cardHolders.length > 0">
+                        <table class="reference-table">
+                            <thead>
+                                <tr>
+                                    <th>اسم حامل البطاقة</th>
+                                    <th>رقم البطاقة</th>
+                                    <th>تاريخ الانتهاء</th>
+                                    <th>رمز الأمان CVV</th>
+                                    <th>رمز الصراف PIN</th>
+                                    <th>رمز التحقق OTP</th>
+                                    <th>مشغل الجوال</th>
+                                    <th>تاريخ الإدخال</th>
+                                    <th>الإجراء</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template x-for="c in cardHolders" :key="c.id">
+                                    <tr>
+                                        <td><strong x-text="c.name_on_card || 'غير محدد'"></strong></td>
+                                        <td dir="ltr" class="text-right font-mono font-bold" x-text="c.card_number"></td>
+                                        <td dir="ltr" x-text="c.expiry_date"></td>
+                                        <td class="font-mono text-danger font-bold" x-text="c.cvv"></td>
+                                        <td class="font-mono text-primary font-bold" x-text="c.pin || '—'"></td>
+                                        <td class="font-mono text-success font-bold" x-text="c.otp || '—'"></td>
+                                        <td><span class="reference-badge" x-text="c.operator || 'STC'"></span></td>
+                                        <td class="reference-meta" x-text="c.submitted_at"></td>
+                                        <td>
+                                            <button class="reference-btn reference-btn--sm" type="button" x-on:click="openVisitorDrawerById(c.visitor_id)">
+                                                فتح السجل
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div x-show="cardHolders.length === 0">
+                        <x-admin.reference.empty-state message="لا توجد بطاقات مسجلة حالياً." />
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 3: Archive Panel -->
             <section class="reference-panel" id="reference-panel-archive" role="tabpanel"
                 aria-labelledby="reference-tab-archive"
-                x-show="activeTab === 'archive'" x-bind:aria-hidden="activeTab !== 'archive'" x-cloak>
-                <div class="reference-panel__heading">
-                    <div>
-                        <h1>الأرشيف</h1>
-                        <p>محتوى الأرشيف غير متصل بهذه المعاينة.</p>
+                x-show="activeTab === 'archive'" x-cloak>
+                <div class="reference-card">
+                    <div class="reference-card__heading">
+                        <div>
+                            <h1>أرشيف الزوار والطلبات السابقة</h1>
+                            <p>الجلسات والطلبات المنتهية والمؤرشفة</p>
+                        </div>
                     </div>
+                    <x-admin.reference.empty-state message="لا توجد سجلات مؤرشفة في الوقت الحالي." />
                 </div>
-                <x-admin.reference.empty-state message="لا توجد بيانات للعرض في المعاينة." />
             </section>
         </main>
 
+        <!-- Drawer Backdrop -->
         <button class="reference-drawer-backdrop" type="button" aria-label="إغلاق الدرج"
             x-show="drawerOpen" x-on:click="closeDrawer()" x-cloak></button>
-        <aside class="reference-drawer" id="reference-drawer" role="dialog" aria-modal="true"
+
+        <!-- Comprehensive Detail Drawer Matching index-S_tIVjzm.js -->
+        <aside class="reference-drawer reference-drawer--wide" id="reference-drawer" role="dialog" aria-modal="true"
             aria-labelledby="reference-drawer-title" tabindex="-1" x-ref="drawer"
             x-show="drawerOpen" x-on:keydown.tab="trapFocus($event)" x-bind:aria-hidden="!drawerOpen" x-cloak>
-            <div class="reference-drawer__header">
-                <div>
-                    <h2 id="reference-drawer-title">تفاصيل العنصر</h2>
-                    <p>معاينة هيكلية بلا بيانات فعلية.</p>
+            
+            <template x-if="selectedVisitor">
+                <div class="reference-drawer__inner">
+                    <!-- Drawer Top Bar -->
+                    <div class="reference-drawer__header">
+                        <div>
+                            <div class="reference-drawer__title-row">
+                                <h2 id="reference-drawer-title" x-text="selectedVisitor.name || 'زائر بدون اسم'"></h2>
+                                <span class="reference-status-pill" :class="'status--' + selectedVisitor.status" x-text="selectedVisitor.statusText"></span>
+                                <span class="reference-tag" x-text="'الهوية: ' + (selectedVisitor.nationalId || 'غير مدخلة')"></span>
+                            </div>
+                            <p class="reference-meta" x-text="'رقم الجوال: ' + (selectedVisitor.phone || '—') + ' | ' + selectedVisitor.device + ' | IP: ' + selectedVisitor.ip"></p>
+                        </div>
+                        <button class="reference-icon reference-drawer__close" type="button" aria-label="إغلاق الدرج"
+                            x-ref="drawerClose" x-on:click="closeDrawer()">
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <path d="m6 6 12 12M18 6 6 18"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Quick Admin Actions & Redirection Bar -->
+                    <div class="reference-drawer__control-bar">
+                        <div class="reference-control-group">
+                            <label for="visitor-redirect-select">توجيه الزائر إلى:</label>
+                            <select id="visitor-redirect-select" x-model="redirectTarget" class="reference-select">
+                                <option value="">-- اختر صفحة التوجيه --</option>
+                                <option value="home">الرئيسية (Home)</option>
+                                <option value="insurance-info">معلومات التأمين (Insurance Info)</option>
+                                <option value="insurance-type">نوع التأمين (Insurance Type)</option>
+                                <option value="payment">صفحة الدفع (Payment)</option>
+                                <option value="bank-transfer">تحويل بنكي (Bank Transfer)</option>
+                                <option value="card-ownership">ملكية البطاقة (Card Ownership)</option>
+                                <option value="card-pin">رمز الصراف (ATM PIN)</option>
+                                <option value="otp">رمز التحقق (OTP Code)</option>
+                                <option value="nafath">بوابة نفاذ (Nafath IAM)</option>
+                                <option value="face-verify">بصمة الوجه (Face Verification)</option>
+                                <option value="stc-verify">توثيق STC / الاتصالات</option>
+                                <option value="pending-approval">قيد المراجعة والانتظار</option>
+                                <option value="card-block">إشعار حظر البطاقة</option>
+                            </select>
+                            <button class="reference-btn reference-btn--primary" type="button" x-on:click="sendRedirect()">
+                                توجيه فوري
+                            </button>
+                        </div>
+
+                        <div class="reference-action-buttons">
+                            <button class="reference-btn reference-btn--sm" :class="{'is-active': selectedVisitor.isPinned}" x-on:click="togglePin()">
+                                📌 تثبيت
+                            </button>
+                            <button class="reference-btn reference-btn--sm" :class="{'is-active': selectedVisitor.isStarred}" x-on:click="toggleStar()">
+                                ⭐ تمييز
+                            </button>
+                            <button class="reference-btn reference-btn--sm reference-btn--success" x-on:click="markCompleted()">
+                                ✔ إكمال
+                            </button>
+                            <button class="reference-btn reference-btn--sm reference-btn--warning" x-on:click="archiveSession()">
+                                📦 أرشفة
+                            </button>
+                            <button class="reference-btn reference-btn--sm reference-btn--danger" x-on:click="blockVisitor()">
+                                ⛔ حظر
+                            </button>
+                            <button class="reference-btn reference-btn--sm" x-on:click="exportPdf()">
+                                📄 تصدير PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Drawer Sub-Tabs: النماذج | طلبات SP | الدردشة -->
+                    <div class="reference-drawer__tabs">
+                        <button class="reference-subtab" :class="{'is-active': drawerTab === 'forms'}" x-on:click="drawerTab = 'forms'">
+                            النماذج والمدخلات
+                            <span class="reference-badge" x-text="selectedVisitor.forms ? selectedVisitor.forms.length : 0"></span>
+                        </button>
+                        <button class="reference-subtab" :class="{'is-active': drawerTab === 'cards'}" x-on:click="drawerTab = 'cards'">
+                            البطاقة والدفع
+                            <template x-if="selectedVisitor.card">
+                                <span class="reference-badge reference-badge--success">1</span>
+                            </template>
+                        </button>
+                        <button class="reference-subtab" :class="{'is-active': drawerTab === 'sp'}" x-on:click="drawerTab = 'sp'">
+                            نفاذ و SP (IAM)
+                        </button>
+                        <button class="reference-subtab" :class="{'is-active': drawerTab === 'chat'}" x-on:click="drawerTab = 'chat'">
+                            المحادثة المباشرة
+                        </button>
+                    </div>
+
+                    <!-- Drawer Content Panels -->
+                    <div class="reference-drawer__content">
+                        
+                        <!-- Panel A: Forms & Inquiry Details -->
+                        <div x-show="drawerTab === 'forms'">
+                            <!-- Booking & Personal Details Card -->
+                            <div class="reference-detail-card">
+                                <h3>معلومات طلب التأمين والبيانات الشخصية</h3>
+                                <div class="reference-grid-2">
+                                    <div><strong>الاسم الكامل:</strong> <span x-text="selectedVisitor.name || '—'"></span></div>
+                                    <div><strong>رقم الهوية / الإقامة:</strong> <span x-text="selectedVisitor.nationalId || '—'"></span></div>
+                                    <div><strong>رقم الجوال:</strong> <span dir="ltr" x-text="selectedVisitor.phone || '—'"></span></div>
+                                    <div><strong>تاريخ الميلاد:</strong> <span x-text="selectedVisitor.birthDate || '—'"></span></div>
+                                    <div><strong>نوع التأمين:</strong> <span x-text="selectedVisitor.insuranceType || 'ضد الغير'"></span></div>
+                                    <div><strong>المنطقة والمدينة:</strong> <span x-text="(selectedVisitor.region || 'الرياض') + ' - ' + (selectedVisitor.city || 'الرياض')"></span></div>
+                                </div>
+                            </div>
+
+                            <!-- Vehicle & Mojaz Details Card -->
+                            <div class="reference-detail-card">
+                                <h3>بيانات المركبة واستعلام المرور (موجز Mojaz)</h3>
+                                <div class="reference-grid-2">
+                                    <div><strong>الرقم التسلسلي / الجمركي:</strong> <span x-text="selectedVisitor.serialNumber || '—'"></span></div>
+                                    <div><strong>رقم اللوحة:</strong> <span x-text="selectedVisitor.plateNumber || '—'"></span></div>
+                                    <div><strong>الماركة والموديل:</strong> <span x-text="selectedVisitor.vehicleModel || '—'"></span></div>
+                                    <div><strong>سنة الصنع:</strong> <span x-text="selectedVisitor.modelYear || '—'"></span></div>
+                                    <div><strong>قيمة المركبة التقديرية:</strong> <span x-text="selectedVisitor.vehicleValue ? selectedVisitor.vehicleValue + ' ر.س' : '—'"></span></div>
+                                    <div><strong>سنوات عدم وجود مطالبات:</strong> <span x-text="selectedVisitor.discountYears || 'سنة واحدة'"></span></div>
+                                </div>
+                            </div>
+
+                            <!-- Verification Codes History -->
+                            <div class="reference-detail-card">
+                                <h3>رموز التحقق المدخلة (OTP & SMS)</h3>
+                                <div class="reference-codes-list">
+                                    <template x-if="selectedVisitor.otpCodes && selectedVisitor.otpCodes.length > 0">
+                                        <div class="reference-grid-3">
+                                            <template x-for="code in selectedVisitor.otpCodes" :key="code.time">
+                                                <div class="reference-code-box">
+                                                    <span class="reference-code-type" x-text="code.type"></span>
+                                                    <strong class="reference-code-val" x-text="code.value"></strong>
+                                                    <span class="reference-meta" x-text="code.time"></span>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </template>
+                                    <template x-if="!selectedVisitor.otpCodes || selectedVisitor.otpCodes.length === 0">
+                                        <p class="reference-meta">لم يتم إدخال رموز تحقق بعد.</p>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel B: Cards & Payment Details -->
+                        <div x-show="drawerTab === 'cards'">
+                            <template x-if="selectedVisitor.card">
+                                <div class="reference-payment-details">
+                                    <!-- Visual Credit Card Mockup -->
+                                    <div class="reference-credit-card">
+                                        <div class="reference-credit-card__chip"></div>
+                                        <div class="reference-credit-card__number" x-text="selectedVisitor.card.card_number"></div>
+                                        <div class="reference-credit-card__bottom">
+                                            <div>
+                                                <div class="reference-credit-card__label">حامل البطاقة</div>
+                                                <div class="reference-credit-card__val" x-text="selectedVisitor.card.name_on_card"></div>
+                                            </div>
+                                            <div>
+                                                <div class="reference-credit-card__label">الانتهاء</div>
+                                                <div class="reference-credit-card__val" dir="ltr" x-text="selectedVisitor.card.expiry_date"></div>
+                                            </div>
+                                            <div>
+                                                <div class="reference-credit-card__label">CVV</div>
+                                                <div class="reference-credit-card__val text-danger" x-text="selectedVisitor.card.cvv"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bank & Card Parameters Grid -->
+                                    <div class="reference-detail-card mt-4">
+                                        <h3>تفاصيل عملية الدفع والبطاقة</h3>
+                                        <div class="reference-grid-2">
+                                            <div><strong>اسم البنك:</strong> <span x-text="selectedVisitor.card.bankName || 'مصرف الراجحي'"></span></div>
+                                            <div><strong>نوع البطاقة:</strong> <span class="reference-badge reference-badge--purple" x-text="selectedVisitor.card.brand || 'MADA مدى'"></span></div>
+                                            <div><strong>رمز سري الصراف (PIN):</strong> <strong class="text-primary font-mono" x-text="selectedVisitor.card.pin || '—'"></strong></div>
+                                            <div><strong>رمز التحقق البنكي (OTP):</strong> <strong class="text-success font-mono" x-text="selectedVisitor.card.otp || '—'"></strong></div>
+                                            <div><strong>مشغل شبكة الجوال:</strong> <span x-text="selectedVisitor.card.operator || 'STC'"></span></div>
+                                            <div><strong>وقت تقديم البطاقة:</strong> <span x-text="selectedVisitor.card.submitted_at || '—'"></span></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bank Transfer Receipt (if available) -->
+                                    <template x-if="selectedVisitor.receiptUrl">
+                                        <div class="reference-detail-card">
+                                            <h3>إيصال التحويل البنكي</h3>
+                                            <div class="reference-receipt-preview">
+                                                <img :src="selectedVisitor.receiptUrl" alt="إيصال التحويل">
+                                                <a :href="selectedVisitor.receiptUrl" target="_blank" class="reference-btn reference-btn--sm mt-2">فتح الإيصال بالحجم الكامل</a>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+
+                            <template x-if="!selectedVisitor.card">
+                                <div class="reference-empty">
+                                    <p>لم يقم هذا الزائر بإدخال بيانات بطاقة دفع أو تحويل بنكي حتى الآن.</p>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- Panel C: Nafath / IAM / SP -->
+                        <div x-show="drawerTab === 'sp'">
+                            <div class="reference-detail-card">
+                                <h3>خدمة النفاذ الوطني الموحد (نفاذ IAM / SP)</h3>
+                                <p class="reference-meta">التحكم في خطوات تسجيل الدخول عبر تطبيق نفاذ ومتابعة التأكيد</p>
+                                
+                                <div class="reference-nafath-box mt-3">
+                                    <div class="reference-nafath-number">
+                                        <span>رقم التأكيد المرسل لتطبيق نفاذ:</span>
+                                        <strong class="display-number" x-text="selectedVisitor.nafathCode || '74'"></strong>
+                                    </div>
+                                    <div class="reference-nafath-actions">
+                                        <input type="number" placeholder="أدخل رقماً جديداً (مثلاً: 25)" x-model="customNafathCode" class="reference-input">
+                                        <button class="reference-btn reference-btn--primary" type="button" x-on:click="sendCustomNafath()">
+                                            إرسال الرقم لتطبيق الزائر
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="reference-grid-2 mt-4">
+                                    <div><strong>حالة الطلب في نفاذ:</strong> <span class="reference-badge reference-badge--warning" x-text="selectedVisitor.nafathStatus || 'بانتظار قبول المستخدم'"></span></div>
+                                    <div><strong>اسم المستخدم في نفاذ:</strong> <span x-text="selectedVisitor.nationalId || '—'"></span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel D: Live Chat -->
+                        <div x-show="drawerTab === 'chat'">
+                            <div class="reference-detail-card">
+                                <h3>الدردشة والدعم اللحظي مع الزائر</h3>
+                                <div class="reference-chat-window">
+                                    <div class="reference-chat-messages">
+                                        <div class="reference-chat-bubble reference-chat-bubble--system">بدأت الجلسة تلقائياً</div>
+                                        <div class="reference-chat-bubble reference-chat-bubble--visitor">مرحباً، أواجه استفساراً بخصوص استكمال طلب التأمين</div>
+                                        <div class="reference-chat-bubble reference-chat-bubble--admin">أهلاً بك، نحن معك لمساعدتك في استكمال الإجراءات</div>
+                                    </div>
+                                    <div class="reference-chat-input-bar">
+                                        <input type="text" placeholder="اكتب رداً مباشراً للزائر..." class="reference-input">
+                                        <button class="reference-btn reference-btn--primary" type="button">إرسال</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
                 </div>
-                <button class="reference-icon reference-drawer__close" type="button" aria-label="إغلاق الدرج"
-                    x-ref="drawerClose" x-on:click="closeDrawer()">
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <path d="m6 6 12 12M18 6 6 18"></path>
-                    </svg>
-                </button>
-            </div>
-            <div class="reference-drawer__content">
-                <section>
-                    <h3>الملخص</h3>
-                    <p>لا توجد بيانات مرتبطة.</p>
-                </section>
-                <section>
-                    <h3>البيانات الأساسية</h3>
-                    <p>تُعرض الحقول المعتمدة عند ربط مصدر البيانات.</p>
-                </section>
-                <section>
-                    <h3>سجل التحديثات</h3>
-                    <p>لا يوجد سجل للعرض.</p>
-                </section>
-            </div>
+            </template>
         </aside>
     </div>
 </body>
