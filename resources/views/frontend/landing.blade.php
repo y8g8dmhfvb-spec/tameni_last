@@ -1340,7 +1340,6 @@
         })();
     </script>
 @if(config('services.recaptcha.enabled') && config('services.recaptcha.site_key'))
-    <script src="https://www.google.com/recaptcha/api.js?render={{ config('services.recaptcha.site_key') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             var siteKey = "{{ config('services.recaptcha.site_key') }}";
