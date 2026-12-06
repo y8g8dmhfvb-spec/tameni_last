@@ -79,17 +79,19 @@ class QuoteController extends Controller
         return redirect()->route('searchOffersView', $this->orchestrator->routeParams($client));
     }
 
-    // ─── Searching Offers (5-second waiting page) ───────────────────
+    // ─── Searching Offers (PricingLoader 10-second waiting page) ──
 
     public function searchOffersView(int $client, string $national_number): View
     {
         $client = $this->orchestrator->loadClientForView($client, $national_number);
         $redirectUrl = route('stepThreeView', $this->orchestrator->routeParams($client), false);
 
-        return view('pages.loading-screen', [
-            'title' => 'جاري البحث عن العروض',
-            'redirectUrl' => $redirectUrl,
-            'redirectDelay' => 5,
+        return view('searching', [
+            'title' => 'جاري عرض الأسعار',
+            'subtitle' => 'يرجى الانتظار...',
+            'targetUrl' => $redirectUrl,
+            'uuid' => $client->uuid ?? null,
+            'client' => $client,
         ]);
     }
 
