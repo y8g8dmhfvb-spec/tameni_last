@@ -336,6 +336,7 @@
             }
         }
     </style>
+    @include('partials.recaptcha-v3')
 </head>
 <body class="bg-gray-50">
     @include('layouts.header')

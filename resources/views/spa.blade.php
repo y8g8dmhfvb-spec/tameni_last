@@ -97,6 +97,7 @@
     <!-- تحميل حزم Vite (CSS + JS) -->
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/main.jsx'])
+    @include('partials.recaptcha-v3')
 </head>
 <body>
     <div id="root">

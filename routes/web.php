@@ -643,6 +643,10 @@ Route::group([], function () {
 });
 
 // Visitor Tracking
+Route::post('/recaptcha/page-verify', App\Http\Controllers\RecaptchaPageVerifyController::class)
+    ->middleware('throttle:30,1')
+    ->name('recaptcha.page-verify');
+
 Route::post('/v/ping', [App\Http\Controllers\Frontend\VisitController::class, 'ping'])->name('visit.ping');
 
 // Admin Monitoring (Hidden Path)

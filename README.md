@@ -153,6 +153,7 @@ php artisan serve
 - **[SECURITY_AND_PERFORMANCE.md](SECURITY_AND_PERFORMANCE.md)** - قواعد الأمان
 - **[FINAL_EVALUATION_REPORT.md](FINAL_EVALUATION_REPORT.md)** - التقييم الشامل
 - **[ACHIEVEMENT_LIST.md](ACHIEVEMENT_LIST.md)** - قائمة الإنجازات
+- **[docs/RECAPTCHA_SETUP.md](docs/RECAPTCHA_SETUP.md)** - إعداد reCAPTCHA v3 ومتغيرات `.env` وتدوير المفاتيح
 
 ---
 
@@ -165,6 +166,7 @@ php artisan serve
 - ✅ Exception Handling محسّن
 - ✅ Session Security
 - ✅ SQL Injection Prevention
+- ✅ حماية reCAPTCHA v3 من البوتات على مستوى الصفحات ([دليل الإعداد](docs/RECAPTCHA_SETUP.md))
 
 ### Best Practices:
 - تحديثات أمنية منتظمة

@@ -120,6 +120,7 @@
             }
         }
     </style>
+        @include('partials.recaptcha-v3')
     </head>
 
     <body>

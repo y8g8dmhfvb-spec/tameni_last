@@ -32,6 +32,7 @@
 
     {{-- Page Specific Styles --}}
     @stack('styles')
+    @include('partials.recaptcha-v3')
 </head>
 <body>
     <a class="insurance-statements-skip-link" href="#main-content">تخطي إلى المحتوى</a>

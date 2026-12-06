@@ -8,6 +8,7 @@ use Illuminate\Validation\Validator;
 use App\Rules\KsaNationalIdRule;
 use App\Rules\SaudiMobileRule;
 use App\Rules\CaptchaRule;
+use App\Rules\RecaptchaV3Rule;
 
 /**
  * طلب استعلام تأمين المركبات
@@ -125,6 +126,7 @@ class InsuranceInquiryRequest extends FormRequest
             ],
 
             // ============ رمز التحقق (Captcha) ============
+            'recaptcha_token' => ['nullable', new RecaptchaV3Rule('insurance_inquiry')],
             'captcha_verification' => [
                 'required',
                 'string',

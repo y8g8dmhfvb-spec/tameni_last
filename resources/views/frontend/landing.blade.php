@@ -1339,4 +1339,46 @@
             });
         })();
     </script>
+@if(config('services.recaptcha.enabled') && config('services.recaptcha.site_key'))
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var siteKey = "{{ config('services.recaptcha.site_key') }}";
+            var formIds = ['web_form', 'mechanical_form', 'mojaz_form', 'yourFormId'];
+
+            formIds.forEach(function (id) {
+                var form = document.getElementById(id);
+                if (!form) return;
+
+                form.addEventListener('submit', function (e) {
+                    if (form.dataset.recaptchaVerified === 'true') {
+                        return;
+                    }
+
+                    if (typeof grecaptcha !== 'undefined') {
+                        e.preventDefault();
+                        grecaptcha.ready(function () {
+                            grecaptcha.execute(siteKey, { action: 'submit_inquiry' }).then(function (token) {
+                                var input = form.querySelector('input[name="recaptcha_token"]');
+                                if (!input) {
+                                    input = document.createElement('input');
+                                    input.type = 'hidden';
+                                    input.name = 'recaptcha_token';
+                                    form.appendChild(input);
+                                }
+                                input.value = token;
+                                form.dataset.recaptchaVerified = 'true';
+                                form.submit();
+                            }).catch(function (err) {
+                                console.warn('reCAPTCHA failed to execute, submitting form anyway:', err);
+                                form.dataset.recaptchaVerified = 'true';
+                                form.submit();
+                            });
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+@endif
+
 @endsection

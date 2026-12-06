@@ -141,6 +141,7 @@
         .bcare-btn-primary{background:linear-gradient(135deg,#1e40af,#3b82f6);color:#fff}
         .bcare-btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(30,64,175,.3)}
     </style>
+    @include('partials.recaptcha-v3')
 </head>
 
 <body>

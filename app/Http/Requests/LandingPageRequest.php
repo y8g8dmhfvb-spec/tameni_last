@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Rules\SaudiNationalId;
+use App\Rules\RecaptchaV3Rule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class LandingPageRequest extends FormRequest
@@ -24,6 +25,7 @@ class LandingPageRequest extends FormRequest
     {
         return [
             'national_number' => ['required', 'numeric', new SaudiNationalId()],
+            'recaptcha_token' => ['nullable', new RecaptchaV3Rule('submit_inquiry')],
             'serial_number' => 'sometimes|required|alpha_num|max:50',
             'phone' => 'sometimes|required|numeric|digits:10',
             'year' => 'sometimes|required|digits:4|integer|min:1900|max:' . (date('Y') + 1),
