@@ -25,6 +25,7 @@
     
     <link rel="stylesheet" href="{{ asset('css/bcare-mobile-rtl-fix.css') }}">
     @stack('styles')
+    @include('partials.recaptcha-v3')
 </head>
 <body>
     @yield('content')
