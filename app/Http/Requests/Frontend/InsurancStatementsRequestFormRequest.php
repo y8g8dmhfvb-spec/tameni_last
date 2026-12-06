@@ -52,7 +52,7 @@ class InsurancStatementsRequestFormRequest extends FormRequest
             // Vehicle Information
             'vehicle_type' => 'required|string|in:sedan,suv,truck,van,coupe,hatchback',
             'vehicle_model' => 'required|string|max:255',
-            'manufacturing_year' => 'required|integer|min:1990|max:' . now()->year,
+            'manufacturing_year' => 'required|integer|min:1990|max:' . max(2027, now()->year + 1),
             'approximate_price' => 'required|numeric|min:1000|max:99999999',
         ];
     }

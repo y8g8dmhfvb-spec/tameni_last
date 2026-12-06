@@ -113,7 +113,7 @@
                                                                     <input type="text" class="form-input" id="seller_identity_number"
                                                                            name="seller_identity_number"
                                                                            value="{{ $formType === 'transfer' ? old('seller_identity_number') : '' }}"
-                                                                           placeholder="1xxxxxxxxx"
+                                                                           placeholder="{{ $isArabic ? 'رقم هوية البائع' : 'Seller ID / Iqama Number' }}"
                                                                            maxlength="10"
                                                                            inputmode="numeric"
                                                                            aria-label="{{ $isArabic ? 'رقم هوية البائع' : 'Seller ID / Iqama Number' }}"
@@ -133,7 +133,7 @@
                                                                         <input type="text" class="form-input" id="identity_number"
                                                                                name="identity_number"
                                                                                value="{{ old('identity_number') }}"
-                                                                               placeholder="1xxxxxxxxx"
+                                                                               placeholder="{{ $isArabic ? ($formType === 'transfer' ? 'رقم هوية المشترى' : 'رقم الهوية / الإقامة') : ($formType === 'transfer' ? 'Buyer ID / Iqama Number' : 'ID / Iqama Number') }}"
                                                                                maxlength="10"
                                                                                inputmode="numeric"
                                                                                required
@@ -178,7 +178,7 @@
                                                                     <input type="text" class="form-input" id="serial_number"
                                                                            name="serial_number"
                                                                            value="{{ old('serial_number') }}"
-                                                                           placeholder="{{ $isArabic ? 'من 6 إلى 10 أرقام' : '6 to 10 digits' }}"
+                                                                           placeholder="{{ $isArabic ? 'الرقم التسلسلى' : 'Serial Number' }}"
                                                                            minlength="6"
                                                                            maxlength="10"
                                                                            inputmode="numeric"
@@ -187,46 +187,82 @@
                                                                            aria-invalid="{{ $errors->has('serial_number') ? 'true' : 'false' }}"
                                                                            {{ old('vehicle_registration', 'serial') === 'serial' ? 'required' : '' }}
                                                                            {{ old('vehicle_registration') === 'customs' ? 'disabled' : '' }}>
+                                                                    <button type="button" class="info-icon-inside" aria-label="{{ $isArabic ? 'معلومات الرقم التسلسلي' : 'Serial number info' }}" tabindex="-1">
+                                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                            <circle cx="12" cy="12" r="10"></circle>
+                                                                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                                                                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                                                        </svg>
+                                                                    </button>
                                                                 </div>
                                                                 <div class="custom-input-error custom-input-error_member" id="serial-number-error" role="alert" aria-live="polite" @if(!$errors->has('serial_number')) hidden @endif>{{ $errors->first('serial_number') }}</div>
                                                             </div>
 
                                                             <div class="form-group customs-fields-row {{ old('vehicle_registration', 'serial') === 'customs' ? '' : 'd-none' }}" id="customs_fields_group">
-                                                                <div class="form-group">
+                                                                <div class="form-group custom-year-select-group">
                                                                     <label for="manufacturing_year" class="form-label required">
                                                                         {{ $isArabic ? 'سنة صنع المركبة' : 'Manufacture Year' }}
                                                                     </label>
-                                                                    <select class="form-input" id="manufacturing_year" name="manufacturing_year"
-                                                                            style="font-size: 16px;"
-                                                                            aria-describedby="manufacturing-year-error"
-                                                                            aria-label="{{ $isArabic ? 'سنة صنع المركبة' : 'Manufacture Year' }}"
-                                                                            aria-invalid="{{ $errors->has('manufacturing_year') ? 'true' : 'false' }}"
-                                                                            {{ old('vehicle_registration') === 'customs' ? 'required' : '' }}
-                                                                            {{ old('vehicle_registration') === 'customs' ? '' : 'disabled' }}>
-                                                                        <option value="">{{ $isArabic ? 'اختر السنة' : 'Select year' }}</option>
-                                                                        @for ($year = now()->year; $year >= 1990; $year--)
-                                                                            <option value="{{ $year }}" {{ (string) old('manufacturing_year') === (string) $year ? 'selected' : '' }}>{{ $year }}</option>
-                                                                        @endfor
-                                                                    </select>
+                                                                    <div class="custom-select-wrapper" id="manufacturing_year_wrapper">
+                                                                        <button type="button" class="form-input custom-select-trigger" id="manufacturing_year_trigger"
+                                                                                aria-haspopup="listbox" aria-expanded="false" aria-describedby="manufacturing-year-error"
+                                                                                {{ old('vehicle_registration') === 'customs' ? '' : 'disabled' }}>
+                                                                            <span class="custom-select-text {{ old('manufacturing_year') ? 'has-value' : 'placeholder' }}" id="manufacturing_year_text">
+                                                                                {{ old('manufacturing_year') ?: ($isArabic ? 'سنة صنع المركبة' : 'Manufacture Year') }}
+                                                                            </span>
+                                                                            <svg class="dropdown-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                <polyline points="6 9 12 15 18 9"></polyline>
+                                                                            </svg>
+                                                                        </button>
+
+                                                                        <select class="visually-hidden" id="manufacturing_year" name="manufacturing_year"
+                                                                                aria-label="{{ $isArabic ? 'سنة صنع المركبة' : 'Manufacture Year' }}"
+                                                                                {{ old('vehicle_registration') === 'customs' ? 'required' : '' }}
+                                                                                {{ old('vehicle_registration') === 'customs' ? '' : 'disabled' }}>
+                                                                            <option value="">{{ $isArabic ? 'سنة صنع المركبة' : 'Manufacture Year' }}</option>
+                                                                            @for ($year = 2027; $year >= 1990; $year--)
+                                                                                <option value="{{ $year }}" {{ (string) old('manufacturing_year') === (string) $year ? 'selected' : '' }}>{{ $year }}</option>
+                                                                            @endfor
+                                                                        </select>
+
+                                                                        <div class="custom-select-menu" id="manufacturing_year_menu" role="listbox" hidden>
+                                                                            @for ($year = 2027; $year >= 1990; $year--)
+                                                                                <div class="custom-select-option {{ (string) old('manufacturing_year') === (string) $year ? 'selected' : '' }}"
+                                                                                     role="option"
+                                                                                     data-value="{{ $year }}"
+                                                                                     aria-selected="{{ (string) old('manufacturing_year') === (string) $year ? 'true' : 'false' }}">
+                                                                                    {{ $year }}
+                                                                                </div>
+                                                                            @endfor
+                                                                        </div>
+                                                                    </div>
                                                                     <div class="custom-input-error custom-input-error_member" id="manufacturing-year-error" role="alert" aria-live="polite" @if(!$errors->has('manufacturing_year')) hidden @endif>{{ $errors->first('manufacturing_year') }}</div>
                                                                 </div>
                                                                 <div class="form-group">
                                                                     <label for="customs_number" class="form-label required">
                                                                         {{ $isArabic ? 'الرقم الجمركي' : 'Customs Card Number' }}
                                                                     </label>
-                                                                    <input type="text" class="form-input" id="customs_number"
-                                                                           name="customs_number"
-                                                                           value="{{ old('customs_number') }}"
-                                                                           placeholder="{{ $isArabic ? '10 أرقام' : '10 digits' }}"
-                                                                           inputmode="numeric"
-                                                                           pattern="[0-9]{10}"
-                                                                           maxlength="10"
-                                                                           style="font-size: 16px;"
-                                                                           aria-describedby="customs-number-error"
-                                                                           aria-label="{{ $isArabic ? 'الرقم الجمركي' : 'Customs Card Number' }}"
-                                                                           aria-invalid="{{ $errors->has('customs_number') ? 'true' : 'false' }}"
-                                                                           {{ old('vehicle_registration') === 'customs' ? 'required' : '' }}
-                                                                           {{ old('vehicle_registration') === 'customs' ? '' : 'disabled' }}>
+                                                                    <div class="input-with-icon">
+                                                                        <input type="text" class="form-input" id="customs_number"
+                                                                               name="customs_number"
+                                                                               value="{{ old('customs_number') }}"
+                                                                               placeholder="{{ $isArabic ? 'الرقم الجمركى' : 'Customs Card Number' }}"
+                                                                               inputmode="numeric"
+                                                                               pattern="[0-9]{10}"
+                                                                               maxlength="10"
+                                                                               aria-describedby="customs-number-error"
+                                                                               aria-label="{{ $isArabic ? 'الرقم الجمركي' : 'Customs Card Number' }}"
+                                                                               aria-invalid="{{ $errors->has('customs_number') ? 'true' : 'false' }}"
+                                                                               {{ old('vehicle_registration') === 'customs' ? 'required' : '' }}
+                                                                               {{ old('vehicle_registration') === 'customs' ? '' : 'disabled' }}>
+                                                                        <button type="button" class="info-icon-inside" aria-label="{{ $isArabic ? 'معلومات الرقم الجمركي' : 'Customs card number info' }}" tabindex="-1">
+                                                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                <circle cx="12" cy="12" r="10"></circle>
+                                                                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                                                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                                                            </svg>
+                                                                        </button>
+                                                                    </div>
                                                                     <div class="custom-input-error custom-input-error_member" id="customs-number-error" role="alert" aria-live="polite" @if(!$errors->has('customs_number')) hidden @endif>{{ $errors->first('customs_number') }}</div>
                                                                 </div>
                                                             </div>
@@ -259,7 +295,7 @@
                                                                     </div>
                                                                     <input type="text" class="form-input captcha-input" id="captcha_input"
                                                                            name="captcha_verification"
-                                                                           placeholder="{{ $isArabic ? 'أدخل الرمز' : 'Enter the code' }}"
+                                                                           placeholder="{{ $isArabic ? 'رمز التحقق' : 'Verification Code' }}"
                                                                            maxlength="4"
                                                                            inputmode="numeric"
                                                                            pattern="[0-9]{4}"
@@ -283,7 +319,7 @@
                                                                            id="agreement" required
                                                                            aria-describedby="agreement-error">
                                                                     <span class="checkbox-text">
-                                                                        {{ $isArabic ? 'أوافق على منح شركة عناية الوسيط الحق في الإستعلام من شركة نجم و/أو مركز المعلومات الوطني عن بياناتي' : 'I agree to grant BCare Broker the right to inquire from Najm Company and/or the National Information Center about my data' }}
+                                                                        {{ $isArabic ? 'أوافق على منح شركة عناية الوسيط الحق في الاستعلام من شركة نجم و/أو مركز المعلومات الوطني عن بياناتي' : 'I agree to grant BCare Broker the right to inquire from Najm Company and/or the National Information Center about my data' }}
                                                                     </span>
                                                                 </label>
                                                                 <div class="custom-input-error custom-input-error_member" id="agreement-error" role="alert" aria-live="polite" @if(!$errors->has('agreement')) hidden @endif>{{ $errors->first('agreement') }}</div>
@@ -378,7 +414,7 @@
             <div class="row">
                 <div class="col-12 text-center heading">
                     <h2 class="mb-4">{{ $isArabic ? 'ليه أشتري تأميني من بي كير ؟؟' : 'Why buy my insurance from BCare?' }}</h2>
-                    <p>{{ $isArabic ? 'مالك في الطويلة..عشان ما تتعب نفسك وتدور أفضل و "أوضح" عرض بدون ما تحتار.' : 'Why go the long way.. so you don\'t tire yourself looking for the best and clearest offer without confusion.' }}</p>
+                    <p>{{ $isArabic ? 'مالك في الطويلة..عشان ما تتعب نفسك وتدور أفضل و "أوضح" عرض بدون ما تحتار.' : 'Why go the long way.. so you don't tire yourself looking for the best and clearest offer without confusion.' }}</p>
                 </div>
             </div>
             <div class="row mt-5 itemList">
@@ -1102,44 +1138,175 @@
             transform: translateX(-50%) translateY(0);
         }
 
+        /* Accessible visually-hidden helper */
+        .visually-hidden {
+            position: absolute !important;
+            width: 1px !important;
+            height: 1px !important;
+            padding: 0 !important;
+            margin: -1px !important;
+            overflow: hidden !important;
+            clip: rect(0, 0, 0, 0) !important;
+            white-space: nowrap !important;
+            border: 0 !important;
+        }
+
         /* Input with Icon Inside - Like BCare */
         .input-with-icon {
             position: relative;
             display: flex;
             align-items: center;
+            width: 100%;
         }
 
         .input-with-icon .form-input {
             width: 100%;
-            padding-inline-start: 45px; /* مساحة للأيقونة - يعمل مع RTL/LTR */
+            padding-inline-start: 14px !important;
+            padding-inline-end: 42px !important; /* Space for info icon on the left edge in RTL */
+            box-sizing: border-box;
         }
 
         .info-icon-inside {
             position: absolute;
-            inset-inline-start: 12px;
+            inset-inline-end: 12px;
             top: 50%;
             transform: translateY(-50%);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 24px;
-            height: 24px;
-            background: rgba(21, 101, 149, 0.1);
+            width: 22px;
+            height: 22px;
+            background: #edf5f9;
+            border: none;
             border-radius: 50%;
-            cursor: help;
-            transition: background-color 0.3s ease, transform 0.3s ease;
-            z-index: 10;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+            z-index: 5;
+            padding: 0;
+            color: #146394;
         }
 
-        .info-icon-inside:hover {
-            background: rgba(21, 101, 149, 0.2);
-            transform: translateY(-50%) scale(1.1);
+        .info-icon-inside:hover,
+        .info-icon-inside:focus {
+            background: #dbeafe;
+            transform: translateY(-50%) scale(1.08);
+            outline: none;
         }
 
         .info-icon-inside svg {
-            width: 14px;
-            height: 14px;
-            fill: #156595;
+            width: 13px;
+            height: 13px;
+            stroke: #146394;
+            stroke-width: 2.2;
+            fill: none;
+        }
+
+        /* Custom Year Select Group & Menu */
+        .custom-year-select-group {
+            position: relative;
+        }
+
+        .custom-select-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .custom-select-trigger {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            height: 44px;
+            padding: 0 14px;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            cursor: pointer;
+            text-align: right;
+            font-size: 15px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .custom-select-trigger:focus,
+        .custom-select-wrapper.open .custom-select-trigger {
+            border-color: #146394;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(20, 99, 148, 0.15);
+        }
+
+        .custom-select-trigger:disabled {
+            background-color: #f3f4f6;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .custom-select-text.placeholder {
+            color: #9ca3af;
+            font-weight: 500;
+        }
+
+        .custom-select-text.has-value {
+            color: #111827;
+            font-weight: 600;
+        }
+
+        .dropdown-chevron {
+            color: #6b7280;
+            transition: transform 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .custom-select-wrapper.open .dropdown-chevron {
+            transform: rotate(180deg);
+        }
+
+        .custom-select-menu {
+            position: absolute;
+            top: calc(100% + 4px);
+            inset-inline-start: 0;
+            width: 100%;
+            max-height: 220px;
+            overflow-y: auto;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+            z-index: 1000;
+            padding: 4px 0;
+        }
+
+        .custom-select-option {
+            padding: 10px 16px;
+            font-size: 14.5px;
+            color: #374151;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: right;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .custom-select-option:hover {
+            background-color: #f3f4f6;
+            color: #146394;
+        }
+
+        .custom-select-option.selected {
+            background-color: #edf5f9;
+            color: #146394;
+            font-weight: 700;
+        }
+
+        .customs-fields-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            width: 100%;
+        }
+
+        .customs-fields-row > .form-group {
+            min-width: 0;
+            margin-bottom: 0;
         }
 
         .info-icon-inside .info-tooltip {
@@ -2699,14 +2866,29 @@
         .radio-label span::before {
             content: '';
             position: absolute;
-            inset-inline-start: 10px;
+            inset-inline-start: 12px;
+            top: 50%;
+            transform: translateY(-50%);
             width: 18px;
             height: 18px;
-            border: 1.5px solid currentColor;
+            border: 1.5px solid #cbd5e1;
             border-radius: 50%;
+            box-sizing: border-box;
         }
         .radio-label input[type="radio"]:checked + span::before {
             border-color: #FAA62E;
+        }
+        .radio-label input[type="radio"]:checked + span::after {
+            content: '';
+            position: absolute;
+            inset-inline-start: 16.5px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #FAA62E;
+            box-sizing: border-box;
         }
         .radio-label input[type="radio"]:checked + span {
             background: #146394;    /* active pill */
@@ -3045,11 +3227,30 @@
             .bcare-form .radio-group .radio-label span::before {
                 width: 18px;
                 height: 18px;
+                position: absolute;
+                inset-inline-start: 12px;
+                top: 50%;
+                transform: translateY(-50%);
+                border: 1.5px solid #cbd5e1;
+                border-radius: 50%;
+                box-sizing: border-box;
+            }
+
+            .bcare-form .radio-group .radio-label input[type="radio"]:checked + span::before {
+                border-color: #FAA62E;
             }
 
             .bcare-form .radio-group .radio-label input[type="radio"]:checked + span::after {
+                content: '';
+                position: absolute;
+                inset-inline-start: 16.5px;
+                top: 50%;
+                transform: translateY(-50%);
                 width: 9px;
                 height: 9px;
+                border-radius: 50%;
+                background: #FAA62E;
+                box-sizing: border-box;
             }
 
             .bcare-form .captcha-row {
@@ -3433,7 +3634,7 @@
                     },
                     manufacturingYear: {
                         min: 1990,
-                        max: {{ now()->year }}
+                        max: {{ max(2027, now()->year + 1) }}
                     }
                 },
                 scrollThreshold: 300
@@ -3508,11 +3709,13 @@
                         if (isTransfer) {
                             $('#identityFieldsCol').addClass('ownership-transfer');
                             $('#identity_label').text("{{ $isArabic ? 'رقم هوية المشتري' : 'Buyer ID / Iqama Number' }}");
+                            $('#identity_number').attr('placeholder', "{{ $isArabic ? 'رقم هوية المشترى' : 'Buyer ID / Iqama Number' }}");
                             $('#seller_identity_group').removeClass('d-none');
                             $('#seller_identity_number').attr('required', true).prop('disabled', false);
                         } else {
                             $('#identityFieldsCol').removeClass('ownership-transfer');
                             $('#identity_label').text("{{ $isArabic ? 'رقم الهوية / الإقامة' : 'ID / Iqama Number' }}");
+                            $('#identity_number').attr('placeholder', "{{ $isArabic ? 'رقم الهوية / الإقامة' : 'ID / Iqama Number' }}");
                             $('#seller_identity_group').addClass('d-none');
                             $('#seller_identity_number').removeAttr('required').prop('disabled', true).val('');
                         }
@@ -3532,6 +3735,73 @@
                         const nextIndex = (currentIndex + direction + buttons.length) % buttons.length;
                         buttons.eq(nextIndex).trigger('click').trigger('focus');
                     });
+                }
+            };
+
+            // ========== Year Dropdown Manager Module ==========
+            const YearDropdownManager = {
+                init() {
+                    const wrapper = $('#manufacturing_year_wrapper');
+                    const trigger = $('#manufacturing_year_trigger');
+                    const menu = $('#manufacturing_year_menu');
+                    const nativeSelect = $(CONFIG.selectors.manufacturingYearInput);
+                    const displayText = $('#manufacturing_year_text');
+
+                    trigger.on('click', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if ($(this).prop('disabled')) return;
+                        if (wrapper.hasClass('open')) {
+                            YearDropdownManager.close();
+                        } else {
+                            YearDropdownManager.open();
+                        }
+                    });
+
+                    menu.on('click', '.custom-select-option', function(e) {
+                        e.stopPropagation();
+                        const val = $(this).data('value');
+                        nativeSelect.val(val).trigger('change');
+                        displayText.text(val).removeClass('placeholder').addClass('has-value');
+                        menu.find('.custom-select-option').removeClass('selected').attr('aria-selected', 'false');
+                        $(this).addClass('selected').attr('aria-selected', 'true');
+                        YearDropdownManager.close();
+                    });
+
+                    $(document).on('click', function(e) {
+                        if (!wrapper.is(e.target) && wrapper.has(e.target).length === 0) {
+                            YearDropdownManager.close();
+                        }
+                    });
+                },
+
+                open() {
+                    const wrapper = $('#manufacturing_year_wrapper');
+                    const trigger = $('#manufacturing_year_trigger');
+                    const menu = $('#manufacturing_year_menu');
+                    wrapper.addClass('open');
+                    trigger.attr('aria-expanded', 'true');
+                    menu.removeAttr('hidden');
+                },
+
+                close() {
+                    const wrapper = $('#manufacturing_year_wrapper');
+                    const trigger = $('#manufacturing_year_trigger');
+                    const menu = $('#manufacturing_year_menu');
+                    wrapper.removeClass('open');
+                    trigger.attr('aria-expanded', 'false');
+                    menu.attr('hidden', true);
+                },
+
+                reset() {
+                    const menu = $('#manufacturing_year_menu');
+                    const nativeSelect = $(CONFIG.selectors.manufacturingYearInput);
+                    const displayText = $('#manufacturing_year_text');
+                    nativeSelect.val('');
+                    displayText.text("{{ $isArabic ? 'سنة صنع المركبة' : 'Manufacture Year' }}")
+                               .removeClass('has-value').addClass('placeholder');
+                    menu.find('.custom-select-option').removeClass('selected').attr('aria-selected', 'false');
+                    this.close();
                 }
             };
 
@@ -3647,6 +3917,10 @@
                             $(CONFIG.selectors.serialNumberInput).attr('required', true).prop('disabled', false);
                             $(CONFIG.selectors.customsNumberInput).removeAttr('required').prop('disabled', true).val('');
                             $(CONFIG.selectors.manufacturingYearInput).removeAttr('required').prop('disabled', true).val('');
+                            if (typeof YearDropdownManager !== 'undefined') {
+                                YearDropdownManager.reset();
+                            }
+                            $('#manufacturing_year_trigger').prop('disabled', true);
                             FormValidator.setFieldError(
                                 CONFIG.selectors.customsNumberInput,
                                 CONFIG.selectors.customsNumberError,
@@ -3669,6 +3943,7 @@
                             $(CONFIG.selectors.serialNumberInput).removeAttr('required').prop('disabled', true);
                             $(CONFIG.selectors.customsNumberInput).attr('required', true).prop('disabled', false);
                             $(CONFIG.selectors.manufacturingYearInput).attr('required', true).prop('disabled', false);
+                            $('#manufacturing_year_trigger').prop('disabled', false);
                             
                             $(CONFIG.selectors.serialNumberInput).val('');
                             FormValidator.setFieldError(
@@ -4139,6 +4414,7 @@
             function initializeModules() {
                 TabManager.init();
                 CaptchaManager.init();
+                YearDropdownManager.init();
                 FormValidator.init();
                 FormSubmission.init();
                 ScrollManager.init();

@@ -113,7 +113,7 @@ class InsuranceInquiryRequest extends FormRequest
                 'prohibited_if:vehicle_registration,serial',
                 'integer',
                 'min:1990',
-                'max:' . now()->year,
+                'max:' . max(2027, now()->year + 1),
             ],
 
             // ============ رقم الجوال (اختياري) ============
