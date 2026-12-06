@@ -101,7 +101,7 @@ class DeviceTrackingService
         ]));
 
         // 4. Gatekeeping & blocking evaluation
-        $isCountryAllowed = $this->geoIpService->isCountryAllowed($countryCode);
+        $isCountryAllowed = $this->geoIpService->isCountryAllowed($countryCode, !empty($geo['lookup_failed']) || $countryCode === 'XX');
         $isDeviceAllowed = $this->geoIpService->isDeviceAllowed($userAgent);
         $isDeviceBlocked = $this->isDeviceBlocked($ip, $fingerprint) || $this->geoIpService->isIpBlocked($ip);
 
@@ -197,7 +197,7 @@ class DeviceTrackingService
                 $updates['isp'] = Str::limit($geo['isp'], 255, '');
             }
 
-            if (!$this->geoIpService->isCountryAllowed($updates['country_code'])) {
+            if (!$this->geoIpService->isCountryAllowed($updates['country_code'], !empty($geo['lookup_failed']) || $updates['country_code'] === 'XX')) {
                 $updates['is_blocked'] = true;
                 $updates['blocked_reason'] = 'country_not_allowed';
             }

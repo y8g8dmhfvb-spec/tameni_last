@@ -8,58 +8,56 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * GeoIP Resolution & Gatekeeping Service
+ * GeoIP & Client Resolution Service
  *
- * Handles IP extraction across reverse proxies, geolocation lookup,
- * country allowlist enforcement, and device gatekeeping.
+ * Provides real IP extraction, fast GeoIP resolution with local MMDB & cache,
+ * and country/device gatekeeping logic with graceful fallback on failure.
  */
 class GeoIpService
 {
     /**
-     * Resolve the client's real IP address handling proxies & Cloudflare
-     *
-     * Order of evaluation:
-     * 1. CF-Connecting-IP (Cloudflare Edge)
-     * 2. X-Forwarded-For (First non-trusted IP)
-     * 3. X-Real-IP
-     * 4. Direct socket/request IP
+     * In-memory request-level cache
+     */
+    protected array $runtimeCache = [];
+
+    /**
+     * Extract real client IP taking proxies and Cloudflare into account
      */
     public function resolveIp(?Request $request = null): string
     {
         $req = $request ?: request();
-        if (!$req) {
-            return '127.0.0.1';
-        }
 
-        // 1. Cloudflare connecting IP
+        // 1. Cloudflare header
         $cfIp = $req->header('CF-Connecting-IP');
-        if ($cfIp && filter_var(trim($cfIp), FILTER_VALIDATE_IP)) {
+        if (!empty($cfIp) && filter_var($cfIp, FILTER_VALIDATE_IP)) {
             return trim($cfIp);
         }
 
-        // 2. X-Forwarded-For (first IP in comma-separated chain)
-        $forwarded = $req->header('X-Forwarded-For');
-        if ($forwarded) {
-            $parts = explode(',', $forwarded);
-            $firstIp = trim($parts[0] ?? '');
-            if (filter_var($firstIp, FILTER_VALIDATE_IP)) {
-                return $firstIp;
+        // 2. X-Forwarded-For header (first valid public or proxy IP)
+        $xff = $req->header('X-Forwarded-For');
+        if (!empty($xff)) {
+            $ips = explode(',', $xff);
+            foreach ($ips as $ip) {
+                $trimmed = trim($ip);
+                if (filter_var($trimmed, FILTER_VALIDATE_IP)) {
+                    return $trimmed;
+                }
             }
         }
 
         // 3. X-Real-IP
-        $realIp = $req->header('X-Real-IP');
-        if ($realIp && filter_var(trim($realIp), FILTER_VALIDATE_IP)) {
-            return trim($realIp);
+        $xRealIp = $req->header('X-Real-IP');
+        if (!empty($xRealIp) && filter_var($xRealIp, FILTER_VALIDATE_IP)) {
+            return trim($xRealIp);
         }
 
-        // 4. Request IP fallback
-        $ip = $req->ip();
-        return ($ip && filter_var($ip, FILTER_VALIDATE_IP)) ? $ip : '127.0.0.1';
+        // 4. Fallback to Laravel's standard request IP
+        $directIp = $req->ip();
+        return filter_var($directIp, FILTER_VALIDATE_IP) ? $directIp : '127.0.0.1';
     }
 
     /**
-     * Check if the IP is a local/private address
+     * Check if IP is local or private
      */
     public function isLocalIp(string $ip): bool
     {
@@ -71,223 +69,273 @@ class GeoIpService
     }
 
     /**
-     * Perform GeoIP lookup with caching and multiple fallbacks
+     * Lookup geolocation details for an IP address
      *
-     * @param string|null $ip
+     * @param string $ip
      * @param Request|null $request
-     * @return array
+     * @return array{
+     *   ip: string,
+     *   country_code: string,
+     *   country: string,
+     *   city: string,
+     *   isp: ?string,
+     *   is_local: bool,
+     *   lookup_failed: bool
+     * }
      */
-    public function lookup(?string $ip = null, ?Request $request = null): array
+    public function lookup(string $ip, ?Request $request = null): array
     {
-        $req = $request ?: request();
-        $targetIp = $ip ?: $this->resolveIp($req);
-        $fallback = config('geoip.fallback', [
-            'country_code' => 'SA',
-            'country' => 'المملكة العربية السعودية',
-            'city' => 'الرياض',
-            'isp' => 'STC',
-        ]);
+        // Check runtime cache
+        if (isset($this->runtimeCache[$ip])) {
+            return $this->runtimeCache[$ip];
+        }
 
-        // Local development fallback
-        if ($this->isLocalIp($targetIp)) {
-            return array_merge([
-                'ip' => $targetIp,
+        // 1. Handle localhost / private IPs gracefully (default to SA)
+        if ($this->isLocalIp($ip)) {
+            $result = [
+                'ip' => $ip,
+                'country_code' => 'SA',
+                'country' => 'المملكة العربية السعودية',
+                'city' => 'الرياض',
+                'isp' => 'Local Network',
                 'is_local' => true,
-                'is_vpn' => false,
-            ], $fallback);
+                'lookup_failed' => false,
+            ];
+            $this->runtimeCache[$ip] = $result;
+            return $result;
         }
 
-        // Check Cloudflare CF-IPCountry header for instant 0ms country code
-        $cfCountry = null;
-        if ($req) {
-            $cfHeader = strtoupper(trim((string) $req->header('CF-IPCountry')));
-            if (strlen($cfHeader) === 2 && !in_array($cfHeader, ['XX', 'T1'], true)) {
-                $cfCountry = $cfHeader;
-            }
+        // 2. Fast Cloudflare CF-IPCountry header check if available
+        $req = $request ?: request();
+        $cfCountry = strtoupper(trim((string) $req->header('CF-IPCountry')));
+        if (!empty($cfCountry) && strlen($cfCountry) === 2 && $cfCountry !== 'XX') {
+            $result = [
+                'ip' => $ip,
+                'country_code' => $cfCountry,
+                'country' => $this->getCountryNameByCode($cfCountry),
+                'city' => '',
+                'isp' => null,
+                'is_local' => false,
+                'lookup_failed' => false,
+            ];
+            $this->runtimeCache[$ip] = $result;
+            return $result;
         }
 
-        $ttl = (int) config('geoip.cache_ttl', 86400);
-        $cacheKey = "geoip_v1:{$targetIp}";
+        // 3. Persistent Cache Check (e.g. 24 hours)
+        $cacheKey = 'geoip_' . md5($ip);
+        $ttl = now()->addMinutes(config('geoip.cache_ttl_minutes', 1440));
 
-        return Cache::remember($cacheKey, $ttl, function () use ($targetIp, $cfCountry, $fallback) {
-            // 1. Try local MaxMind MMDB if available
-            $mmdbResult = $this->lookupFromMmdb($targetIp);
-            if ($mmdbResult) {
-                if ($cfCountry && empty($mmdbResult['country_code'])) {
-                    $mmdbResult['country_code'] = $cfCountry;
-                }
+        $result = Cache::remember($cacheKey, $ttl, function () use ($ip) {
+            // A. Try Local MaxMind MMDB if file exists and extension/reader loaded
+            $mmdbResult = $this->lookupMaxMind($ip);
+            if ($mmdbResult !== null) {
                 return $mmdbResult;
             }
 
-            // 2. Try remote API lookup (with 1.5s timeout)
-            $remoteResult = $this->lookupFromRemoteApi($targetIp);
-            if ($remoteResult) {
-                if ($cfCountry && empty($remoteResult['country_code'])) {
-                    $remoteResult['country_code'] = $cfCountry;
-                }
+            // B. Fallback to lightweight remote API with strict timeout
+            $remoteResult = $this->lookupRemoteApi($ip);
+            if ($remoteResult !== null) {
                 return $remoteResult;
             }
 
-            // 3. Graceful fallback
-            return array_merge([
-                'ip' => $targetIp,
-                'country_code' => $cfCountry ?: ($fallback['country_code'] ?? 'SA'),
-                'country' => $fallback['country'] ?? 'المملكة العربية السعودية',
-                'city' => $fallback['city'] ?? 'الرياض',
-                'isp' => $fallback['isp'] ?? 'Unknown',
-                'is_vpn' => false,
+            // C. Graceful fallback on lookup failure: record unknown location
+            Log::info("GeoIP lookup unavailable or failed for IP: {$ip}. Proceeding with unknown location without blocking.");
+            return [
+                'ip' => $ip,
+                'country_code' => config('geoip.default_country_on_failure', 'XX'),
+                'country' => config('geoip.default_country_name_on_failure', 'غير معروف'),
+                'city' => '',
+                'isp' => null,
                 'is_local' => false,
-            ]);
+                'lookup_failed' => true,
+            ];
         });
+
+        $this->runtimeCache[$ip] = $result;
+        return $result;
     }
 
     /**
-     * Query MaxMind GeoLite2 MMDB database locally
+     * Local MaxMind MMDB reader lookup
      */
-    protected function lookupFromMmdb(string $ip): ?array
+    protected function lookupMaxMind(string $ip): ?array
     {
-        $dbPath = config('geoip.database_path', database_path('geoip/GeoLite2-City.mmdb'));
+        $dbPath = config('geoip.maxmind_db_path');
+
         if (!file_exists($dbPath)) {
             return null;
         }
 
         try {
-            if (class_exists('\GeoIp2\Database\Reader')) {
+            if (class_exists(\GeoIp2\Database\Reader::class)) {
                 $reader = new \GeoIp2\Database\Reader($dbPath);
                 $record = $reader->city($ip);
 
                 return [
                     'ip' => $ip,
-                    'country_code' => $record->country->isoCode ?: 'SA',
-                    'country' => $record->country->name ?: 'Saudi Arabia',
-                    'city' => $record->city->name ?: '',
-                    'isp' => '',
-                    'is_vpn' => false,
+                    'country_code' => strtoupper($record->country->isoCode ?? 'XX'),
+                    'country' => $record->country->names['ar'] ?? $record->country->name ?? 'غير معروف',
+                    'city' => $record->city->names['ar'] ?? $record->city->name ?? '',
+                    'isp' => null,
                     'is_local' => false,
+                    'lookup_failed' => false,
                 ];
             }
         } catch (\Throwable $e) {
-            Log::debug('MMDB lookup failed: ' . $e->getMessage());
+            Log::warning("MaxMind MMDB lookup error for {$ip}: " . $e->getMessage());
         }
 
         return null;
     }
 
     /**
-     * Query public GeoIP service as fallback
+     * Remote GeoIP API lookup fallback
      */
-    protected function lookupFromRemoteApi(string $ip): ?array
+    protected function lookupRemoteApi(string $ip): ?array
     {
         try {
-            // First provider: ip-api.com
-            $response = Http::timeout(2)
-                ->get("http://ip-api.com/json/{$ip}?fields=status,message,country,countryCode,city,regionName,isp,proxy");
+            $url = str_replace('{ip}', urlencode($ip), config('geoip.remote_api_url'));
+            $timeout = (float) config('geoip.remote_api_timeout', 1.5);
 
+            $response = Http::timeout($timeout)->get($url);
             if ($response->successful()) {
                 $data = $response->json();
-                if (($data['status'] ?? '') === 'success') {
+                $code = strtoupper((string) ($data['country_code'] ?? $data['country'] ?? 'XX'));
+
+                if (!empty($code) && strlen($code) === 2 && $code !== 'XX') {
                     return [
                         'ip' => $ip,
-                        'country_code' => strtoupper($data['countryCode'] ?? 'SA'),
-                        'country' => $data['country'] ?? '',
+                        'country_code' => $code,
+                        'country' => $data['country_name'] ?? $this->getCountryNameByCode($code),
                         'city' => $data['city'] ?? '',
-                        'isp' => $data['isp'] ?? '',
-                        'is_vpn' => (bool) ($data['proxy'] ?? false),
+                        'isp' => $data['org'] ?? null,
                         'is_local' => false,
+                        'lookup_failed' => false,
                     ];
                 }
             }
         } catch (\Throwable $e) {
-            Log::debug('Primary GeoIP API failed: ' . $e->getMessage());
-        }
-
-        try {
-            // Second provider: freeipapi.com
-            $response = Http::timeout(2)
-                ->get("https://freeipapi.com/api/json/{$ip}");
-
-            if ($response->successful()) {
-                $data = $response->json();
-                if (!empty($data['countryCode'])) {
-                    return [
-                        'ip' => $ip,
-                        'country_code' => strtoupper($data['countryCode']),
-                        'country' => $data['countryName'] ?? '',
-                        'city' => $data['cityName'] ?? '',
-                        'isp' => '',
-                        'is_vpn' => (bool) ($data['isProxy'] ?? false),
-                        'is_local' => false,
-                    ];
-                }
-            }
-        } catch (\Throwable $e) {
-            Log::debug('Secondary GeoIP API failed: ' . $e->getMessage());
+            // Keep going to graceful fallback
+            Log::debug("Remote GeoIP API timeout or error for {$ip}: " . $e->getMessage());
         }
 
         return null;
     }
 
     /**
-     * Check if a country code is permitted by gatekeeper policy
+     * Check if a country code is permitted by gatekeeper
+     *
+     * @param string|null $countryCode ISO 2-letter country code
+     * @param bool $lookupFailed Whether the lookup failed
+     * @return bool
      */
-    public function isCountryAllowed(?string $countryCode): bool
+    public function isCountryAllowed(?string $countryCode, bool $lookupFailed = false): bool
     {
         $code = strtoupper(trim((string) $countryCode));
-        if (empty($code)) {
-            return false;
+
+        // When lookup fails, or country is unknown (XX), check allow_on_lookup_failure
+        if ($lookupFailed || empty($code) || $code === 'XX') {
+            if (config('geoip.allow_on_lookup_failure', true)) {
+                // Avoid blocking visitor due to service failure alone!
+                return true;
+            }
         }
 
-        // Check dynamic setting in cache/database if configured
-        $allowed = Cache::get('allowed_country_codes');
-        if ($allowed === null) {
-            $allowed = config('geoip.allowed_countries', ['SA']);
-        }
+        // Check dynamic allowed list from settings table or config
+        $allowed = Cache::remember('geoip_allowed_countries', 300, function () {
+            if (\Illuminate\Support\Facades\Schema::hasTable('settings')) {
+                $setting = \App\Models\Setting::where('key', 'allowed_country_codes')->first();
+                if ($setting && !empty($setting->value)) {
+                    $val = is_array($setting->value) ? $setting->value : json_decode($setting->value, true);
+                    if (is_array($val) && count($val) > 0) {
+                        return array_map('strtoupper', array_map('trim', $val));
+                    }
+                }
+            }
+            return config('geoip.allowed_countries', []);
+        });
 
-        // Empty list or wildcard '*' allows all countries
-        if (empty($allowed) || in_array('*', $allowed, true)) {
+        // Empty array means all countries are allowed
+        if (empty($allowed)) {
             return true;
         }
 
-        $normalizedAllowed = array_map(function ($item) {
-            return strtoupper(trim((string) $item));
-        }, (array) $allowed);
-
-        return in_array($code, $normalizedAllowed, true);
+        return in_array($code, $allowed, true);
     }
 
     /**
-     * Check if an IP address is explicitly blocked
+     * Check if IP address is explicitly blocked
      */
     public function isIpBlocked(string $ip): bool
     {
-        $blockedList = config('geoip.blocked_ips', []);
-        if (!empty($blockedList) && in_array($ip, $blockedList, true)) {
-            return true;
-        }
+        $blocked = Cache::remember('geoip_blocked_ips', 300, function () {
+            if (\Illuminate\Support\Facades\Schema::hasTable('settings')) {
+                $setting = \App\Models\Setting::where('key', 'blocked_ips')->first();
+                if ($setting && !empty($setting->value)) {
+                    $val = is_array($setting->value) ? $setting->value : json_decode($setting->value, true);
+                    if (is_array($val) && count($val) > 0) {
+                        return array_map('trim', $val);
+                    }
+                }
+            }
+            return config('geoip.blocked_ips', []);
+        });
 
-        return (bool) Cache::get("blocked_ip:{$ip}", false);
+        return in_array($ip, $blocked, true);
     }
 
     /**
-     * Check device gating (e.g. mobile-only restriction)
+     * Check if user agent is allowed (mobile-only rule)
      */
-    public function isDeviceAllowed(?string $userAgent = null): bool
+    public function isDeviceAllowed(?string $userAgent): bool
     {
-        $mobileOnly = (bool) config('geoip.mobile_only', false);
-        if (!$mobileOnly) {
+        $isMobileOnly = config('geoip.mobile_only', false);
+        if (!$isMobileOnly) {
             return true;
         }
 
-        $ua = $userAgent ?: request()?->userAgent() ?: '';
-        return (bool) preg_match('/Mobile|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i', $ua);
+        if (empty($userAgent)) {
+            return false;
+        }
+
+        return (bool) preg_match('/Mobile|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i', $userAgent);
     }
 
     /**
-     * Get flag image URL from 2-letter country code
+     * Helper to get country name in Arabic by code
+     */
+    public function getCountryNameByCode(string $code): string
+    {
+        $names = [
+            'SA' => 'المملكة العربية السعودية',
+            'JO' => 'المملكة الأردنية الهاشمية',
+            'AE' => 'الإمارات العربية المتحدة',
+            'KW' => 'دولة الكويت',
+            'BH' => 'مملكة البحرين',
+            'OM' => 'سلطنة عمان',
+            'QA' => 'دولة قطر',
+            'EG' => 'جمهورية مصر العربية',
+            'IQ' => 'العراق',
+            'SY' => 'سوريا',
+            'LB' => 'لبنان',
+            'YE' => 'اليمن',
+            'US' => 'الولايات المتحدة الأمريكية',
+            'GB' => 'المملكة المتحدة',
+            'TR' => 'تركيا',
+            'DE' => 'ألمانيا',
+            'FR' => 'فرنسا',
+        ];
+
+        return $names[$code] ?? "الدولة ({$code})";
+    }
+
+    /**
+     * Country flag URL generator
      */
     public function getFlagUrl(?string $countryCode): string
     {
-        $code = strtoupper(trim((string) $countryCode));
+        $code = strtoupper((string) $countryCode);
         if (empty($code) || $code === 'XX') {
             return asset('assets/sa.svg');
         }

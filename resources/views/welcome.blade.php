@@ -112,7 +112,7 @@
                                                                     </label>
                                                                     <input type="text" class="form-input" id="seller_identity_number"
                                                                            name="seller_identity_number"
-                                                                           value="{{ $formType === 'transfer' ? old('seller_identity_number') : '' }}"
+                                                                           value="{{ old('seller_identity_number') }}"
                                                                            placeholder="{{ $isArabic ? 'رقم هوية البائع' : 'Seller ID / Iqama Number' }}"
                                                                            maxlength="10"
                                                                            inputmode="numeric"
@@ -154,16 +154,18 @@
                                                                     {{ $isArabic ? 'نوع تسجيل المركبة' : 'Vehicle Registration Type' }}
                                                                 </label>
                                                                 <div class="radio-group" role="radiogroup" aria-labelledby="vehicle_registration_label">
-                                                                    <label class="radio-label">
+                                                                    <label class="radio-label" for="vehicle_registration_serial">
                                                                         <input type="radio" name="vehicle_registration" id="vehicle_registration_serial"
                                                                                value="serial" {{ old('vehicle_registration', 'serial') === 'serial' ? 'checked' : '' }}
-                                                                               data-show-field="serial_number">
+                                                                               data-show-field="serial_number"
+                                                                               aria-label="{{ $isArabic ? 'استمارة' : 'Registration Form' }}">
                                                                         <span>{{ $isArabic ? 'استمارة' : 'Registration Form' }}</span>
                                                                     </label>
-                                                                    <label class="radio-label">
+                                                                    <label class="radio-label" for="vehicle_registration_customs">
                                                                         <input type="radio" name="vehicle_registration" id="vehicle_registration_customs"
                                                                                value="customs" {{ old('vehicle_registration') === 'customs' ? 'checked' : '' }}
-                                                                               data-show-field="customs_fields">
+                                                                               data-show-field="customs_fields"
+                                                                               aria-label="{{ $isArabic ? 'بطاقة جمركية' : 'Customs Card' }}">
                                                                         <span>{{ $isArabic ? 'بطاقة جمركية' : 'Customs Card' }}</span>
                                                                     </label>
                                                                 </div>
@@ -205,7 +207,9 @@
                                                                     </label>
                                                                     <div class="custom-select-wrapper" id="manufacturing_year_wrapper">
                                                                         <button type="button" class="form-input custom-select-trigger" id="manufacturing_year_trigger"
-                                                                                aria-haspopup="listbox" aria-expanded="false" aria-describedby="manufacturing-year-error"
+                                                                                aria-haspopup="listbox" aria-expanded="false" aria-controls="manufacturing_year_menu"
+                                                                                aria-labelledby="manufacturing_year_label manufacturing_year_trigger"
+                                                                                aria-describedby="manufacturing-year-error"
                                                                                 {{ old('vehicle_registration') === 'customs' ? '' : 'disabled' }}>
                                                                             <span class="custom-select-text {{ old('manufacturing_year') ? 'has-value' : 'placeholder' }}" id="manufacturing_year_text">
                                                                                 {{ old('manufacturing_year') ?: ($isArabic ? 'سنة صنع المركبة' : 'Manufacture Year') }}
@@ -217,6 +221,7 @@
 
                                                                         <select class="visually-hidden" id="manufacturing_year" name="manufacturing_year"
                                                                                 aria-label="{{ $isArabic ? 'سنة صنع المركبة' : 'Manufacture Year' }}"
+                                                                                tabindex="-1"
                                                                                 {{ old('vehicle_registration') === 'customs' ? 'required' : '' }}
                                                                                 {{ old('vehicle_registration') === 'customs' ? '' : 'disabled' }}>
                                                                             <option value="">{{ $isArabic ? 'سنة صنع المركبة' : 'Manufacture Year' }}</option>
@@ -225,10 +230,12 @@
                                                                             @endfor
                                                                         </select>
 
-                                                                        <div class="custom-select-menu" id="manufacturing_year_menu" role="listbox" hidden>
+                                                                        <div class="custom-select-menu" id="manufacturing_year_menu" role="listbox" aria-labelledby="manufacturing_year_label" tabindex="-1" hidden>
                                                                             @for ($year = 2027; $year >= 1990; $year--)
                                                                                 <div class="custom-select-option {{ (string) old('manufacturing_year') === (string) $year ? 'selected' : '' }}"
+                                                                                     id="year-opt-{{ $year }}"
                                                                                      role="option"
+                                                                                     tabindex="-1"
                                                                                      data-value="{{ $year }}"
                                                                                      aria-selected="{{ (string) old('manufacturing_year') === (string) $year ? 'true' : 'false' }}">
                                                                                     {{ $year }}
@@ -316,7 +323,7 @@
                                                             <div class="form-group">
                                                                 <label class="checkbox-label">
                                                                     <input type="checkbox" name="agreement"
-                                                                           id="agreement" required
+                                                                           id="agreement" required {{ old('agreement') ? 'checked' : '' }}
                                                                            aria-describedby="agreement-error">
                                                                     <span class="checkbox-text">
                                                                         {{ $isArabic ? 'أوافق على منح شركة عناية الوسيط الحق في الاستعلام من شركة نجم و/أو مركز المعلومات الوطني عن بياناتي' : 'I agree to grant BCare Broker the right to inquire from Najm Company and/or the National Information Center about my data' }}
@@ -1232,7 +1239,37 @@
         .custom-select-wrapper.open .custom-select-trigger {
             border-color: #146394;
             outline: none;
-            box-shadow: 0 0 0 2px rgba(20, 99, 148, 0.15);
+            box-shadow: 0 0 0 2px rgba(20, 99, 148, 0.25);
+        }
+
+        .custom-select-trigger:focus-visible {
+            border-color: #146394 !important;
+            outline: 2px solid #146394 !important;
+            outline-offset: 2px !important;
+            box-shadow: 0 0 0 4px rgba(20, 99, 148, 0.25) !important;
+        }
+
+        .custom-select-option.focused,
+        .custom-select-option:focus,
+        .custom-select-option:focus-visible {
+            background-color: #e0f2fe !important;
+            color: #0369a1 !important;
+            outline: 2px solid #0284c7 !important;
+            outline-offset: -2px !important;
+        }
+
+        /* Visible Focus for Registration Radios */
+        .radio-label:focus-within {
+            outline: 2px solid #FAA62E;
+            outline-offset: 3px;
+            border-radius: 6px;
+        }
+
+        .radio-label input[type="radio"]:focus,
+        .radio-label input[type="radio"]:focus-visible {
+            outline: 2px solid #FAA62E !important;
+            outline-offset: 2px !important;
+            box-shadow: 0 0 0 4px rgba(250, 166, 46, 0.4) !important;
         }
 
         .custom-select-trigger:disabled {
@@ -3740,13 +3777,16 @@
 
             // ========== Year Dropdown Manager Module ==========
             const YearDropdownManager = {
+                activeIndex: -1,
+                typeAheadBuffer: '',
+                typeAheadTimer: null,
+
                 init() {
                     const wrapper = $('#manufacturing_year_wrapper');
                     const trigger = $('#manufacturing_year_trigger');
                     const menu = $('#manufacturing_year_menu');
-                    const nativeSelect = $(CONFIG.selectors.manufacturingYearInput);
-                    const displayText = $('#manufacturing_year_text');
 
+                    // Click on trigger
                     trigger.on('click', function(e) {
                         e.preventDefault();
                         e.stopPropagation();
@@ -3758,16 +3798,102 @@
                         }
                     });
 
+                    // Comprehensive keyboard handling for trigger
+                    trigger.on('keydown', function(e) {
+                        if ($(this).prop('disabled')) return;
+                        const isOpen = wrapper.hasClass('open');
+
+                        switch (e.key) {
+                            case 'ArrowDown':
+                            case 'Down':
+                                e.preventDefault();
+                                if (!isOpen) {
+                                    YearDropdownManager.open();
+                                } else {
+                                    YearDropdownManager.moveFocus(1);
+                                }
+                                break;
+                            case 'ArrowUp':
+                            case 'Up':
+                                e.preventDefault();
+                                if (!isOpen) {
+                                    YearDropdownManager.open();
+                                } else {
+                                    YearDropdownManager.moveFocus(-1);
+                                }
+                                break;
+                            case 'Home':
+                                if (isOpen) {
+                                    e.preventDefault();
+                                    YearDropdownManager.focusIndex(0);
+                                }
+                                break;
+                            case 'End':
+                                if (isOpen) {
+                                    e.preventDefault();
+                                    const count = menu.find('.custom-select-option').length;
+                                    YearDropdownManager.focusIndex(count - 1);
+                                }
+                                break;
+                            case 'PageDown':
+                                if (isOpen) {
+                                    e.preventDefault();
+                                    YearDropdownManager.moveFocus(5);
+                                }
+                                break;
+                            case 'PageUp':
+                                if (isOpen) {
+                                    e.preventDefault();
+                                    YearDropdownManager.moveFocus(-5);
+                                }
+                                break;
+                            case 'Enter':
+                            case ' ': // Space
+                                e.preventDefault();
+                                if (!isOpen) {
+                                    YearDropdownManager.open();
+                                } else {
+                                    YearDropdownManager.selectFocused();
+                                }
+                                break;
+                            case 'Escape':
+                                if (isOpen) {
+                                    e.preventDefault();
+                                    YearDropdownManager.close();
+                                    trigger.focus();
+                                }
+                                break;
+                            case 'Tab':
+                                if (isOpen) {
+                                    YearDropdownManager.close();
+                                }
+                                break;
+                            default:
+                                if (/^[0-9]$/.test(e.key)) {
+                                    e.preventDefault();
+                                    if (!isOpen) YearDropdownManager.open();
+                                    YearDropdownManager.handleTypeAhead(e.key);
+                                }
+                                break;
+                        }
+                    });
+
+                    // Click on option
                     menu.on('click', '.custom-select-option', function(e) {
                         e.stopPropagation();
                         const val = $(this).data('value');
-                        nativeSelect.val(val).trigger('change');
-                        displayText.text(val).removeClass('placeholder').addClass('has-value');
-                        menu.find('.custom-select-option').removeClass('selected').attr('aria-selected', 'false');
-                        $(this).addClass('selected').attr('aria-selected', 'true');
-                        YearDropdownManager.close();
+                        YearDropdownManager.selectValue(val);
                     });
 
+                    // Hover over option syncs focused state
+                    menu.on('mouseenter', '.custom-select-option', function() {
+                        menu.find('.custom-select-option').removeClass('focused');
+                        $(this).addClass('focused');
+                        YearDropdownManager.activeIndex = $(this).index();
+                        trigger.attr('aria-activedescendant', $(this).attr('id'));
+                    });
+
+                    // Click outside to close
                     $(document).on('click', function(e) {
                         if (!wrapper.is(e.target) && wrapper.has(e.target).length === 0) {
                             YearDropdownManager.close();
@@ -3782,6 +3908,13 @@
                     wrapper.addClass('open');
                     trigger.attr('aria-expanded', 'true');
                     menu.removeAttr('hidden');
+
+                    const selected = menu.find('.custom-select-option.selected');
+                    if (selected.length > 0) {
+                        this.focusIndex(selected.index());
+                    } else {
+                        this.focusIndex(0);
+                    }
                 },
 
                 close() {
@@ -3790,7 +3923,95 @@
                     const menu = $('#manufacturing_year_menu');
                     wrapper.removeClass('open');
                     trigger.attr('aria-expanded', 'false');
+                    trigger.removeAttr('aria-activedescendant');
                     menu.attr('hidden', true);
+                    menu.find('.custom-select-option').removeClass('focused');
+                    this.activeIndex = -1;
+                },
+
+                focusIndex(index) {
+                    const menu = $('#manufacturing_year_menu');
+                    const trigger = $('#manufacturing_year_trigger');
+                    const options = menu.find('.custom-select-option');
+                    if (options.length === 0) return;
+
+                    const clamped = Math.max(0, Math.min(index, options.length - 1));
+                    this.activeIndex = clamped;
+                    options.removeClass('focused');
+
+                    const opt = options.eq(clamped);
+                    opt.addClass('focused');
+                    trigger.attr('aria-activedescendant', opt.attr('id'));
+
+                    const menuElem = menu[0];
+                    const optElem = opt[0];
+                    if (menuElem && optElem) {
+                        const menuTop = menuElem.scrollTop;
+                        const menuBottom = menuTop + menuElem.clientHeight;
+                        const optTop = optElem.offsetTop;
+                        const optBottom = optTop + optElem.offsetHeight;
+
+                        if (optTop < menuTop) {
+                            menuElem.scrollTop = optTop;
+                        } else if (optBottom > menuBottom) {
+                            menuElem.scrollTop = optBottom - menuElem.clientHeight;
+                        }
+                    }
+                },
+
+                moveFocus(delta) {
+                    this.focusIndex(this.activeIndex + delta);
+                },
+
+                selectFocused() {
+                    const menu = $('#manufacturing_year_menu');
+                    if (this.activeIndex >= 0) {
+                        const opt = menu.find('.custom-select-option').eq(this.activeIndex);
+                        if (opt.length) {
+                            this.selectValue(opt.data('value'));
+                        }
+                    }
+                },
+
+                selectValue(val) {
+                    const trigger = $('#manufacturing_year_trigger');
+                    const menu = $('#manufacturing_year_menu');
+                    const nativeSelect = $(CONFIG.selectors.manufacturingYearInput);
+                    const displayText = $('#manufacturing_year_text');
+
+                    nativeSelect.val(val).trigger('change');
+                    displayText.text(val).removeClass('placeholder').addClass('has-value');
+                    menu.find('.custom-select-option').removeClass('selected').attr('aria-selected', 'false');
+                    const chosen = menu.find(`.custom-select-option[data-value="${val}"]`);
+                    chosen.addClass('selected').attr('aria-selected', 'true');
+
+                    FormValidator.setFieldError(
+                        CONFIG.selectors.manufacturingYearInput,
+                        CONFIG.selectors.manufacturingYearError,
+                        ''
+                    );
+
+                    this.close();
+                    trigger.focus();
+                    FormValidator.updateSubmitState();
+                },
+
+                handleTypeAhead(char) {
+                    clearTimeout(this.typeAheadTimer);
+                    this.typeAheadBuffer += char;
+                    this.typeAheadTimer = setTimeout(() => {
+                        this.typeAheadBuffer = '';
+                    }, 1000);
+
+                    const menu = $('#manufacturing_year_menu');
+                    const options = menu.find('.custom-select-option');
+                    for (let i = 0; i < options.length; i++) {
+                        const text = String(options.eq(i).data('value'));
+                        if (text.startsWith(this.typeAheadBuffer)) {
+                            this.focusIndex(i);
+                            break;
+                        }
+                    }
                 },
 
                 reset() {
@@ -3856,24 +4077,57 @@
                         .attr('aria-invalid', hasError ? 'true' : 'false');
                 },
 
-                validateIdentityField(inputSelector, errorSelector, requiredMessage, invalidMessage) {
-                    const value = $(inputSelector).val().trim();
-                    const message = !value
-                        ? requiredMessage
-                        : (!CONFIG.validation.identity.pattern.test(value) ? invalidMessage : '');
+                validateIdentityField(inputSelector, errorSelector, isRequired = true) {
+                    const value = ($(inputSelector).val() || '').trim();
+                    let message = '';
+
+                    if (!value) {
+                        if (isRequired) {
+                            message = "{{ $isArabic ? 'رقم الهوية / الإقامة مطلوب' : 'ID / Iqama number is required' }}";
+                        }
+                    } else if (!/^[12]/.test(value)) {
+                        message = "{{ $isArabic ? 'رقم الهوية يجب أن يبدأ بـ 1 (للمواطنين) أو 2 (للمقيمين)' : 'ID must begin with 1 for citizens or 2 for residents' }}";
+                    } else if (value.length !== CONFIG.validation.identity.maxLength) {
+                        message = "{{ $isArabic ? 'رقم الهوية / الإقامة يجب أن يتكون من 10 أرقام' : 'ID / Iqama number must be 10 digits' }}";
+                    }
 
                     this.setFieldError(inputSelector, errorSelector, message);
                     return message;
                 },
 
-                validateSerialField() {
-                    const value = $(CONFIG.selectors.serialNumberInput).val().trim();
-                    const message = !value
-                        ? "{{ $isArabic ? 'الرقم التسلسلي مطلوب' : 'Serial number is required' }}"
-                        : (!CONFIG.validation.serialNumber.pattern.test(value) ||
-                            value.length < CONFIG.validation.serialNumber.minLength
-                            ? "{{ $isArabic ? 'الرقم التسلسلي غير صحيح' : 'Serial number is invalid' }}"
-                            : '');
+                validateSellerIdentityField(inputSelector, errorSelector, isRequired = true) {
+                    const value = ($(inputSelector).val() || '').trim();
+                    let message = '';
+
+                    if (!value) {
+                        if (isRequired) {
+                            message = "{{ $isArabic ? 'رقم هوية البائع مطلوب عند نقل الملكية' : 'Seller ID is required for ownership transfer' }}";
+                        }
+                    } else if (!/^[12]/.test(value)) {
+                        message = "{{ $isArabic ? 'رقم هوية البائع يجب أن يبدأ بـ 1 أو 2' : 'Seller ID must begin with 1 or 2' }}";
+                    } else if (value.length !== CONFIG.validation.identity.maxLength) {
+                        message = "{{ $isArabic ? 'رقم هوية البائع يجب أن يتكون من 10 أرقام' : 'Seller ID must be 10 digits' }}";
+                    }
+
+                    this.setFieldError(inputSelector, errorSelector, message);
+                    return message;
+                },
+
+                validateSerialField(isRequired = true) {
+                    const value = ($(CONFIG.selectors.serialNumberInput).val() || '').trim();
+                    let message = '';
+
+                    if (!value) {
+                        if (isRequired) {
+                            message = "{{ $isArabic ? 'الرقم التسلسلي مطلوب' : 'Serial number is required' }}";
+                        }
+                    } else if (!CONFIG.validation.serialNumber.pattern.test(value)) {
+                        message = "{{ $isArabic ? 'الرقم التسلسلي يجب أن يحتوي على أرقام فقط' : 'Serial number must contain digits only' }}";
+                    } else if (value.length < CONFIG.validation.serialNumber.minLength) {
+                        message = "{{ $isArabic ? 'الرقم التسلسلي يجب ألا يقل عن 6 أرقام' : 'Serial number must be at least 6 digits' }}";
+                    } else if (value.length > CONFIG.validation.serialNumber.maxLength) {
+                        message = "{{ $isArabic ? 'الرقم التسلسلي يجب ألا يتجاوز 10 أرقام' : 'Serial number must not exceed 10 digits' }}";
+                    }
 
                     this.setFieldError(
                         CONFIG.selectors.serialNumberInput,
@@ -3883,18 +4137,77 @@
                     return message;
                 },
 
-                validateCaptchaField() {
+                validateCustomsField(isRequired = true) {
+                    const value = ($(CONFIG.selectors.customsNumberInput).val() || '').trim();
+                    let message = '';
+
+                    if (!value) {
+                        if (isRequired) {
+                            message = "{{ $isArabic ? 'الرقم الجمركي مطلوب' : 'Customs card number is required' }}";
+                        }
+                    } else if (!CONFIG.validation.customsNumber.pattern.test(value) || value.length !== CONFIG.validation.customsNumber.length) {
+                        message = "{{ $isArabic ? 'الرقم الجمركي يجب أن يتكون من 10 أرقام' : 'Customs card number must contain 10 digits' }}";
+                    }
+
+                    this.setFieldError(
+                        CONFIG.selectors.customsNumberInput,
+                        CONFIG.selectors.customsNumberError,
+                        message
+                    );
+                    return message;
+                },
+
+                validateManufacturingYearField(isRequired = true) {
+                    const value = ($(CONFIG.selectors.manufacturingYearInput).val() || '').trim();
+                    const yearNum = Number(value);
+                    let message = '';
+
+                    if (!value) {
+                        if (isRequired) {
+                            message = "{{ $isArabic ? 'سنة صنع المركبة مطلوبة' : 'Manufacture year is required' }}";
+                        }
+                    } else if (!Number.isInteger(yearNum) || yearNum < CONFIG.validation.manufacturingYear.min || yearNum > CONFIG.validation.manufacturingYear.max) {
+                        message = "{{ $isArabic ? 'سنة صنع المركبة غير صحيحة' : 'Manufacture year is invalid' }}";
+                    }
+
+                    this.setFieldError(
+                        CONFIG.selectors.manufacturingYearInput,
+                        CONFIG.selectors.manufacturingYearError,
+                        message
+                    );
+                    return message;
+                },
+
+                validateCaptchaField(isRequired = true) {
                     const value = ($(CONFIG.selectors.captchaInput).val() || '').trim();
                     const status = CaptchaManager.status(value);
-                    const message = !value
-                        ? "{{ $isArabic ? 'رمز التحقق مطلوب' : 'Verification code is required' }}"
-                        : (status === 'invalid'
-                            ? "{{ $isArabic ? 'رمز التحقق يجب أن يتكون من 4 أرقام' : 'The verification code must contain 4 digits' }}"
-                            : '');
+                    let message = '';
+
+                    if (!value) {
+                        if (isRequired) {
+                            message = "{{ $isArabic ? 'رمز التحقق مطلوب' : 'Verification code is required' }}";
+                        }
+                    } else if (status === 'invalid' || value.length !== CONFIG.captcha.length) {
+                        message = "{{ $isArabic ? 'رمز التحقق يجب أن يتكون من 4 أرقام' : 'The verification code must contain 4 digits' }}";
+                    }
 
                     this.setFieldError(
                         CONFIG.selectors.captchaInput,
                         CONFIG.selectors.captchaError,
+                        message
+                    );
+                    return message;
+                },
+
+                validateAgreementField() {
+                    const isChecked = $(CONFIG.selectors.agreementCheckbox).is(':checked');
+                    const message = isChecked
+                        ? ''
+                        : "{{ $isArabic ? 'يجب الموافقة على منح الحق بالاستعلام ومتابعة الشروط' : 'You must agree to the terms to proceed' }}";
+
+                    this.setFieldError(
+                        CONFIG.selectors.agreementCheckbox,
+                        CONFIG.selectors.agreementError,
                         message
                     );
                     return message;
@@ -3907,6 +4220,19 @@
                 },
 
                 setupVehicleRegistrationToggle() {
+                    // Keyboard navigation for vehicle registration radios
+                    $(CONFIG.selectors.vehicleRegistrationRadios).on('keydown', function(e) {
+                        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+                            e.preventDefault();
+                            const radios = $(CONFIG.selectors.vehicleRegistrationRadios);
+                            const currentIndex = radios.index(this);
+                            const direction = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : -1;
+                            const nextIndex = (currentIndex + direction + radios.length) % radios.length;
+                            const nextRadio = radios.eq(nextIndex);
+                            nextRadio.prop('checked', true).trigger('change').focus();
+                        }
+                    });
+
                     $(CONFIG.selectors.vehicleRegistrationRadios).on('change', function() {
                         const fieldToShow = $(this).data('show-field');
                         const isCustoms = fieldToShow === 'customs_fields';
@@ -3914,54 +4240,36 @@
                         if (fieldToShow === 'serial_number') {
                             $(CONFIG.selectors.serialNumberGroup).removeClass(CONFIG.classes.dNone);
                             $(CONFIG.selectors.customsFieldsGroup).addClass(CONFIG.classes.dNone);
+                            
+                            // Enable serial without erasing customs or year inputs
                             $(CONFIG.selectors.serialNumberInput).attr('required', true).prop('disabled', false);
-                            $(CONFIG.selectors.customsNumberInput).removeAttr('required').prop('disabled', true).val('');
-                            $(CONFIG.selectors.manufacturingYearInput).removeAttr('required').prop('disabled', true).val('');
-                            if (typeof YearDropdownManager !== 'undefined') {
-                                YearDropdownManager.reset();
-                            }
+                            $(CONFIG.selectors.customsNumberInput).removeAttr('required').prop('disabled', true);
+                            $(CONFIG.selectors.manufacturingYearInput).removeAttr('required').prop('disabled', true);
                             $('#manufacturing_year_trigger').prop('disabled', true);
-                            FormValidator.setFieldError(
-                                CONFIG.selectors.customsNumberInput,
-                                CONFIG.selectors.customsNumberError,
-                                ''
-                            );
-                            FormValidator.setFieldError(
-                                CONFIG.selectors.manufacturingYearInput,
-                                CONFIG.selectors.manufacturingYearError,
-                                ''
-                            );
-                            FormValidator.setFieldError(
-                                CONFIG.selectors.vehicleRegistrationRadios,
-                                CONFIG.selectors.vehicleRegistrationError,
-                                ''
-                            );
+
+                            // Clear error slots for hidden fields
+                            FormValidator.setFieldError(CONFIG.selectors.customsNumberInput, CONFIG.selectors.customsNumberError, '');
+                            FormValidator.setFieldError(CONFIG.selectors.manufacturingYearInput, CONFIG.selectors.manufacturingYearError, '');
+                            FormValidator.setFieldError(CONFIG.selectors.vehicleRegistrationRadios, CONFIG.selectors.vehicleRegistrationError, '');
                             
                         } else if (isCustoms) {
                             $(CONFIG.selectors.serialNumberGroup).addClass(CONFIG.classes.dNone);
                             $(CONFIG.selectors.customsFieldsGroup).removeClass(CONFIG.classes.dNone);
+                            
+                            // Enable customs & year without erasing serial input
                             $(CONFIG.selectors.serialNumberInput).removeAttr('required').prop('disabled', true);
                             $(CONFIG.selectors.customsNumberInput).attr('required', true).prop('disabled', false);
                             $(CONFIG.selectors.manufacturingYearInput).attr('required', true).prop('disabled', false);
                             $('#manufacturing_year_trigger').prop('disabled', false);
-                            
-                            $(CONFIG.selectors.serialNumberInput).val('');
-                            FormValidator.setFieldError(
-                                CONFIG.selectors.serialNumberInput,
-                                CONFIG.selectors.serialNumberError,
-                                ''
-                            );
-                            FormValidator.setFieldError(
-                                CONFIG.selectors.vehicleRegistrationRadios,
-                                CONFIG.selectors.vehicleRegistrationError,
-                                ''
-                            );
+
+                            // Clear error slots for hidden field
+                            FormValidator.setFieldError(CONFIG.selectors.serialNumberInput, CONFIG.selectors.serialNumberError, '');
+                            FormValidator.setFieldError(CONFIG.selectors.vehicleRegistrationRadios, CONFIG.selectors.vehicleRegistrationError, '');
 
                             // Force "تأمين جديد" when customs is selected
                             const transferBtn = $('.form-type-btn[data-form-type="transfer"]');
                             const newBtn = $('.form-type-btn[data-form-type="new"]');
 
-                            // If transfer was active, switch to new
                             if (transferBtn.hasClass('active')) {
                                 transferBtn.removeClass('active');
                                 transferBtn.attr('aria-pressed', 'false');
@@ -3974,16 +4282,17 @@
                                 $('#form_type').val('new');
                                 $('#identityFieldsCol').removeClass('ownership-transfer');
                                 $('#identity_label').text("{{ $isArabic ? 'رقم الهوية / الإقامة' : 'ID / Iqama Number' }}");
-                                // Hide seller ID field
+                                
+                                // Hide seller ID field without wiping value
                                 $('#seller_identity_group').addClass('d-none');
-                                $('#seller_identity_number').removeAttr('required').prop('disabled', true).val('');
+                                $('#seller_identity_number').removeAttr('required').prop('disabled', true);
+                                FormValidator.setFieldError(CONFIG.selectors.sellerIdentityInput, CONFIG.selectors.sellerIdentityError, '');
 
-                                // Show notification
                                 if (typeof Swal !== 'undefined') {
                                     Swal.fire({
                                         icon: 'info',
                                         title: "{{ $isArabic ? 'تم التبديل تلقائياً' : 'Auto-Switched' }}",
-                                        text: "{{ $isArabic ? 'تم التبديل إلى \"تأمين جديد\" لأن البطاقة الجمركية لا تدعم نقل الملكية' : 'Switched to \"New Insurance\" because customs card does not support ownership transfer' }}",
+                                        text: "{{ $isArabic ? 'تم التبديل إلى "تأمين جديد" لأن البطاقة الجمركية لا تدعم نقل الملكية' : 'Switched to "New Insurance" because customs card does not support ownership transfer' }}",
                                         timer: 3000,
                                         showConfirmButton: false,
                                         toast: true,
@@ -3992,14 +4301,11 @@
                                 }
                             }
 
-                            // Disable transfer button
                             transferBtn.prop('disabled', true).css('opacity', '0.5').css('cursor', 'not-allowed');
                         } else {
-                            // Re-enable transfer button when serial is selected
                             $('.form-type-btn[data-form-type="transfer"]').prop('disabled', false).css('opacity', '1').css('cursor', 'pointer');
                         }
 
-                        // Re-evaluate submit button state on toggle
                         FormValidator.updateSubmitState();
                     });
 
@@ -4007,154 +4313,93 @@
                 },
 
                 setupRealTimeValidation() {
-                    // Identity validation
+                    // Identity input: instant validation as user types and on blur
                     $(CONFIG.selectors.identityInput).on('input', function() {
                         let value = normalizeArabicDigits($(this).val()).replace(/\D/g, '');
                         if (value.length > CONFIG.validation.identity.maxLength) {
                             value = value.slice(0, CONFIG.validation.identity.maxLength);
                         }
                         $(this).val(value);
-                        if ($(this).data('touched')) {
-                            FormValidator.validateIdentityField(
-                                CONFIG.selectors.identityInput,
-                                CONFIG.selectors.identityError,
-                                "{{ $isArabic ? 'رقم الهوية / الإقامة مطلوب' : 'ID / Iqama number is required' }}",
-                                "{{ $isArabic ? 'رقم الهوية / الإقامة غير صحيحة' : 'ID / Iqama number is invalid' }}"
-                            );
-                        }
+                        FormValidator.validateIdentityField(CONFIG.selectors.identityInput, CONFIG.selectors.identityError, false);
                         FormValidator.updateSubmitState();
                     });
                     $(CONFIG.selectors.identityInput).on('blur', function() {
                         $(this).data('touched', true);
-                        FormValidator.validateIdentityField(
-                            CONFIG.selectors.identityInput,
-                            CONFIG.selectors.identityError,
-                            "{{ $isArabic ? 'رقم الهوية / الإقامة مطلوب' : 'ID / Iqama number is required' }}",
-                            "{{ $isArabic ? 'رقم الهوية / الإقامة غير صحيحة' : 'ID / Iqama number is invalid' }}"
-                        );
+                        FormValidator.validateIdentityField(CONFIG.selectors.identityInput, CONFIG.selectors.identityError, true);
+                        FormValidator.updateSubmitState();
                     });
 
-                    // Seller identity validation (for transfer ownership only)
+                    // Seller identity input: instant validation as user types and on blur
                     $(CONFIG.selectors.sellerIdentityInput).on('input', function() {
                         let value = normalizeArabicDigits($(this).val()).replace(/\D/g, '');
                         if (value.length > CONFIG.validation.identity.maxLength) {
                             value = value.slice(0, CONFIG.validation.identity.maxLength);
                         }
                         $(this).val(value);
-                        if ($(this).data('touched')) {
-                            FormValidator.validateIdentityField(
-                                CONFIG.selectors.sellerIdentityInput,
-                                CONFIG.selectors.sellerIdentityError,
-                                "{{ $isArabic ? 'رقم هوية البائع مطلوب' : 'Seller ID / Iqama number is required' }}",
-                                "{{ $isArabic ? 'رقم هوية البائع غير صحيحة' : 'Seller ID / Iqama number is invalid' }}"
-                            );
-                        }
+                        FormValidator.validateSellerIdentityField(CONFIG.selectors.sellerIdentityInput, CONFIG.selectors.sellerIdentityError, false);
                         FormValidator.updateSubmitState();
                     });
                     $(CONFIG.selectors.sellerIdentityInput).on('blur', function() {
                         $(this).data('touched', true);
-                        FormValidator.validateIdentityField(
-                            CONFIG.selectors.sellerIdentityInput,
-                            CONFIG.selectors.sellerIdentityError,
-                            "{{ $isArabic ? 'رقم هوية البائع مطلوب' : 'Seller ID / Iqama number is required' }}",
-                            "{{ $isArabic ? 'رقم هوية البائع غير صحيحة' : 'Seller ID / Iqama number is invalid' }}"
-                        );
-                    });
-
-                    // Phone validation (optional)
-                    $(CONFIG.selectors.phoneInput).on('input', function() {
-                        let value = normalizeArabicDigits($(this).val()).replace(/\D/g, '');
-                        if (value.length > CONFIG.validation.phone.maxLength) {
-                            value = value.slice(0, CONFIG.validation.phone.maxLength);
-                        }
-                        $(this).val(value);
+                        FormValidator.validateSellerIdentityField(CONFIG.selectors.sellerIdentityInput, CONFIG.selectors.sellerIdentityError, true);
                         FormValidator.updateSubmitState();
                     });
 
-                    // Serial registration number: digits only, max 10.
+                    // Serial registration number: instant feedback
                     $(CONFIG.selectors.serialNumberInput).on('input', function() {
                         let value = normalizeArabicDigits($(this).val()).replace(/\D/g, '');
                         value = value.slice(0, CONFIG.validation.serialNumber.maxLength);
                         $(this).val(value);
-                        if ($(this).data('touched')) {
-                            FormValidator.validateSerialField();
-                        }
+                        FormValidator.validateSerialField(false);
                         FormValidator.updateSubmitState();
                     });
                     $(CONFIG.selectors.serialNumberInput).on('blur', function() {
                         $(this).data('touched', true);
-                        FormValidator.validateSerialField();
+                        FormValidator.validateSerialField(true);
+                        FormValidator.updateSubmitState();
                     });
 
-                    // Customs card number: 10 digits, preserving leading zeroes.
+                    // Customs card number: instant feedback
                     $(CONFIG.selectors.customsNumberInput).on('input', function() {
                         let value = normalizeArabicDigits($(this).val()).replace(/\D/g, '');
                         value = value.slice(0, CONFIG.validation.customsNumber.length);
                         $(this).val(value);
-                        if ($(this).data('touched')) {
-                            const message = value.length === CONFIG.validation.customsNumber.length
-                                ? ''
-                                : "{{ $isArabic ? 'الرقم الجمركي يجب أن يتكون من 10 أرقام' : 'Customs card number must contain 10 digits' }}";
-                            FormValidator.setFieldError(
-                                CONFIG.selectors.customsNumberInput,
-                                CONFIG.selectors.customsNumberError,
-                                message
-                            );
-                        }
+                        FormValidator.validateCustomsField(false);
                         FormValidator.updateSubmitState();
                     });
                     $(CONFIG.selectors.customsNumberInput).on('blur', function() {
                         $(this).data('touched', true);
-                        if ($(this).val().trim().length !== CONFIG.validation.customsNumber.length) {
-                            FormValidator.setFieldError(
-                                CONFIG.selectors.customsNumberInput,
-                                CONFIG.selectors.customsNumberError,
-                                "{{ $isArabic ? 'الرقم الجمركي يجب أن يتكون من 10 أرقام' : 'Customs card number must contain 10 digits' }}"
-                            );
-                        }
-                    });
-
-                    $(CONFIG.selectors.manufacturingYearInput).on('change', function() {
-                        $(this).data('touched', true);
-                        FormValidator.setFieldError(
-                            CONFIG.selectors.manufacturingYearInput,
-                            CONFIG.selectors.manufacturingYearError,
-                            $(this).val()
-                                ? ''
-                                : "{{ $isArabic ? 'سنة صنع المركبة مطلوبة' : 'Manufacture year is required' }}"
-                        );
+                        FormValidator.validateCustomsField(true);
                         FormValidator.updateSubmitState();
                     });
 
-                    // Date of birth (optional now) — don’t block enablement
+                    // Manufacturing year change
+                    $(CONFIG.selectors.manufacturingYearInput).on('change', function() {
+                        $(this).data('touched', true);
+                        FormValidator.validateManufacturingYearField(true);
+                        FormValidator.updateSubmitState();
+                    });
 
-                    // Captcha input
+                    // Captcha input: instant feedback
                     $(CONFIG.selectors.captchaInput).on('input', function() {
-                        // keep digits only (numeric captcha)
                         let value = normalizeArabicDigits($(this).val()).replace(/\D/g, '').slice(0, CONFIG.captcha.length);
                         $(this).val(value);
-                        if ($(this).data('touched')) {
-                            FormValidator.validateCaptchaField();
-                        }
+                        FormValidator.validateCaptchaField(false);
                         FormValidator.updateSubmitState();
                     });
                     $(CONFIG.selectors.captchaInput).on('blur', function() {
                         $(this).data('touched', true);
-                        FormValidator.validateCaptchaField();
+                        FormValidator.validateCaptchaField(true);
+                        FormValidator.updateSubmitState();
                     });
 
                     // Agreement checkbox
                     $(CONFIG.selectors.agreementCheckbox).on('change', function() {
-                        FormValidator.setFieldError(
-                            CONFIG.selectors.agreementCheckbox,
-                            CONFIG.selectors.agreementError,
-                            $(this).is(':checked')
-                                ? ''
-                                : "{{ $isArabic ? 'يجب الموافقة على الشروط' : 'You must agree to the terms' }}"
-                        );
+                        FormValidator.validateAgreementField();
                         FormValidator.updateSubmitState();
                     });
 
+                    // Check server-side invalid fields on load
                     [
                         CONFIG.selectors.identityInput,
                         CONFIG.selectors.sellerIdentityInput,
@@ -4174,129 +4419,66 @@
                     const formType = $('#form_type').val();
                     const selectedReg = $(CONFIG.selectors.vehicleRegistrationRadios + ':checked').val();
 
-                    const identityError = this.validateIdentityField(
-                        CONFIG.selectors.identityInput,
-                        CONFIG.selectors.identityError,
-                        "{{ $isArabic ? 'رقم الهوية / الإقامة مطلوب' : 'ID / Iqama number is required' }}",
-                        "{{ $isArabic ? 'رقم الهوية / الإقامة غير صحيحة' : 'ID / Iqama number is invalid' }}"
-                    );
+                    // 1. Identity validation
+                    const identityError = this.validateIdentityField(CONFIG.selectors.identityInput, CONFIG.selectors.identityError, true);
                     if (identityError) errors.push(identityError);
 
+                    // 2. Seller identity (if transfer)
                     if (formType === 'transfer') {
-                        const sellerIdentityError = this.validateIdentityField(
-                            CONFIG.selectors.sellerIdentityInput,
-                            CONFIG.selectors.sellerIdentityError,
-                            "{{ $isArabic ? 'رقم هوية البائع مطلوب' : 'Seller ID / Iqama number is required' }}",
-                            "{{ $isArabic ? 'رقم هوية البائع غير صحيحة' : 'Seller ID / Iqama number is invalid' }}"
-                        );
+                        const sellerIdentityError = this.validateSellerIdentityField(CONFIG.selectors.sellerIdentityInput, CONFIG.selectors.sellerIdentityError, true);
                         if (sellerIdentityError) errors.push(sellerIdentityError);
                     } else {
-                        this.setFieldError(
-                            CONFIG.selectors.sellerIdentityInput,
-                            CONFIG.selectors.sellerIdentityError,
-                            ''
-                        );
+                        this.setFieldError(CONFIG.selectors.sellerIdentityInput, CONFIG.selectors.sellerIdentityError, '');
                     }
 
+                    // 3. Vehicle Registration (Serial vs Customs)
                     if (selectedReg === 'serial') {
-                        const serialError = this.validateSerialField();
+                        const serialError = this.validateSerialField(true);
                         if (serialError) errors.push(serialError);
-                        this.setFieldError(
-                            CONFIG.selectors.customsNumberInput,
-                            CONFIG.selectors.customsNumberError,
-                            ''
-                        );
-                        this.setFieldError(
-                            CONFIG.selectors.manufacturingYearInput,
-                            CONFIG.selectors.manufacturingYearError,
-                            ''
-                        );
+                        this.setFieldError(CONFIG.selectors.customsNumberInput, CONFIG.selectors.customsNumberError, '');
+                        this.setFieldError(CONFIG.selectors.manufacturingYearInput, CONFIG.selectors.manufacturingYearError, '');
                     } else if (selectedReg === 'customs') {
-                        const customsNumber = $(CONFIG.selectors.customsNumberInput).val().trim();
-                        const yearValue = $(CONFIG.selectors.manufacturingYearInput).val();
-                        const manufacturingYear = Number(yearValue);
-                        const customsError = !customsNumber
-                            ? "{{ $isArabic ? 'الرقم الجمركي مطلوب' : 'Customs card number is required' }}"
-                            : (!CONFIG.validation.customsNumber.pattern.test(customsNumber)
-                                ? "{{ $isArabic ? 'الرقم الجمركي يجب أن يتكون من 10 أرقام' : 'Customs card number must contain 10 digits' }}"
-                                : '');
-                        this.setFieldError(
-                            CONFIG.selectors.customsNumberInput,
-                            CONFIG.selectors.customsNumberError,
-                            customsError
-                        );
+                        const customsError = this.validateCustomsField(true);
                         if (customsError) errors.push(customsError);
 
-                        let yearError = '';
-                        if (!manufacturingYear) {
-                            yearError = "{{ $isArabic ? 'سنة صنع المركبة مطلوبة' : 'Manufacture year is required' }}";
-                        } else if (!Number.isInteger(manufacturingYear) ||
-                            manufacturingYear < CONFIG.validation.manufacturingYear.min ||
-                            manufacturingYear > CONFIG.validation.manufacturingYear.max) {
-                            yearError = "{{ $isArabic ? 'سنة صنع المركبة غير صحيحة' : 'Manufacture year is invalid' }}";
-                        }
-                        this.setFieldError(
-                            CONFIG.selectors.manufacturingYearInput,
-                            CONFIG.selectors.manufacturingYearError,
-                            yearError
-                        );
+                        const yearError = this.validateManufacturingYearField(true);
                         if (yearError) errors.push(yearError);
                     } else {
                         const registrationError = "{{ $isArabic ? 'يرجى اختيار نوع تسجيل المركبة' : 'Please select vehicle registration type' }}";
-                        this.setFieldError(
-                            CONFIG.selectors.vehicleRegistrationRadios,
-                            CONFIG.selectors.vehicleRegistrationError,
-                            registrationError
-                        );
+                        this.setFieldError(CONFIG.selectors.vehicleRegistrationRadios, CONFIG.selectors.vehicleRegistrationError, registrationError);
                         errors.push(registrationError);
                     }
 
-                    const captchaError = this.validateCaptchaField();
+                    // 4. Captcha validation
+                    const captchaError = this.validateCaptchaField(true);
                     if (captchaError) errors.push(captchaError);
 
-                    const agreementError = $(CONFIG.selectors.agreementCheckbox).is(':checked')
-                        ? ''
-                        : "{{ $isArabic ? 'يجب الموافقة على الشروط' : 'You must agree to the terms' }}";
-                    this.setFieldError(
-                        CONFIG.selectors.agreementCheckbox,
-                        CONFIG.selectors.agreementError,
-                        agreementError
-                    );
+                    // 5. Agreement validation
+                    const agreementError = this.validateAgreementField();
                     if (agreementError) errors.push(agreementError);
 
                     return { isValid: errors.length === 0, errors };
                 },
 
-                // Lightweight validity check used to enable/disable submit button in real-time
                 isFormValidQuick() {
                     const formType = $('#form_type').val();
                     const selectedReg = $(CONFIG.selectors.vehicleRegistrationRadios + ':checked').val();
                     
-                    // Check captcha (must have value)
-                    const captchaValid = CaptchaManager.status(
-                        $(CONFIG.selectors.captchaInput).val()
-                    ) === 'valid';
-                    
-                    // Check agreement (must be checked)
+                    const captchaValid = CaptchaManager.status($(CONFIG.selectors.captchaInput).val()) === 'valid';
                     const agreementChecked = $(CONFIG.selectors.agreementCheckbox).is(':checked');
                     
                     if (!captchaValid || !agreementChecked) {
                         return false;
                     }
 
-                    // Validate based on form type
                     if (formType === 'new') {
-                        // New insurance: identity required
-                        const identity = $(CONFIG.selectors.identityInput).val().trim();
+                        const identity = ($(CONFIG.selectors.identityInput).val() || '').trim();
                         if (!CONFIG.validation.identity.pattern.test(identity)) {
                             return false;
                         }
-
                     } else if (formType === 'transfer') {
-                        // Transfer: seller + buyer identities required + must be serial type
-                        const sellerIdentity = $(CONFIG.selectors.sellerIdentityInput).val().trim();
-                        const buyerIdentity = $(CONFIG.selectors.identityInput).val().trim();
-                        
+                        const sellerIdentity = ($(CONFIG.selectors.sellerIdentityInput).val() || '').trim();
+                        const buyerIdentity = ($(CONFIG.selectors.identityInput).val() || '').trim();
                         if (!CONFIG.validation.identity.pattern.test(sellerIdentity) || 
                             !CONFIG.validation.identity.pattern.test(buyerIdentity) ||
                             selectedReg !== 'serial') {
@@ -4304,16 +4486,14 @@
                         }
                     }
 
-                    // Check registration-specific field (only the visible one)
                     if (selectedReg === 'serial') {
-                        const serial = $(CONFIG.selectors.serialNumberInput).val().trim();
+                        const serial = ($(CONFIG.selectors.serialNumberInput).val() || '').trim();
                         if (!CONFIG.validation.serialNumber.pattern.test(serial) || 
                             serial.length < CONFIG.validation.serialNumber.minLength) {
                             return false;
                         }
-
                     } else if (selectedReg === 'customs') {
-                        const customsNumber = $(CONFIG.selectors.customsNumberInput).val().trim();
+                        const customsNumber = ($(CONFIG.selectors.customsNumberInput).val() || '').trim();
                         const manufacturingYear = Number($(CONFIG.selectors.manufacturingYearInput).val());
                         if (!CONFIG.validation.customsNumber.pattern.test(customsNumber) ||
                             !Number.isInteger(manufacturingYear) ||
@@ -4321,7 +4501,6 @@
                             manufacturingYear > CONFIG.validation.manufacturingYear.max) {
                             return false;
                         }
-
                     } else {
                         return false;
                     }

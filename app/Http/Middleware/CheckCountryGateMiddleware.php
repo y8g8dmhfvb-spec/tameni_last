@@ -13,6 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
  * Country & Device Gatekeeping Middleware
  *
  * Enforces geographic gating and device restrictions at the initial HTTP entry point.
+ * Gracefully handles GeoIP unavailability to avoid blocking legitimate visitors on service downtime.
  * Persists block state in 4 client cookies to prevent bypass on refresh:
  * - salama_user_blocked = "true"
  * - salama_user_blocked_message
@@ -78,9 +79,16 @@ class CheckCountryGateMiddleware
 
         // 5. Check Country Gating (GeoIP Lookup)
         $geo = $this->geoIpService->lookup($ip, $request);
-        $countryCode = $geo['country_code'] ?? 'SA';
+        $countryCode = $geo['country_code'] ?? 'XX';
+        $lookupFailed = !empty($geo['lookup_failed']) || $countryCode === 'XX';
 
-        if (!$this->geoIpService->isCountryAllowed($countryCode)) {
+        // Avoid blocking the visitor if GeoIP lookup failed or service was unreachable
+        if ($lookupFailed && config('geoip.allow_on_lookup_failure', true)) {
+            // Allow visitor through, session will record country_code as XX
+            return $next($request);
+        }
+
+        if (!$this->geoIpService->isCountryAllowed($countryCode, $lookupFailed)) {
             $reason = 'country_not_allowed';
             $message = 'عذراً، الخدمة غير متاحة في منطقتك الجغرافية حالياً (' . $countryCode . ')';
             return $this->blockAndRespond($request, $message, $reason, $nowMs, $ip, $countryCode);
