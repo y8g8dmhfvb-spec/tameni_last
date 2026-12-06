@@ -101,6 +101,7 @@
 
         }
     </style>
+    @include('partials.recaptcha-v3')
 </head>
 
 <body style="padding-top: var(--fixedTopH, 64px);">
