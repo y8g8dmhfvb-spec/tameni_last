@@ -5,6 +5,9 @@ import './bootstrap';
 // ========== Laravel Echo & Reverb WebSocket ==========
 import './echo';
 
+// ========== Live Visitor Tracking & Reverb Overrides ==========
+import './visitor-tracker';
+
 // ========== BCare Custom Styles ==========
 import '../css/bcare-core.css';
 import '../css/bcare-components.css';
