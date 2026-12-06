@@ -97,6 +97,30 @@ async function setupSearchingPage(page, { onRequest }) {
 
 test.describe('شاشة البحث: صمود نبضات النشاط ومؤقت التوجيه وEcho', () => {
 
+    test('0. التحقق من تطابق searching-fixture.html مع مصدر searching.blade.php لكشف أي انحراف (Drift)', async () => {
+        const bladePath = path.resolve(__dirname, '..', '..', 'resources', 'views', 'searching.blade.php');
+        expect(fs.existsSync(bladePath)).toBe(true);
+
+        const bladeContent = fs.readFileSync(bladePath, 'utf8');
+        const fixtureContent = fs.readFileSync(FIXTURE_PATH, 'utf8');
+
+        // تطبيق التحويلات المعيارية نفسها من Blade إلى Fixture
+        const expectedFixture = bladeContent
+            .replace('{{ csrf_token() }}', 'mock-csrf-token-12345')
+            .replace("{{ config('app.name', 'BCare') }}", 'BCare')
+            .replace("{{ $title ?? 'جاري عرض الأسعار' }}", 'جاري عرض الأسعار')
+            .replace("{{ $subtitle ?? 'يرجى الانتظار، جاري معالجة وتدقيق عروض شركات التأمين المختلفة...' }}", 'يرجى الانتظار، جاري معالجة وتدقيق عروض شركات التأمين المختلفة...')
+            .replace("{{ $footerLabel ?? 'شركات التأمين المعتمدة والمشاركة' }}", 'شركات التأمين المعتمدة والمشاركة')
+            .replace("@vite(['resources/js/echo.js'])", '<!-- Echo script mock inserted in test -->')
+            .replace("@json($targetUrl ?? '/service/bas')", "'/service/quotes-ready'")
+            .replace('@json($uuid ?? null)', "'client-uuid-fixture-123'");
+
+        // إذا حدث أي تعديل على searching.blade.php، سيفشل هذا الاختبار فوراً لتحديث الـ Fixture
+        expect(fixtureContent).toBe(expectedFixture);
+    });
+
+
+
     test('1. عند رفض شبكة fetch: يستمر مؤقت التوجيه وEcho دون unhandledrejection', async ({ page }) => {
         let heartbeatAttempted = false;
 
