@@ -404,7 +404,7 @@ class LiveDashboardController extends Controller
     public function sendChat(Request $request)
     {
         $data = $request->validate([
-            'uuid' => 'required|string|max:100',
+            'uuid' => 'required|uuid',
             'message' => 'required|string|max:2000',
         ]);
 
@@ -432,13 +432,8 @@ class LiveDashboardController extends Controller
             'timestamp' => now()->toIso8601String(),
         ];
 
-        // Broadcast to visitor channel on user.{uuid} (matching frontend/React expectations)
-        broadcast(new LiveDashboardEvent("user.{$data['uuid']}", 'chat.message', $msg));
-
-        // Also broadcast to client.{uuid} to match visitor-tracker.js convention
-        if (!empty($data['uuid'])) {
-            broadcast(new LiveDashboardEvent("client.{$data['uuid']}", 'chat.message', $msg));
-        }
+        // Broadcast to the visitor's private channel (client.{uuid})
+        broadcast(new LiveDashboardEvent("client.{$data['uuid']}", 'chat.message', $msg));
 
         // Broadcast to other connected admins
         broadcast(new LiveDashboardEvent('admin.live', 'chat.message', $msg));

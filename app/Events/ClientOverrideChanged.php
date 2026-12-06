@@ -3,7 +3,7 @@
 namespace App\Events;
 
 use App\Models\SessionOverride;
-use Illuminate\Broadcasting\Channel;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
@@ -28,7 +28,7 @@ class ClientOverrideChanged implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new Channel('client.' . $this->sid),
+            new PrivateChannel('client.' . $this->sid),
         ];
     }
 

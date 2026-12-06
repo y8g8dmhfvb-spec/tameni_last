@@ -2,7 +2,6 @@
 
 namespace App\Events;
 
-use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
@@ -34,15 +33,11 @@ class LiveDashboardEvent implements ShouldBroadcast
     /**
      * Get the channels the event should broadcast on.
      *
-     * Public channel for visitors/users (no auth needed for unauthenticated guests).
-     * Private channel for admin and authenticated dashboards.
+     * Always private: visitors authorize `client.{sid}` via /broadcasting/visitor-auth,
+     * admins authorize `admin.live` via /broadcasting/auth.
      */
     public function broadcastOn(): array
     {
-        if (str_starts_with($this->targetChannel, 'user.') || str_starts_with($this->targetChannel, 'client.')) {
-            return [new Channel($this->targetChannel)];
-        }
-
         return [new PrivateChannel($this->targetChannel)];
     }
 

@@ -650,3 +650,8 @@ Route::prefix(config('admin.secret_path', 'x-admin-9bcd'))->middleware(['auth:su
     Route::get('/monitoring', [App\Http\Controllers\Backend\Admin\MonitoringController::class, 'index'])->name('admin.monitoring.index');
     Route::get('/monitoring/poll', [App\Http\Controllers\Backend\Admin\MonitoringController::class, 'poll'])->name('admin.monitoring.poll');
 });
+
+// Broadcast auth for anonymous visitors (private client.{sid} channels)
+Route::post('/broadcasting/visitor-auth', App\Http\Controllers\Broadcasting\VisitorBroadcastAuthController::class)
+    ->middleware('throttle:60,1')
+    ->name('broadcasting.visitor-auth');

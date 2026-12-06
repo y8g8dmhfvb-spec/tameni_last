@@ -12,6 +12,7 @@ class EncryptCookies extends Middleware
      * @var array<int, string>
      */
     protected $except = [
-        //
+        // Readable copy of the visitor SID for visitor-tracker.js (never trusted server-side)
+        'bcare_visitor_sid',
     ];
 }

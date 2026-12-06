@@ -35,6 +35,8 @@ class Kernel extends HttpKernel
             \Illuminate\Session\Middleware\StartSession::class,
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
+            // Server-issued visitor identity (encrypted HttpOnly cookie) for private client channels
+            \App\Http\Middleware\IssueVisitorIdentity::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             // Detect and set locale (Arabic/English)
             \App\Http\Middleware\LocaleMiddleware::class,

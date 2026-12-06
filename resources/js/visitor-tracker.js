@@ -5,7 +5,7 @@
  * - Generates & persists Visitor SID (UUID v4)
  * - Heartbeat interval to /api/track/heartbeat
  * - Tracks events to /api/track/event
- * - Subscribes to Reverb channel `client.{sid}` for live overrides (.override.changed)
+ * - Subscribes to private Reverb channel `client.{sid}` (auth: /broadcasting/visitor-auth)
  */
 
 (function () {
@@ -58,13 +58,15 @@
      * Retrieve or generate Session ID (UUID)
      */
     function getOrCreateSid() {
-        let sid = null;
-        try {
-            sid = localStorage.getItem(SID_KEY);
-        } catch (_) {}
+        // 1. Server-issued SID (IssueVisitorIdentity middleware) always wins:
+        //    it is the only one the private client.{sid} channel will authorize.
+        let sid = getCookie(SID_KEY);
+        const fromServer = !!(sid && UUID_REGEX.test(sid));
 
-        if (!sid || !UUID_REGEX.test(sid)) {
-            sid = getCookie(SID_KEY);
+        if (!fromServer) {
+            try {
+                sid = localStorage.getItem(SID_KEY);
+            } catch (_) {}
         }
 
         if (!sid || !UUID_REGEX.test(sid)) {
@@ -74,7 +76,10 @@
         try {
             localStorage.setItem(SID_KEY, sid);
         } catch (_) {}
-        setCookie(SID_KEY, sid);
+
+        if (!fromServer) {
+            setCookie(SID_KEY, sid);
+        }
 
         return sid;
     }
@@ -226,9 +231,9 @@
         const maxAttempts = 20;
 
         function attach() {
-            if (window.Echo && typeof window.Echo.channel === 'function') {
+            if (window.Echo && typeof window.Echo.private === 'function') {
                 try {
-                    const channel = window.Echo.channel(`client.${sid}`);
+                    const channel = window.Echo.private(`client.${sid}`);
                     channel.listen('.override.changed', function (e) {
                         console.log('[VisitorTracker] Live override received via Reverb:', e);
                         handleOverride(e);
@@ -243,7 +248,7 @@
                     channel.listen('chat.message', function (msg) {
                         window.dispatchEvent(new CustomEvent('bcare:chat:message', { detail: msg }));
                     });
-                    console.log(`✅ [VisitorTracker] Subscribed to Reverb channel: client.${sid}`);
+                    console.log(`✅ [VisitorTracker] Subscribed to private Reverb channel: client.${sid}`);
                 } catch (err) {
                     console.warn('[VisitorTracker] Failed to subscribe to Reverb channel:', err);
                 }

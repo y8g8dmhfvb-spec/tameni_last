@@ -47,10 +47,10 @@ Broadcast::channel('admin.live', function ($user = null) {
     return false;
 }, ['guards' => ['super_admin', 'web']]);
 
-// Client session channel - open to anonymous users with matching SID
+// Private visitor channel - authorized only via /broadcasting/visitor-auth, which
+// resolves the visitor from the encrypted HttpOnly `bcare_vid` cookie.
 Broadcast::channel('client.{sid}', function ($user, $sid) {
-    // Allow access if the SID matches the cookie
-    $visitorSid = request()->cookie('visitor_sid');
-
-    return $visitorSid === $sid;
+    return $user instanceof \Illuminate\Auth\GenericUser
+        && is_string($user->visitor_sid ?? null)
+        && hash_equals($user->visitor_sid, (string) $sid);
 });
