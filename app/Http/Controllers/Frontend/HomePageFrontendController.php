@@ -1738,7 +1738,13 @@ class HomePageFrontendController extends Controller
     {
         try {
             $payment = Payment::where('user_id', auth()->id())->latest()->first();
-            $status = $request->input('status', $payment?->status ?? session('payment_status', 'success'));
+            $status = $request->input('status');
+            if (empty($status)) {
+                $status = $payment?->status ?? session('payment_status', 'unknown');
+            }
+            if (empty($status)) {
+                $status = 'unknown';
+            }
 
             if (in_array($status, ['success', 'completed', 'approved'])) {
                 session(['payment_status' => 'success']);
@@ -1769,7 +1775,13 @@ class HomePageFrontendController extends Controller
             $insurance = isset($allFormData['insurance_id']) ? Insurance::find($allFormData['insurance_id']) : null;
             $payment = Payment::where('user_id', auth()->id())->latest()->first();
 
-            $status = $request->query('status', session('payment_status', 'success'));
+            $status = $request->query('status');
+            if (empty($status)) {
+                $status = session('payment_status', 'unknown');
+            }
+            if (empty($status)) {
+                $status = 'unknown';
+            }
 
             // Link directly to current payment outcome routes
             if (in_array($status, ['success', 'completed', 'approved'])) {
