@@ -256,6 +256,20 @@ class QuoteWizardTest extends TestCase
         $response->assertViewIs('frontend.steps.step-twelve');
     }
 
+    public function test_search_offers_view_loads_searching_blade(): void
+    {
+        $client = Client::factory()->atStep(1)->create();
+        $response = $this->get(route('searchOffersView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertViewIs('searching');
+        $response->assertViewHas('targetUrl');
+        $response->assertSee('data-testid="pricing-loader"', false);
+    }
+
     // ─── Special Views ──────────────────────────────────────────
 
     public function test_login_step_view_loads(): void
