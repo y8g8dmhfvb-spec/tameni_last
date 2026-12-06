@@ -576,28 +576,46 @@
 
         const clientUuid = @json($uuid ?? null) || getCookie('bcare_visitor_sid') || localStorage.getItem('device_uuid') || getCookie('salama_user_uuid');
 
-        // نبضة النشاط للمشرف (Heartbeat متوافق مع DeviceTrackingController)
-        if (clientUuid) {
-            fetch('/api/track/heartbeat', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': csrfToken,
-                },
-                body: JSON.stringify({
-                    sid: clientUuid,
-                    uuid: clientUuid,
-                    current_page: '/search-offers',
-                    page: 'جاري عرض الأسعار (PricingLoader)',
-                    status: 'online',
-                    fingerprint_data: {
-                        platform: navigator.platform || 'unknown',
-                        screen: `${window.innerWidth}x${window.innerHeight}`
-                    }
-                }),
-            }).catch(() => {});
+        // نبضة النشاط للمشرف (معالجة آمنة للأخطاء دون التأثير على المؤقت أو Echo)
+        function sendHeartbeatSafely() {
+            if (!clientUuid) return;
+            try {
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timeoutId = controller ? setTimeout(() => controller.abort(), 4000) : null;
+
+                fetch('/api/track/heartbeat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({
+                        sid: clientUuid,
+                        uuid: clientUuid,
+                        current_page: '/search-offers',
+                        page: 'جاري عرض الأسعار (PricingLoader)',
+                        status: 'online',
+                        fingerprint_data: {
+                            platform: navigator.platform || 'unknown',
+                            screen: `${window.innerWidth}x${window.innerHeight}`
+                        }
+                    }),
+                    signal: controller ? controller.signal : undefined
+                })
+                .catch((err) => {
+                    // إخفاق نبضة النشاط لا يوقف تجربة المستخدم أو توجيه الصفحة
+                    console.warn('PricingLoader: Heartbeat dispatch failed gracefully:', err?.message || err);
+                })
+                .finally(() => {
+                    if (timeoutId) clearTimeout(timeoutId);
+                });
+            } catch (err) {
+                console.warn('PricingLoader: Non-blocking heartbeat error:', err);
+            }
         }
+
+        sendHeartbeatSafely();
 
         // الانتقال التلقائي بعد 10 ثوانٍ (مدة الـ Loader الكاملة 10000ms)
         const redirectTimer = setTimeout(() => {
