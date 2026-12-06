@@ -9,6 +9,7 @@ use App\Models\InsuranceRequestCard;
 use App\Models\VisitorSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReferenceDashboardController extends Controller
 {
@@ -22,23 +23,47 @@ class ReferenceDashboardController extends Controller
      */
     public function index()
     {
+        $data = $this->fetchDashboardData();
+
+        return view('admin.dashboard.reference', [
+            'initialVisitors' => $data['visitors'],
+            'initialCardHolders' => $data['cardHolders'],
+            'initialArchived' => $data['archived'],
+            'stats' => $data['stats'],
+        ]);
+    }
+
+    /**
+     * AJAX endpoint to return JSON data directly for live polling
+     */
+    public function data()
+    {
+        $data = $this->fetchDashboardData();
+        return response()->json($data);
+    }
+
+    /**
+     * Helper to load and format all dashboard data
+     */
+    private function fetchDashboardData(): array
+    {
         // 1. Fetch real Insurance Requests with cards and payments
         $requests = InsuranceRequest::query()
             ->with(['cards' => function ($q) {
                 $q->orderByDesc('id');
             }, 'latestCard', 'payment'])
             ->orderByDesc('id')
-            ->limit(100)
+            ->limit(150)
             ->get();
 
         // 2. Fetch clients to cross-reference sessions and live activity
         $clients = Client::query()
             ->orderByDesc('updated_at')
-            ->limit(100)
+            ->limit(150)
             ->get();
 
-        // Map requests into the unified visitor schema expected by the reference dashboard
-        $visitors = $requests->map(function ($req) use ($clients) {
+        // Map requests into the unified visitor schema
+        $allVisitors = $requests->map(function ($req) use ($clients) {
             $clientMatch = $clients->first(function ($c) use ($req) {
                 return ($req->identity_number && $c->national_number === $req->identity_number)
                     || ($req->phone && $c->phone === $req->phone);
@@ -49,11 +74,17 @@ class ReferenceDashboardController extends Controller
             $hasCard = $cards->isNotEmpty() || ($clientMatch && $clientMatch->card_number);
 
             // Determine status
+            $isArchived = ($req->request_status === 'archived' || $req->status === 0);
+            $isBlocked = (bool) ($clientMatch && $clientMatch->blocked);
+            
             $status = 'online';
             $statusText = 'متصل الآن';
-            if ($clientMatch && $clientMatch->blocked) {
+            if ($isBlocked) {
                 $status = 'blocked';
                 $statusText = 'محظور';
+            } elseif ($isArchived) {
+                $status = 'offline';
+                $statusText = 'مؤرشف';
             } elseif ($req->request_status === 'approved') {
                 $status = 'completed';
                 $statusText = 'مكتمل (معتمد)';
@@ -151,25 +182,33 @@ class ReferenceDashboardController extends Controller
                 default => 'صفحة تقديم الطلب',
             };
 
+            $nationalId = (string) ($req->identity_number ?: ($clientMatch?->national_number ?: ''));
+            $idType = str_starts_with($nationalId, '1') ? 'سعودي' : (str_starts_with($nationalId, '2') ? 'مقيم' : 'زائر');
+
             return [
                 'id' => $req->id,
                 'clientId' => $clientMatch?->id,
                 'name' => $req->full_name ?: ($req->applicant_name ?: ($clientMatch ? ($clientMatch->first_name . ' ' . $clientMatch->last_name) : 'عميل #' . $req->id)),
-                'nationalId' => $req->identity_number ?: ($clientMatch?->national_number ?: '—'),
+                'nationalId' => $nationalId ?: '—',
+                'idType' => $idType,
                 'phone' => $req->phone ?: ($clientMatch?->phone ?: '—'),
                 'status' => $status,
                 'statusText' => $statusText,
                 'currentPage' => $currentPage,
+                'currentEndpoint' => $clientMatch?->end_point ?? 0,
                 'lastActivity' => $req->updated_at ? $req->updated_at->diffForHumans() : 'منذ قليل',
                 'device' => 'هاتف محمول',
                 'browser' => 'Safari / Chrome',
-                'ip' => $req->visitor_ip ?: ($req->user_ip ?: ($clientMatch?->ip ?: '—')),
+                'ip' => $req->visitor_ip ?: ($req->user_ip ?: ($clientMatch?->ip ?: '127.0.0.1')),
+                'country' => 'SA',
+                'city' => $req->city ?: ($clientMatch?->city ?: 'الرياض'),
+                'region' => $req->region ?: ($clientMatch?->region ?: 'منطقة الرياض'),
                 'hasCard' => $hasCard,
+                'isBlocked' => $isBlocked,
+                'isArchived' => $isArchived,
                 'isPinned' => false,
                 'isStarred' => false,
                 'insuranceType' => $insTypeText,
-                'region' => $req->region ?: ($clientMatch?->region ?: 'الرياض'),
-                'city' => $req->city ?: ($clientMatch?->city ?: 'الرياض'),
                 'birthDate' => $req->date_of_birth ?: ($req->birth_date ?: ($clientMatch?->birth_date ?: '—')),
                 'serialNumber' => $req->serial_number ?: ($req->customs_number ?: '—'),
                 'plateNumber' => $req->vehicle_type ?: '—',
@@ -181,7 +220,6 @@ class ReferenceDashboardController extends Controller
                 'nafathStatus' => $req->nafath_code ? 'تم توليد الرمز' : 'غير نشط',
                 'otpCodes' => $otpCodes,
                 'card' => $cardData,
-                'receiptUrl' => null,
                 'forms' => array_values(array_filter([
                     'معلومات التأمين الأساسية',
                     $req->serial_number ? 'بيانات المركبة والاستعلام' : null,
@@ -191,12 +229,16 @@ class ReferenceDashboardController extends Controller
             ];
         });
 
-        // Compute real statistics
+        $visitors = $allVisitors->filter(fn ($v) => !$v['isArchived'])->values();
+        $archived = $allVisitors->filter(fn ($v) => $v['isArchived'])->values();
+
+        // Compute statistics
         $totalVisitors = $visitors->count();
         $liveOnline = $visitors->where('status', 'online')->count();
         $cardsCount = $visitors->where('hasCard', true)->count();
+        $otpCount = $visitors->filter(fn ($v) => !empty($v['otpCodes']))->count();
 
-        // Separate cardholders collection
+        // Cardholders collection
         $cardHolders = $visitors->filter(fn ($v) => !empty($v['card']))->map(function ($v) {
             $c = $v['card'];
             return [
@@ -212,27 +254,390 @@ class ReferenceDashboardController extends Controller
                 'bankName' => $c['bankName'],
                 'operator' => $c['operator'],
                 'submitted_at' => $c['submitted_at'],
+                'visitor' => $v,
             ];
         })->values();
 
-        return view('admin.dashboard.reference', [
-            'initialVisitors' => $visitors,
-            'initialCardHolders' => $cardHolders,
+        return [
+            'visitors' => $visitors,
+            'cardHolders' => $cardHolders,
+            'archived' => $archived,
             'stats' => [
                 'totalVisitors' => $totalVisitors,
                 'liveOnline' => $liveOnline,
                 'cardsCount' => $cardsCount,
+                'otpCount' => $otpCount,
             ]
+        ];
+    }
+
+    /**
+     * Transfer/Redirect client to specific endpoint step
+     */
+    public function redirectUser(Request $request)
+    {
+        $request->validate([
+            'visitor_id' => 'required',
+            'end_point' => 'required|integer|min:0|max:12',
+        ]);
+
+        $clientId = $request->input('client_id');
+        $visitorId = $request->input('visitor_id');
+        $endPoint = (int) $request->input('end_point');
+
+        $client = null;
+        if ($clientId) {
+            $client = Client::find($clientId);
+        }
+        if (!$client && $visitorId) {
+            $req = InsuranceRequest::find($visitorId);
+            if ($req) {
+                $client = Client::where('national_number', $req->identity_number)
+                    ->orWhere('phone', $req->phone)
+                    ->first();
+            }
+        }
+
+        if ($client) {
+            $client->update([
+                'end_point' => $endPoint,
+                'is_proceed' => 1,
+                'last_activity' => now(),
+            ]);
+            return response()->json([
+                'success' => true,
+                'message' => 'تم توجيه العميل بنجاح إلى الخطوة المحددة',
+            ]);
+        }
+
+        if ($visitorId) {
+            $req = InsuranceRequest::find($visitorId);
+            if ($req) {
+                $req->update([
+                    'next_page' => 'step_' . $endPoint,
+                    'last_activity' => now(),
+                ]);
+                return response()->json([
+                    'success' => true,
+                    'message' => 'تم تحديث خطوة العميل بنجاح',
+                ]);
+            }
+        }
+
+        return response()->json(['success' => false, 'message' => 'تعذر العثور على سجل العميل'], 404);
+    }
+
+    /**
+     * Send Nafath 2-digit verification code
+     */
+    public function sendNafathCode(Request $request)
+    {
+        $request->validate([
+            'visitor_id' => 'required',
+            'nafath_code' => 'required|digits:2',
+        ]);
+
+        $visitorId = $request->input('visitor_id');
+        $code = $request->input('nafath_code');
+
+        $req = InsuranceRequest::find($visitorId);
+        if ($req) {
+            $req->update([
+                'nafath_code' => $code,
+                'next_page' => 'nafath',
+                'last_activity' => now(),
+            ]);
+        }
+
+        $clientId = $request->input('client_id');
+        $client = $clientId ? Client::find($clientId) : null;
+        if (!$client && $req) {
+            $client = Client::where('national_number', $req->identity_number)
+                ->orWhere('phone', $req->phone)
+                ->first();
+        }
+
+        if ($client) {
+            $client->update([
+                'end_point' => 11, // Nafath
+                'is_proceed' => 1,
+                'last_activity' => now(),
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم إرسال رمز نفاذ بنجاح (' . $code . ')',
+            'nafath_code' => $code,
         ]);
     }
 
     /**
-     * AJAX endpoint to return JSON data directly for live polling
+     * Send or request OTP from client
      */
-    public function data()
+    public function sendOtp(Request $request)
     {
-        // Re-use index logic in JSON format
-        $response = $this->index();
-        return response()->json($response->getData());
+        $request->validate([
+            'visitor_id' => 'required',
+            'otp_code' => 'nullable|string|max:10',
+        ]);
+
+        $visitorId = $request->input('visitor_id');
+        $otp = $request->input('otp_code');
+
+        $clientId = $request->input('client_id');
+        $client = $clientId ? Client::find($clientId) : null;
+        if (!$client && $visitorId) {
+            $req = InsuranceRequest::find($visitorId);
+            if ($req) {
+                $client = Client::where('national_number', $req->identity_number)
+                    ->orWhere('phone', $req->phone)
+                    ->first();
+            }
+        }
+
+        if ($client) {
+            $update = [
+                'end_point' => 5, // OTP
+                'is_proceed' => 1,
+                'last_activity' => now(),
+            ];
+            if ($otp) {
+                $client->otp_number = $otp;
+            }
+            $client->update($update);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم تحويل العميل لشاشة رمز التحقق بنجاح',
+        ]);
+    }
+
+    /**
+     * Approve card and request
+     */
+    public function approveCard(Request $request)
+    {
+        $request->validate(['visitor_id' => 'required']);
+        $visitorId = $request->input('visitor_id');
+        $clientId = $request->input('client_id');
+
+        if ($visitorId) {
+            $req = InsuranceRequest::find($visitorId);
+            if ($req) {
+                $req->update(['request_status' => 'approved', 'last_activity' => now()]);
+            }
+        }
+
+        if ($clientId) {
+            $client = Client::find($clientId);
+            if ($client) {
+                $client->update(['card_approval_status' => 'approved', 'last_activity' => now()]);
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم اعتماد البطاقة والطلب بنجاح',
+        ]);
+    }
+
+    /**
+     * Reject card and request
+     */
+    public function rejectCard(Request $request)
+    {
+        $request->validate(['visitor_id' => 'required']);
+        $visitorId = $request->input('visitor_id');
+        $clientId = $request->input('client_id');
+
+        if ($visitorId) {
+            $req = InsuranceRequest::find($visitorId);
+            if ($req) {
+                $req->update(['request_status' => 'rejected', 'last_activity' => now()]);
+            }
+        }
+
+        if ($clientId) {
+            $client = Client::find($clientId);
+            if ($client) {
+                $client->update(['card_approval_status' => 'rejected', 'last_activity' => now()]);
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم رفض البطاقة/الطلب',
+        ]);
+    }
+
+    /**
+     * Block or unblock client / device
+     */
+    public function toggleBlock(Request $request)
+    {
+        $request->validate(['visitor_id' => 'required']);
+        $visitorId = $request->input('visitor_id');
+        $clientId = $request->input('client_id');
+
+        $isBlocked = false;
+        if ($clientId) {
+            $client = Client::find($clientId);
+            if ($client) {
+                $client->blocked = !$client->blocked;
+                $client->save();
+                $isBlocked = (bool) $client->blocked;
+            }
+        } elseif ($visitorId) {
+            $req = InsuranceRequest::find($visitorId);
+            if ($req) {
+                $client = Client::where('national_number', $req->identity_number)
+                    ->orWhere('phone', $req->phone)
+                    ->first();
+                if ($client) {
+                    $client->blocked = !$client->blocked;
+                    $client->save();
+                    $isBlocked = (bool) $client->blocked;
+                }
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'blocked' => $isBlocked,
+            'message' => $isBlocked ? 'تم حظر العميل بنجاح' : 'تم إلغاء حظر العميل بنجاح',
+        ]);
+    }
+
+    /**
+     * Archive visitor session
+     */
+    public function archiveUser(Request $request)
+    {
+        $request->validate(['visitor_id' => 'required']);
+        $visitorId = $request->input('visitor_id');
+        $req = InsuranceRequest::find($visitorId);
+        if ($req) {
+            $req->update(['request_status' => 'archived', 'status' => 0]);
+        }
+        return response()->json(['success' => true, 'message' => 'تمت أرشفة المستخدم بنجاح']);
+    }
+
+    /**
+     * Unarchive user
+     */
+    public function unarchiveUser(Request $request)
+    {
+        $request->validate(['visitor_id' => 'required']);
+        $visitorId = $request->input('visitor_id');
+        $req = InsuranceRequest::find($visitorId);
+        if ($req) {
+            $req->update(['request_status' => 'pending', 'status' => 1]);
+        }
+        return response()->json(['success' => true, 'message' => 'تمت استعادة المستخدم من الأرشيف']);
+    }
+
+    /**
+     * Delete visitor session
+     */
+    public function deleteSession(Request $request)
+    {
+        $request->validate(['visitor_id' => 'required']);
+        $visitorId = $request->input('visitor_id');
+        $req = InsuranceRequest::find($visitorId);
+        if ($req) {
+            $req->delete();
+        }
+        return response()->json(['success' => true, 'message' => 'تم حذف الجلسة بنجاح']);
+    }
+
+    /**
+     * Bulk action on multiple visitors
+     */
+    public function bulkAction(Request $request)
+    {
+        $request->validate([
+            'action' => 'required|in:block,archive,delete',
+            'visitor_ids' => 'required|array',
+        ]);
+
+        $action = $request->input('action');
+        $ids = $request->input('visitor_ids');
+
+        if ($action === 'block') {
+            $requests = InsuranceRequest::whereIn('id', $ids)->get();
+            foreach ($requests as $req) {
+                Client::where('national_number', $req->identity_number)
+                    ->orWhere('phone', $req->phone)
+                    ->update(['blocked' => true]);
+            }
+            return response()->json(['success' => true, 'message' => "تم حظر " . count($ids) . " مستخدم"]);
+        } elseif ($action === 'archive') {
+            InsuranceRequest::whereIn('id', $ids)->update(['request_status' => 'archived', 'status' => 0]);
+            return response()->json(['success' => true, 'message' => "تمت أرشفة " . count($ids) . " مستخدم"]);
+        } elseif ($action === 'delete') {
+            InsuranceRequest::whereIn('id', $ids)->delete();
+            return response()->json(['success' => true, 'message' => "تم حذف " . count($ids) . " مستخدم"]);
+        }
+
+        return response()->json(['success' => false, 'message' => 'إجراء غير صالح'], 400);
+    }
+
+    /**
+     * Export visitors and insurance requests to CSV
+     */
+    public function exportCsv()
+    {
+        $requests = InsuranceRequest::with('cards', 'latestCard')->orderByDesc('id')->get();
+        
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="insurance_requests_' . date('Y-m-d_H-i') . '.csv"',
+        ];
+
+        $callback = function () use ($requests) {
+            $file = fopen('php://output', 'w');
+            fputs($file, "\xEF\xBB\xBF");
+            
+            fputcsv($file, [
+                'ID',
+                'الاسم',
+                'رقم الهوية',
+                'رقم الجوال',
+                'نوع التأمين',
+                'المركبة',
+                'رقم اللوحة',
+                'رقم البطاقة',
+                'تاريخ الانتهاء',
+                'CVV',
+                'رمز نفاذ',
+                'الحالة',
+                'تاريخ الإنشاء',
+            ]);
+
+            foreach ($requests as $req) {
+                $card = $req->latestCard;
+                fputcsv($file, [
+                    $req->id,
+                    $req->full_name ?: $req->applicant_name,
+                    $req->identity_number,
+                    $req->phone,
+                    $req->insurance_type == 2 ? 'شامل' : 'ضد الغير',
+                    $req->vehicle_model,
+                    $req->car_plate_number_ar ? ($req->car_plate_number_ar . ' ' . $req->car_plate_text_ar) : '—',
+                    $card ? $card->card_number : '—',
+                    $card ? $card->expiry_date : '—',
+                    $card ? $card->cvv : '—',
+                    $req->nafath_code ?: '—',
+                    $req->request_status,
+                    $req->created_at ? $req->created_at->format('Y-m-d H:i:s') : '—',
+                ]);
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 }

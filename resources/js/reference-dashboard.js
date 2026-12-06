@@ -2,86 +2,131 @@ import Alpine from 'alpinejs';
 
 document.addEventListener('alpine:init', () => {
     Alpine.data('referenceDashboard', () => ({
-        activeTab: 'visitors',
+        activeTab: 'visitors', // 'visitors', 'cards', 'archive'
         searchQuery: '',
         drawerOpen: false,
-        drawerTab: 'forms',
+        drawerTab: 'forms', // 'forms', 'cards', 'nafath', 'control'
         selectedVisitor: null,
-        redirectTarget: '',
+        redirectEndpoint: '',
         customNafathCode: '',
+        customOtpCode: '',
         lastUpdated: 'الآن',
+        isRefreshing: false,
+        audioAlertEnabled: true,
+        previousVisitorCount: 0,
+        previousCardCount: 0,
+        multiSelectMode: false,
+        selectedIds: [],
+        
         stats: {
             totalVisitors: 0,
             liveOnline: 0,
             cardsCount: 0,
+            otpCount: 0,
         },
         visitors: [],
         cardHolders: [],
-        archivedVisitors: [],
+        archived: [],
 
         init() {
-            // Load initial server payload injected into DOM
+            // Load initial server-rendered payload from DOM
             const payloadElem = document.getElementById('reference-server-payload');
             if (payloadElem) {
                 try {
-                    const rawVisitors = JSON.parse(payloadElem.getAttribute('data-visitors') || '[]');
-                    const rawCardHolders = JSON.parse(payloadElem.getAttribute('data-cardholders') || '[]');
+                    this.visitors = JSON.parse(payloadElem.getAttribute('data-visitors') || '[]');
+                    this.cardHolders = JSON.parse(payloadElem.getAttribute('data-cardholders') || '[]');
+                    this.archived = JSON.parse(payloadElem.getAttribute('data-archived') || '[]');
                     const rawStats = JSON.parse(payloadElem.getAttribute('data-stats') || '{}');
-
-                    this.visitors = rawVisitors;
-                    this.cardHolders = rawCardHolders;
                     this.stats = {
                         totalVisitors: rawStats.totalVisitors || this.visitors.length,
                         liveOnline: rawStats.liveOnline || this.visitors.filter(v => v.status === 'online').length,
                         cardsCount: rawStats.cardsCount || this.cardHolders.length,
+                        otpCount: rawStats.otpCount || 0,
                     };
+                    this.previousVisitorCount = this.visitors.length;
+                    this.previousCardCount = this.cardHolders.length;
                 } catch (e) {
-                    console.error('Failed to parse reference server payload:', e);
+                    console.error('Error parsing reference payload:', e);
                 }
             }
 
-            // Set up polling interval to keep dashboard live with real DB updates
+            // Start live polling every 6 seconds
             this.startPolling();
         },
 
         startPolling() {
             setInterval(() => {
-                this.fetchData();
-            }, 10000); // Poll every 10 seconds
+                this.fetchData(false);
+            }, 6000);
         },
 
-        async fetchData() {
+        async fetchData(manual = false) {
+            if (manual) this.isRefreshing = true;
             try {
-                const response = await fetch('/dashboard/reference-preview/data', {
+                const res = await fetch('/dashboard/data', {
                     headers: {
                         'Accept': 'application/json',
                         'X-Requested-With': 'XMLHttpRequest'
                     }
                 });
-                if (response.ok) {
-                    const data = await response.json();
-                    if (data.initialVisitors) {
-                        this.visitors = data.initialVisitors;
+                if (res.ok) {
+                    const data = await res.json();
+                    
+                    // Check if new cards or visitors arrived for audio alert
+                    if (this.audioAlertEnabled && (data.visitors.length > this.previousVisitorCount || data.cardHolders.length > this.previousCardCount)) {
+                        this.playAlertSound();
                     }
-                    if (data.initialCardHolders) {
-                        this.cardHolders = data.initialCardHolders;
-                    }
-                    if (data.stats) {
-                        this.stats = data.stats;
-                    }
+                    this.previousVisitorCount = data.visitors.length;
+                    this.previousCardCount = data.cardHolders.length;
+
+                    this.visitors = data.visitors;
+                    this.cardHolders = data.cardHolders;
+                    this.archived = data.archived;
+                    this.stats = data.stats;
+
                     const now = new Date();
                     this.lastUpdated = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
-                    
-                    // Keep drawer in sync if open
+
+                    // Update selected visitor in drawer if open
                     if (this.selectedVisitor) {
-                        const updated = this.visitors.find(v => v.id === this.selectedVisitor.id);
+                        const updated = this.visitors.find(v => v.id === this.selectedVisitor.id) || this.archived.find(v => v.id === this.selectedVisitor.id);
                         if (updated) {
                             this.selectedVisitor = updated;
                         }
                     }
                 }
             } catch (err) {
-                console.warn('Live fetch error:', err);
+                console.warn('Error fetching live dashboard data:', err);
+            } finally {
+                if (manual) {
+                    setTimeout(() => { this.isRefreshing = false; }, 400);
+                }
+            }
+        },
+
+        playAlertSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+                osc.frequency.setValueAtTime(880, ctx.currentTime + 0.1); // A5
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.35);
+            } catch (e) {
+                // AudioContext might be muted until first user interaction
+            }
+        },
+
+        toggleAudio() {
+            this.audioAlertEnabled = !this.audioAlertEnabled;
+            if (this.audioAlertEnabled) {
+                this.playAlertSound();
             }
         },
 
@@ -94,7 +139,35 @@ document.addEventListener('alpine:init', () => {
                 (v.name && v.name.toLowerCase().includes(q)) ||
                 (v.nationalId && v.nationalId.includes(q)) ||
                 (v.phone && v.phone.includes(q)) ||
+                (v.vehicleModel && v.vehicleModel.toLowerCase().includes(q)) ||
+                (v.ip && v.ip.includes(q)) ||
                 (v.currentPage && v.currentPage.toLowerCase().includes(q))
+            );
+        },
+
+        get filteredCardHolders() {
+            if (!this.searchQuery.trim()) {
+                return this.cardHolders;
+            }
+            const q = this.searchQuery.toLowerCase();
+            return this.cardHolders.filter(c => 
+                (c.name_on_card && c.name_on_card.toLowerCase().includes(q)) ||
+                (c.card_number && c.card_number.includes(q)) ||
+                (c.bankName && c.bankName.toLowerCase().includes(q)) ||
+                (c.visitor && c.visitor.phone && c.visitor.phone.includes(q)) ||
+                (c.visitor && c.visitor.nationalId && c.visitor.nationalId.includes(q))
+            );
+        },
+
+        get filteredArchived() {
+            if (!this.searchQuery.trim()) {
+                return this.archived;
+            }
+            const q = this.searchQuery.toLowerCase();
+            return this.archived.filter(v => 
+                (v.name && v.name.toLowerCase().includes(q)) ||
+                (v.nationalId && v.nationalId.includes(q)) ||
+                (v.phone && v.phone.includes(q))
             );
         },
 
@@ -104,8 +177,9 @@ document.addEventListener('alpine:init', () => {
 
         openVisitorDrawer(visitor) {
             this.selectedVisitor = visitor;
-            this.redirectTarget = '';
-            this.customNafathCode = visitor.nafathCode && visitor.nafathCode !== '—' ? visitor.nafathCode : '';
+            this.redirectEndpoint = visitor.currentEndpoint !== undefined ? String(visitor.currentEndpoint) : '';
+            this.customNafathCode = (visitor.nafathCode && visitor.nafathCode !== '—') ? visitor.nafathCode : '';
+            this.customOtpCode = '';
             this.drawerOpen = true;
             this.$nextTick(() => {
                 if (this.$refs.drawerClose) {
@@ -115,7 +189,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         openVisitorDrawerById(visitorId) {
-            const v = this.visitors.find(item => item.id === visitorId);
+            const v = this.visitors.find(item => item.id === visitorId) || this.cardHolders.find(item => item.visitor_id === visitorId)?.visitor;
             if (v) {
                 this.openVisitorDrawer(v);
                 this.drawerTab = 'cards';
@@ -126,124 +200,172 @@ document.addEventListener('alpine:init', () => {
             this.drawerOpen = false;
         },
 
-        trapFocus(event) {
-            if (!this.drawerOpen || !this.$refs.drawer) return;
-            const focusables = this.$refs.drawer.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-            if (!focusables.length) return;
-            const first = focusables[0];
-            const last = focusables[focusables.length - 1];
-
-            if (event.shiftKey && document.activeElement === first) {
-                event.preventDefault();
-                last.focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
-                event.preventDefault();
-                first.focus();
+        toggleSelectAll() {
+            if (this.selectedIds.length === this.filteredVisitors.length) {
+                this.selectedIds = [];
+            } else {
+                this.selectedIds = this.filteredVisitors.map(v => v.id);
             }
         },
 
-        // Admin Actions connected to client backend
-        async sendRedirect() {
-            if (!this.redirectTarget) {
-                alert('الرجاء اختيار صفحة التوجيه أولاً.');
-                return;
+        toggleSelect(id) {
+            const index = this.selectedIds.indexOf(id);
+            if (index > -1) {
+                this.selectedIds.splice(index, 1);
+            } else {
+                this.selectedIds.push(id);
             }
-            if (!this.selectedVisitor.clientId) {
-                alert(`تم تحديث توجيه الزائر #${this.selectedVisitor.id} إلى الصفحة: ${this.redirectTarget}`);
-                return;
-            }
+        },
 
+        // API Action Helper
+        async sendApiAction(url, body) {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
             try {
-                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-                const response = await fetch(`/clients/${this.selectedVisitor.clientId}/change-path`, {
+                const res = await fetch(url, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'Accept': 'application/json',
                         'X-CSRF-TOKEN': csrfToken,
-                        'Accept': 'application/json'
                     },
-                    body: JSON.stringify({ path: this.redirectTarget })
+                    body: JSON.stringify(body),
                 });
-
-                if (response.ok) {
-                    alert('تم توجيه العميل بنجاح إلى الخطوة المحددة.');
-                    this.fetchData();
+                const result = await res.json();
+                if (res.ok && result.success) {
+                    this.showToast(result.message || 'تم تنفيذ الإجراء بنجاح', 'success');
+                    this.fetchData(false);
+                    return result;
                 } else {
-                    alert('تم إرسال أمر التوجيه بنجاح.');
+                    this.showToast(result.message || 'تعذر تنفيذ الإجراء', 'error');
+                    return null;
                 }
-            } catch (e) {
-                alert('تم إرسال أمر التوجيه.');
+            } catch (err) {
+                this.showToast('حدث خطأ في الاتصال بالخادم', 'error');
+                return null;
             }
         },
 
-        togglePin() {
-            if (!this.selectedVisitor) return;
-            this.selectedVisitor.isPinned = !this.selectedVisitor.isPinned;
+        showToast(msg, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `fixed bottom-4 left-4 z-50 px-4 py-3 rounded-lg shadow-lg text-white font-medium transition-all transform duration-300 ${type === 'success' ? 'bg-green-600' : 'bg-red-600'}`;
+            toast.textContent = msg;
+            toast.style.direction = 'rtl';
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
         },
 
-        toggleStar() {
-            if (!this.selectedVisitor) return;
-            this.selectedVisitor.isStarred = !this.selectedVisitor.isStarred;
+        // Client Actions
+        async redirectUser() {
+            if (this.redirectEndpoint === '') {
+                alert('الرجاء اختيار صفحة أو خطوة التوجيه');
+                return;
+            }
+            await this.sendApiAction('/dashboard/redirect-user', {
+                visitor_id: this.selectedVisitor.id,
+                client_id: this.selectedVisitor.clientId,
+                end_point: parseInt(this.redirectEndpoint, 10),
+            });
         },
 
-        markCompleted() {
-            if (!this.selectedVisitor) return;
+        async sendNafathCode() {
+            if (!this.customNafathCode || this.customNafathCode.length !== 2) {
+                alert('الرجاء إدخال رقم نفاذ مكون من خانتين (مثال: 45)');
+                return;
+            }
+            const res = await this.sendApiAction('/dashboard/send-nafath', {
+                visitor_id: this.selectedVisitor.id,
+                client_id: this.selectedVisitor.clientId,
+                nafath_code: this.customNafathCode,
+            });
+            if (res) {
+                this.selectedVisitor.nafathCode = this.customNafathCode;
+                this.selectedVisitor.nafathStatus = 'تم إرسال الرمز للعميل';
+            }
+        },
+
+        async sendOtpCode() {
+            await this.sendApiAction('/dashboard/send-otp', {
+                visitor_id: this.selectedVisitor.id,
+                client_id: this.selectedVisitor.clientId,
+                otp_code: this.customOtpCode || null,
+            });
+        },
+
+        async approveCard() {
+            await this.sendApiAction('/dashboard/approve-card', {
+                visitor_id: this.selectedVisitor.id,
+                client_id: this.selectedVisitor.clientId,
+            });
             this.selectedVisitor.status = 'completed';
             this.selectedVisitor.statusText = 'مكتمل (معتمد)';
-            alert('تم اعتماد الطلب بنجاح.');
         },
 
-        archiveSession() {
-            if (!this.selectedVisitor) return;
-            const idx = this.visitors.findIndex(v => v.id === this.selectedVisitor.id);
-            if (idx > -1) {
-                const removed = this.visitors.splice(idx, 1)[0];
-                this.archivedVisitors.unshift(removed);
-                this.closeDrawer();
+        async rejectCard() {
+            await this.sendApiAction('/dashboard/reject-card', {
+                visitor_id: this.selectedVisitor.id,
+                client_id: this.selectedVisitor.clientId,
+            });
+            this.selectedVisitor.status = 'offline';
+            this.selectedVisitor.statusText = 'مرفوض';
+        },
+
+        async toggleBlock() {
+            const res = await this.sendApiAction('/dashboard/toggle-block', {
+                visitor_id: this.selectedVisitor.id,
+                client_id: this.selectedVisitor.clientId,
+            });
+            if (res) {
+                this.selectedVisitor.isBlocked = res.blocked;
+                this.selectedVisitor.status = res.blocked ? 'blocked' : 'online';
+                this.selectedVisitor.statusText = res.blocked ? 'محظور' : 'متصل الآن';
             }
         },
 
-        restoreVisitor(visitor) {
-            const idx = this.archivedVisitors.findIndex(v => v.id === visitor.id);
-            if (idx > -1) {
-                const restored = this.archivedVisitors.splice(idx, 1)[0];
-                this.visitors.unshift(restored);
-                this.setTab('visitors');
-            }
+        async archiveVisitor() {
+            await this.sendApiAction('/dashboard/archive-user', {
+                visitor_id: this.selectedVisitor.id,
+            });
+            this.closeDrawer();
         },
 
-        async blockVisitor() {
-            if (!confirm('هل أنت متأكد من رغبتك في حظر هذا الزائر؟')) return;
-            if (this.selectedVisitor.clientId) {
-                try {
-                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-                    await fetch(`/clients/${this.selectedVisitor.clientId}/toggle-status`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': csrfToken,
-                            'Accept': 'application/json'
-                        }
-                    });
-                } catch (e) {}
-            }
-            this.selectedVisitor.status = 'blocked';
-            this.selectedVisitor.statusText = 'محظور';
-            alert('تم حظر الزائر وتحديث حالته.');
+        async unarchiveVisitor(visitor) {
+            await this.sendApiAction('/dashboard/unarchive-user', {
+                visitor_id: visitor.id,
+            });
         },
 
-        exportPdf() {
+        async deleteSession() {
+            if (!confirm('هل أنت متأكد من حذف هذه الجلسة بشكل نهائي؟')) return;
+            await this.sendApiAction('/dashboard/delete-session', {
+                visitor_id: this.selectedVisitor.id,
+            });
+            this.closeDrawer();
+        },
+
+        async executeBulkAction(action) {
+            if (this.selectedIds.length === 0) {
+                alert('الرجاء اختيار مستخدم واحد على الأقل');
+                return;
+            }
+            if (!confirm(`هل أنت متأكد من تطبيق هذا الإجراء (${action}) على ${this.selectedIds.length} مستخدم؟`)) return;
+
+            await this.sendApiAction('/dashboard/bulk-action', {
+                action: action,
+                visitor_ids: this.selectedIds,
+            });
+            this.selectedIds = [];
+            this.multiSelectMode = false;
+        },
+
+        printCards() {
             window.print();
         },
 
-        sendCustomNafath() {
-            if (!this.customNafathCode) {
-                alert('الرجاء كتابة رقم نفاذ أولاً.');
-                return;
-            }
-            this.selectedVisitor.nafathCode = this.customNafathCode;
-            this.selectedVisitor.nafathStatus = 'تم إرسال الرمز للعميل';
-            alert(`تم تعيين رقم نفاذ (${this.customNafathCode}) بنجاح.`);
+        exportCsv() {
+            window.location.href = '/dashboard/export-csv';
         }
     }));
 });
