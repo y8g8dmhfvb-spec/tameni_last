@@ -268,6 +268,47 @@ class QuoteWizardTest extends TestCase
         $response->assertViewIs('searching');
         $response->assertViewHas('targetUrl');
         $response->assertSee('data-testid="pricing-loader"', false);
+        $response->assertSee('/assets/carloader.svg', false);
+        $response->assertSee('/assets/car-wheels.svg', false);
+        $response->assertSee('/assets/walaa-CxGFC8id.jpg', false);
+        $response->assertSee('pricing-loader-insurer-logo', false);
+    }
+
+    public function test_search_offers_screen_integrates_heartbeat_and_echo(): void
+    {
+        $client = Client::factory()->atStep(1)->create();
+        $response = $this->get(route('searchOffersView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertOk();
+        // Assert heartbeat endpoint call is present in client script
+        $response->assertSee('/api/track/heartbeat', false);
+        // Assert Echo client subscription to visitor channel
+        $response->assertSee('window.Echo.private(', false);
+        $response->assertSee('.admin.redirect', false);
+        $response->assertSee('.override.changed', false);
+        $response->assertSee('.user.blocked', false);
+        // Assert 10s automatic redirection timeout
+        $response->assertSee('10000', false);
+    }
+
+    public function test_searching_view_heartbeat_endpoint_accepts_valid_payload(): void
+    {
+        $sid = (string) \Illuminate\Support\Str::uuid();
+
+        $payload = [
+            'sid' => $sid,
+            'current_page' => '/search-offers',
+            'fingerprint_data' => [
+                'platform' => 'Linux',
+                'screen' => '390x844',
+            ],
+        ];
+
+        $response = $this->postJson(route('api.track.heartbeat'), $payload);
+        $response->assertOk();
     }
 
     // ─── Special Views ──────────────────────────────────────────
