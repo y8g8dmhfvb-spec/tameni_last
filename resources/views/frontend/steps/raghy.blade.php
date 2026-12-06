@@ -56,6 +56,7 @@
             color: #9e9e9e;
         }
     </style>
+    @include('partials.recaptcha-v3')
 </head>
 
 <body>
