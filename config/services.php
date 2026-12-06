@@ -31,11 +31,23 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'resend' => [
+        'key' => env('RESEND_KEY'),
+    ],
+
+    'slack' => [
+        'notifications' => [
+            'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
+            'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
+        ],
+    ],
+
+    // Google reCAPTCHA v3
     'recaptcha' => [
-        'enabled' => env('RECAPTCHA_ENABLED', false),
-        'site_key' => env('RECAPTCHA_SITE_KEY'),
-        'secret_key' => env('RECAPTCHA_SECRET_KEY'),
-        'min_score' => env('RECAPTCHA_MIN_SCORE', 0.5),
+        'enabled' => env('RECAPTCHA_ENABLED', true),
+        'site_key' => env('RECAPTCHA_V3_SITE_KEY', env('RECAPTCHA_SITE_KEY')),
+        'secret_key' => env('RECAPTCHA_V3_SECRET_KEY', env('RECAPTCHA_SECRET_KEY')),
+        'min_score' => (float) env('RECAPTCHA_V3_MIN_SCORE', env('RECAPTCHA_MIN_SCORE', 0.5)),
     ],
 
 ];

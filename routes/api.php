@@ -49,6 +49,10 @@ Route::prefix('track')->group(function () {
     // Ping - health check
     Route::get('/ping', [DeviceTrackingController::class, 'ping'])
         ->name('api.track.ping');
+
+    // Submit form with reCAPTCHA verification
+    Route::post('/form', [DeviceTrackingController::class, 'submitForm'])
+        ->name('api.track.form');
 });
 
 /*

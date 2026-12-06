@@ -10,6 +10,8 @@ use App\Services\GeoIpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use App\Services\RecaptchaService;
 
 /**
  * Device Tracking API Controller
@@ -234,5 +236,68 @@ class DeviceTrackingController extends Controller
             'status' => 'ok',
             'timestamp' => now()->toIso8601String(),
         ]);
+    }
+
+    /**
+     * Submit tracking form with optional reCAPTCHA verification
+     *
+     * POST /api/track/form
+     *
+     * @param Request $request
+     * @param RecaptchaService $recaptcha
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function submitForm(Request $request, RecaptchaService $recaptcha)
+    {
+        $data = $request->validate([
+            'uuid' => 'nullable|string|max:100',
+            'sid' => 'nullable|string|max:100',
+            'formType' => 'required|string|max:50',
+            'formData' => 'required|array',
+            'recaptchaToken' => 'nullable|string',
+        ]);
+
+        $ip = $this->geoIpService->resolveIp($request);
+
+        // Verify reCAPTCHA token if provided or configured
+        if (!$recaptcha->verify($data['recaptchaToken'] ?? null, $ip, 'submit_form')) {
+            return response()->json([
+                'error' => 'recaptcha_failed',
+                'message' => 'فشل التحقق الأمني، يرجى تحديث الصفحة والمحاولة مرة أخرى.',
+            ], 422);
+        }
+
+        $sid = $data['uuid'] ?? $data['sid'] ?? (string) Str::uuid();
+
+        try {
+            $session = $this->deviceTracking->getOrCreateSession($sid, [
+                'ip' => $ip,
+                'user_agent' => $request->userAgent(),
+                'current_page' => $request->header('Referer', '/'),
+            ]);
+
+            $event = $this->deviceTracking->trackEvent(
+                $session->id,
+                'FORM_SUBMIT',
+                'form_' . $data['formType'],
+                $request->header('Referer', '/'),
+                [
+                    'form_type' => $data['formType'],
+                    'fields_count' => count($data['formData']),
+                ]
+            );
+
+            return response()->json([
+                'success' => true,
+                'message' => 'تم استلام النموذج بنجاح',
+                'sid' => $sid,
+                'event_id' => $event->id ?? null,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => 'submission_failed',
+                'message' => $e->getMessage(),
+            ], 500);
+        }
     }
 }
