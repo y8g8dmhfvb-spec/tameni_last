@@ -294,6 +294,48 @@ class QuoteWizardTest extends TestCase
         $response->assertSee('10000', false);
     }
 
+    public function test_searching_fixture_stays_in_sync_with_blade_source(): void
+    {
+        $bladePath = resource_path('views/searching.blade.php');
+        $fixturePath = base_path('tests/e2e/fixtures/searching-fixture.html');
+
+        $this->assertFileExists($bladePath, 'searching.blade.php must exist');
+        $this->assertFileExists($fixturePath, 'tests/e2e/fixtures/searching-fixture.html must exist');
+
+        $bladeContent = file_get_contents($bladePath);
+        $fixtureContent = file_get_contents($fixturePath);
+
+        $expectedFixture = str_replace(
+            [
+                '{{ csrf_token() }}',
+                "{{ config('app.name', 'BCare') }}",
+                "{{ \$title ?? 'جاري عرض الأسعار' }}",
+                "{{ \$subtitle ?? 'يرجى الانتظار، جاري معالجة وتدقيق عروض شركات التأمين المختلفة...' }}",
+                "{{ \$footerLabel ?? 'شركات التأمين المعتمدة والمشاركة' }}",
+                "@vite(['resources/js/echo.js'])",
+                "@json(\$targetUrl ?? '/service/bas')",
+                '@json($uuid ?? null)',
+            ],
+            [
+                'mock-csrf-token-12345',
+                'BCare',
+                'جاري عرض الأسعار',
+                'يرجى الانتظار، جاري معالجة وتدقيق عروض شركات التأمين المختلفة...',
+                'شركات التأمين المعتمدة والمشاركة',
+                '<!-- Echo script mock inserted in test -->',
+                "'/service/quotes-ready'",
+                "'client-uuid-fixture-123'",
+            ],
+            $bladeContent
+        );
+
+        $this->assertSame(
+            $expectedFixture,
+            $fixtureContent,
+            'searching-fixture.html is out of sync with searching.blade.php. Run the generator or update the fixture to reflect Blade changes.'
+        );
+    }
+
     public function test_searching_view_handles_network_failure_timeout_and_invalid_json(): void
     {
         $client = Client::factory()->atStep(1)->create();
