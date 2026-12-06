@@ -3,7 +3,7 @@
     'method' => 'POST',
     'formType' => null,
     'vehicleRegistration' => null,
-    'idPrefix' => 'bcare_form_',
+    'idPrefix' => '',
     'cardTitle' => null,
     'showTabs' => true,
     'compact' => false,
@@ -14,7 +14,7 @@
     $isArabic = $locale === 'ar';
     
     // Resolve initial form type matching FormValidationTest requirements:
-    // If explicit prop is provided, use it; otherwise, default to 'new' unless there are validation errors and old input was 'transfer'.
+    // If explicit prop is provided, use it; otherwise default to 'new' unless there are validation errors and old input was 'transfer'.
     $activeFormType = $formType ?? (($errors->any() && old('form_type') === 'transfer') ? 'transfer' : 'new');
     
     // Resolve initial vehicle registration:
@@ -23,10 +23,12 @@
     if ($activeFormType === 'transfer') {
         $activeRegistration = 'serial';
     }
+
+    $pfx = $idPrefix ? rtrim($idPrefix, '_') . '_' : '';
 @endphp
 
 <div class="bcare-motor-form-wrapper {{ $isArabic ? 'rtl' : 'ltr' }}" dir="{{ $isArabic ? 'rtl' : 'ltr' }}">
-    <div class="form-card bcare-card-styled {{ $compact ? 'form-card-compact' : '' }}" id="{{ $idPrefix }}card">
+    <div class="form-card bcare-card-styled {{ $compact ? 'form-card-compact' : '' }}" id="{{ $pfx }}form_card">
         @if($cardTitle)
             <div class="bcare-card-header">
                 <h2 class="bcare-card-title">{{ $cardTitle }}</h2>
@@ -34,24 +36,24 @@
         @endif
 
         <form action="{{ $action }}" method="{{ strtoupper($method) === 'GET' ? 'GET' : 'POST' }}"
-              id="{{ $idPrefix }}form" class="bcare-form"
+              id="{{ $pfx ? $pfx . 'vehicles-form' : 'vehicles-form' }}" class="bcare-form"
               aria-label="{{ $isArabic ? 'نموذج الاستعلام الأولي لتأمين المركبات' : 'Initial vehicle insurance inquiry form' }}"
               novalidate>
             @csrf
 
-            <input type="hidden" name="insurance_category" value="1" id="{{ $idPrefix }}insurance_category">
-            <input type="hidden" name="form_type" value="{{ $activeFormType }}" id="{{ $idPrefix }}form_type">
+            <input type="hidden" name="insurance_category" value="1" id="{{ $pfx }}insurance_category">
+            <input type="hidden" name="form_type" value="{{ $activeFormType }}" id="{{ $pfx }}form_type">
 
             <div class="form-grid bcare-grid-layout">
                 {{-- Column 1: Tabs (New Insurance / Ownership Transfer) + Identity Fields --}}
-                <div class="form-col {{ $activeFormType === 'transfer' ? 'ownership-transfer' : '' }}" id="{{ $idPrefix }}identityFieldsCol">
+                <div class="form-col {{ $activeFormType === 'transfer' ? 'ownership-transfer' : '' }}" id="{{ $pfx }}identityFieldsCol">
                     
                     @if($showTabs)
-                        <span id="{{ $idPrefix }}purpose_type_label" class="visually-hidden">
+                        <span id="{{ $pfx }}purpose_type_label" class="visually-hidden">
                             {{ $isArabic ? 'الغرض من التأمين' : 'Insurance purpose' }}
                         </span>
                         
-                        <div class="form-type-tabs" role="radiogroup" aria-labelledby="{{ $idPrefix }}purpose_type_label">
+                        <div class="form-type-tabs" role="radiogroup" aria-labelledby="{{ $pfx }}purpose_type_label">
                             <button type="button" 
                                     class="form-type-btn {{ $activeFormType === 'new' ? 'active' : '' }}" 
                                     data-form-type="new" 
@@ -59,7 +61,7 @@
                                     aria-checked="{{ $activeFormType === 'new' ? 'true' : 'false' }}" 
                                     aria-pressed="{{ $activeFormType === 'new' ? 'true' : 'false' }}" 
                                     tabindex="{{ $activeFormType === 'new' ? '0' : '-1' }}"
-                                    id="{{ $idPrefix }}btn_new_insurance">
+                                    id="{{ $pfx }}btn_new_insurance">
                                 {{ $isArabic ? 'تأمين جديد' : 'New Insurance' }}
                             </button>
                             <button type="button" 
@@ -69,7 +71,7 @@
                                     aria-checked="{{ $activeFormType === 'transfer' ? 'true' : 'false' }}" 
                                     aria-pressed="{{ $activeFormType === 'transfer' ? 'true' : 'false' }}" 
                                     tabindex="{{ $activeFormType === 'transfer' ? '0' : '-1' }}"
-                                    id="{{ $idPrefix }}btn_transfer_ownership">
+                                    id="{{ $pfx }}btn_transfer_ownership">
                                 {{ $isArabic ? 'نقل ملكية' : 'Ownership Transfer' }}
                             </button>
                         </div>
@@ -78,11 +80,11 @@
                     <div class="identity-fields-row">
                         {{-- Seller ID: Shown only when transfer ownership is active --}}
                         <div class="form-group {{ $activeFormType === 'transfer' ? '' : 'd-none' }}" id="seller_identity_group">
-                            <label for="seller_identity_number" class="form-label required">
+                            <label for="{{ $pfx }}seller_identity_number" class="form-label required">
                                 {{ $isArabic ? 'رقم هوية البائع' : 'Seller ID / Iqama Number' }}
                             </label>
                             <div class="input-with-icon">
-                                <input type="text" class="form-input bcare-input" id="seller_identity_number"
+                                <input type="text" class="form-input bcare-input" id="{{ $pfx }}seller_identity_number"
                                        name="seller_identity_number"
                                        value="{{ old('seller_identity_number') }}"
                                        placeholder="{{ $isArabic ? 'رقم هوية البائع (10 أرقام)' : 'Seller ID / Iqama (10 digits)' }}"
@@ -90,23 +92,23 @@
                                        inputmode="numeric"
                                        pattern="[0-9]{10}"
                                        aria-label="{{ $isArabic ? 'رقم هوية البائع' : 'Seller ID / Iqama Number' }}"
-                                       aria-describedby="seller-identity-error"
+                                       aria-describedby="{{ $pfx }}seller-identity-error"
                                        aria-invalid="{{ $errors->has('seller_identity_number') ? 'true' : 'false' }}"
                                        autocomplete="off"
                                        {{ $activeFormType === 'transfer' ? 'required' : 'disabled' }}>
                             </div>
-                            <div class="custom-input-error custom-input-error_member" id="seller-identity-error" role="alert" aria-live="polite" @if(!$errors->has('seller_identity_number')) hidden @endif>{{ $errors->first('seller_identity_number') }}</div>
+                            <div class="custom-input-error custom-input-error_member" id="{{ $pfx }}seller-identity-error" role="alert" aria-live="polite" @if(!$errors->has('seller_identity_number')) hidden @endif>{{ $errors->first('seller_identity_number') }}</div>
                         </div>
 
                         {{-- Buyer / Main ID --}}
                         <div class="form-group" id="buyer_identity_group">
-                            <label for="identity_number" class="form-label required" id="identity_label">
+                            <label for="{{ $pfx }}identity_number" class="form-label required" id="{{ $pfx }}identity_label">
                                 {{ $isArabic
                                     ? ($activeFormType === 'transfer' ? 'رقم هوية المشتري' : 'رقم الهوية / الإقامة')
                                     : ($activeFormType === 'transfer' ? 'Buyer ID / Iqama Number' : 'ID / Iqama Number') }}
                             </label>
                             <div class="input-with-icon">
-                                <input type="text" class="form-input bcare-input" id="identity_number"
+                                <input type="text" class="form-input bcare-input" id="{{ $pfx }}identity_number"
                                        name="identity_number"
                                        value="{{ old('identity_number') }}"
                                        placeholder="{{ $isArabic ? ($activeFormType === 'transfer' ? 'رقم هوية المشتري (10 أرقام)' : 'رقم الهوية / الإقامة') : ($activeFormType === 'transfer' ? 'Buyer ID / Iqama Number' : 'ID / Iqama Number') }}"
@@ -115,24 +117,24 @@
                                        pattern="[0-9]{10}"
                                        required
                                        aria-label="{{ $isArabic ? ($activeFormType === 'transfer' ? 'رقم هوية المشتري' : 'رقم الهوية / الإقامة') : ($activeFormType === 'transfer' ? 'Buyer ID / Iqama Number' : 'ID / Iqama Number') }}"
-                                       aria-describedby="identity-error"
+                                       aria-describedby="{{ $pfx }}identity-error"
                                        aria-invalid="{{ $errors->has('identity_number') ? 'true' : 'false' }}"
                                        autocomplete="username">
                             </div>
-                            <div class="custom-input-error" id="identity-error" role="alert" aria-live="polite" @if(!$errors->has('identity_number')) hidden @endif>{{ $errors->first('identity_number') }}</div>
+                            <div class="custom-input-error" id="{{ $pfx }}identity-error" role="alert" aria-live="polite" @if(!$errors->has('identity_number')) hidden @endif>{{ $errors->first('identity_number') }}</div>
                         </div>
                     </div>
                 </div>
 
                 {{-- Column 2: Vehicle Registration Type + Details (Serial or Customs) --}}
-                <div class="form-col" id="{{ $idPrefix }}vehicleCol">
+                <div class="form-col" id="{{ $pfx }}vehicleCol">
                     <div class="form-group registration-type-group">
-                        <label class="form-label required visually-hidden" id="vehicle_registration_label" for="vehicle_registration_serial">
+                        <label class="form-label required visually-hidden" id="{{ $pfx }}vehicle_registration_label" for="{{ $pfx }}vehicle_registration_serial">
                             {{ $isArabic ? 'نوع تسجيل المركبة' : 'Vehicle Registration Type' }}
                         </label>
-                        <div class="radio-group" role="radiogroup" aria-labelledby="vehicle_registration_label">
-                            <label class="radio-label {{ $activeRegistration === 'serial' ? 'selected' : '' }}" for="vehicle_registration_serial">
-                                <input type="radio" name="vehicle_registration" id="vehicle_registration_serial"
+                        <div class="radio-group" role="radiogroup" aria-labelledby="{{ $pfx }}vehicle_registration_label">
+                            <label class="radio-label {{ $activeRegistration === 'serial' ? 'selected' : '' }}" for="{{ $pfx }}vehicle_registration_serial">
+                                <input type="radio" name="vehicle_registration" id="{{ $pfx }}vehicle_registration_serial"
                                        value="serial" {{ $activeRegistration === 'serial' ? 'checked' : '' }}
                                        data-show-field="serial_number"
                                        aria-label="{{ $isArabic ? 'استمارة' : 'Registration Form' }}">
@@ -140,11 +142,11 @@
                                 <span class="radio-text">{{ $isArabic ? 'استمارة' : 'Registration Form' }}</span>
                             </label>
                             
-                            {{-- Customs card option: hidden or disabled during transfer ownership --}}
+                            {{-- Customs card option: hidden during transfer ownership --}}
                             <label class="radio-label {{ $activeRegistration === 'customs' ? 'selected' : '' }} {{ $activeFormType === 'transfer' ? 'd-none' : '' }}" 
-                                   for="vehicle_registration_customs" 
-                                   id="{{ $idPrefix }}customs_radio_label">
-                                <input type="radio" name="vehicle_registration" id="vehicle_registration_customs"
+                                   for="{{ $pfx }}vehicle_registration_customs" 
+                                   id="{{ $pfx }}customs_radio_label">
+                                <input type="radio" name="vehicle_registration" id="{{ $pfx }}vehicle_registration_customs"
                                        value="customs" {{ $activeRegistration === 'customs' ? 'checked' : '' }}
                                        data-show-field="customs_fields"
                                        aria-label="{{ $isArabic ? 'بطاقة جمركية' : 'Customs Card' }}"
@@ -153,16 +155,16 @@
                                 <span class="radio-text">{{ $isArabic ? 'بطاقة جمركية' : 'Customs Card' }}</span>
                             </label>
                         </div>
-                        <div class="custom-input-error" id="vehicle-registration-error" role="alert" aria-live="polite" @if(!$errors->has('vehicle_registration')) hidden @endif>{{ $errors->first('vehicle_registration') }}</div>
+                        <div class="custom-input-error" id="{{ $pfx }}vehicle-registration-error" role="alert" aria-live="polite" @if(!$errors->has('vehicle_registration')) hidden @endif>{{ $errors->first('vehicle_registration') }}</div>
                     </div>
 
                     {{-- Case A: Serial Number (Istimara) --}}
                     <div class="form-group {{ $activeRegistration === 'serial' ? '' : 'd-none' }}" id="serial_number_group">
-                        <label for="serial_number" class="form-label required">
+                        <label for="{{ $pfx }}serial_number" class="form-label required">
                             {{ $isArabic ? 'الرقم التسلسلي' : 'Serial Number' }}
                         </label>
                         <div class="input-with-icon">
-                            <input type="text" class="form-input bcare-input" id="serial_number"
+                            <input type="text" class="form-input bcare-input" id="{{ $pfx }}serial_number"
                                    name="serial_number"
                                    value="{{ old('serial_number') }}"
                                    placeholder="{{ $isArabic ? 'الرقم التسلسلي' : 'Serial Number' }}"
@@ -170,13 +172,13 @@
                                    maxlength="10"
                                    inputmode="numeric"
                                    pattern="[0-9]{6,10}"
-                                   aria-describedby="serial-number-error"
+                                   aria-describedby="{{ $pfx }}serial-number-error"
                                    aria-label="{{ $isArabic ? 'الرقم التسلسلي' : 'Serial Number' }}"
                                    aria-invalid="{{ $errors->has('serial_number') ? 'true' : 'false' }}"
                                    {{ $activeRegistration === 'serial' ? 'required' : '' }}
                                    {{ $activeRegistration === 'customs' ? 'disabled' : '' }}>
                             
-                            <button type="button" class="info-icon-inside" id="{{ $idPrefix }}serial_info_btn"
+                            <button type="button" class="info-icon-inside" id="{{ $pfx }}serial_info_btn"
                                     aria-label="{{ $isArabic ? 'معلومات الرقم التسلسلي' : 'Serial number info' }}"
                                     title="{{ $isArabic ? 'أين أجد الرقم التسلسلي؟' : 'Where to find serial number?' }}">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -186,23 +188,23 @@
                                 </svg>
                             </button>
                         </div>
-                        <div class="custom-input-error custom-input-error_member" id="serial-number-error" role="alert" aria-live="polite" @if(!$errors->has('serial_number')) hidden @endif>{{ $errors->first('serial_number') }}</div>
+                        <div class="custom-input-error custom-input-error_member" id="{{ $pfx }}serial-number-error" role="alert" aria-live="polite" @if(!$errors->has('serial_number')) hidden @endif>{{ $errors->first('serial_number') }}</div>
                     </div>
 
                     {{-- Case B: Customs Fields (Year + Customs Number) --}}
                     <div class="form-group customs-fields-row {{ $activeRegistration === 'customs' ? '' : 'd-none' }}" id="customs_fields_group">
                         {{-- Manufacturing Year --}}
                         <div class="form-group custom-year-select-group">
-                            <label for="manufacturing_year" class="form-label required" id="manufacturing_year_label">
+                            <label for="{{ $pfx }}manufacturing_year" class="form-label required" id="{{ $pfx }}manufacturing_year_label">
                                 {{ $isArabic ? 'سنة صنع المركبة' : 'Manufacture Year' }}
                             </label>
-                            <div class="custom-select-wrapper" id="manufacturing_year_wrapper">
-                                <button type="button" class="form-input custom-select-trigger" id="manufacturing_year_trigger"
-                                        aria-haspopup="listbox" aria-expanded="false" aria-controls="manufacturing_year_menu"
-                                        aria-labelledby="manufacturing_year_label manufacturing_year_trigger"
-                                        aria-describedby="manufacturing-year-error"
+                            <div class="custom-select-wrapper" id="{{ $pfx }}manufacturing_year_wrapper">
+                                <button type="button" class="form-input custom-select-trigger" id="{{ $pfx }}manufacturing_year_trigger"
+                                        aria-haspopup="listbox" aria-expanded="false" aria-controls="{{ $pfx }}manufacturing_year_menu"
+                                        aria-labelledby="{{ $pfx }}manufacturing_year_label {{ $pfx }}manufacturing_year_trigger"
+                                        aria-describedby="{{ $pfx }}manufacturing-year-error"
                                         {{ $activeRegistration === 'customs' ? '' : 'disabled' }}>
-                                    <span class="custom-select-text {{ old('manufacturing_year') ? 'has-value' : 'placeholder' }}" id="manufacturing_year_text">
+                                    <span class="custom-select-text {{ old('manufacturing_year') ? 'has-value' : 'placeholder' }}" id="{{ $pfx }}manufacturing_year_text">
                                         {{ old('manufacturing_year') ?: ($isArabic ? 'سنة صنع المركبة' : 'Manufacture Year') }}
                                     </span>
                                     <svg class="dropdown-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -210,7 +212,7 @@
                                     </svg>
                                 </button>
 
-                                <select class="visually-hidden" id="manufacturing_year" name="manufacturing_year"
+                                <select class="visually-hidden" id="{{ $pfx }}manufacturing_year" name="manufacturing_year"
                                         aria-label="{{ $isArabic ? 'سنة صنع المركبة' : 'Manufacture Year' }}"
                                         tabindex="-1"
                                         {{ $activeRegistration === 'customs' ? 'required' : '' }}
@@ -221,10 +223,10 @@
                                     @endfor
                                 </select>
 
-                                <div class="custom-select-menu" id="manufacturing_year_menu" role="listbox" aria-labelledby="manufacturing_year_label" tabindex="-1" hidden>
+                                <div class="custom-select-menu" id="{{ $pfx }}manufacturing_year_menu" role="listbox" aria-labelledby="{{ $pfx }}manufacturing_year_label" tabindex="-1" hidden>
                                     @for ($year = max(2027, now()->year + 1); $year >= 1990; $year--)
                                         <div class="custom-select-option {{ (string) old('manufacturing_year') === (string) $year ? 'selected' : '' }}"
-                                             id="year-opt-{{ $year }}"
+                                             id="{{ $pfx }}year-opt-{{ $year }}"
                                              role="option"
                                              tabindex="-1"
                                              data-value="{{ $year }}"
@@ -234,29 +236,29 @@
                                     @endfor
                                 </div>
                             </div>
-                            <div class="custom-input-error custom-input-error_member" id="manufacturing-year-error" role="alert" aria-live="polite" @if(!$errors->has('manufacturing_year')) hidden @endif>{{ $errors->first('manufacturing_year') }}</div>
+                            <div class="custom-input-error custom-input-error_member" id="{{ $pfx }}manufacturing-year-error" role="alert" aria-live="polite" @if(!$errors->has('manufacturing_year')) hidden @endif>{{ $errors->first('manufacturing_year') }}</div>
                         </div>
 
                         {{-- Customs Number --}}
                         <div class="form-group">
-                            <label for="customs_number" class="form-label required">
+                            <label for="{{ $pfx }}customs_number" class="form-label required">
                                 {{ $isArabic ? 'الرقم الجمركي' : 'Customs Card Number' }}
                             </label>
                             <div class="input-with-icon">
-                                <input type="text" class="form-input bcare-input" id="customs_number"
+                                <input type="text" class="form-input bcare-input" id="{{ $pfx }}customs_number"
                                        name="customs_number"
                                        value="{{ old('customs_number') }}"
                                        placeholder="{{ $isArabic ? 'الرقم الجمركي (10 أرقام)' : 'Customs Number (10 digits)' }}"
                                        inputmode="numeric"
                                        pattern="[0-9]{10}"
                                        maxlength="10"
-                                       aria-describedby="customs-number-error"
+                                       aria-describedby="{{ $pfx }}customs-number-error"
                                        aria-label="{{ $isArabic ? 'الرقم الجمركي' : 'Customs Card Number' }}"
                                        aria-invalid="{{ $errors->has('customs_number') ? 'true' : 'false' }}"
                                        {{ $activeRegistration === 'customs' ? 'required' : '' }}
                                        {{ $activeRegistration === 'customs' ? '' : 'disabled' }}>
                                 
-                                <button type="button" class="info-icon-inside" id="{{ $idPrefix }}customs_info_btn"
+                                <button type="button" class="info-icon-inside" id="{{ $pfx }}customs_info_btn"
                                         aria-label="{{ $isArabic ? 'معلومات الرقم الجمركي' : 'Customs card number info' }}"
                                         title="{{ $isArabic ? 'أين أجد الرقم الجمركي؟' : 'Where to find customs number?' }}">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -266,27 +268,27 @@
                                     </svg>
                                 </button>
                             </div>
-                            <div class="custom-input-error custom-input-error_member" id="customs-number-error" role="alert" aria-live="polite" @if(!$errors->has('customs_number')) hidden @endif>{{ $errors->first('customs_number') }}</div>
+                            <div class="custom-input-error custom-input-error_member" id="{{ $pfx }}customs-number-error" role="alert" aria-live="polite" @if(!$errors->has('customs_number')) hidden @endif>{{ $errors->first('customs_number') }}</div>
                         </div>
                     </div>
                 </div>
 
                 {{-- Column 3: Captcha Verification --}}
-                <div class="form-col form-col-small" id="{{ $idPrefix }}captchaCol">
+                <div class="form-col form-col-small" id="{{ $pfx }}captchaCol">
                     <div class="form-group">
-                        <label class="form-label required" for="captcha_input">
+                        <label class="form-label required" for="{{ $pfx }}captcha_input">
                             {{ $isArabic ? 'رمز التحقق' : 'Verification Code' }}
                         </label>
                         <div class="captcha-row">
                             <div class="captcha-container">
-                                <img id="captcha-image"
+                                <img id="{{ $pfx }}captcha-image"
                                      src="{{ route('insurance-inquiry.captcha') }}"
                                      data-refresh-url="{{ route('insurance-inquiry.captcha') }}"
                                      width="82"
                                      height="42"
                                      alt="{{ $isArabic ? 'رمز تحقق مرئي' : 'Visual verification code' }}">
                                 <button type="button" class="captcha-refresh"
-                                        id="captcha-refresh"
+                                        id="{{ $pfx }}captcha-refresh"
                                         aria-label="{{ $isArabic ? 'تحديث رمز التحقق' : 'Refresh verification code' }}"
                                         title="{{ $isArabic ? 'تحديث رمز التحقق' : 'Refresh verification code' }}">
                                     <svg class="refresh-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
@@ -295,7 +297,7 @@
                                     </svg>
                                 </button>
                             </div>
-                            <input type="text" class="form-input captcha-input bcare-input" id="captcha_input"
+                            <input type="text" class="form-input captcha-input bcare-input" id="{{ $pfx }}captcha_input"
                                    name="captcha_verification"
                                    placeholder="{{ $isArabic ? 'رمز التحقق' : 'Code' }}"
                                    maxlength="4"
@@ -303,32 +305,32 @@
                                    pattern="[0-9]{4}"
                                    required
                                    aria-label="{{ $isArabic ? 'رمز التحقق' : 'Verification Code' }}"
-                                   aria-describedby="captcha-error"
+                                   aria-describedby="{{ $pfx }}captcha-error"
                                    aria-invalid="{{ $errors->has('captcha_verification') ? 'true' : 'false' }}"
                                    autocomplete="off">
                         </div>
-                        <div class="custom-input-error" id="captcha-error" role="alert" aria-live="polite" @if(!$errors->has('captcha_verification')) hidden @endif>{{ $errors->first('captcha_verification') }}</div>
+                        <div class="custom-input-error" id="{{ $pfx }}captcha-error" role="alert" aria-live="polite" @if(!$errors->has('captcha_verification')) hidden @endif>{{ $errors->first('captcha_verification') }}</div>
                     </div>
                 </div>
 
                 {{-- Column 4: Agreement + Action Button (Responsive behavior for Mobile & Desktop) --}}
-                <div class="form-col form-col-action" id="{{ $idPrefix }}actionCol">
+                <div class="form-col form-col-action" id="{{ $pfx }}actionCol">
                     {{-- Desktop Agreement Checkbox & Mobile Disclaimer --}}
                     <div class="form-group agreement-wrapper">
-                        <label class="checkbox-label" for="agreement">
+                        <label class="checkbox-label" for="{{ $pfx }}agreement">
                             <input type="checkbox" name="agreement"
-                                   id="agreement" required {{ old('agreement', true) ? 'checked' : '' }}
-                                   aria-describedby="agreement-error">
+                                   id="{{ $pfx }}agreement" required {{ old('agreement', true) ? 'checked' : '' }}
+                                   aria-describedby="{{ $pfx }}agreement-error">
                             <span class="checkbox-text">
                                 {{ $isArabic ? 'أوافق على منح شركة عناية الوسيط الحق في الاستعلام من شركة نجم و/أو مركز المعلومات الوطني عن بياناتي' : 'I agree to grant BCare Broker the right to inquire from Najm and/or the National Information Center about my data' }}
                             </span>
                         </label>
-                        <div class="custom-input-error custom-input-error_member" id="agreement-error" role="alert" aria-live="polite" @if(!$errors->has('agreement')) hidden @endif>{{ $errors->first('agreement') }}</div>
+                        <div class="custom-input-error custom-input-error_member" id="{{ $pfx }}agreement-error" role="alert" aria-live="polite" @if(!$errors->has('agreement')) hidden @endif>{{ $errors->first('agreement') }}</div>
                     </div>
 
                     {{-- Submit Button --}}
                     <div class="submit-wrapper">
-                        <button type="submit" class="submit-btn bcare-submit-btn" id="submit-btn" aria-describedby="agreement-error">
+                        <button type="submit" class="submit-btn bcare-submit-btn" id="{{ $pfx }}submit-btn" aria-describedby="{{ $pfx }}agreement-error">
                             <span class="btn-text">{{ $isArabic ? 'إظهار العروض' : 'Show Offers' }}</span>
                             <span class="btn-spinner d-none" aria-hidden="true">
                                 <svg class="spinner-svg" width="20" height="20" viewBox="0 0 50 50">
@@ -343,11 +345,11 @@
     </div>
 
     {{-- Interactive Modal: Serial Number Guide --}}
-    <div class="bcare-info-modal" id="{{ $idPrefix }}serial_modal" role="dialog" aria-modal="true" aria-labelledby="{{ $idPrefix }}serial_modal_title" hidden>
+    <div class="bcare-info-modal" id="{{ $pfx }}serial_modal" role="dialog" aria-modal="true" aria-labelledby="{{ $pfx }}serial_modal_title" hidden>
         <div class="bcare-modal-backdrop" data-close-modal></div>
         <div class="bcare-modal-dialog">
             <div class="bcare-modal-header">
-                <h3 class="bcare-modal-title" id="{{ $idPrefix }}serial_modal_title">
+                <h3 class="bcare-modal-title" id="{{ $pfx }}serial_modal_title">
                     {{ $isArabic ? 'أين أجد الرقم التسلسلي؟' : 'Where to find the Serial Number?' }}
                 </h3>
                 <button type="button" class="bcare-modal-close" data-close-modal aria-label="{{ $isArabic ? 'إغلاق' : 'Close' }}">
@@ -379,11 +381,11 @@
     </div>
 
     {{-- Interactive Modal: Customs Number Guide --}}
-    <div class="bcare-info-modal" id="{{ $idPrefix }}customs_modal" role="dialog" aria-modal="true" aria-labelledby="{{ $idPrefix }}customs_modal_title" hidden>
+    <div class="bcare-info-modal" id="{{ $pfx }}customs_modal" role="dialog" aria-modal="true" aria-labelledby="{{ $pfx }}customs_modal_title" hidden>
         <div class="bcare-modal-backdrop" data-close-modal></div>
         <div class="bcare-modal-dialog">
             <div class="bcare-modal-header">
-                <h3 class="bcare-modal-title" id="{{ $idPrefix }}customs_modal_title">
+                <h3 class="bcare-modal-title" id="{{ $pfx }}customs_modal_title">
                     {{ $isArabic ? 'أين أجد الرقم الجمركي؟' : 'Where to find the Customs Card Number?' }}
                 </h3>
                 <button type="button" class="bcare-modal-close" data-close-modal aria-label="{{ $isArabic ? 'إغلاق' : 'Close' }}">
@@ -971,33 +973,34 @@
     'use strict';
 
     function initBcareMotorForm() {
-        const prefix = "{{ $idPrefix }}";
-        const form = document.getElementById(prefix + 'form');
+        const prefix = "{{ $pfx }}";
+        const formId = prefix ? prefix + 'vehicles-form' : 'vehicles-form';
+        const form = document.getElementById(formId);
         if (!form) return;
 
         const formTypeInput = document.getElementById(prefix + 'form_type');
         const formTypeBtns = form.querySelectorAll('.form-type-btn');
         const sellerGroup = form.querySelector('#seller_identity_group');
-        const sellerInput = form.querySelector('#seller_identity_number');
-        const identityLabel = form.querySelector('#identity_label');
-        const identityInput = form.querySelector('#identity_number');
+        const sellerInput = form.querySelector('#' + prefix + 'seller_identity_number');
+        const identityLabel = form.querySelector('#' + prefix + 'identity_label');
+        const identityInput = form.querySelector('#' + prefix + 'identity_number');
         const registrationRadios = form.querySelectorAll('input[name="vehicle_registration"]');
         const customsRadioLabel = document.getElementById(prefix + 'customs_radio_label');
-        const customsRadio = form.querySelector('#vehicle_registration_customs');
-        const serialRadio = form.querySelector('#vehicle_registration_serial');
+        const customsRadio = form.querySelector('#' + prefix + 'vehicle_registration_customs');
+        const serialRadio = form.querySelector('#' + prefix + 'vehicle_registration_serial');
         const serialGroup = form.querySelector('#serial_number_group');
-        const serialInput = form.querySelector('#serial_number');
+        const serialInput = form.querySelector('#' + prefix + 'serial_number');
         const customsGroup = form.querySelector('#customs_fields_group');
-        const customsInput = form.querySelector('#customs_number');
-        const yearSelect = form.querySelector('#manufacturing_year');
-        const yearTrigger = form.querySelector('#manufacturing_year_trigger');
-        const yearText = form.querySelector('#manufacturing_year_text');
-        const yearMenu = form.querySelector('#manufacturing_year_menu');
-        const captchaRefresh = form.querySelector('#captcha-refresh');
-        const captchaImage = form.querySelector('#captcha-image');
-        const captchaInput = form.querySelector('#captcha_input');
-        const agreementCheckbox = form.querySelector('#agreement');
-        const submitBtn = form.querySelector('#submit-btn');
+        const customsInput = form.querySelector('#' + prefix + 'customs_number');
+        const yearSelect = form.querySelector('#' + prefix + 'manufacturing_year');
+        const yearTrigger = form.querySelector('#' + prefix + 'manufacturing_year_trigger');
+        const yearText = form.querySelector('#' + prefix + 'manufacturing_year_text');
+        const yearMenu = form.querySelector('#' + prefix + 'manufacturing_year_menu');
+        const captchaRefresh = form.querySelector('#' + prefix + 'captcha-refresh');
+        const captchaImage = form.querySelector('#' + prefix + 'captcha-image');
+        const captchaInput = form.querySelector('#' + prefix + 'captcha_input');
+        const agreementCheckbox = form.querySelector('#' + prefix + 'agreement');
+        const submitBtn = form.querySelector('#' + prefix + 'submit-btn');
 
         // Modal triggers
         const serialInfoBtn = document.getElementById(prefix + 'serial_info_btn');
@@ -1031,8 +1034,10 @@
 
         // Helper: Display / clear field errors
         function setFieldError(fieldId, errorMsg) {
-            const input = form.querySelector('#' + fieldId);
-            const errorContainer = form.querySelector('#' + fieldId.replace(/_/g, '-') + '-error');
+            const fullFieldId = prefix ? prefix + fieldId : fieldId;
+            const input = form.querySelector('#' + fullFieldId);
+            const errorId = prefix ? prefix + fieldId.replace(/_/g, '-') + '-error' : fieldId.replace(/_/g, '-') + '-error';
+            const errorContainer = form.querySelector('#' + errorId);
             if (input) {
                 input.setAttribute('aria-invalid', errorMsg ? 'true' : 'false');
             }
@@ -1057,7 +1062,8 @@
                 }
                 this.value = val;
                 // Clear error on user typing
-                setFieldError(this.id, '');
+                const rawId = prefix ? this.id.replace(prefix, '') : this.id;
+                setFieldError(rawId, '');
             });
         }
 
@@ -1084,7 +1090,7 @@
                 this.setAttribute('aria-pressed', 'true');
                 this.setAttribute('tabindex', '0');
 
-                formTypeInput.value = targetType;
+                if (formTypeInput) formTypeInput.value = targetType;
 
                 if (targetType === 'transfer') {
                     // Ownership Transfer: show seller ID, update buyer label
@@ -1266,7 +1272,7 @@
             let isValid = true;
             let firstInvalidField = null;
 
-            const isTransfer = formTypeInput.value === 'transfer';
+            const isTransfer = formTypeInput?.value === 'transfer';
             const isCustoms = form.querySelector('input[name="vehicle_registration"]:checked')?.value === 'customs';
 
             // 1. Validate Buyer ID / Main ID
