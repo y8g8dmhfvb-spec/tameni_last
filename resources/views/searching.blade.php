@@ -10,6 +10,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
+    <!-- أسبقية تحميل الأصول الحيوية على الجوال لتحقيق أعلى سرعة عرض (LCP / FCP) -->
+    <link rel="preload" href="/assets/carloader.svg" as="image" type="image/svg+xml" fetchpriority="high">
+    <link rel="preload" href="/assets/car-wheels.svg" as="image" type="image/svg+xml" fetchpriority="high">
+    <link rel="preload" href="/assets/walaa-CxGFC8id.jpg" as="image" fetchpriority="high">
+
     <style>
         :root {
             --primary: #0088eb;
@@ -239,6 +244,18 @@
             height: auto;
         }
 
+        
+        /* تحسين استهلاك بطارية الجوال والعتاد الرسومي (GPU Hardware Acceleration) */
+        .loader-car .car-body,
+        .loader-car .car-wheels,
+        .loader-building-track,
+        .loader-clouds {
+            will-change: transform;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
         /* استجابة أحجام الشاشات للسيارة */
         @media (max-width: 640px) {
             .loader-car { width: 250px; }
@@ -331,11 +348,31 @@
             to { opacity: 1; transform: scale(1); }
         }
 
+        /* الدعم الكامل لتقليل الحركة prefers-reduced-motion للحفاظ على تجربة مستقرة وخفيفة */
         @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001s !important;
+                scroll-behavior: auto !important;
+            }
             .loader-car .car-body,
             .loader-building-track,
-            .loader-clouds {
+            .loader-clouds,
+            .animate-fade-in {
                 animation: none !important;
+                transform: none !important;
+            }
+            .loader-car {
+                transform: translateX(-50%) !important;
+            }
+            .animate-progress {
+                animation: none !important;
+                width: 100% !important;
+                transition: none !important;
+            }
+            .processing-wrap {
+                box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15) !important;
             }
         }
     </style>
@@ -389,6 +426,10 @@
                                 alt=""
                                 width="367"
                                 height="108"
+                                loading="eager"
+                                fetchpriority="high"
+                                decoding="async"
+                                style="aspect-ratio: 367/108;"
                             />
                         </div>
                         <div class="car-wheels">
@@ -397,6 +438,10 @@
                                 alt=""
                                 width="270"
                                 height="57"
+                                loading="eager"
+                                fetchpriority="high"
+                                decoding="async"
+                                style="aspect-ratio: 270/57;"
                             />
                         </div>
                     </div>
@@ -410,9 +455,14 @@
                             id="insurer-logo"
                             src="/assets/walaa-CxGFC8id.jpg"
                             alt="شركة ولاء للتأمين التعاوني"
+                            width="220"
+                            height="44"
                             loading="eager"
+                            fetchpriority="high"
+                            decoding="async"
                             data-testid="pricing-loader-insurer-logo"
                             class="loader-logo animate-fade-in"
+                            style="aspect-ratio: 5/1;"
                         />
                     </div>
                     <p
@@ -437,32 +487,83 @@
             { src: "/assets/takafl%20rajhi-D8y0-MAU.jpg", alt: "تكافل الراجحي" }
         ];
 
-        // التحميل المسبق للصور
-        ROTATING_INSURERS.forEach(item => {
-            const img = new Image();
-            img.src = item.src;
-        });
-
         let logoIndex = 0;
         const logoEl = document.getElementById('insurer-logo');
         const nameEl = document.getElementById('insurer-name');
 
-        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // مراقبة إعداد تقليل الحركة ديناميكياً
+        const motionMediaQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+        let isReducedMotion = motionMediaQuery ? motionMediaQuery.matches : false;
+
+        // فحص وضع توفير البيانات على شبكات الجوال
+        const isDataSaver = navigator.connection && (navigator.connection.saveData || navigator.connection.effectiveType === '2g');
+
+        // تحميل الشعارات المتبقية بذكاء أثناء خمول المتصفح لعدم حجب مسار التصيير الأولي
+        function scheduleSubsequentPreload() {
+            if (isDataSaver || isReducedMotion) return;
+            const remaining = ROTATING_INSURERS.slice(1);
+            const loadRemaining = () => {
+                remaining.forEach(item => {
+                    const img = new Image();
+                    img.src = item.src;
+                });
+            };
+            if ('requestIdleCallback' in window) {
+                window.requestIdleCallback(loadRemaining, { timeout: 2000 });
+            } else {
+                setTimeout(loadRemaining, 800);
+            }
+        }
+        scheduleSubsequentPreload();
 
         let rotationTimer = null;
-        if (!prefersReducedMotion) {
+        function startRotation() {
+            if (rotationTimer || isReducedMotion) return;
             rotationTimer = setInterval(() => {
                 logoIndex = (logoIndex + 1) % ROTATING_INSURERS.length;
                 const insurer = ROTATING_INSURERS[logoIndex];
                 if (logoEl && nameEl) {
-                    logoEl.classList.remove('animate-fade-in');
-                    void logoEl.offsetWidth; // إعادة تشغيل الحركة
+                    if (!isReducedMotion) {
+                        logoEl.classList.remove('animate-fade-in');
+                        void logoEl.offsetWidth; // إعادة تشغيل الحركة
+                    }
                     logoEl.src = insurer.src;
                     logoEl.alt = insurer.alt;
-                    logoEl.classList.add('animate-fade-in');
+                    if (!isReducedMotion) {
+                        logoEl.classList.add('animate-fade-in');
+                    }
                     nameEl.textContent = insurer.alt;
                 }
             }, 1200);
+        }
+
+        function stopRotation() {
+            if (rotationTimer) {
+                clearInterval(rotationTimer);
+                rotationTimer = null;
+            }
+        }
+
+        if (!isReducedMotion) {
+            startRotation();
+        }
+
+        // الاستجابة الفورية إذا غيّر المستخدم إعداد تقليل الحركة في جهازه
+        if (motionMediaQuery) {
+            const handleMotionChange = (e) => {
+                isReducedMotion = e.matches;
+                if (isReducedMotion) {
+                    stopRotation();
+                } else {
+                    startRotation();
+                    scheduleSubsequentPreload();
+                }
+            };
+            if (typeof motionMediaQuery.addEventListener === 'function') {
+                motionMediaQuery.addEventListener('change', handleMotionChange);
+            } else if (typeof motionMediaQuery.addListener === 'function') {
+                motionMediaQuery.addListener(handleMotionChange);
+            }
         }
 
         const targetUrl = @json($targetUrl ?? '/service/bas');

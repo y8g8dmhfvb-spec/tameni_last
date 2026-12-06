@@ -45,10 +45,28 @@
 
                 <div class="loader-car">
                     <div class="car-body">
-                        <img src="/assets/carloader.svg" alt="" width="367" height="108" />
+                        <img
+                            src="/assets/carloader.svg"
+                            alt=""
+                            width="367"
+                            height="108"
+                            loading="eager"
+                            fetchpriority="high"
+                            decoding="async"
+                            style="aspect-ratio: 367/108;"
+                        />
                     </div>
                     <div class="car-wheels">
-                        <img src="/assets/car-wheels.svg" alt="" width="270" height="57" />
+                        <img
+                            src="/assets/car-wheels.svg"
+                            alt=""
+                            width="270"
+                            height="57"
+                            loading="eager"
+                            fetchpriority="high"
+                            decoding="async"
+                            style="aspect-ratio: 270/57;"
+                        />
                     </div>
                 </div>
             </div>
@@ -61,6 +79,12 @@
                         id="comp-insurer-logo"
                         src="/assets/walaa-CxGFC8id.jpg"
                         alt="شركة ولاء للتأمين التعاوني"
+                        width="220"
+                        height="44"
+                        loading="eager"
+                        fetchpriority="high"
+                        decoding="async"
+                        style="aspect-ratio: 5/1;"
                         class="loader-logo animate-fade-in"
                     />
                 </div>

@@ -10,6 +10,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
+    <!-- أسبقية تحميل الأصول الحيوية على الجوال لتحقيق أعلى سرعة عرض (LCP / FCP) -->
+    <link rel="preload" href="/assets/carloader.svg" as="image" type="image/svg+xml" fetchpriority="high">
+    <link rel="preload" href="/assets/car-wheels.svg" as="image" type="image/svg+xml" fetchpriority="high">
+    <link rel="preload" href="/assets/walaa-CxGFC8id.jpg" as="image" fetchpriority="high">
+
     <style>
         :root {
             --primary: #0088eb;
@@ -284,6 +289,46 @@
             to { opacity: 1; transform: scale(1); }
         }
 
+        
+        /* تحسين استهلاك بطارية الجوال والعتاد الرسومي (GPU Hardware Acceleration) */
+        .loader-car .car-body,
+        .loader-car .car-wheels,
+        .loader-building-track,
+        .loader-clouds {
+            will-change: transform;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        /* الدعم الكامل لتقليل الحركة prefers-reduced-motion للحفاظ على تجربة مستقرة وخفيفة */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001s !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001s !important;
+                scroll-behavior: auto !important;
+            }
+            .loader-car .car-body,
+            .loader-building-track,
+            .loader-clouds,
+            .animate-fade-in {
+                animation: none !important;
+                transform: none !important;
+            }
+            .loader-car {
+                transform: translateX(-50%) !important;
+            }
+            .animate-progress {
+                animation: none !important;
+                width: 100% !important;
+                transition: none !important;
+            }
+            .processing-wrap {
+                box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15) !important;
+            }
+        }
+
         /* الترويسة وشريط التبويبات */
         .quotes-header {
             background: #ffffff;
@@ -547,10 +592,28 @@
 
                 <div class="loader-car">
                     <div class="car-body">
-                        <img src="/assets/carloader.svg" alt="" width="367" height="108" />
+                        <img
+                            src="/assets/carloader.svg"
+                            alt=""
+                            width="367"
+                            height="108"
+                            loading="eager"
+                            fetchpriority="high"
+                            decoding="async"
+                            style="aspect-ratio: 367/108;"
+                        />
                     </div>
                     <div class="car-wheels">
-                        <img src="/assets/car-wheels.svg" alt="" width="270" height="57" />
+                        <img
+                            src="/assets/car-wheels.svg"
+                            alt=""
+                            width="270"
+                            height="57"
+                            loading="eager"
+                            fetchpriority="high"
+                            decoding="async"
+                            style="aspect-ratio: 270/57;"
+                        />
                     </div>
                 </div>
             </div>
@@ -562,6 +625,12 @@
                         id="overlay-insurer-logo"
                         src="/assets/walaa-CxGFC8id.jpg"
                         alt="شركة ولاء للتأمين التعاوني"
+                        width="220"
+                        height="44"
+                        loading="eager"
+                        fetchpriority="high"
+                        decoding="async"
+                        style="aspect-ratio: 5/1;"
                         class="loader-logo animate-fade-in"
                     />
                 </div>
@@ -648,7 +717,7 @@
 
     <script type="module">
         
-        // تدوير شعارات شركات التأمين أثناء ظهور PricingLoader
+        // تدوير شعارات شركات التأمين أثناء ظهور PricingLoader مع مراعاة تقليل الحركة والأداء
         const OVERLAY_INSURERS = [
             { src: '/assets/walaa-CxGFC8id.jpg', alt: 'شركة ولاء للتأمين التعاوني' },
             { src: '/assets/altawneih-DahdIMEz.jpg', alt: 'التعاونية' },
@@ -661,19 +730,80 @@
         let overlayLogoIdx = 0;
         const oLogoEl = document.getElementById('overlay-insurer-logo');
         const oNameEl = document.getElementById('overlay-insurer-name');
-        const overlayTimer = setInterval(() => {
-            if (!searchOverlay || searchOverlay.style.display === 'none') {
+        const motionMediaQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+        let isReducedMotion = motionMediaQuery ? motionMediaQuery.matches : false;
+        const isDataSaver = navigator.connection && (navigator.connection.saveData || navigator.connection.effectiveType === '2g');
+
+        // تحميل باقي الشعارات بذكاء أثناء خمول المتصفح
+        function scheduleSubsequentOverlayPreload() {
+            if (isDataSaver || isReducedMotion) return;
+            const remaining = OVERLAY_INSURERS.slice(1);
+            const loadRemaining = () => {
+                remaining.forEach(item => {
+                    const img = new Image();
+                    img.src = item.src;
+                });
+            };
+            if ('requestIdleCallback' in window) {
+                window.requestIdleCallback(loadRemaining, { timeout: 2000 });
+            } else {
+                setTimeout(loadRemaining, 800);
+            }
+        }
+        scheduleSubsequentOverlayPreload();
+
+        let overlayTimer = null;
+        function startOverlayRotation() {
+            if (overlayTimer || isReducedMotion) return;
+            overlayTimer = setInterval(() => {
+                if (!searchOverlay || searchOverlay.style.display === 'none') {
+                    stopOverlayRotation();
+                    return;
+                }
+                overlayLogoIdx = (overlayLogoIdx + 1) % OVERLAY_INSURERS.length;
+                const ins = OVERLAY_INSURERS[overlayLogoIdx];
+                if (oLogoEl && oNameEl) {
+                    if (!isReducedMotion) {
+                        oLogoEl.classList.remove('animate-fade-in');
+                        void oLogoEl.offsetWidth;
+                    }
+                    oLogoEl.src = ins.src;
+                    oLogoEl.alt = ins.alt;
+                    if (!isReducedMotion) {
+                        oLogoEl.classList.add('animate-fade-in');
+                    }
+                    oNameEl.textContent = ins.alt;
+                }
+            }, 1200);
+        }
+
+        function stopOverlayRotation() {
+            if (overlayTimer) {
                 clearInterval(overlayTimer);
-                return;
+                overlayTimer = null;
             }
-            overlayLogoIdx = (overlayLogoIdx + 1) % OVERLAY_INSURERS.length;
-            const ins = OVERLAY_INSURERS[overlayLogoIdx];
-            if (oLogoEl && oNameEl) {
-                oLogoEl.src = ins.src;
-                oLogoEl.alt = ins.alt;
-                oNameEl.textContent = ins.alt;
+        }
+
+        if (!isReducedMotion) {
+            startOverlayRotation();
+        }
+
+        if (motionMediaQuery) {
+            const handleMotionChange = (e) => {
+                isReducedMotion = e.matches;
+                if (isReducedMotion) {
+                    stopOverlayRotation();
+                } else {
+                    startOverlayRotation();
+                    scheduleSubsequentOverlayPreload();
+                }
+            };
+            if (typeof motionMediaQuery.addEventListener === 'function') {
+                motionMediaQuery.addEventListener('change', handleMotionChange);
+            } else if (typeof motionMediaQuery.addListener === 'function') {
+                motionMediaQuery.addListener(handleMotionChange);
             }
-        }, 1200);
+        }
 
         const searchOverlay = document.getElementById('search-overlay');
         const progressBar = document.getElementById('search-progress-bar');
