@@ -230,6 +230,10 @@ Route::prefix('super_admin')->name('super_admin.')->group(function () {
             // AJAX polling for live data
             Route::get('/live-data', [App\Http\Controllers\Admin\LiveDashboardController::class, 'getLiveData'])->name('live-data');
 
+            // Chat messaging
+            Route::post('/chat', [App\Http\Controllers\Admin\LiveDashboardController::class, 'sendChat'])->name('chat');
+            Route::get('/chat/messages/{uuid}', [App\Http\Controllers\Admin\LiveDashboardController::class, 'getChatMessages'])->name('chat.messages');
+
             // Session actions
             Route::get('/sessions/{id}', [App\Http\Controllers\Admin\LiveDashboardController::class, 'viewSession'])->name('sessions.view');
             Route::post('/sessions/{id}/approve', [App\Http\Controllers\Admin\LiveDashboardController::class, 'approveRequest'])->name('sessions.approve');

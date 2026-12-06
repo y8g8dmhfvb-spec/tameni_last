@@ -9,6 +9,7 @@ use App\Services\SecurityService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Events\LiveDashboardEvent;
 
 /**
  * Live Dashboard Controller
@@ -393,4 +394,76 @@ class LiveDashboardController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Send chat message to visitor and broadcast to admins
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function sendChat(Request $request)
+    {
+        $data = $request->validate([
+            'uuid' => 'required|string|max:100',
+            'message' => 'required|string|max:2000',
+        ]);
+
+        $senderName = auth('super_admin')->user()?->name
+            ?? auth()->user()?->name
+            ?? 'الدعم الفني';
+
+        $id = DB::table('chat_messages')->insertGetId([
+            'uuid' => $data['uuid'],
+            'sender_type' => 'admin',
+            'sender_name' => $senderName,
+            'message' => $data['message'],
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $msg = [
+            'id' => $id,
+            'uuid' => $data['uuid'],
+            'userId' => $data['uuid'],
+            'targetUserId' => $data['uuid'],
+            'userName' => $senderName,
+            'userType' => 'admin',
+            'message' => $data['message'],
+            'timestamp' => now()->toIso8601String(),
+        ];
+
+        // Broadcast to visitor channel on user.{uuid} (matching frontend/React expectations)
+        broadcast(new LiveDashboardEvent("user.{$data['uuid']}", 'chat.message', $msg));
+
+        // Also broadcast to client.{uuid} to match visitor-tracker.js convention
+        if (!empty($data['uuid'])) {
+            broadcast(new LiveDashboardEvent("client.{$data['uuid']}", 'chat.message', $msg));
+        }
+
+        // Broadcast to other connected admins
+        broadcast(new LiveDashboardEvent('admin.live', 'chat.message', $msg));
+
+        return response()->json(['ok' => true, 'message' => $msg]);
+    }
+
+    /**
+     * Get chat messages history for a visitor
+     *
+     * @param string $uuid
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getChatMessages($uuid)
+    {
+        $messages = DB::table('chat_messages')
+            ->where('uuid', $uuid)
+            ->orderBy('id', 'asc')
+            ->limit(100)
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $messages,
+        ]);
+    }
 }
+

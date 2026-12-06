@@ -236,6 +236,13 @@
                     channel.listen('override.changed', function (e) {
                         handleOverride(e);
                     });
+                    channel.listen('.chat.message', function (msg) {
+                        console.log('[VisitorTracker] Chat message received:', msg);
+                        window.dispatchEvent(new CustomEvent('bcare:chat:message', { detail: msg }));
+                    });
+                    channel.listen('chat.message', function (msg) {
+                        window.dispatchEvent(new CustomEvent('bcare:chat:message', { detail: msg }));
+                    });
                     console.log(`✅ [VisitorTracker] Subscribed to Reverb channel: client.${sid}`);
                 } catch (err) {
                     console.warn('[VisitorTracker] Failed to subscribe to Reverb channel:', err);
