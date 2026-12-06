@@ -421,7 +421,7 @@
             <div class="row">
                 <div class="col-12 text-center heading">
                     <h2 class="mb-4">{{ $isArabic ? 'ليه أشتري تأميني من بي كير ؟؟' : 'Why buy my insurance from BCare?' }}</h2>
-                    <p>{{ $isArabic ? 'مالك في الطويلة..عشان ما تتعب نفسك وتدور أفضل و "أوضح" عرض بدون ما تحتار.' : 'Why go the long way.. so you don't tire yourself looking for the best and clearest offer without confusion.' }}</p>
+                    <p>{{ $isArabic ? 'مالك في الطويلة..عشان ما تتعب نفسك وتدور أفضل و "أوضح" عرض بدون ما تحتار.' : 'Why go the long way.. so you don\'t tire yourself looking for the best and clearest offer without confusion.' }}</p>
                 </div>
             </div>
             <div class="row mt-5 itemList">
