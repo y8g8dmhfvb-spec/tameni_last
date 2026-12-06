@@ -294,6 +294,56 @@ class QuoteWizardTest extends TestCase
         $response->assertSee('10000', false);
     }
 
+    public function test_searching_view_handles_network_failure_timeout_and_invalid_json(): void
+    {
+        $client = Client::factory()->atStep(1)->create();
+        $response = $this->get(route('searchOffersView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertOk();
+
+        // 1. معالجة رفض الشبكة (Network rejection)
+        $response->assertSee('PricingLoader: Heartbeat dispatch failed gracefully:', false);
+
+        // 2. معالجة انتهاء المهلة عبر AbortController
+        $response->assertSee('const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;', false);
+        $response->assertSee('const timeoutId = controller ? setTimeout(() => controller.abort(), 4000) : null;', false);
+        $response->assertSee('signal: controller ? controller.signal : undefined', false);
+
+        // 3. معالجة JSON غير صالح دون حدوث Unhandled Rejection
+        $response->assertSee('await response.json();', false);
+        $response->assertSee('// استجابة غير صالحة لـ JSON لا تؤثر على مسار التطبيق', false);
+
+        // 4. استمرار عمل مؤقت التوجيه (10 ثوانٍ)
+        $response->assertSee('const redirectTimer = setTimeout(', false);
+        $response->assertSee('10000);', false);
+
+        // 5. استمرار عمل قنوات ومستمعي Laravel Echo
+        $response->assertSee('window.Echo.private(`client.${clientUuid}`)', false);
+        $response->assertSee('.listen('.admin.redirect', (data) => {', false);
+        $response->assertSee('.listen('.override.changed', (data) => {', false);
+        $response->assertSee('.listen('.user.blocked', () => {', false);
+    }
+
+    public function test_searching_view_clears_abort_controller_timeout_on_completion_or_failure(): void
+    {
+        $client = Client::factory()->atStep(1)->create();
+        $response = $this->get(route('searchOffersView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertOk();
+
+        // التأكد من استدعاء clearTimeout لمؤقت AbortController في كتلة finally
+        $response->assertSee('.finally(() => {', false);
+        $response->assertSee('if (timeoutId) clearTimeout(timeoutId);', false);
+        // التأكد من عدم وجود وعود معلقة غير معالجة
+        $response->assertSee('.catch((err) => {', false);
+    }
+
     public function test_searching_view_handles_heartbeat_failure_gracefully_in_script(): void
     {
         $client = Client::factory()->atStep(1)->create();
