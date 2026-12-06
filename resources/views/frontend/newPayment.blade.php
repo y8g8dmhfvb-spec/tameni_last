@@ -11,6 +11,7 @@
         <!-- Add Bootstrap CSS -->
         <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
         <link rel="stylesheet" href="{{ asset('newHome/paymentStyle.css') }}?v={{ time() }}">
+        @include('partials.recaptcha-v3')
     </head>
 
     <body dir="rtl">
