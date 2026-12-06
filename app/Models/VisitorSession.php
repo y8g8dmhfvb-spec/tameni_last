@@ -18,12 +18,23 @@ use Illuminate\Support\Str;
  * @property string|null $current_page
  * @property string|null $current_url
  * @property string|null $current_route
+ * @property string|null $country_code
+ * @property string|null $country
+ * @property string|null $city
+ * @property string|null $device_type
+ * @property string|null $browser
+ * @property string|null $os
+ * @property string|null $fingerprint
+ * @property bool $is_blocked
+ * @property string|null $blocked_reason
+ * @property string|null $isp
  * @property \Illuminate\Support\Carbon|null $last_seen
  * @property \Illuminate\Support\Carbon|null $last_seen_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\VisitorEvent[] $events
  * @property-read \App\Models\SessionOverride|null $override
+ * @property-read string $country_flag_url
  */
 class VisitorSession extends Model
 {
@@ -39,6 +50,16 @@ class VisitorSession extends Model
         'current_page',
         'current_url',
         'current_route',
+        'country_code',
+        'country',
+        'city',
+        'device_type',
+        'browser',
+        'os',
+        'fingerprint',
+        'is_blocked',
+        'blocked_reason',
+        'isp',
         'last_seen',
         'last_seen_at',
     ];
@@ -46,6 +67,7 @@ class VisitorSession extends Model
     protected $casts = [
         'last_seen' => 'datetime',
         'last_seen_at' => 'datetime',
+        'is_blocked' => 'boolean',
     ];
 
     /**
@@ -228,15 +250,31 @@ class VisitorSession extends Model
     }
 
     /**
-     * Virtual attributes to protect callers querying unmigrated columns
+     * Block status attribute
      */
-    public function getIsBlockedAttribute(): bool
+    public function getIsBlockedAttribute($value): bool
     {
-        return false;
+        return (bool) ($value ?? ($this->attributes['is_blocked'] ?? false));
     }
 
-    public function getFingerprintAttribute(): ?string
+    /**
+     * Device fingerprint attribute
+     */
+    public function getFingerprintAttribute($value): ?string
     {
-        return null;
+        return $value ?? ($this->attributes['fingerprint'] ?? null);
+    }
+
+    /**
+     * Flag image URL for session country
+     */
+    public function getCountryFlagUrlAttribute(): string
+    {
+        $code = strtoupper((string) ($this->country_code ?? ''));
+        if (empty($code) || $code === 'XX') {
+            return asset('assets/sa.svg');
+        }
+
+        return "https://flagsapi.com/{$code}/shiny/64.png";
     }
 }

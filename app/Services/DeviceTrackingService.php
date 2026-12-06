@@ -13,10 +13,11 @@ use Carbon\Carbon;
 /**
  * Device Tracking Service
  *
- * Handles secure device fingerprinting, session management, and visitor tracking
+ * Handles secure device fingerprinting, GeoIP resolution,
+ * session management, and visitor tracking
  *
  * @author BCare Development Team
- * @version 1.0.0
+ * @version 2.0.0
  */
 class DeviceTrackingService
 {
@@ -34,6 +35,13 @@ class DeviceTrackingService
      * Maximum events per session
      */
     const MAX_EVENTS_PER_SESSION = 1000;
+
+    protected GeoIpService $geoIpService;
+
+    public function __construct(GeoIpService $geoIpService)
+    {
+        $this->geoIpService = $geoIpService;
+    }
 
     /**
      * Get or create visitor session
@@ -68,10 +76,48 @@ class DeviceTrackingService
      */
     protected function createNewSession(string $sid, array $data): VisitorSession
     {
-        $userAgent = $data['user_agent'] ?? null;
+        $userAgent = $data['user_agent'] ?? request()->userAgent();
         $currentPage = isset($data['current_page']) ? Str::limit((string) $data['current_page'], 255, '') : null;
-        $ip = $data['ip'] ?? request()->ip();
+        $ip = $data['ip'] ?? $this->geoIpService->resolveIp(request());
         $now = now();
+
+        // 1. Geolocation lookup
+        $geo = $this->geoIpService->lookup($ip, request());
+        $countryCode = $geo['country_code'] ?? 'SA';
+        $country = $geo['country'] ?? 'المملكة العربية السعودية';
+        $city = $geo['city'] ?? 'الرياض';
+        $isp = $geo['isp'] ?? null;
+
+        // 2. Parse device & browser information
+        $deviceInfo = $this->parseUserAgent($userAgent ?? '');
+        $deviceType = $deviceInfo['device_type'] ?? 'desktop';
+        $browser = $deviceInfo['browser_name'] . ($deviceInfo['browser_version'] ? ' ' . $deviceInfo['browser_version'] : '');
+        $os = $deviceInfo['os_name'] . ($deviceInfo['os_version'] ? ' ' . $deviceInfo['os_version'] : '');
+
+        // 3. Fingerprint computation
+        $fingerprint = $data['fingerprint'] ?? $this->generateFingerprint(array_merge($data, [
+            'ip' => $ip,
+            'user_agent' => $userAgent,
+        ]));
+
+        // 4. Gatekeeping & blocking evaluation
+        $isCountryAllowed = $this->geoIpService->isCountryAllowed($countryCode);
+        $isDeviceAllowed = $this->geoIpService->isDeviceAllowed($userAgent);
+        $isDeviceBlocked = $this->isDeviceBlocked($ip, $fingerprint) || $this->geoIpService->isIpBlocked($ip);
+
+        $isBlocked = false;
+        $blockedReason = null;
+
+        if (!$isCountryAllowed) {
+            $isBlocked = true;
+            $blockedReason = 'country_not_allowed';
+        } elseif (!$isDeviceAllowed) {
+            $isBlocked = true;
+            $blockedReason = 'mobile_only';
+        } elseif ($isDeviceBlocked) {
+            $isBlocked = true;
+            $blockedReason = 'device_blocked';
+        }
 
         $session = VisitorSession::create([
             'sid' => $sid,
@@ -81,16 +127,30 @@ class DeviceTrackingService
             'user_agent' => $userAgent,
             'current_page' => $currentPage,
             'current_url' => $currentPage,
+            'country_code' => $countryCode,
+            'country' => $country,
+            'city' => $city,
+            'device_type' => $deviceType,
+            'browser' => Str::limit($browser, 100, ''),
+            'os' => Str::limit($os, 100, ''),
+            'fingerprint' => $fingerprint,
+            'is_blocked' => $isBlocked,
+            'blocked_reason' => $blockedReason,
+            'isp' => $isp ? Str::limit($isp, 255, '') : null,
             'last_seen' => $now,
             'last_seen_at' => $now,
         ]);
 
         // Log initial event
-        $deviceInfo = $this->parseUserAgent($userAgent ?? '');
         $this->trackEvent($session->id, 'PAGE_VIEW', 'session_created', $currentPage ?? '/', [
-            'device_type' => $deviceInfo['device_type'],
+            'device_type' => $deviceType,
             'browser' => $deviceInfo['browser_name'],
             'os' => $deviceInfo['os_name'],
+            'country_code' => $countryCode,
+            'country' => $country,
+            'city' => $city,
+            'is_blocked' => $isBlocked,
+            'blocked_reason' => $blockedReason,
         ]);
 
         return $session;
@@ -124,6 +184,31 @@ class DeviceTrackingService
         if (isset($data['user_agent']) && empty($session->ua)) {
             $updates['ua'] = $data['user_agent'];
             $updates['user_agent'] = $data['user_agent'];
+        }
+
+        // Fill missing GeoIP data if session was created without it
+        if (empty($session->country_code)) {
+            $ip = $updates['ip'] ?? $session->ip ?? $this->geoIpService->resolveIp(request());
+            $geo = $this->geoIpService->lookup($ip, request());
+            $updates['country_code'] = $geo['country_code'] ?? 'SA';
+            $updates['country'] = $geo['country'] ?? 'المملكة العربية السعودية';
+            $updates['city'] = $geo['city'] ?? 'الرياض';
+            if (!empty($geo['isp'])) {
+                $updates['isp'] = Str::limit($geo['isp'], 255, '');
+            }
+
+            if (!$this->geoIpService->isCountryAllowed($updates['country_code'])) {
+                $updates['is_blocked'] = true;
+                $updates['blocked_reason'] = 'country_not_allowed';
+            }
+        }
+
+        // Fill missing device info
+        if (empty($session->device_type) && !empty($session->ua)) {
+            $deviceInfo = $this->parseUserAgent($session->ua);
+            $updates['device_type'] = $deviceInfo['device_type'];
+            $updates['browser'] = Str::limit($deviceInfo['browser_name'] . ($deviceInfo['browser_version'] ? ' ' . $deviceInfo['browser_version'] : ''), 100, '');
+            $updates['os'] = Str::limit($deviceInfo['os_name'] . ($deviceInfo['os_version'] ? ' ' . $deviceInfo['os_version'] : ''), 100, '');
         }
 
         $session->update($updates);
@@ -278,16 +363,40 @@ class DeviceTrackingService
      */
     public function processHeartbeat(string $sid, array $data): array
     {
-        // Check if device is blocked
-        if ($this->isDeviceBlocked($data['ip'] ?? request()->ip(), $data['fingerprint'] ?? null)) {
+        $ip = $data['ip'] ?? $this->geoIpService->resolveIp(request());
+        $fingerprint = $data['fingerprint'] ?? null;
+
+        // Check if device or IP is blocked
+        if ($this->isDeviceBlocked($ip, $fingerprint) || $this->geoIpService->isIpBlocked($ip)) {
             return [
                 'status' => 'blocked',
+                'is_blocked' => true,
                 'message' => 'جهازك محظور من الوصول إلى هذا النظام',
+                'reason' => 'device_blocked',
+                'blocked_at' => (int) (now()->timestamp * 1000),
             ];
         }
 
         // Get or create session
         $session = $this->getOrCreateSession($sid, $data);
+
+        // Check if session itself was flagged as blocked
+        if ($session->is_blocked) {
+            $message = match($session->blocked_reason) {
+                'country_not_allowed' => 'عذراً، الخدمة غير متاحة في منطقتك الجغرافية حالياً',
+                'mobile_only' => 'عذراً، يرجى تصفح الموقع باستخدام هاتف ذكي',
+                default => 'جهازك محظور من الوصول إلى هذا النظام',
+            };
+
+            return [
+                'status' => 'blocked',
+                'is_blocked' => true,
+                'message' => $message,
+                'reason' => $session->blocked_reason ?? 'country_not_allowed',
+                'country_code' => $session->country_code,
+                'blocked_at' => (int) (now()->timestamp * 1000),
+            ];
+        }
 
         // Check if session has override instructions
         $override = $session->override;
@@ -296,6 +405,11 @@ class DeviceTrackingService
             'status' => 'ok',
             'session_id' => $session->id,
             'is_blocked' => false,
+            'country_code' => $session->country_code,
+            'country' => $session->country,
+            'city' => $session->city,
+            'flag_url' => $session->country_flag_url,
+            'device_type' => $session->device_type,
             'override' => $override ? [
                 'state' => $override->state,
                 'force_route' => $override->force_route,
@@ -315,7 +429,7 @@ class DeviceTrackingService
     protected function generateFingerprint(array $data): string
     {
         $components = [
-            $data['user_agent'] ?? '',
+            $data['user_agent'] ?? request()->userAgent() ?? '',
             $data['screen_resolution'] ?? '',
             $data['timezone'] ?? '',
             $data['language'] ?? '',
@@ -331,7 +445,7 @@ class DeviceTrackingService
      * @param string $userAgent
      * @return array
      */
-    protected function parseUserAgent(string $userAgent): array
+    public function parseUserAgent(string $userAgent): array
     {
         $deviceType = 'desktop';
         $browserName = 'Unknown';
@@ -339,9 +453,11 @@ class DeviceTrackingService
         $osName = 'Unknown';
         $osVersion = '';
 
-        // Detect mobile
-        if (preg_match('/Mobile|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i', $userAgent)) {
-            $deviceType = preg_match('/iPad/i', $userAgent) ? 'tablet' : 'mobile';
+        // Detect mobile / tablet
+        if (preg_match('/Tablet|iPad/i', $userAgent)) {
+            $deviceType = 'tablet';
+        } elseif (preg_match('/Mobile|Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i', $userAgent)) {
+            $deviceType = 'mobile';
         }
 
         // Detect browser
@@ -425,7 +541,22 @@ class DeviceTrackingService
         $isBlocked = false;
 
         try {
-            if (Schema::hasTable('device_blocks')) {
+            // 1. Check UserDevice table if blocked
+            if (Schema::hasTable('user_devices')) {
+                $isBlocked = DB::table('user_devices')
+                    ->where('status', 'blocked')
+                    ->where(function ($q) use ($ip, $fingerprint) {
+                        $q->where('ip', $ip)
+                          ->orWhere('ip_address', $ip);
+                        if ($fingerprint) {
+                            $q->orWhere('fingerprint', $fingerprint);
+                        }
+                    })
+                    ->exists();
+            }
+
+            // 2. Check device_blocks table if present
+            if (!$isBlocked && Schema::hasTable('device_blocks')) {
                 $query = DB::table('device_blocks')
                     ->where(function ($q) use ($ip, $fingerprint) {
                         $q->where('ip', $ip);

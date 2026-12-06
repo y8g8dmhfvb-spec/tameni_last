@@ -37,6 +37,8 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\VerifyCsrfToken::class,
             // Server-issued visitor identity (encrypted HttpOnly cookie) for private client channels
             \App\Http\Middleware\IssueVisitorIdentity::class,
+            // Country & Device Gatekeeping Check (CountryGate)
+            \App\Http\Middleware\CheckCountryGateMiddleware::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             // Detect and set locale (Arabic/English)
             \App\Http\Middleware\LocaleMiddleware::class,
@@ -62,7 +64,7 @@ class Kernel extends HttpKernel
      *
      * Aliases may be used instead of class names to conveniently assign middleware to routes and groups.
      *
-     * @var array<string, class-string|string>
+     * @var array<string, class-string|string>>
      */
     protected $middlewareAliases = [
         'auth' => \App\Http\Middleware\Authenticate::class,
@@ -76,7 +78,9 @@ class Kernel extends HttpKernel
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
 
-        // Custom Security & Tracking Aliases
+        // Custom Security, Gating & Tracking Aliases
+        'gate.country' => \App\Http\Middleware\CheckCountryGateMiddleware::class,
+        'check.device.block' => \App\Http\Middleware\CheckDeviceBlockMiddleware::class,
         'track.visitor' => \App\Http\Middleware\TrackVisitor::class,
         'track.device' => \App\Http\Middleware\TrackDevice::class,
         'admin.ip.allow' => \App\Http\Middleware\AdminIpAllow::class,

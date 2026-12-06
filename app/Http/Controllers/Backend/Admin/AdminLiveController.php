@@ -25,7 +25,22 @@ class AdminLiveController extends Controller
     public function bootstrap()
     {
         $sessions = VisitorSession::query()
-            ->select(['id', 'sid', 'ip', 'current_page', 'last_seen'])
+            ->select([
+                'id',
+                'sid',
+                'ip',
+                'current_page',
+                'country_code',
+                'country',
+                'city',
+                'device_type',
+                'browser',
+                'os',
+                'is_blocked',
+                'blocked_reason',
+                'last_seen',
+                'last_seen_at',
+            ])
             ->with([
                 'latestEvent:id,visitor_session_id,kind,event_name,form_type,created_at',
                 'override:id,visitor_session_id,state,force_route,notice',
@@ -139,11 +154,20 @@ class AdminLiveController extends Controller
             'sid' => $session->sid,
             'session_id' => $session->id,
             'ip' => $session->ip,
+            'country_code' => $session->country_code ?? 'XX',
+            'country' => $session->country ?? 'غير معروف',
+            'city' => $session->city ?? '',
+            'flag_url' => $session->country_flag_url,
+            'device_type' => $session->device_type ?? 'desktop',
+            'browser' => $session->browser ?? 'Unknown',
+            'os' => $session->os ?? 'Unknown',
+            'is_blocked' => (bool) $session->is_blocked,
+            'blocked_reason' => $session->blocked_reason,
             'current_page' => $session->current_page,
             'latest_event' => $latestEvent ? $latestEvent->description : 'زائر جديد',
             'kind' => $latestEvent ? $latestEvent->kind : 'NEW_VISITOR',
             'card_events_count' => (int) $session->card_events_count,
-            'updated_at' => $session->last_seen->toIso8601String(),
+            'updated_at' => ($session->last_seen ?? $session->last_seen_at ?? now())->toIso8601String(),
             'override' => $session->override ? [
                 'state' => $session->override->state,
                 'force_route' => $session->override->force_route,

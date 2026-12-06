@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Services\DeviceTrackingService;
 use App\Services\SessionManagementService;
 use App\Services\SecurityService;
+use App\Services\GeoIpService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -16,24 +18,28 @@ use Illuminate\Support\Facades\Validator;
  * - Heartbeat/ping
  * - Event tracking
  * - Session status checks
+ * - Geolocation verification
  *
  * @author BCare Development Team
- * @version 1.0.0
+ * @version 2.0.0
  */
 class DeviceTrackingController extends Controller
 {
     protected DeviceTrackingService $deviceTracking;
     protected SessionManagementService $sessionManagement;
     protected SecurityService $security;
+    protected GeoIpService $geoIpService;
 
     public function __construct(
         DeviceTrackingService $deviceTracking,
         SessionManagementService $sessionManagement,
-        SecurityService $security
+        SecurityService $security,
+        GeoIpService $geoIpService
     ) {
         $this->deviceTracking = $deviceTracking;
         $this->sessionManagement = $sessionManagement;
         $this->security = $security;
+        $this->geoIpService = $geoIpService;
     }
 
     /**
@@ -69,9 +75,11 @@ class DeviceTrackingController extends Controller
         }
 
         try {
+            $ip = $this->geoIpService->resolveIp($request);
+
             // Prepare data
             $data = [
-                'ip' => $request->ip(),
+                'ip' => $ip,
                 'user_agent' => $request->userAgent(),
                 'current_page' => $request->input('current_page'),
                 'screen_resolution' => $request->input('screen_resolution'),
@@ -82,12 +90,27 @@ class DeviceTrackingController extends Controller
             ];
 
             // Process heartbeat
-            $response = $this->deviceTracking->processHeartbeat(
+            $result = $this->deviceTracking->processHeartbeat(
                 $request->input('sid'),
                 $data
             );
 
-            return response()->json($response);
+            $response = response()->json($result);
+
+            // If visitor is blocked, set the 4 blocking cookies in browser
+            if (!empty($result['is_blocked'])) {
+                $nowMs = (string) (now()->timestamp * 1000);
+                $reason = $result['reason'] ?? 'country_not_allowed';
+                $message = $result['message'] ?? 'تم تقييد الوصول';
+
+                $minutes = 525600; // 1 year
+                $response->withCookie(cookie('salama_user_blocked', 'true', $minutes, '/', null, false, false, 'lax'));
+                $response->withCookie(cookie('salama_user_blocked_message', $message, $minutes, '/', null, false, false, 'lax'));
+                $response->withCookie(cookie('salama_user_blocked_reason', $reason, $minutes, '/', null, false, false, 'lax'));
+                $response->withCookie(cookie('salama_user_blocked_at', $nowMs, $minutes, '/', null, false, false, 'lax'));
+            }
+
+            return $response;
         } catch (\Exception $e) {
             return response()->json([
                 'error' => 'حدث خطأ في معالجة الطلب',
@@ -130,11 +153,13 @@ class DeviceTrackingController extends Controller
         }
 
         try {
+            $ip = $this->geoIpService->resolveIp($request);
+
             // Get session
             $session = $this->deviceTracking->getOrCreateSession(
                 $request->input('sid'),
                 [
-                    'ip' => $request->ip(),
+                    'ip' => $ip,
                     'user_agent' => $request->userAgent(),
                     'current_page' => $request->input('page_url'),
                 ]
@@ -173,7 +198,9 @@ class DeviceTrackingController extends Controller
     {
         try {
             // Find session
-            $session = \App\Models\VisitorSession::where('sid', '=', $sid, 'and')->first();
+            $session = \App\Models\VisitorSession::where('sid', $sid)
+                ->orWhere('session_id', $sid)
+                ->first();
 
             if (!$session) {
                 return response()->json([
