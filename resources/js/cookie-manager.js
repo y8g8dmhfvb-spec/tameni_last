@@ -113,30 +113,7 @@ export const VisitorTracking = {
      * عرض رسالة ترحيبية للزائر الجديد
      */
     showWelcomeMessage() {
-        if (this.isFirstVisit()) {
-            // انتظر تحميل SweetAlert2
-            setTimeout(() => {
-                if (window.SWal && typeof window.SWal.fire === 'function') {
-                    window.SWal.fire({
-                        icon: 'success',
-                        title: 'مرحباً بك! 👋',
-                        html: `
-                            <p>نحن سعداء بزيارتك لموقع التأمين</p>
-                            <p>احصل على أفضل عروض التأمين في المملكة</p>
-                        `,
-                        confirmButtonText: 'ابدأ الآن',
-                        confirmButtonColor: '#0066cc',
-                        showClass: {
-                            popup: 'animate__animated animate__fadeInDown'
-                        },
-                        hideClass: {
-                            popup: 'animate__animated animate__fadeOutUp'
-                        }
-                    });
-                }
-            }, 2000); // تأخير 2 ثانية لضمان تحميل كل شيء
-        }
-        
+        // نافذة الترحيب أُزيلت بناءً على الطلب؛ نكتفي بتسجيل الزيارة
         this.recordVisit();
     }
 };
