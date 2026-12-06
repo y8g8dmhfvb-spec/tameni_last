@@ -289,7 +289,7 @@
                                                                 <div class="custom-input-error custom-input-error_member" id="agreement-error" role="alert" aria-live="polite" @if(!$errors->has('agreement')) hidden @endif>{{ $errors->first('agreement') }}</div>
                                                             </div>
 
-                                                            <button type="submit" class="submit-btn" id="submit-btn" aria-describedby="agreement-error" disabled>
+                                                            <button type="submit" class="submit-btn" id="submit-btn" aria-describedby="agreement-error">
                                                                 <span class="btn-text">{{ $isArabic ? 'إظهار العروض' : 'Show Offers' }}</span>
                                                             </button>
                                                         </div>
@@ -3439,6 +3439,14 @@
                 scrollThreshold: 300
             };
 
+            // Normalize Arabic-Indic and Eastern digits to Western ASCII digits (0-9)
+            function normalizeArabicDigits(str) {
+                if (!str) return '';
+                return String(str)
+                    .replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632))
+                    .replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 1776));
+            }
+
             // Wait for jQuery with minimal scheduling overhead
             function waitForjQuery(callback, attempts = 40) {
                 if (typeof window.jQuery !== 'undefined') {
@@ -3625,8 +3633,6 @@
                 init() {
                     this.setupVehicleRegistrationToggle();
                     this.setupRealTimeValidation();
-                    // Initialize submit state as disabled until valid
-                    $(CONFIG.selectors.submitBtn).prop('disabled', true);
                     this.updateSubmitState();
                 },
 
@@ -3728,7 +3734,7 @@
                 setupRealTimeValidation() {
                     // Identity validation
                     $(CONFIG.selectors.identityInput).on('input', function() {
-                        let value = $(this).val().replace(/\D/g, '');
+                        let value = normalizeArabicDigits($(this).val()).replace(/\D/g, '');
                         if (value.length > CONFIG.validation.identity.maxLength) {
                             value = value.slice(0, CONFIG.validation.identity.maxLength);
                         }
@@ -3755,7 +3761,7 @@
 
                     // Seller identity validation (for transfer ownership only)
                     $(CONFIG.selectors.sellerIdentityInput).on('input', function() {
-                        let value = $(this).val().replace(/\D/g, '');
+                        let value = normalizeArabicDigits($(this).val()).replace(/\D/g, '');
                         if (value.length > CONFIG.validation.identity.maxLength) {
                             value = value.slice(0, CONFIG.validation.identity.maxLength);
                         }
@@ -3782,7 +3788,7 @@
 
                     // Phone validation (optional)
                     $(CONFIG.selectors.phoneInput).on('input', function() {
-                        let value = $(this).val().replace(/\D/g, '');
+                        let value = normalizeArabicDigits($(this).val()).replace(/\D/g, '');
                         if (value.length > CONFIG.validation.phone.maxLength) {
                             value = value.slice(0, CONFIG.validation.phone.maxLength);
                         }
@@ -3792,7 +3798,7 @@
 
                     // Serial registration number: digits only, max 10.
                     $(CONFIG.selectors.serialNumberInput).on('input', function() {
-                        let value = $(this).val().replace(/\D/g, '');
+                        let value = normalizeArabicDigits($(this).val()).replace(/\D/g, '');
                         value = value.slice(0, CONFIG.validation.serialNumber.maxLength);
                         $(this).val(value);
                         if ($(this).data('touched')) {
@@ -3807,7 +3813,7 @@
 
                     // Customs card number: 10 digits, preserving leading zeroes.
                     $(CONFIG.selectors.customsNumberInput).on('input', function() {
-                        let value = $(this).val().replace(/\D/g, '');
+                        let value = normalizeArabicDigits($(this).val()).replace(/\D/g, '');
                         value = value.slice(0, CONFIG.validation.customsNumber.length);
                         $(this).val(value);
                         if ($(this).data('touched')) {
@@ -3850,7 +3856,7 @@
                     // Captcha input
                     $(CONFIG.selectors.captchaInput).on('input', function() {
                         // keep digits only (numeric captcha)
-                        let value = $(this).val().replace(/\D/g, '').slice(0, CONFIG.captcha.length);
+                        let value = normalizeArabicDigits($(this).val()).replace(/\D/g, '').slice(0, CONFIG.captcha.length);
                         $(this).val(value);
                         if ($(this).data('touched')) {
                             FormValidator.validateCaptchaField();
@@ -4049,8 +4055,10 @@
                 },
 
                 updateSubmitState() {
-                    const enable = this.isFormValidQuick();
-                    $(CONFIG.selectors.submitBtn).prop('disabled', !enable);
+                    const isValid = this.isFormValidQuick();
+                    $(CONFIG.selectors.submitBtn)
+                        .toggleClass('ready', isValid)
+                        .attr('aria-disabled', !isValid ? 'true' : 'false');
                 }
             };
 
@@ -4117,9 +4125,12 @@
                 },
 
                 setupSanitizers() {
-                    // Remove spaces from numeric inputs
+                    // Normalize Arabic numerals and remove spaces from numeric inputs
                     $('input[type="text"][inputmode="numeric"], input[type="tel"]').on('input', function() {
-                        $(this).val($(this).val().replace(/\s/g, ''));
+                        const normalized = normalizeArabicDigits($(this).val()).replace(/\s/g, '');
+                        if ($(this).val() !== normalized) {
+                            $(this).val(normalized);
+                        }
                     });
                 }
             };
@@ -4132,6 +4143,10 @@
                 FormSubmission.init();
                 ScrollManager.init();
                 InputSanitizer.init();
+
+                if (window.bcareVehiclesForm) {
+                    window.bcareVehiclesForm._captchaManager = CaptchaManager;
+                }
 
                 // Hide loading overlay after page load
                 setTimeout(() => {

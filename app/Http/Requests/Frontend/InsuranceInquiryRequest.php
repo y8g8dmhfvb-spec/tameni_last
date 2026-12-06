@@ -200,36 +200,57 @@ class InsuranceInquiryRequest extends FormRequest
      * 
      * تنظيف وتنسيق البيانات المدخلة
      */
+    /**
+     * تحويل الأرقام العربية والفارسية إلى أرقام إنجليزية
+     */
+    protected function normalizeDigits(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $eastern = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+        $persian = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+        $western = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+        $str = str_replace($eastern, $western, $value);
+        return str_replace($persian, $western, $str);
+    }
+
     protected function prepareForValidation(): void
     {
         $cleanData = [];
 
         // تنظيف رقم الهوية من المسافات والرموز (أرقام فقط)
         if ($this->filled('identity_number')) {
-            $cleanData['identity_number'] = preg_replace('/\D/', '', $this->identity_number);
+            $cleanData['identity_number'] = preg_replace('/\D/', '', $this->normalizeDigits($this->identity_number));
         }
 
         // تنظيف رقم هوية البائع (أرقام فقط)
         if ($this->filled('seller_identity_number')) {
-            $cleanData['seller_identity_number'] = preg_replace('/\D/', '', $this->seller_identity_number);
+            $cleanData['seller_identity_number'] = preg_replace('/\D/', '', $this->normalizeDigits($this->seller_identity_number));
         }
 
         // تنظيف الرقم التسلسلي (أرقام فقط، 6-10 أرقام)
         if ($this->filled('serial_number')) {
-            $cleanData['serial_number'] = preg_replace('/\D/', '', $this->serial_number);
+            $cleanData['serial_number'] = preg_replace('/\D/', '', $this->normalizeDigits($this->serial_number));
         }
 
         // Keep customs numbers numeric while preserving leading zeroes.
         if ($this->filled('customs_number')) {
-            $cleanData['customs_number'] = preg_replace('/\D/', '', $this->customs_number);
+            $cleanData['customs_number'] = preg_replace('/\D/', '', $this->normalizeDigits($this->customs_number));
         }
 
         // تنظيف رقم الجوال (أرقام فقط)
         if ($this->filled('phone')) {
-            $cleanData['phone'] = preg_replace('/\D/', '', $this->phone);
+            $cleanData['phone'] = preg_replace('/\D/', '', $this->normalizeDigits($this->phone));
         }
 
         // دمج البيانات المنظفة دفعة واحدة
+        if ($this->filled('captcha_verification')) {
+            $cleanData['captcha_verification'] = preg_replace('/\D/', '', $this->normalizeDigits($this->captcha_verification));
+        }
+
         if (!empty($cleanData)) {
             $this->merge($cleanData);
         }

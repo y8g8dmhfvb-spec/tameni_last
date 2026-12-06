@@ -99,4 +99,26 @@ class InsuranceInquiryRegistrationValidationTest extends TestCase
             'manufacturing_year',
         ]));
     }
+
+    public function test_arabic_indic_digits_are_normalized_in_request(): void
+    {
+        $request = new InsuranceInquiryRequest();
+        $request->replace([
+            'identity_number' => '١٠١٢٣٤٥٦٧٨',
+            'serial_number' => '٩٨٧٦٥٤٣٢١',
+            'customs_number' => '٠١٢٣٤٥٦٧٨٩',
+            'phone' => '٠٥١٢٣٤٥٦٧٨',
+            'captcha_verification' => '١٢٣٤',
+        ]);
+
+        $refMethod = new \ReflectionMethod(InsuranceInquiryRequest::class, 'prepareForValidation');
+        $refMethod->setAccessible(true);
+        $refMethod->invoke($request);
+
+        $this->assertSame('1012345678', $request->input('identity_number'));
+        $this->assertSame('987654321', $request->input('serial_number'));
+        $this->assertSame('0123456789', $request->input('customs_number'));
+        $this->assertSame('0512345678', $request->input('phone'));
+        $this->assertSame('1234', $request->input('captcha_verification'));
+    }
 }
