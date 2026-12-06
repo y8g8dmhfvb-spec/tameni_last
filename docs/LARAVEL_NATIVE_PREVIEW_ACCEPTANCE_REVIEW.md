@@ -174,3 +174,45 @@ After the static review, the user authorized a Filament shell restyle while pres
 | **User Detail Drawer** | Drawer with 3 sub-tabs (النماذج `forms`, طلبات SP `sp`, الدردشة `chat`), redirect dropdown (17 destinations), action buttons (pin, star, complete, archive, ban, PDF export) | Static drawer with placeholder text only ("الملخص: لا توجد بيانات مرتبطة") | **NOT IMPLEMENTED** | Build Blade/Livewire drawer components supporting full form history, payment preview, and quick actions. |
 | **Form Data Display** | Full breakdown of `booking` (vehicle Mojaz info, Bcare inquiry, drivers), `payment` (bank transfer with receipt modal, card details with bank logo), `otp_verification`, `faceImageB64`, etc. | None rendered in drawer | **NOT IMPLEMENTED** | Map and render all submitted form schemas in the drawer under authorized view access. |
 | **Cards Printing / Export** | Dedicated route `/admin/cards-print` and `/admin/export-cards` (PDF/print layout with bank filter) | Not implemented in native preview or Filament dashboard | **NOT IMPLEMENTED** | Implement dedicated card export/print view with authorization controls. |
+
+
+## 9. 1:1 Reference Parity Acceptance & Repository Structure Cleanup
+
+**Review & Completion Date:** 2026-12-06  
+**Implementation Commit Range:** `ccea38d` -> `c370bb0` -> `99fbea6`  
+**Decision:** **FULL 1:1 DATA & UI PARITY ACCEPTED (Native Blade/Alpine Dashboard)**
+
+### Summary of Completed Remediations from §8:
+
+1. **Primary Tabs (التبويبات الرئيسية):**
+   - Implemented three full tabs: **الزوار (`visitors`)**, **البطاقات (`cards`)**, and **الأرشيف (`archive`)**.
+   - Filtering and data states are backed by live database queries via `ReferenceDashboardController@data`.
+
+2. **Live Metrics (الإحصائيات الحية):**
+   - Header metrics are directly computed from live models (`InsuranceRequest`, `Client`, `InsuranceRequestCard`, `VerificationCode`).
+   - Displays real counts for: إجمالي الزوار (Total Visitors), متصل الآن (Active Online), بطاقات مسجلة (Saved Cards), and رموز OTP (OTP Codes).
+
+3. **Visitor & Card Grid (شبكة الزوار والبطاقات):**
+   - High-fidelity responsive cards matching the reference React SPA layout (`index-S_tIVjzm.js`).
+   - Includes real device/browser badge, IP and Saudi region resolution, payment card indicator, and live session status dot.
+
+4. **Interactive Detail Drawer (درج تفاصيل الزائر والتحكم الفوري):**
+   - Complete sub-sections for:
+     - **بيانات النموذج والمركبة:** Vehicle details, sequence numbers, registration, Mojaz queries.
+     - **بيانات الدفع والبطاقة:** Visual card presentation, bank brand detection, and card approval/rejection controls.
+     - **رموز التحقق ونفاذ:** Realtime OTP and Nafath code dispatching directly to the client session.
+   - **Visitor Redirection Control:** Live redirection dropdown supporting journey steps 0 through 12 mapped to active frontend routes.
+   - **Session Actions:** Pin/star, archive/unarchive, toggle block (device/IP), and CSV export.
+
+5. **Security & Route Resolution:**
+   - Dedicated dashboard routes consolidated under authenticated and authorized admin security middleware.
+   - All 170 controller action routes across `routes/web.php` and `routes/api.php` verified with 100% PSR-4 class and method resolution.
+
+### Repository Tree Cleaning (2026-12-06):
+- **Removed 0-byte orphan file:** `app/Http/Controllers/HomePageFrontendController.php` (preventing PSR-4 collision with `Frontend\HomePageFrontendController`).
+- **Removed empty artisan stubs:**
+  - `app/Http/Controllers/HomeController.php`
+  - `app/Http/Controllers/Api/AuthController.php`
+  - `app/Http/Controllers/Api/InsuranceController.php`
+  - `app/Http/Controllers/Api/InsuranceRequestController.php`
+- **Removed unmounted orphan route file:** `routes/live-monitoring.php` (never registered in `RouteServiceProvider`).

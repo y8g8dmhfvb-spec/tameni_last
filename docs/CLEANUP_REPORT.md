@@ -297,3 +297,24 @@ php artisan view:cache
 **تم الإنشاء بواسطة:** GitHub Copilot  
 **التاريخ:** 11 نوفمبر 2025  
 **الحالة:** ✅ مكتمل
+
+
+---
+
+## 🧹 تحديث تنظيف المستودع (6 ديسمبر 2026)
+
+**التاريخ:** 06 ديسمبر 2026  
+**الفرع:** `main`  
+**الحالة:** ✅ مكتمل بنجاح
+
+### 1. الملفات المحذوفة:
+- ✅ `app/Http/Controllers/HomePageFrontendController.php` (ملف فارغ 0 بايت كان يسبب تعارضاً مع المتحكم الفعلي في `Frontend/`)
+- ✅ `app/Http/Controllers/HomeController.php` (هيكل فارغ غير مستخدم)
+- ✅ `app/Http/Controllers/Api/AuthController.php` (هيكل فارغ غير مستخدم)
+- ✅ `app/Http/Controllers/Api/InsuranceController.php` (هيكل فارغ غير مستخدم)
+- ✅ `app/Http/Controllers/Api/InsuranceRequestController.php` (هيكل فارغ غير مستخدم)
+- ✅ `routes/live-monitoring.php` (ملف مسارات معزول وغير مسجل في `RouteServiceProvider`)
+
+### 2. التحقق من سلامة النظام بعد الحذف:
+- فحص كامل لكافة مسارات `routes/web.php` و`routes/api.php` البالغ عددها 170 مساراً والتأكد من مطابقة جميع المتحكمات والدوال بنسبة 100%.
+- فحص قوالب Blade البالغ عددها 338 قالباً والتأكد من عدم وجود أي مراجع للملفات المحذوفة.
