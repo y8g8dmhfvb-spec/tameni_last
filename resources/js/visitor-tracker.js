@@ -151,11 +151,19 @@
             }
         }
 
-        // 3. Forced route / redirect
+        // 3. Waiting state indication
+        if (override.state === "WAITING_REVIEW" && typeof window.showLoadingScreen === "function") {
+            window.showLoadingScreen("جاري التحقق من البيانات...", "يرجى عدم إغلاق الصفحة لحين مراجعة وتأكيد العملية");
+        }
+
+        // 4. Forced route / redirect
         if (override.force_route) {
             const currentPath = window.location.pathname;
             const target = override.force_route.trim();
             if (target && target !== currentPath && window.location.href !== target) {
+                if (typeof window.showLoadingScreen === "function") {
+                    window.showLoadingScreen("جاري الانتقال...", "يرجى الانتظار بينما ننقلك للصفحة المطلوبة");
+                }
                 window.location.href = target;
             }
         }
@@ -247,6 +255,27 @@
                     });
                     channel.listen('chat.message', function (msg) {
                         window.dispatchEvent(new CustomEvent('bcare:chat:message', { detail: msg }));
+                    });
+                    channel.listen('.admin.redirect', function (data) {
+                        if (typeof window.showLoadingScreen === "function") {
+                            window.showLoadingScreen("جاري الانتقال...", "يرجى الانتظار...");
+                        }
+                        if (data && data.page) {
+                            window.location.href = data.page;
+                        }
+                    });
+                    channel.listen('.form.decision', function (data) {
+                        if (typeof window.hideLoadingScreen === "function") {
+                            window.hideLoadingScreen();
+                        }
+                        window.dispatchEvent(new CustomEvent('bcare:form:decision', { detail: data }));
+                    });
+                    channel.listen('.loading.control', function (data) {
+                        if (data && data.action === "show" && typeof window.showLoadingScreen === "function") {
+                            window.showLoadingScreen(data.title, data.subtitle);
+                        } else if (typeof window.hideLoadingScreen === "function") {
+                            window.hideLoadingScreen();
+                        }
                     });
                     console.log(`✅ [VisitorTracker] Subscribed to private Reverb channel: client.${sid}`);
                 } catch (err) {

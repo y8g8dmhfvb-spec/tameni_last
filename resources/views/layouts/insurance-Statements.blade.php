@@ -52,5 +52,7 @@
     
     {{-- Page Specific Scripts --}}
     @stack('scripts')
+    @include('partials.loading-screen')
+
 </body>
 </html>

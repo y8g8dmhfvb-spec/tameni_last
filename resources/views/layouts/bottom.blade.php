@@ -111,5 +111,7 @@
 
     @include('partials.overflow-detector')
 
+    @include('partials.loading-screen')
+
 </body>
 </html>
