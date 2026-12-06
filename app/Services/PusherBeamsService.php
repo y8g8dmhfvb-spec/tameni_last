@@ -124,7 +124,7 @@ class PusherBeamsService
             [
                 'title' => '🆕 زائر جديد',
                 'body' => "IP: {$ip}{$path}",
-                'url' => url('/super_admin/live'),
+                'url' => url('/super_admin/live-dashboard'),
                 'data' => array_merge(['type' => 'new-visitor'], $ctx),
             ]
         );
@@ -146,7 +146,7 @@ class PusherBeamsService
             [
                 'title' => '💳 بطاقة جديدة',
                 'body' => "{$mask}" . ($ip ? " من IP: {$ip}" : ''),
-                'url' => url('/super_admin/live'),
+                'url' => url('/super_admin/live-dashboard'),
                 'data' => array_merge(['type' => 'card-submission'], $ctx),
                 'vibrate' => [300, 100, 300, 100, 300], // Stronger vibration for cards
             ]
@@ -168,7 +168,7 @@ class PusherBeamsService
             [
                 'title' => '🔐 طلب نفاذ',
                 'body' => "طلب مصادقة نفاذ من IP: {$ip}",
-                'url' => url('/super_admin/live'),
+                'url' => url('/super_admin/live-dashboard'),
                 'data' => array_merge(['type' => 'nafath-request'], $ctx),
             ]
         );
@@ -190,7 +190,7 @@ class PusherBeamsService
             [
                 'title' => '📝 نموذج جديد',
                 'body' => "تم استلام {$formType}" . ($ip ? " من IP: {$ip}" : ''),
-                'url' => url('/super_admin/live'),
+                'url' => url('/super_admin/live-dashboard'),
                 'data' => array_merge(['type' => 'form-submission'], $ctx),
             ]
         );
@@ -211,7 +211,7 @@ class PusherBeamsService
             [
                 'title' => $title,
                 'body' => $body,
-                'url' => url('/super_admin/live'),
+                'url' => url('/super_admin/live-dashboard'),
                 'data' => array_merge(['type' => 'admin-custom'], $extra),
             ]
         );

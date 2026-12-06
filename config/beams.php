@@ -57,7 +57,7 @@ return [
         'icon' => '/favicon.ico',
         'badge' => '/favicon.ico',
         'vibrate' => [200, 100, 200, 100, 200],
-        'deep_link' => '/super_admin/live',
+        'deep_link' => '/super_admin/live-dashboard',
         'actions' => [
             ['action' => 'open', 'title' => 'فتح اللوحة'],
             ['action' => 'dismiss', 'title' => 'إغلاق'],

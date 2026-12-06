@@ -10,6 +10,18 @@ return new class extends Migration
     {
         if (Schema::hasTable('visitor_sessions')) {
             Schema::table('visitor_sessions', function (Blueprint $table) {
+                if (! Schema::hasColumn('visitor_sessions', 'sid')) {
+                    $table->string('sid', 255)->nullable()->index();
+                }
+                if (! Schema::hasColumn('visitor_sessions', 'current_page')) {
+                    $table->string('current_page', 255)->nullable();
+                }
+                if (! Schema::hasColumn('visitor_sessions', 'last_seen')) {
+                    $table->timestamp('last_seen')->nullable()->index();
+                }
+                if (! Schema::hasColumn('visitor_sessions', 'ua')) {
+                    $table->text('ua')->nullable();
+                }
                 if (! Schema::hasColumn('visitor_sessions', 'session_id')) {
                     $table->string('session_id', 255)->nullable()->index();
                 }
@@ -21,6 +33,38 @@ return new class extends Migration
                 }
                 if (! Schema::hasColumn('visitor_sessions', 'last_seen_at')) {
                     $table->timestamp('last_seen_at')->nullable()->index();
+                }
+            });
+        }
+
+        if (Schema::hasTable('session_overrides')) {
+            Schema::table('session_overrides', function (Blueprint $table) {
+                if (! Schema::hasColumn('session_overrides', 'visitor_session_id')) {
+                    $table->unsignedBigInteger('visitor_session_id')->nullable()->index();
+                }
+                if (! Schema::hasColumn('session_overrides', 'state')) {
+                    $table->string('state', 50)->default('NONE')->index();
+                }
+                if (! Schema::hasColumn('session_overrides', 'force_route')) {
+                    $table->string('force_route', 255)->nullable();
+                }
+                if (! Schema::hasColumn('session_overrides', 'notice')) {
+                    $table->text('notice')->nullable();
+                }
+                if (! Schema::hasColumn('session_overrides', 'nafath_code')) {
+                    $table->string('nafath_code', 20)->nullable();
+                }
+                if (! Schema::hasColumn('session_overrides', 'admin_decision')) {
+                    $table->string('admin_decision', 50)->nullable();
+                }
+                if (! Schema::hasColumn('session_overrides', 'rejection_reason')) {
+                    $table->string('rejection_reason', 255)->nullable();
+                }
+                if (! Schema::hasColumn('session_overrides', 'pending_since')) {
+                    $table->timestamp('pending_since')->nullable();
+                }
+                if (! Schema::hasColumn('session_overrides', 'timeout_at')) {
+                    $table->timestamp('timeout_at')->nullable();
                 }
             });
         }
