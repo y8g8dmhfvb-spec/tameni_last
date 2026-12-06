@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="270.093" height="57.124" viewBox="0 0 270.093 57.124">
+  <defs>
+    <linearGradient id="linear-gradient" x1="0.5" x2="0.5" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#5bba21"/>
+    </linearGradient>
+  </defs>
+  <g id="Group_4" data-name="Group 4" transform="translate(-538.182 -367.269)">
+    <circle id="Ellipse_1" data-name="Ellipse 1" cx="27.812" cy="27.812" r="27.812" transform="translate(538.932 368.019)" fill="#fff" stroke="#707070" stroke-width="1.5"/>
+    <circle id="Ellipse_2" data-name="Ellipse 2" cx="27.812" cy="27.812" r="27.812" transform="translate(538.932 368.019)" fill="url(#linear-gradient)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" stroke="#575757"/>
+    <circle id="Ellipse_3" data-name="Ellipse 3" cx="17.682" cy="17.682" r="17.682" transform="translate(549.062 378.147)" fill="#fff" stroke="#707070" stroke-width="1.5"/>
+    <path id="Path_19" data-name="Path 19" d="M153.368,158.68A17.689,17.689,0,0,1,135.687,141" transform="translate(413.375 254.831)" fill="none" stroke="#575757" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+    <circle id="Ellipse_4" data-name="Ellipse 4" cx="27.812" cy="27.812" r="27.812" transform="translate(751.9 368.019)" fill="#fff" stroke="#707070" stroke-width="1.5"/>
+    <circle id="Ellipse_5" data-name="Ellipse 5" cx="27.812" cy="27.812" r="27.812" transform="translate(751.9 368.019)" fill="url(#linear-gradient)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" stroke="#575757"/>
+    <path id="Path_20" data-name="Path 20" d="M306.519,128.284a17.681,17.681,0,1,1-17.681,17.681A17.681,17.681,0,0,1,306.519,128.284Z" transform="translate(473.193 249.865)" fill="#fff" stroke="#707070" stroke-width="1.5" fill-rule="evenodd"/>
+    <path id="Path_21" data-name="Path 21" d="M317.567,149.99a17.688,17.688,0,0,1-25.005,0" transform="translate(474.647 258.341)" fill="none" stroke="#575757" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+  </g>
+</svg>
