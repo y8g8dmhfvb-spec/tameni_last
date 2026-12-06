@@ -318,3 +318,41 @@ php artisan view:cache
 ### 2. التحقق من سلامة النظام بعد الحذف:
 - فحص كامل لكافة مسارات `routes/web.php` و`routes/api.php` البالغ عددها 170 مساراً والتأكد من مطابقة جميع المتحكمات والدوال بنسبة 100%.
 - فحص قوالب Blade البالغ عددها 338 قالباً والتأكد من عدم وجود أي مراجع للملفات المحذوفة.
+
+---
+
+## 🗂️ إزالة مجلد `style_files/` المكرر في الجذر (6 ديسمبر 2026)
+
+**الأساس:** `main` عند الالتزام `d657ae3`.
+
+### التحقق قبل الحذف
+- **الخدمة الفعلية للأصول:** كل مراجع Blade تستخدم `asset('style_files/...')`، وكل مراجع PHP تستخدم `public_path('style_files/...')` (`routes/web.php`، `InsuranceLogoResolver`). هذه المسارات تُحل إلى `public/style_files/` وليس إلى مجلد الجذر.
+- **مقارنة المحتوى (`diff -rq`):**
+  - لا يوجد أي ملف موجود في الجذر وغير موجود في `public/style_files/` (0 ملف).
+  - 6 عناصر موجودة في `public/` فقط: `bcare-colors.css`، `bcare-footer.css`، `bcare-theme.css`، `icon-7.png`، `discount.jpeg`، ومجلد `shared/Icons/payments`.
+  - ملفان مختلفان، ونسخة `public/` هي الأحدث في كليهما:
+    - `backend/dist/js/sidebarmenu.js`: نسخة الجذر من `7b5c0f0` (29 نوفمبر)، ونسخة `public/` من `3dad218` (4 ديسمبر) وفيها إصلاح التمرير إلى العنصر النشط.
+    - `frontend/css/bcare-components.css`: نسخة الجذر ما زالت تحتوي كتلة `.bcare-ref-footer` القديمة، وقد نُقلت هذه الكتلة إلى `public/style_files/frontend/css/bcare-footer.css` (63 مرجعاً لـ `.bcare-ref-footer`)، وهو الملف الذي تحمّله القوالب.
+  - **النتيجة:** مجلد الجذر نسخة قديمة، ومحتواه كله متوفر في `public/style_files/` أو مستبدل بنسخة أحدث.
+
+### الاعتماديات التي عُدّلت قبل الحذف
+| الملف | الاعتماد على مجلد الجذر | الإجراء |
+|---|---|---|
+| `resources/js/app.js` | `import.meta.glob('../../style_files/frontend/{img,fonts}/**')` يجعل Vite يُخرج هذه الأصول إلى `public/build/assets/`، ومنها `build/assets/png/loading-BfnjevCH.png` المستخدم في `insuranceInformation.blade.php` | وُجّه إلى `../../public/style_files/...`. الصور (99 ملفاً في الجذر) والخطوط (25 ملفاً) متطابقة بايتياً في `public/`، لذلك تبقى أسماء الملفات المجزأة كما هي، مع ملفين إضافيين (`icon-7.png` و`discount.jpeg`). `laravel-vite-plugin` يعطّل `publicDir`، لذلك يمكن الاستيراد من `public/`. |
+| `scripts/sync-bcare-css.js` | ينسخ `bcare-core.css` و`bcare-components.css` من الجذر إلى `public/` | **حُذف.** السكربت غير مستدعى من `package.json` أو سكربتات النشر، وتشغيله كان سيستبدل نسخة `public/` الأحدث بالنسخة القديمة. |
+| `scripts/cleanup-project.sh` | يتحقق فقط من وجود المجلد ويحذر منه | لم يُعدّل، وسيعرض الآن ✅. |
+
+### التوفير في المساحة
+| المقياس | القيمة |
+|---|---|
+| الحجم المحذوف | **107,399,071 بايت (~102.4 MiB)** |
+| عدد الملفات المحذوفة | **6,346** ملفاً متتبعاً من 13,920 ملفاً في المستودع (~45.6%) |
+| `style_files/backend` | 98,857,696 بايت |
+| `style_files/frontend` | 8,457,348 بايت |
+| `style_files/shared` | 84,027 بايت |
+
+> هذا التوفير ينطبق على شجرة العمل وكل نسخة سحب جديدة وأي حزمة نشر مبنية من الشجرة. أما سجل Git فلا يصغر حجمه لأن الكائنات القديمة تبقى في التاريخ، وتصغيره يتطلب إعادة كتابة التاريخ (`git filter-repo`) وهذا لم يُنفّذ.
+
+### حدود التحقق
+- لم يُشغَّل `npm run build` لأن Vite غير متوفر في البيئة، ولم تُشغَّل اختبارات PHP لعدم توفر PHP. يجب تشغيل `npm ci && npm run build` والتأكد من وجود `public/build/assets/png/loading-BfnjevCH.png` قبل النشر.
+- تبقى الوثائق القديمة `PROJECT_RESTRUCTURE_COMPLETE.md` و`ASSETS_IMPORTED.txt` سجلاً تاريخياً. أُضيفت إلى الأول ملاحظة تشير إلى أن `public/style_files/` هو المصدر الوحيد الآن.

@@ -216,3 +216,12 @@ After the static review, the user authorized a Filament shell restyle while pres
   - `app/Http/Controllers/Api/InsuranceController.php`
   - `app/Http/Controllers/Api/InsuranceRequestController.php`
 - **Removed unmounted orphan route file:** `routes/live-monitoring.php` (never registered in `RouteServiceProvider`).
+
+## 10. Root `style_files/` duplicate removal (2026-12-06)
+
+- `public/style_files/` is now the **single source** of legacy static assets. All `asset()`/`public_path()` references already resolved there.
+- Root `style_files/` was a stale subset: 0 root-only files, 2 differing files where the `public/` copy was newer (`sidebarmenu.js`, `bcare-components.css`), and 6 entries that exist only in `public/`.
+- Build-time dependency fixed: `resources/js/app.js` glob now targets `public/style_files/frontend/{img,fonts}`. The images and fonts are byte-identical, so hashed build output such as `build/assets/png/loading-BfnjevCH.png` should stay the same.
+- Removed obsolete `scripts/sync-bcare-css.js`; running it would have overwritten newer `public/` CSS.
+- Saved **107,399,071 bytes (~102.4 MiB) across 6,346 files** in the working tree. Git history is unchanged.
+- **Not verified at runtime:** Vite build and PHP tests were not run because the tools were unavailable. Run `npm run build` before deploying.

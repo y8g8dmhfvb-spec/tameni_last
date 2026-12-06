@@ -51,8 +51,8 @@ import { Fancybox } from '@fancyapps/ui';
 // ========== نسخ الأصول الثابتة عبر Vite (اختياري) ==========
 // استيراد الخطوط والصور المطلوبة فقط
 import.meta.glob([
-  '../../style_files/frontend/img/**/*.{png,jpg,jpeg,gif,svg}',
-  '../../style_files/frontend/fonts/**/*.{woff,woff2,ttf,eot}',
+  '../../public/style_files/frontend/img/**/*.{png,jpg,jpeg,gif,svg}',
+  '../../public/style_files/frontend/fonts/**/*.{woff,woff2,ttf,eot}',
 ], { eager: true });
 
 // ========== تهيئة بعد جاهزية DOM ==========
