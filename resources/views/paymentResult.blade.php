@@ -4,7 +4,10 @@
     $locale = $locale ?? app()->getLocale();
     $isArabic = $locale === 'ar';
     $allFormData = session('allFormData', $allFormData ?? []);
-    $status = $status ?? session('payment_status', 'success');
+    $status = $status ?? session('payment_status', 'unknown');
+    if (empty($status)) {
+        $status = 'unknown';
+    }
     $isSuccess = in_array($status, ['success', 'completed', 'approved']);
     $orderId = data_get($allFormData, 'id', $payment?->id ?? rand(100000, 999999));
     $transactionId = 'TXN-' . date('Ymd') . '-' . rand(1000, 9999);
