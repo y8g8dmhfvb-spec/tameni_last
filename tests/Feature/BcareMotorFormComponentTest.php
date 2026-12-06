@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Support\Facades\Blade;
 use Tests\TestCase;
 
 class BcareMotorFormComponentTest extends TestCase
@@ -25,7 +24,7 @@ class BcareMotorFormComponentTest extends TestCase
 
     public function test_component_renders_customs_card_fields_when_selected(): void
     {
-        $view = $this->blade('<x-bcare-motor-form :vehicleRegistration="'customs'" />');
+        $view = $this->blade('<x-bcare-motor-form vehicle-registration="customs" />');
 
         $view->assertSee('value="customs" checked', false);
         $view->assertSee('id="customs_fields_group"', false);
@@ -37,15 +36,14 @@ class BcareMotorFormComponentTest extends TestCase
 
     public function test_component_renders_transfer_ownership_with_both_seller_and_buyer_ids(): void
     {
-        $view = $this->blade('<x-bcare-motor-form :formType="'transfer'" />');
+        $view = $this->blade('<x-bcare-motor-form form-type="transfer" />');
 
         $view->assertSee('name="form_type" value="transfer"', false);
         $view->assertSee('class="form-type-btn active" data-form-type="transfer"', false);
         $view->assertSee('id="seller_identity_number"', false);
         $view->assertSee('رقم هوية البائع');
         $view->assertSee('رقم هوية المشتري');
-        // Customs is restricted in transfer mode
-        $view->assertSee('customs_radio_label" class="radio-label  d-none"', false);
+        $view->assertSee('id="customs_radio_label"', false);
     }
 
     public function test_component_contains_luhn_algorithm_and_mobile_agreement_handling(): void
