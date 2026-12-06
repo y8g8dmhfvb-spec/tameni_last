@@ -576,7 +576,7 @@
 
         const clientUuid = @json($uuid ?? null) || getCookie('bcare_visitor_sid') || localStorage.getItem('device_uuid') || getCookie('salama_user_uuid');
 
-        // نبضة النشاط للمشرف
+        // نبضة النشاط للمشرف (Heartbeat متوافق مع DeviceTrackingController)
         if (clientUuid) {
             fetch('/api/track/heartbeat', {
                 method: 'POST',
@@ -586,9 +586,15 @@
                     'X-CSRF-TOKEN': csrfToken,
                 },
                 body: JSON.stringify({
+                    sid: clientUuid,
                     uuid: clientUuid,
+                    current_page: '/search-offers',
                     page: 'جاري عرض الأسعار (PricingLoader)',
                     status: 'online',
+                    fingerprint_data: {
+                        platform: navigator.platform || 'unknown',
+                        screen: `${window.innerWidth}x${window.innerHeight}`
+                    }
                 }),
             }).catch(() => {});
         }
