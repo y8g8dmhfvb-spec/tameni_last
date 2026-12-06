@@ -468,8 +468,56 @@ Route::group([], function () {
 
 
     // Standalone Unified Blade Routes
-    Route::get('/invoice', function () {
-        return view('invoice');
+
+    // Quotes & Searching Flow
+    Route::get('/searching', function (\Illuminate\Http\Request $request) {
+        $type = $request->query('type', 'bas');
+        $allowedTypes = ['bas', 'prem', 'plus'];
+        $planType = in_array($type, $allowedTypes, true) ? $type : 'bas';
+
+        return view('searching', [
+            'uuid' => $request->cookie('bcare_visitor_sid') ?? $request->cookie('salama_user_uuid'),
+            'targetUrl' => "/service/{$planType}",
+        ]);
+    })->name('searching');
+
+    Route::get('/service/{type?}', function (string $type = 'bas') {
+        $catalog = [
+            'bas' => [
+                ['company' => 'سلامة للتأمين', 'title' => 'تأمين ضد الغير الأساسي', 'price' => 480, 'features' => ['إصدار فوري', 'ربط نجم والمرور', 'تغطية الطرف الثالث']],
+                ['company' => 'تكافل الراجحي', 'title' => 'تأمين ضد الغير وافي', 'price' => 535, 'features' => ['إصدار فوري', 'مساعدة على الطريق', 'تغطية حتى 10 مليون']],
+                ['company' => 'التعاونية للتأمين', 'title' => 'سند ضد الغير', 'price' => 590, 'features' => ['إصدار فوري', 'تغطية الحوادث الشخصية', 'خدمة عملاء 24/7']],
+            ],
+            'prem' => [
+                ['company' => 'التعاونية للتأمين', 'title' => 'تأمين شامل - إصلاح ورش', 'price' => 1450, 'features' => ['تغطية شاملة للمركبة', 'إصلاح ورش معتمدة', 'سيارة بديلة']],
+                ['company' => 'تكافل الراجحي', 'title' => 'تأمين شامل - إصلاح وكالة', 'price' => 1890, 'features' => ['إصلاح وكالة 100%', 'تغطية الكوارث الطبيعية', 'مساعدة على الطريق']],
+            ],
+            'plus' => [
+                ['company' => 'ميدغلف للتأمين', 'title' => 'تأمين بلس المطور', 'price' => 820, 'features' => ['تغطية ضد الغير + أضرار هيكلية', 'إصدار فوري', 'تغطية السائق والركاب']],
+                ['company' => 'سلامة للتأمين', 'title' => 'باقة بلس الذهبية', 'price' => 895, 'features' => ['تغطية مزدوجة', 'ربط نجم الفوري', 'خصم عدم وجود مطالبات']],
+            ],
+        ];
+
+        $planType = array_key_exists($type, $catalog) ? $type : 'bas';
+
+        return view('quotes', [
+            'planType' => $planType,
+            'offers' => $catalog[$planType],
+            'uuid' => request()->cookie('bcare_visitor_sid') ?? request()->cookie('salama_user_uuid'),
+        ]);
+    })->whereIn('type', ['bas', 'prem', 'plus'])->name('service.quotes');
+
+    Route::get('/invoice', function (\Illuminate\Http\Request $request) {
+        $plan = $request->query('plan', 'تأمين ضد الغير الأساسي');
+        $amountQuery = (float)$request->query('amount', 0);
+        $baseAmount = $amountQuery > 0 ? round($amountQuery / 1.15, 2) : 750;
+        $totalAmount = $amountQuery > 0 ? $amountQuery : 862.50;
+
+        return view('invoice', [
+            'planName' => $plan,
+            'baseAmount' => $baseAmount,
+            'totalAmount' => $totalAmount,
+        ]);
     })->name('invoice');
 
     Route::get('/otp-verify', function () {
