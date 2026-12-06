@@ -423,7 +423,7 @@
                         <div x-show="drawerTab === 'cards'">
                             <template x-if="selectedVisitor.card">
                                 <div class="reference-payment-details">
-                                    <!-- Visual Credit Card Mockup -->
+                                    <!-- Visual Credit Card Display -->
                                     <div class="reference-credit-card">
                                         <div class="reference-credit-card__chip"></div>
                                         <div class="reference-credit-card__number" x-text="selectedVisitor.card.card_number"></div>
