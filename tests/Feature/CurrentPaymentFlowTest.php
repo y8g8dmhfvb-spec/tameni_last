@@ -12,7 +12,8 @@ use Tests\TestCase;
  * Current Payment Flow Tests
  *
  * Verifies that the current payment flow endpoints properly handle
- * success, failure, and cancellation states with appropriate details and navigation links,
+ * success, failure, cancellation, and missing/unknown status states with
+ * appropriate details, correct routing, and safe navigation links,
  * while preventing unintended exposure of legacy payment data collection forms.
  */
 class CurrentPaymentFlowTest extends TestCase
@@ -196,7 +197,133 @@ class CurrentPaymentFlowTest extends TestCase
         $response->assertRedirect(route('payment-cancelled'));
     }
 
-    // ─── 4. Payment Processing Simulation Screen ─────────────────
+    // ─── 4. Missing & Unknown Status Tests ─────────────────────────
+
+    /**
+     * Test process payment request routes to paymentResult with unknown status when status is omitted.
+     */
+    public function test_process_payment_request_routes_to_payment_result_when_status_is_missing(): void
+    {
+        $response = $this->post(route('processPayment.request'), [
+            '_token' => csrf_token(),
+        ]);
+
+        // Must NOT falsely redirect to payment-success
+        $response->assertRedirect(route('paymentResult', ['status' => 'unknown']));
+    }
+
+    /**
+     * Test process payment request routes to paymentResult when status is empty string or null.
+     */
+    public function test_process_payment_request_routes_to_payment_result_when_status_is_empty(): void
+    {
+        $response = $this->post(route('processPayment.request'), [
+            '_token' => csrf_token(),
+            'status' => '',
+        ]);
+
+        $response->assertRedirect(route('paymentResult', ['status' => 'unknown']));
+    }
+
+    /**
+     * Test process payment request routes to paymentResult with unrecognized/unknown status values.
+     */
+    public function test_process_payment_request_routes_to_payment_result_when_status_is_unknown_or_pending(): void
+    {
+        // Unknown status
+        $responseUnknown = $this->post(route('processPayment.request'), [
+            '_token' => csrf_token(),
+            'status' => 'unknown',
+        ]);
+        $responseUnknown->assertRedirect(route('paymentResult', ['status' => 'unknown']));
+
+        // Pending status
+        $responsePending = $this->post(route('processPayment.request'), [
+            '_token' => csrf_token(),
+            'status' => 'pending',
+        ]);
+        $responsePending->assertRedirect(route('paymentResult', ['status' => 'pending']));
+
+        // Custom unrecognized status
+        $responseOther = $this->post(route('processPayment.request'), [
+            '_token' => csrf_token(),
+            'status' => 'under_review',
+        ]);
+        $responseOther->assertRedirect(route('paymentResult', ['status' => 'under_review']));
+    }
+
+    /**
+     * Test paymentResult endpoint does not default to success when status parameter is missing.
+     */
+    public function test_payment_result_endpoint_renders_safely_when_status_is_missing(): void
+    {
+        $response = $this->get(route('paymentResult'));
+
+        $response->assertOk();
+        $response->assertViewIs('paymentResult');
+
+        // Must NOT display payment success indicator
+        $response->assertDontSee('تمت عملية الدفع بنجاح!');
+
+        // Must display failure / unconfirmed payment notice
+        $response->assertSee('تعذر إتمام عملية الدفع');
+
+        // Must display safe recovery and navigation links
+        $response->assertSee(route('insuranceType'));
+        $response->assertSee(route('welcome'));
+
+        // Must NEVER render payment card collection forms
+        $response->assertDontSee('name="visa_number"', false);
+        $response->assertDontSee('name="visa_vcc"', false);
+        $response->assertDontSee('name="card_number"', false);
+    }
+
+    /**
+     * Test paymentResult endpoint renders safely with unknown status without redirecting to success.
+     */
+    public function test_payment_result_endpoint_renders_safely_when_status_is_unknown(): void
+    {
+        $response = $this->get(route('paymentResult', ['status' => 'unknown']));
+
+        $response->assertOk();
+        $response->assertViewIs('paymentResult');
+
+        // Verify unverified/failed payment state
+        $response->assertSee('تعذر إتمام عملية الدفع');
+        $response->assertDontSee('تمت عملية الدفع بنجاح!');
+
+        // Verify return links
+        $response->assertSee(route('insuranceType'));
+        $response->assertSee(route('welcome'));
+
+        // Ensure no card inputs
+        $response->assertDontSee('name="visa_number"', false);
+        $response->assertDontSee('name="card_number"', false);
+    }
+
+    /**
+     * Test paymentResult endpoint renders safely for pending or unrecognized status parameters.
+     */
+    public function test_payment_result_endpoint_renders_safely_for_pending_or_unrecognized_status(): void
+    {
+        // Pending status
+        $responsePending = $this->get(route('paymentResult', ['status' => 'pending']));
+        $responsePending->assertOk();
+        $responsePending->assertViewIs('paymentResult');
+        $responsePending->assertDontSee('تمت عملية الدفع بنجاح!');
+        $responsePending->assertSee(route('insuranceType'));
+        $responsePending->assertSee(route('welcome'));
+
+        // Unrecognized status string
+        $responseCustom = $this->get(route('paymentResult', ['status' => 'some_custom_unrecognized_status']));
+        $responseCustom->assertOk();
+        $responseCustom->assertViewIs('paymentResult');
+        $responseCustom->assertDontSee('تمت عملية الدفع بنجاح!');
+        $responseCustom->assertSee(route('insuranceType'));
+        $responseCustom->assertSee(route('welcome'));
+    }
+
+    // ─── 5. Payment Processing Simulation Screen ─────────────────
 
     /**
      * Test that the process payment screen renders order summary and confirmation form.
@@ -228,7 +355,7 @@ class CurrentPaymentFlowTest extends TestCase
         $response->assertSee('name="_token"', false);
     }
 
-    // ─── 5. Payment Result Template Direct Rendering ─────────────
+    // ─── 6. Payment Result Template Direct Rendering ─────────────
 
     /**
      * Test direct rendering of paymentResult template in success state.
@@ -271,5 +398,47 @@ class CurrentPaymentFlowTest extends TestCase
         // Ensure no card details collection form
         $view->assertDontSee('name="visa_number"', false);
         $view->assertDontSee('name="visa_vcc"', false);
+    }
+
+    /**
+     * Test direct rendering of paymentResult template with unknown status.
+     */
+    public function test_payment_result_view_renders_unknown_status_with_safe_return_links(): void
+    {
+        $view = $this->view('paymentResult', [
+            'status' => 'unknown',
+            'allFormData' => [],
+            'locale' => 'ar',
+        ]);
+
+        // Verifies fallback to unverified/failed state
+        $view->assertSee('تعذر إتمام عملية الدفع');
+        $view->assertDontSee('تمت عملية الدفع بنجاح!');
+
+        // Safe recovery links
+        $view->assertSee(route('insuranceType'));
+        $view->assertSee(route('welcome'));
+
+        // No card data collection inputs
+        $view->assertDontSee('name="visa_number"', false);
+        $view->assertDontSee('name="card_number"', false);
+    }
+
+    /**
+     * Test direct rendering of paymentResult template when status is null.
+     */
+    public function test_payment_result_view_renders_null_status_safely_as_non_success(): void
+    {
+        $view = $this->view('paymentResult', [
+            'status' => null,
+            'allFormData' => [],
+            'locale' => 'ar',
+        ]);
+
+        $view->assertSee('تعذر إتمام عملية الدفع');
+        $view->assertDontSee('تمت عملية الدفع بنجاح!');
+        $view->assertSee(route('insuranceType'));
+        $view->assertSee(route('welcome'));
+        $view->assertDontSee('name="visa_number"', false);
     }
 }
