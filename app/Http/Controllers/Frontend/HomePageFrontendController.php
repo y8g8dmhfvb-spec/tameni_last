@@ -1716,38 +1716,71 @@ class HomePageFrontendController extends Controller
      * Process payment
      * @return \Illuminate\View\View
      */
-    public function processPayment()
+    public function processPayment(Request $request)
     {
         try {
-            return view('processPayment');
+            $allFormData = session('allFormData', []);
+            $insurance = isset($allFormData['insurance_id']) ? Insurance::find($allFormData['insurance_id']) : null;
+            $payment = Payment::where('user_id', auth()->id())->latest()->first();
+
+            return view('processPayment', compact('allFormData', 'insurance', 'payment'));
         } catch (\Throwable $th) {
             return $this->supportTicketSave($th, __FUNCTION__);
         }
     }
 
     /**
-     * Process payment request
+     * Process payment request and route to appropriate result
      * @param Request $request
      * @return \Illuminate\Http\RedirectResponse
      */
     public function processPaymentRequest(Request $request)
     {
         try {
-            // Add payment processing logic here
-            return redirect()->route('paymentResult');
+            $payment = Payment::where('user_id', auth()->id())->latest()->first();
+            $status = $request->input('status', $payment?->status ?? session('payment_status', 'success'));
+
+            if (in_array($status, ['success', 'completed', 'approved'])) {
+                session(['payment_status' => 'success']);
+                return redirect()->route('payment-success');
+            } elseif (in_array($status, ['failed', 'declined', 'error'])) {
+                session(['payment_status' => 'failed']);
+                return redirect()->route('payment-failed');
+            } elseif ($status === 'cancelled') {
+                session(['payment_status' => 'cancelled']);
+                return redirect()->route('payment-cancelled');
+            }
+
+            return redirect()->route('paymentResult', ['status' => $status]);
         } catch (\Throwable $th) {
             return $this->supportTicketSave($th, __FUNCTION__);
         }
     }
 
     /**
-     * Display payment result page
-     * @return \Illuminate\View\View
+     * Display payment result page or link with current success/failed flows
+     * @param Request $request
+     * @return \Illuminate\View\View|\Illuminate\Http\RedirectResponse
      */
-    public function paymentResult()
+    public function paymentResult(Request $request)
     {
         try {
-            return view('paymentResult');
+            $allFormData = session('allFormData', []);
+            $insurance = isset($allFormData['insurance_id']) ? Insurance::find($allFormData['insurance_id']) : null;
+            $payment = Payment::where('user_id', auth()->id())->latest()->first();
+
+            $status = $request->query('status', session('payment_status', 'success'));
+
+            // Link directly to current payment outcome routes
+            if (in_array($status, ['success', 'completed', 'approved'])) {
+                return redirect()->route('payment-success');
+            } elseif (in_array($status, ['failed', 'declined', 'error'])) {
+                return redirect()->route('payment-failed');
+            } elseif ($status === 'cancelled') {
+                return redirect()->route('payment-cancelled');
+            }
+
+            return view('paymentResult', compact('allFormData', 'insurance', 'payment', 'status'));
         } catch (\Throwable $th) {
             return $this->supportTicketSave($th, __FUNCTION__);
         }

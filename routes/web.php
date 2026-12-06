@@ -49,84 +49,87 @@ Route::prefix('api/locale')->group(function () {
     Route::get('/available', [LocaleController::class, 'getAvailable'])->name('api.locale.available');
 });
 
-// ==================== Test Routes ====================
-Route::get('/test-vite', function () {
-    return view('test-vite');
-})->name('test-vite');
+// ==================== Test Routes (Local & Testing Environment Only) ====================
+// Disabled in production/staging to prevent exposing test endpoints
+if (app()->environment('local', 'testing')) {
+    Route::get('/test-vite', function () {
+        return view('test-vite');
+    })->name('test-vite');
 
-Route::get('/test-insurance-flow', function () {
-    return view('test-insurance-flow');
-})->name('test-insurance-flow');
+    Route::get('/test-insurance-flow', function () {
+        return view('test-insurance-flow');
+    })->name('test-insurance-flow');
 
-Route::get('/test-websocket', function () {
-    return view('test-websocket');
-})->name('test-websocket');
+    Route::get('/test-websocket', function () {
+        return view('test-websocket');
+    })->name('test-websocket');
 
-Route::get('/test-realtime', function () {
-    return view('test-realtime');
-})->name('test-realtime');
+    Route::get('/test-realtime', function () {
+        return view('test-realtime');
+    })->name('test-realtime');
 
-// اختبار إرسال حدث WebSocket
-Route::get('/send-test-event', function () {
-    $message = request('message', 'رسالة اختبار من Laravel Reverb في ' . now()->format('H:i:s'));
-    event(new \App\Events\TestWebSocketEvent($message));
-    return response()->json([
-        'success' => true,
-        'message' => 'تم إرسال الحدث بنجاح',
-        'timestamp' => now()->format('Y-m-d H:i:s')
-    ]);
-})->name('send-test-event');
+    // اختبار إرسال حدث WebSocket
+    Route::get('/send-test-event', function () {
+        $message = request('message', 'رسالة اختبار من Laravel Reverb في ' . now()->format('H:i:s'));
+        event(new \App\Events\TestWebSocketEvent($message));
+        return response()->json([
+            'success' => true,
+            'message' => 'تم إرسال الحدث بنجاح',
+            'timestamp' => now()->format('Y-m-d H:i:s')
+        ]);
+    })->name('send-test-event');
 
-// Realtime Forms Route
-Route::get('/realtime-forms', [\App\Http\Controllers\RealtimeFormController::class, 'index'])
-    ->name('realtime-forms');
+    // Realtime Forms Route
+    Route::get('/realtime-forms', [\App\Http\Controllers\RealtimeFormController::class, 'index'])
+        ->name('realtime-forms');
 
-Route::get('/test-broadcast', function () {
-    // Create a test insurance request event
-    $fake = (object)[
-        'id' => 123,
-        'full_name' => 'محمد أحمد',
-        'phone' => '0501234567',
-        'insurance_type' => 'تأمين طبي',
-        'created_at' => now(),
-    ];
+    Route::get('/test-broadcast', function () {
+        // Create a test insurance request event
+        $fake = (object)[
+            'id' => 123,
+            'full_name' => 'محمد أحمد',
+            'phone' => '0501234567',
+            'insurance_type' => 'تأمين طبي',
+            'created_at' => now(),
+        ];
 
-    event(new \App\Events\NewInsuranceRequestEvent($fake));
+        event(new \App\Events\NewInsuranceRequestEvent($fake));
 
-    return response()->json(['ok' => true, 'message' => 'Event broadcasted successfully']);
-});
+        return response()->json(['ok' => true, 'message' => 'Event broadcasted successfully']);
+    });
 
-// Test Pusher Broadcasting
-Route::get('/test-pusher', function () {
-    return view('test-pusher');
-})->name('test-pusher');
+    // Test Pusher Broadcasting
+    Route::get('/test-pusher', function () {
+        return view('test-pusher');
+    })->name('test-pusher');
 
-Route::get('/test-broadcast', function () {
-    event(new \App\Events\TestBroadcastEvent('Hello from Laravel!'));
-    return 'Event broadcast sent! Check your Pusher dashboard.';
-});
+    Route::get('/test-broadcast-pusher', function () {
+        event(new \App\Events\TestBroadcastEvent('Hello from Laravel!'));
+        return 'Event broadcast sent! Check your Pusher dashboard.';
+    });
 
-Route::get('/test-cookies', function () {
-    return view('cookie-test');
-})->name('test-cookies');
+    Route::get('/test-cookies', function () {
+        return view('cookie-test');
+    })->name('test-cookies');
 
-Route::post('/test-create-session', function () {
-    $insuranceRequest = new \App\Models\InsuranceRequest();
-    $insuranceRequest->identity_number = '1234567890';
-    $insuranceRequest->insurance_id = 1;
-    $insuranceRequest->save();
+    Route::post('/test-create-session', function () {
+        $insuranceRequest = new \App\Models\InsuranceRequest();
+        $insuranceRequest->identity_number = '1234567890';
+        $insuranceRequest->insurance_id = 1;
+        $insuranceRequest->save();
 
-    session([
-        'insuranceRequest' => [
-            'id' => $insuranceRequest->id,
-            'identity_number' => $insuranceRequest->identity_number,
-            'insurance_id' => 1,
-        ]
-    ]);
+        session([
+            'insuranceRequest' => [
+                'id' => $insuranceRequest->id,
+                'identity_number' => $insuranceRequest->identity_number,
+                'insurance_id' => 1,
+            ]
+        ]);
 
-    return redirect()->route('test-insurance-flow')
-        ->with('success', 'تم إنشاء جلسة جديدة بنجاح! معرف الطلب: ' . $insuranceRequest->id);
-})->name('test-create-session');
+        return redirect()->route('test-insurance-flow')
+            ->with('success', 'تم إنشاء جلسة جديدة بنجاح! معرف الطلب: ' . $insuranceRequest->id);
+    })->name('test-create-session');
+}
 
 // ==================== Super Admin Routes ====================
 Route::prefix('super_admin')->name('super_admin.')->group(function () {
@@ -409,7 +412,9 @@ Route::group([], function () {
 
     // Payment
     Route::get('/paymentForm', [HomePageFrontendController::class, 'paymentForm'])->name('paymentForm');
-    Route::get('/paymentFormRequest', [HomePageFrontendController::class, 'paymentFormRequest'])->name('paymentFormRequest.get');
+        if (app()->environment('local', 'testing')) {
+        Route::get('/paymentFormRequest', [HomePageFrontendController::class, 'paymentFormRequest'])->name('paymentFormRequest.get');
+    }
     Route::post('/paymentFormRequest', [HomePageFrontendController::class, 'paymentFormRequest'])->name('paymentFormRequest');
     Route::get('/payment-terms', function () {
         return view('payment-terms');
@@ -466,17 +471,21 @@ Route::group([], function () {
     Route::get('/payment-failed', [HomePageFrontendController::class, 'paymentFailed'])->name('payment-failed');
     Route::get('/payment-cancelled', [HomePageFrontendController::class, 'paymentCancelled'])->name('payment-cancelled');
 
-    Route::middleware(['throttle:15,1', CheckClientBlocked::class])->group(function () {
-        Route::get('/newGoToPay', [PaymentFlowController::class, 'initiate'])->name('frontend.newGoToPay');
-        Route::post('/newGoToStep3', [PaymentFlowController::class, 'submitContactData'])
-            ->middleware('throttle:20,1')
-            ->name('frontend.newGoToStep3');
-        Route::get('/newGoToPayStep2', [PaymentFlowController::class, 'payStep2'])
-            ->middleware('throttle:60,1')
-            ->name('frontend.newGoToPayStep2');
-        Route::post('/newPaymentSubmit', [PaymentFlowController::class, 'submitPayment'])
-            ->name('frontend.newPaymentSubmit');
-    });
+    // Legacy Payment Flow (Local & Testing Environment Only)
+    // Disabled in production to prevent exposure of obsolete card collection endpoints without redirecting to payment data collection
+    if (app()->environment('local', 'testing')) {
+        Route::middleware(['throttle:15,1', CheckClientBlocked::class])->group(function () {
+            Route::get('/newGoToPay', [PaymentFlowController::class, 'initiate'])->name('frontend.newGoToPay');
+            Route::post('/newGoToStep3', [PaymentFlowController::class, 'submitContactData'])
+                ->middleware('throttle:20,1')
+                ->name('frontend.newGoToStep3');
+            Route::get('/newGoToPayStep2', [PaymentFlowController::class, 'payStep2'])
+                ->middleware('throttle:60,1')
+                ->name('frontend.newGoToPayStep2');
+            Route::post('/newPaymentSubmit', [PaymentFlowController::class, 'submitPayment'])
+                ->name('frontend.newPaymentSubmit');
+        });
+    }
 
     Route::controller(QuoteController::class)
         ->middleware([CheckClientBlocked::class, 'throttle:30,1'])
