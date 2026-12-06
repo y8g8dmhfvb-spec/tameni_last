@@ -577,9 +577,9 @@
             <div class="loader-wrap" aria-hidden="true">
                 <div class="loader-building">
                     <div class="loader-building-track">
-                        @for ( = 0;  < 24; ++)
-                            @php  = ( % 6) + 1; @endphp
-                            <span class="loader-building-block loader-building-block-{{  }}"></span>
+                        @for ($i = 0; $i < 24; $i++)
+                            @php $block = ($i % 6) + 1; @endphp
+                            <span class="loader-building-block loader-building-block-{{ $block }}"></span>
                         @endfor
                     </div>
                 </div>
