@@ -27,17 +27,9 @@
     <meta name="twitter:title" content="تأمين السيارات أونلاين">
     <meta name="twitter:description" content="أول منصة لتأمين السيارات في السعودية - قارن واشترِ وثيقتك فورياً">
 
-    <!-- الخطوط العربية المستضافة محلياً -->
-    <link rel="preload" href="{{ asset('fonts/cairo-arabic.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ asset('fonts/readex-pro-arabic.woff2') }}" as="font" type="font/woff2" crossorigin>
-
-    <!-- الأيقونات وملف PWA -->
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('assets/logo-16x16.png') }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('assets/logo-32x32.png') }}">
-    <link rel="icon" type="image/png" sizes="48x48" href="{{ asset('assets/logo-48x48.png') }}">
-    <link rel="icon" type="image/png" sizes="96x96" href="{{ asset('assets/logo-96x96.png') }}">
-    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/logo-192x192.png') }}">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/logo-180x180.png') }}">
+    <!-- الأيقونة وملف PWA -->
+    <link rel="icon" type="image/png" href="{{ asset('style_files/frontend/img/Logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('style_files/frontend/img/Logo.png') }}">
     <link rel="canonical" href="{{ url()->current() }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
 
