@@ -48,12 +48,6 @@ import AOS from 'aos';
 import '@fancyapps/ui/dist/fancybox/fancybox.css';
 import { Fancybox } from '@fancyapps/ui';
 
-// ========== نسخ الأصول الثابتة عبر Vite (اختياري) ==========
-// استيراد الخطوط والصور المطلوبة فقط
-import.meta.glob([
-  '../../public/style_files/frontend/img/**/*.{png,jpg,jpeg,gif,svg}',
-  '../../public/style_files/frontend/fonts/**/*.{woff,woff2,ttf,eot}',
-], { eager: true });
 
 // ========== تهيئة بعد جاهزية DOM ==========
 $(function () {
