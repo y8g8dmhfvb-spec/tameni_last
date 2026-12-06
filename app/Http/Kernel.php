@@ -35,6 +35,8 @@ class Kernel extends HttpKernel
             \Illuminate\Session\Middleware\StartSession::class,
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
+            // Block sessions flagged as bots by page-level reCAPTCHA v3
+            \App\Http\Middleware\BlockRecaptchaBots::class,
             // Server-issued visitor identity (encrypted HttpOnly cookie) for private client channels
             \App\Http\Middleware\IssueVisitorIdentity::class,
             // Country & Device Gatekeeping Check (CountryGate)
