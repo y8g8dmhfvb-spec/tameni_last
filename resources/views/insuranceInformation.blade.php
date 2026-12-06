@@ -34,7 +34,7 @@
             <div class="container">
                 <div class="breadcrumb-content">
                     <div class="breadcrumb-icon">
-                        <img src="{{ asset('build/assets/png/loading-BfnjevCH.png') }}" alt="BCare" style="width: 60px; height: 60px; object-fit: contain;">
+                        <img src="{{ asset('style_files/frontend/img/loading.png') }}" alt="BCare" style="width: 60px; height: 60px; object-fit: contain;">
                     </div>
                     <h1 class="breadcrumb-title" style="color: white;">ملخص التأمين</h1>
                     <p class="breadcrumb-subtitle" style="color: #ff8c00; font-weight: 600;">مراجعة جميع التفاصيل قبل المتابعة للدفع</p>

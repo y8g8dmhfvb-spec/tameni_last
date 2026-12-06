@@ -121,7 +121,7 @@ install_dependencies() {
     print_success "Composer dependencies installed"
     
     print_info "Installing NPM dependencies..."
-    npm ci --production
+    npm ci
     print_success "NPM dependencies installed"
 }
 
