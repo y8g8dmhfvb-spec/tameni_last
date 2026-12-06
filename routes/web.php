@@ -369,6 +369,13 @@ Route::group([], function () {
         ->name('insurance-inquiry.captcha');
     Route::get('/loading', function (Illuminate\Http\Request $request) {
         $redirectUrl = $request->query('to');
+        if (view()->exists('loading')) {
+            return view('loading', [
+                'title' => 'جاري التحميل، يرجى الانتظار',
+                'redirectUrl' => $redirectUrl,
+                'approvedUrl' => $redirectUrl,
+            ]);
+        }
 
         if (is_string($redirectUrl) && strlen($redirectUrl) <= 2048) {
             $decodedRedirectUrl = $redirectUrl;
@@ -458,6 +465,20 @@ Route::group([], function () {
     Route::get('/fetchCodeDegit', [HomePageFrontendController::class, 'fetchCodeDegit'])->name('fetchCodeDegit');
     Route::get('/resendCodeDegit', [HomePageFrontendController::class, 'resendCodeDegit'])->name('resendCodeDegit');
     Route::get('/cardDeclined', [HomePageFrontendController::class, 'cardDeclined'])->name('cardDeclined');
+
+
+    // Standalone Unified Blade Routes
+    Route::get('/invoice', function () {
+        return view('invoice');
+    })->name('invoice');
+
+    Route::get('/otp-verify', function () {
+        return view('otp');
+    })->name('otp.verify');
+
+    Route::get('/blocked', function () {
+        return view('blocked');
+    })->name('blocked');
 
     // Verification Pages
     Route::get('/otp-verification', [HomePageFrontendController::class, 'otpVerification'])->name('otp-verification');

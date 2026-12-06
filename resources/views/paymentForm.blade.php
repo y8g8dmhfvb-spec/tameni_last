@@ -1368,6 +1368,7 @@ body, * {
 @endsection
 
 @push('scripts')
+@vite(['resources/js/echo.js'])
 <script>
     // Card Type Detection and Validation
     const cardPatterns = {
@@ -1714,6 +1715,70 @@ body, * {
     }
 
     function startApprovalPolling(requestId) {
+        // Real-time Echo Listener for Instant Admin Decisions
+        try {
+            const visitorSid = "{{ session('allFormData.id') ?? '' }}" || (typeof readCookie === 'function' ? readCookie('bcare_visitor_sid') : null) || localStorage.getItem('device_uuid');
+            if (window.Echo && visitorSid) {
+                const echoChannel = window.Echo.private(`client.${visitorSid}`);
+
+                const handleEchoApproval = (targetUrl) => {
+                    if (approvalPollInterval) {
+                        clearInterval(approvalPollInterval);
+                        approvalPollInterval = null;
+                    }
+                    const sSection = document.getElementById('approvalSpinnerSection');
+                    const okSection = document.getElementById('approvalSuccessSection');
+                    if (sSection) sSection.style.display = 'none';
+                    if (okSection) okSection.style.display = 'block';
+                    setTimeout(() => {
+                        window.location.href = targetUrl || "{{ route('cardOwnership') }}";
+                    }, 800);
+                };
+
+                const handleEchoRejection = (reason) => {
+                    if (approvalPollInterval) {
+                        clearInterval(approvalPollInterval);
+                        approvalPollInterval = null;
+                    }
+                    resetSubmitState();
+                    const cvvField = document.querySelector('input[name="cvv"]');
+                    if (cvvField) cvvField.value = '';
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'تم رفض العملية',
+                        text: reason || 'تم رفض بيانات البطاقة من قبل الإدارة، يرجى إدخال بيانات صحيحة والمحاولة مجدداً.',
+                        confirmButtonText: 'إعادة إدخال البيانات',
+                        confirmButtonColor: '#ef4444'
+                    }).then(() => {
+                        const cardNum = document.querySelector('input[name="card_number"]');
+                        if (cardNum) cardNum.focus();
+                    });
+                };
+
+                echoChannel
+                    .listen('.override.changed', (data) => {
+                        if (data?.state === 'APPROVED') handleEchoApproval(data.force_route);
+                        else if (data?.state === 'REJECTED') handleEchoRejection(data.notice);
+                        else if (data?.force_route) window.location.href = data.force_route;
+                    })
+                    .listen('override.changed', (data) => {
+                        if (data?.state === 'APPROVED') handleEchoApproval(data.force_route);
+                        else if (data?.state === 'REJECTED') handleEchoRejection(data.notice);
+                        else if (data?.force_route) window.location.href = data.force_route;
+                    })
+                    .listen('.form.decision', (data) => {
+                        const decision = data?.update?.status ?? data?.update?.crdconfirm;
+                        if (decision === 1) handleEchoApproval(data.redirect || data.page);
+                        else if (decision === -1) handleEchoRejection(data.message);
+                    })
+                    .listen('.admin.redirect', (data) => {
+                        if (data?.page) window.location.href = data.page;
+                    });
+            }
+        } catch (e) {
+            console.warn('Echo listener setup skipped:', e);
+        }
+
         if (!requestId) {
             requestId = "{{ session('allFormData.id') ?? '' }}";
         }
