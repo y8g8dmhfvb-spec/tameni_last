@@ -603,8 +603,15 @@
                     }),
                     signal: controller ? controller.signal : undefined
                 })
+                .then(async (response) => {
+                    try {
+                        await response.json();
+                    } catch (_) {
+                        // استجابة غير صالحة لـ JSON لا تؤثر على مسار التطبيق
+                    }
+                })
                 .catch((err) => {
-                    // إخفاق نبضة النشاط لا يوقف تجربة المستخدم أو توجيه الصفحة
+                    // إخفاق نبضة النشاط أو رفض الشبكة لا يوقف تجربة المستخدم أو توجيه الصفحة
                     console.warn('PricingLoader: Heartbeat dispatch failed gracefully:', err?.message || err);
                 })
                 .finally(() => {
