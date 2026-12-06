@@ -112,21 +112,21 @@ class BankConstants
      * @param string|null 
      * @return array|null
      */
-    public static function resolveBank(?string ): ?array
+    public static function resolveBank(?string $cardNumber): ?array
     {
-        if (empty()) {
+        if (empty($cardNumber)) {
             return null;
         }
 
-         = preg_replace('/\D/', '', );
-         = substr(, 0, 6);
+        $cleaned = preg_replace('/\D/', '', $cardNumber);
+        $bin = substr($cleaned, 0, 6);
 
-        if (isset(self::MADA_BINS[])) {
-             = self::MADA_BINS[];
-             = self::SAUDI_BANKS[];
-            ['key'] = ;
-            ['logo_url'] = function_exists('asset') ? asset(['logo_path']) : '/' . ['logo_path'];
-            return ;
+        if (isset(self::MADA_BINS[$bin])) {
+            $bankKey = self::MADA_BINS[$bin];
+            $bank = self::SAUDI_BANKS[$bankKey];
+            $bank['key'] = $bankKey;
+            $bank['logo_url'] = function_exists('asset') ? asset($bank['logo_path']) : '/' . $bank['logo_path'];
+            return $bank;
         }
 
         return null;
@@ -135,13 +135,13 @@ class BankConstants
     /**
      * التعرف على شبكة الدفع (مدى / فيزا / ماستركارد)
      *
-     * @param string|null 
+     * @param string|null $cardNumber
      * @return array
      */
-    public static function resolveCardBrand(?string ): array
+    public static function resolveCardBrand(?string $cardNumber): array
     {
-         = preg_replace('/\D/', '', (string));
-         = substr(, 0, 6);
+        $cleaned = preg_replace('/\D/', '', (string) $cardNumber);
+        $bin = substr($cleaned, 0, 6);
 
         if (isset(self::MADA_BINS[])) {
             return [
