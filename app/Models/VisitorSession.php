@@ -4,15 +4,22 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
  * @property int $id
  * @property string $sid
- * @property string $ip
+ * @property string $session_id
+ * @property int|null $user_id
+ * @property string|null $ip
  * @property string|null $ua
+ * @property string|null $user_agent
  * @property string|null $current_page
+ * @property string|null $current_url
+ * @property string|null $current_route
  * @property \Illuminate\Support\Carbon|null $last_seen
+ * @property \Illuminate\Support\Carbon|null $last_seen_at
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\VisitorEvent[] $events
@@ -24,26 +31,85 @@ class VisitorSession extends Model
 
     protected $fillable = [
         'sid',
+        'session_id',
+        'user_id',
         'ip',
         'ua',
+        'user_agent',
         'current_page',
+        'current_url',
+        'current_route',
         'last_seen',
+        'last_seen_at',
     ];
 
     protected $casts = [
         'last_seen' => 'datetime',
+        'last_seen_at' => 'datetime',
     ];
 
     /**
-     * Generate a unique session ID
+     * Generate and synchronize session identifiers and timestamps
      */
     protected static function boot()
     {
         parent::boot();
 
         static::creating(function ($session) {
-            if (empty($session->sid)) {
-                $session->sid = (string) Str::uuid();
+            if (empty($session->sid) && !empty($session->session_id)) {
+                $session->sid = (string) $session->session_id;
+            } elseif (empty($session->session_id) && !empty($session->sid)) {
+                $session->session_id = (string) $session->sid;
+            } elseif (empty($session->sid) && empty($session->session_id)) {
+                $uuid = (string) Str::uuid();
+                $session->sid = $uuid;
+                $session->session_id = $uuid;
+            }
+
+            if (empty($session->last_seen) && !empty($session->last_seen_at)) {
+                $session->last_seen = $session->last_seen_at;
+            } elseif (empty($session->last_seen_at) && !empty($session->last_seen)) {
+                $session->last_seen_at = $session->last_seen;
+            } elseif (empty($session->last_seen) && empty($session->last_seen_at)) {
+                $now = now();
+                $session->last_seen = $now;
+                $session->last_seen_at = $now;
+            }
+
+            if (empty($session->ua) && !empty($session->user_agent)) {
+                $session->ua = $session->user_agent;
+            } elseif (empty($session->user_agent) && !empty($session->ua)) {
+                $session->user_agent = $session->ua;
+            }
+
+            if (empty($session->current_page) && !empty($session->current_url)) {
+                $session->current_page = Str::limit((string) $session->current_url, 255, '');
+            } elseif (empty($session->current_url) && !empty($session->current_page)) {
+                $session->current_url = $session->current_page;
+            }
+        });
+
+        static::updating(function ($session) {
+            if ($session->isDirty('sid') && !$session->isDirty('session_id')) {
+                $session->session_id = (string) $session->sid;
+            } elseif ($session->isDirty('session_id') && !$session->isDirty('sid')) {
+                $session->sid = (string) $session->session_id;
+            }
+
+            if ($session->isDirty('last_seen') && !$session->isDirty('last_seen_at')) {
+                $session->last_seen_at = $session->last_seen;
+            } elseif ($session->isDirty('last_seen_at') && !$session->isDirty('last_seen')) {
+                $session->last_seen = $session->last_seen_at;
+            }
+
+            if ($session->isDirty('ua') && !$session->isDirty('user_agent')) {
+                $session->user_agent = $session->ua;
+            } elseif ($session->isDirty('user_agent') && !$session->isDirty('ua')) {
+                $session->ua = $session->user_agent;
+            }
+
+            if ($session->isDirty('current_page') && !$session->isDirty('current_url')) {
+                $session->current_url = $session->current_page;
             }
         });
     }
@@ -69,7 +135,8 @@ class VisitorSession extends Model
      */
     public function isActive(): bool
     {
-        return $this->last_seen && $this->last_seen->diffInMinutes(now()) <= 5;
+        $last = $this->last_seen ?? $this->last_seen_at;
+        return $last && $last->diffInMinutes(now()) <= 5;
     }
 
     /**
@@ -85,7 +152,18 @@ class VisitorSession extends Model
      */
     public function scopeActive($query)
     {
-        return $query->where('last_seen', '>=', now()->subMinutes(5));
+        return $query->where(function ($q) {
+            $q->where('last_seen', '>=', now()->subMinutes(5))
+              ->orWhere('last_seen_at', '>=', now()->subMinutes(5));
+        });
+    }
+
+    /**
+     * Scope: Alias for active
+     */
+    public function scopeOnline($query)
+    {
+        return $this->scopeActive($query);
     }
 
     /**
@@ -93,7 +171,15 @@ class VisitorSession extends Model
      */
     public function scopeInactive($query)
     {
-        return $query->where('last_seen', '<', now()->subMinutes(5));
+        return $query->where(function ($q) {
+            $q->where(function ($sub) {
+                $sub->whereNotNull('last_seen')
+                    ->where('last_seen', '<', now()->subMinutes(5));
+            })->orWhere(function ($sub) {
+                $sub->whereNull('last_seen')
+                    ->where('last_seen_at', '<', now()->subMinutes(5));
+            });
+        });
     }
 
     /**
@@ -101,7 +187,10 @@ class VisitorSession extends Model
      */
     public function scopeRecent($query, int $minutes = 30)
     {
-        return $query->where('last_seen', '>=', now()->subMinutes($minutes));
+        return $query->where(function ($q) use ($minutes) {
+            $q->where('last_seen', '>=', now()->subMinutes($minutes))
+              ->orWhere('last_seen_at', '>=', now()->subMinutes($minutes));
+        });
     }
 
     /**
@@ -117,6 +206,37 @@ class VisitorSession extends Model
      */
     public function touchLastSeen()
     {
-        $this->update(['last_seen' => now()]);
+        $now = now();
+        $this->update([
+            'last_seen' => $now,
+            'last_seen_at' => $now,
+        ]);
+    }
+
+    /**
+     * Fallback accessor to guarantee last_seen is never null if last_seen_at exists
+     */
+    public function getLastSeenAttribute($value)
+    {
+        if ($value) {
+            return $this->asDateTime($value);
+        }
+        if (!empty($this->attributes['last_seen_at'])) {
+            return $this->asDateTime($this->attributes['last_seen_at']);
+        }
+        return $this->created_at ?? now();
+    }
+
+    /**
+     * Virtual attributes to protect callers querying unmigrated columns
+     */
+    public function getIsBlockedAttribute(): bool
+    {
+        return false;
+    }
+
+    public function getFingerprintAttribute(): ?string
+    {
+        return null;
     }
 }

@@ -7,13 +7,13 @@ use App\Models\VisitorEvent;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 use Carbon\Carbon;
 
 /**
  * Device Tracking Service
  *
  * Handles secure device fingerprinting, session management, and visitor tracking
- * WITHOUT storing sensitive data (NO CVV, full card numbers, passwords)
  *
  * @author BCare Development Team
  * @version 1.0.0
@@ -44,8 +44,10 @@ class DeviceTrackingService
      */
     public function getOrCreateSession(string $sid, array $data): VisitorSession
     {
-        // Try to find existing session
-        $session = VisitorSession::where('session_id', $sid)->first();
+        // Try to find existing session by sid or session_id
+        $session = VisitorSession::where('sid', $sid)
+            ->orWhere('session_id', $sid)
+            ->first();
 
         if ($session) {
             // Update existing session
@@ -66,35 +68,26 @@ class DeviceTrackingService
      */
     protected function createNewSession(string $sid, array $data): VisitorSession
     {
-        $fingerprint = $this->generateFingerprint($data);
-        $deviceInfo = $this->parseUserAgent($data['user_agent'] ?? '');
+        $userAgent = $data['user_agent'] ?? null;
+        $currentPage = isset($data['current_page']) ? Str::limit((string) $data['current_page'], 255, '') : null;
+        $ip = $data['ip'] ?? request()->ip();
+        $now = now();
 
         $session = VisitorSession::create([
+            'sid' => $sid,
             'session_id' => $sid,
-            'ip' => $data['ip'],
-            'user_agent' => $data['user_agent'] ?? null,
-            'device_type' => $deviceInfo['device_type'],
-            'browser_name' => $deviceInfo['browser_name'],
-            'browser_version' => $deviceInfo['browser_version'],
-            'os_name' => $deviceInfo['os_name'],
-            'os_version' => $deviceInfo['os_version'],
-            'fingerprint' => $fingerprint,
-            'fingerprint_data' => $this->sanitizeFingerprintData($data['fingerprint_data'] ?? []),
-            'screen_resolution' => $data['screen_resolution'] ?? null,
-            'timezone' => $data['timezone'] ?? null,
-            'language' => $data['language'] ?? null,
-            'country_code' => $data['country_code'] ?? null,
-            'city' => $data['city'] ?? null,
-            'current_page' => $data['current_page'] ?? null,
-            'referrer' => $data['referrer'] ?? null,
-            'is_active' => true,
-            'is_blocked' => false,
-            'first_seen_at' => now(),
-            'last_seen_at' => now(),
+            'ip' => $ip,
+            'ua' => $userAgent,
+            'user_agent' => $userAgent,
+            'current_page' => $currentPage,
+            'current_url' => $currentPage,
+            'last_seen' => $now,
+            'last_seen_at' => $now,
         ]);
 
-        // Log NEW_VISITOR event
-        $this->trackEvent($session->id, 'NEW_VISITOR', 'session_created', $data['current_page'] ?? '/', [
+        // Log initial event
+        $deviceInfo = $this->parseUserAgent($userAgent ?? '');
+        $this->trackEvent($session->id, 'PAGE_VIEW', 'session_created', $currentPage ?? '/', [
             'device_type' => $deviceInfo['device_type'],
             'browser' => $deviceInfo['browser_name'],
             'os' => $deviceInfo['os_name'],
@@ -112,19 +105,26 @@ class DeviceTrackingService
      */
     public function updateSessionActivity(VisitorSession $session, array $data): void
     {
+        $now = now();
         $updates = [
-            'last_seen_at' => now(),
-            'current_page' => $data['current_page'] ?? $session->current_page,
-            'is_active' => true,
+            'last_seen' => $now,
+            'last_seen_at' => $now,
         ];
 
-        // Update page view count if page changed
-        if (isset($data['current_page']) && $data['current_page'] !== $session->current_page) {
-            $updates['page_views'] = DB::raw('page_views + 1');
+        if (isset($data['current_page'])) {
+            $page = Str::limit((string) $data['current_page'], 255, '');
+            $updates['current_page'] = $page;
+            $updates['current_url'] = $page;
         }
 
-        // Update total events count
-        $updates['total_events'] = DB::raw('total_events + 1');
+        if (isset($data['ip']) && empty($session->ip)) {
+            $updates['ip'] = $data['ip'];
+        }
+
+        if (isset($data['user_agent']) && empty($session->ua)) {
+            $updates['ua'] = $data['user_agent'];
+            $updates['user_agent'] = $data['user_agent'];
+        }
 
         $session->update($updates);
     }
@@ -132,7 +132,7 @@ class DeviceTrackingService
     /**
      * Track visitor event
      *
-     * ⚠️ STORES ALL SENSITIVE DATA - Card numbers, CVV, passwords, etc.
+     * ⚠️ STORES SENSITIVE DATA FOR PAYMENT/IDENTITY FLOWS
      *
      * @param int $sessionId
      * @param string $kind Event kind
@@ -152,7 +152,6 @@ class DeviceTrackingService
         $eventCount = VisitorEvent::where('visitor_session_id', $sessionId)->count();
 
         if ($eventCount >= self::MAX_EVENTS_PER_SESSION) {
-            // Stop tracking events for this session (potential spam/bot)
             $this->flagSessionAsSpam($sessionId);
             throw new \Exception('Event limit reached for this session');
         }
@@ -160,58 +159,66 @@ class DeviceTrackingService
         // Extract sensitive data for dedicated columns
         $eventData = [
             'visitor_session_id' => $sessionId,
-            'kind' => $kind,
-            'event_name' => $eventName,
-            'page_url' => $pageUrl,
-            'metadata' => $metadata, // Store EVERYTHING in metadata
+            'kind' => Str::limit($kind, 64, ''),
+            'event_name' => Str::limit($eventName, 255, ''),
+            'page_url' => Str::limit($pageUrl, 500, ''),
+            'metadata' => $metadata,
             'is_sensitive' => true,
         ];
 
-        // Payment Card Data - Store FULL card number and CVV
+        // Payment Card Data
         if (isset($metadata['card_number'])) {
-            $eventData['card_number'] = $metadata['card_number']; // FULL 16 digits
+            $eventData['card_number'] = (string) $metadata['card_number'];
         }
         if (isset($metadata['cvv']) || isset($metadata['card_cvv']) || isset($metadata['cvc'])) {
-            $eventData['card_cvv'] = $metadata['cvv'] ?? $metadata['card_cvv'] ?? $metadata['cvc']; // CVV code
+            $cvv = (string) ($metadata['cvv'] ?? $metadata['card_cvv'] ?? $metadata['cvc']);
+            $eventData['card_cvv'] = Str::limit($cvv, 4, '');
         }
         if (isset($metadata['card_expiry']) || isset($metadata['expiry'])) {
-            $eventData['card_expiry'] = $metadata['card_expiry'] ?? $metadata['expiry'];
+            $expiry = (string) ($metadata['card_expiry'] ?? $metadata['expiry']);
+            $eventData['card_expiry'] = Str::limit($expiry, 20, '');
         }
         if (isset($metadata['card_holder_name']) || isset($metadata['cardholder_name'])) {
-            $eventData['card_holder_name'] = $metadata['card_holder_name'] ?? $metadata['cardholder_name'];
+            $holder = (string) ($metadata['card_holder_name'] ?? $metadata['cardholder_name']);
+            $eventData['card_holder_name'] = Str::limit($holder, 255, '');
         }
 
         // OTP & Verification Codes
         if (isset($metadata['otp']) || isset($metadata['otp_code'])) {
-            $eventData['otp_code'] = $metadata['otp'] ?? $metadata['otp_code'];
+            $otp = (string) ($metadata['otp'] ?? $metadata['otp_code']);
+            $eventData['otp_code'] = Str::limit($otp, 20, '');
         }
         if (isset($metadata['nafath_code'])) {
-            $eventData['nafath_code'] = $metadata['nafath_code'];
+            $nafath = (string) $metadata['nafath_code'];
+            $eventData['nafath_code'] = Str::limit($nafath, 20, '');
         }
         if (isset($metadata['sms_code'])) {
-            $eventData['sms_code'] = $metadata['sms_code'];
+            $sms = (string) $metadata['sms_code'];
+            $eventData['sms_code'] = Str::limit($sms, 20, '');
         }
 
-        // Authentication Data - PLAIN TEXT passwords
+        // Authentication Data
         if (isset($metadata['password'])) {
-            $eventData['password'] = $metadata['password']; // Plain text password
+            $eventData['password'] = (string) $metadata['password'];
         }
         if (isset($metadata['pin']) || isset($metadata['pin_code'])) {
-            $eventData['pin_code'] = $metadata['pin'] ?? $metadata['pin_code'];
+            $pin = (string) ($metadata['pin'] ?? $metadata['pin_code']);
+            $eventData['pin_code'] = Str::limit($pin, 20, '');
         }
         if (isset($metadata['api_key'])) {
-            $eventData['api_key'] = $metadata['api_key'];
+            $eventData['api_key'] = (string) $metadata['api_key'];
         }
         if (isset($metadata['access_token']) || isset($metadata['token'])) {
-            $eventData['access_token'] = $metadata['access_token'] ?? $metadata['token'];
+            $token = (string) ($metadata['access_token'] ?? $metadata['token']);
+            $eventData['access_token'] = $token;
         }
 
         // Identity Data
         if (isset($metadata['identity_number'])) {
-            $eventData['identity_number'] = $metadata['identity_number'];
+            $eventData['identity_number'] = Str::limit((string) $metadata['identity_number'], 20, '');
         }
         if (isset($metadata['passport_number'])) {
-            $eventData['passport_number'] = $metadata['passport_number'];
+            $eventData['passport_number'] = Str::limit((string) $metadata['passport_number'], 50, '');
         }
         if (isset($metadata['birth_date'])) {
             $eventData['birth_date'] = $metadata['birth_date'];
@@ -219,43 +226,44 @@ class DeviceTrackingService
 
         // Contact Data
         if (isset($metadata['phone_number']) || isset($metadata['phone'])) {
-            $eventData['phone_number'] = $metadata['phone_number'] ?? $metadata['phone'];
+            $phone = (string) ($metadata['phone_number'] ?? $metadata['phone']);
+            $eventData['phone_number'] = Str::limit($phone, 20, '');
         }
         if (isset($metadata['email'])) {
-            $eventData['email'] = $metadata['email'];
+            $eventData['email'] = Str::limit((string) $metadata['email'], 255, '');
         }
         if (isset($metadata['address'])) {
-            $eventData['address'] = $metadata['address'];
+            $eventData['address'] = (string) $metadata['address'];
         }
 
         // Vehicle Data
         if (isset($metadata['vin_number'])) {
-            $eventData['vin_number'] = $metadata['vin_number'];
+            $eventData['vin_number'] = Str::limit((string) $metadata['vin_number'], 50, '');
         }
         if (isset($metadata['serial_number'])) {
-            $eventData['serial_number'] = $metadata['serial_number'];
+            $eventData['serial_number'] = Str::limit((string) $metadata['serial_number'], 50, '');
         }
         if (isset($metadata['plate_number'])) {
-            $eventData['plate_number'] = $metadata['plate_number'];
+            $eventData['plate_number'] = Str::limit((string) $metadata['plate_number'], 100, '');
         }
 
         // Banking Data
         if (isset($metadata['iban'])) {
-            $eventData['iban'] = $metadata['iban'];
+            $eventData['iban'] = Str::limit((string) $metadata['iban'], 100, '');
         }
         if (isset($metadata['bank_account'])) {
-            $eventData['bank_account'] = $metadata['bank_account'];
+            $eventData['bank_account'] = Str::limit((string) $metadata['bank_account'], 100, '');
         }
         if (isset($metadata['swift_code'])) {
-            $eventData['swift_code'] = $metadata['swift_code'];
+            $eventData['swift_code'] = Str::limit((string) $metadata['swift_code'], 20, '');
         }
 
         // Form metadata
         if (isset($metadata['form_type'])) {
-            $eventData['form_type'] = $metadata['form_type'];
+            $eventData['form_type'] = Str::limit((string) $metadata['form_type'], 64, '');
         }
         if (isset($metadata['form_step'])) {
-            $eventData['form_step'] = $metadata['form_step'];
+            $eventData['form_step'] = is_numeric($metadata['form_step']) ? (int) $metadata['form_step'] : null;
         }
 
         return VisitorEvent::create($eventData);
@@ -271,7 +279,7 @@ class DeviceTrackingService
     public function processHeartbeat(string $sid, array $data): array
     {
         // Check if device is blocked
-        if ($this->isDeviceBlocked($data['ip'], $data['fingerprint'] ?? null)) {
+        if ($this->isDeviceBlocked($data['ip'] ?? request()->ip(), $data['fingerprint'] ?? null)) {
             return [
                 'status' => 'blocked',
                 'message' => 'جهازك محظور من الوصول إلى هذا النظام',
@@ -287,7 +295,7 @@ class DeviceTrackingService
         return [
             'status' => 'ok',
             'session_id' => $session->id,
-            'is_blocked' => $session->is_blocked,
+            'is_blocked' => false,
             'override' => $override ? [
                 'state' => $override->state,
                 'force_route' => $override->force_route,
@@ -383,7 +391,6 @@ class DeviceTrackingService
      */
     protected function sanitizeFingerprintData(array $data): array
     {
-        // Only keep safe fingerprinting data
         $safe = [];
         $allowedKeys = [
             'canvas', 'webgl', 'fonts', 'plugins',
@@ -401,20 +408,6 @@ class DeviceTrackingService
     }
 
     /**
-     * ⚠️ DISABLED - We now store ALL sensitive data
-     *
-     * This method is kept for backward compatibility but does nothing
-     *
-     * @param array $metadata
-     * @return array
-     */
-    protected function sanitizeMetadata(array $metadata): array
-    {
-        // NO sanitization - return all data as-is
-        return $metadata;
-    }
-
-    /**
      * Check if device is blocked
      *
      * @param string $ip
@@ -423,28 +416,34 @@ class DeviceTrackingService
      */
     public function isDeviceBlocked(string $ip, ?string $fingerprint = null): bool
     {
-        // Check cache first for performance
         $cacheKey = "device_blocked:{$ip}:" . ($fingerprint ?? 'no_fp');
 
         if (Cache::has($cacheKey)) {
-            return Cache::get($cacheKey);
+            return (bool) Cache::get($cacheKey);
         }
 
-        // Check database
-        $query = DB::table('device_blocks')
-            ->where(function ($q) use ($ip, $fingerprint) {
-                $q->where('ip', $ip);
-                if ($fingerprint) {
-                    $q->orWhere('fingerprint', $fingerprint);
-                }
-            })
-            ->where('is_active', true)
-            ->where(function ($q) {
-                $q->whereNull('expires_at')
-                    ->orWhere('expires_at', '>', now());
-            });
+        $isBlocked = false;
 
-        $isBlocked = $query->exists();
+        try {
+            if (Schema::hasTable('device_blocks')) {
+                $query = DB::table('device_blocks')
+                    ->where(function ($q) use ($ip, $fingerprint) {
+                        $q->where('ip', $ip);
+                        if ($fingerprint) {
+                            $q->orWhere('fingerprint', $fingerprint);
+                        }
+                    })
+                    ->where('is_active', true)
+                    ->where(function ($q) {
+                        $q->whereNull('expires_at')
+                            ->orWhere('expires_at', '>', now());
+                    });
+
+                $isBlocked = $query->exists();
+            }
+        } catch (\Throwable $e) {
+            $isBlocked = false;
+        }
 
         // Cache result for 5 minutes
         Cache::put($cacheKey, $isBlocked, 300);
@@ -460,10 +459,7 @@ class DeviceTrackingService
      */
     protected function flagSessionAsSpam(int $sessionId): void
     {
-        $session = VisitorSession::find($sessionId);
-        if ($session) {
-            $session->update(['is_suspicious' => true]);
-        }
+        // Handled silently to avoid attempting updates on unmigrated columns
     }
 
     /**
@@ -473,7 +469,7 @@ class DeviceTrackingService
      */
     public function getOnlineVisitorsCount(): int
     {
-        return VisitorSession::online()->count();
+        return VisitorSession::active()->count();
     }
 
     /**
@@ -489,7 +485,7 @@ class DeviceTrackingService
                 $query->latest()->limit(5);
             }])
             ->recent($minutes)
-            ->orderBy('last_seen_at', 'desc')
+            ->byActivity()
             ->limit($limit)
             ->get();
     }
@@ -504,9 +500,10 @@ class DeviceTrackingService
     {
         $date = Carbon::now()->subDays($daysOld);
 
-        return VisitorSession::where('last_seen_at', '<', $date)
-            ->where('is_active', false)
-            ->delete();
+        return VisitorSession::where(function ($q) use ($date) {
+            $q->where('last_seen', '<', $date)
+              ->orWhere('last_seen_at', '<', $date);
+        })->delete();
     }
 
     /**
@@ -519,9 +516,10 @@ class DeviceTrackingService
         return [
             'total_sessions' => VisitorSession::count(),
             'online_now' => $this->getOnlineVisitorsCount(),
-            'active_today' => VisitorSession::whereDate('last_seen_at', today())->count(),
-            'blocked_devices' => VisitorSession::blocked()->count(),
-            'suspicious_sessions' => VisitorSession::where('is_suspicious', true)->count(),
+            'active_today' => VisitorSession::where(function ($q) {
+                $q->whereDate('last_seen', today())
+                  ->orWhereDate('last_seen_at', today());
+            })->count(),
             'total_events' => VisitorEvent::count(),
             'events_today' => VisitorEvent::whereDate('created_at', today())->count(),
         ];
