@@ -294,6 +294,23 @@ class QuoteWizardTest extends TestCase
         $response->assertSee('10000', false);
     }
 
+    public function test_searching_view_handles_heartbeat_failure_gracefully_in_script(): void
+    {
+        $client = Client::factory()->atStep(1)->create();
+        $response = $this->get(route('searchOffersView', [
+            'id' => $client->id,
+            'national_number' => $client->national_number,
+        ]));
+
+        $response->assertOk();
+        // تأكد من وجود دالة المعالجة الآمنة لنبضات النشاط وعزلها عن مسار التوجيه
+        $response->assertSee('sendHeartbeatSafely', false);
+        $response->assertSee('console.warn('PricingLoader: Heartbeat dispatch failed gracefully:', false);
+        // تأكد من بقاء المؤقت وقنوات Echo مستقلة
+        $response->assertSee('const redirectTimer = setTimeout(', false);
+        $response->assertSee('window.Echo.private(`client.${clientUuid}`)', false);
+    }
+
     public function test_searching_view_heartbeat_endpoint_accepts_valid_payload(): void
     {
         $sid = (string) \Illuminate\Support\Str::uuid();
