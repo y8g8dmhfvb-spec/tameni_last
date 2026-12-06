@@ -19,30 +19,21 @@ if ! grep -q "${HOSTNAME}" /etc/hosts; then
 fi
 
 echo "👉 2. Updating System Packages..."
-export DEBIAN_FRONTEND=noninteractive
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+while fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1; do echo "Waiting for apt lock..."; sleep 15; done
 apt-get update && apt-get upgrade -y
 apt-get install -y curl wget git unzip zip software-properties-common ufw supervisor redis-server nginx mysql-server certbot python3-certbot-nginx
 
-echo "👉 3. Installing PHP 8.3 & Required Extensions..."
-add-apt-repository -y ppa:ondrej/php
-apt-get update
+echo "👉 3. Installing PHP 8.3 (official Ubuntu 24.04 packages) & Required Extensions..."
+# Ubuntu 24.04 ships PHP 8.3 natively; the ondrej/php PPA is frozen and not needed.
 apt-get install -y \
-    php8.3-fpm \
-    php8.3-cli \
-    php8.3-mysql \
-    php8.3-redis \
-    php8.3-xml \
-    php8.3-mbstring \
-    php8.3-curl \
-    php8.3-zip \
-    php8.3-bcmath \
-    php8.3-intl \
-    php8.3-gd \
-    php8.3-sqlite3
+    php8.3-fpm php8.3-cli php8.3-mysql php8.3-xml php8.3-mbstring \
+    php8.3-curl php8.3-zip php8.3-bcmath php8.3-intl php8.3-gd php8.3-sqlite3 \
+    php-redis
 
 echo "👉 4. Installing Composer..."
 if ! command -v composer &> /dev/null; then
-    curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    cd /tmp && curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 fi
 
 echo "👉 5. Installing Node.js 20 LTS..."
