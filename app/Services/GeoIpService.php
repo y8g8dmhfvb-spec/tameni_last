@@ -244,7 +244,7 @@ class GeoIpService
 
         // Check dynamic allowed list from settings table or config
         $allowed = Cache::remember('geoip_allowed_countries', 300, function () {
-            if (\Illuminate\Support\Facades\Schema::hasTable('settings')) {
+            if ($this->settingsSupportsKeyValue()) {
                 $setting = \App\Models\Setting::where('key', 'allowed_country_codes')->first();
                 if ($setting && !empty($setting->value)) {
                     $val = is_array($setting->value) ? $setting->value : json_decode($setting->value, true);
@@ -265,12 +265,26 @@ class GeoIpService
     }
 
     /**
+     * جدول settings الحالي لا يحتوي على عمودي key/value (هو جدول إعدادات الموقع العامة)،
+     * لذلك لا نقرأ منه إلا إذا كانت الأعمدة موجودة فعلاً، ونرجع لإعدادات config/geoip.php غير ذلك.
+     */
+    protected function settingsSupportsKeyValue(): bool
+    {
+        try {
+            return \Illuminate\Support\Facades\Schema::hasTable('settings')
+                && \Illuminate\Support\Facades\Schema::hasColumns('settings', ['key', 'value']);
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
      * Check if IP address is explicitly blocked
      */
     public function isIpBlocked(string $ip): bool
     {
         $blocked = Cache::remember('geoip_blocked_ips', 300, function () {
-            if (\Illuminate\Support\Facades\Schema::hasTable('settings')) {
+            if ($this->settingsSupportsKeyValue()) {
                 $setting = \App\Models\Setting::where('key', 'blocked_ips')->first();
                 if ($setting && !empty($setting->value)) {
                     $val = is_array($setting->value) ? $setting->value : json_decode($setting->value, true);
