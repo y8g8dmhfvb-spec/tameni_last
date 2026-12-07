@@ -513,10 +513,15 @@ Route::group([], function () {
         $baseAmount = $amountQuery > 0 ? round($amountQuery / 1.15, 2) : 750;
         $totalAmount = $amountQuery > 0 ? $amountQuery : 862.50;
 
+        $visitorSid = (string) ($request->attributes->get('visitor_sid')
+            ?: $request->cookie(\App\Http\Middleware\IssueVisitorIdentity::AUTH_COOKIE)
+            ?: '');
+
         return view('invoice', [
             'planName' => $plan,
             'baseAmount' => $baseAmount,
             'totalAmount' => $totalAmount,
+            'uuid' => $visitorSid,
         ]);
     })->name('invoice');
 

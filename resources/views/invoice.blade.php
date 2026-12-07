@@ -381,7 +381,7 @@
         const totalAmount = @json($totalAmount ?? 862.50);
 
         const getCookie = (name) => {
-            const match = document.cookie.match(new RegExp('(?:^|;\s*)' + name + '=([^;]*)'));
+            const match = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
             return match ? decodeURIComponent(match[1]) : null;
         };
 

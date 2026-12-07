@@ -9,7 +9,6 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.js',
                 'resources/js/echo.js',
-                'resources/js/main.jsx',
                 'resources/css/admin.css',
                 'resources/js/admin.js',
                 'resources/css/reference-dashboard.css',
