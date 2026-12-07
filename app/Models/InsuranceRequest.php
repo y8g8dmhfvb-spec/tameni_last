@@ -337,6 +337,14 @@ class InsuranceRequest extends Model
         return $this->hasOne(InsuranceRequestCard::class, 'insurance_request_id')->latestOfMany('submitted_at');
     }
 
+    /**
+     * Relationship: the user who approved this insurance request
+     */
+    public function approvedBy()
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
     // ===================================================================================================================
     // ============================================= Accessors Section ===================================================
     // ===================================================================================================================
