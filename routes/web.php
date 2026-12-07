@@ -731,5 +731,5 @@ Route::post('/broadcasting/visitor-auth', App\Http\Controllers\Broadcasting\Visi
 
 // SPA Catch-All Route (fallback for client-side routing, excluding system paths)
 Route::get('/{any?}', function () {
-    return view('spa');
+    abort(404);
 })->where('any', '^(?!api|super_admin|broadcasting|storage|assets|fonts|style_files|build).*$');
