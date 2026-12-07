@@ -390,7 +390,7 @@
             });
 
             if (response.redirected || response.status === 401 || response.status === 419) {
-                window.location.assign(table.dataset.loginUrl || '/super_admin/login');
+                window.location.assign(table.dataset.loginUrl || '/dashboard/login');
                 return;
             }
 

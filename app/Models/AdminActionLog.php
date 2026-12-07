@@ -12,9 +12,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * 
  * @property int $id
  * @property int|null $admin_id
+ * @property int|null $user_id
+ * @property string|null $actor_type
+ * @property string|null $actor_email
  * @property string $action
  * @property int|null $visitor_session_id
  * @property int|null $insurance_request_id
+ * @property string $status
  * @property array|null $details
  * @property string|null $ip
  * @property string|null $user_agent
@@ -27,9 +31,13 @@ class AdminActionLog extends Model
 
     protected $fillable = [
         'admin_id',
+        'user_id',
+        'actor_type',
+        'actor_email',
         'action',
         'visitor_session_id',
         'insurance_request_id',
+        'status',
         'details',
         'ip',
         'user_agent',
@@ -42,11 +50,19 @@ class AdminActionLog extends Model
     ];
 
     /**
-     * Get the admin who performed the action
+     * Get the admin who performed the action (super_admin guard)
      */
     public function admin(): BelongsTo
     {
         return $this->belongsTo(Admin::class, 'admin_id');
+    }
+
+    /**
+     * Get the web user who performed the action (web guard)
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     /**
@@ -71,6 +87,14 @@ class AdminActionLog extends Model
     public function scopeByAdmin($query, int $adminId)
     {
         return $query->where('admin_id', $adminId);
+    }
+
+    /**
+     * Scope: Get actions by user
+     */
+    public function scopeByUser($query, int $userId)
+    {
+        return $query->where('user_id', $userId);
     }
 
     /**

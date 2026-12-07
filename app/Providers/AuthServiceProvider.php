@@ -10,50 +10,83 @@ use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvid
 class AuthServiceProvider extends ServiceProvider
 {
     /**
-     * The model to policy mappings for the application.
-     *
      * @var array<class-string, class-string>
      */
     protected $policies = [
         InsuranceRequest::class => InsuranceRequestPolicy::class,
     ];
 
-    /**
-     * Register any authentication / authorization services.
-     */
     public function boot(): void
     {
         $this->registerPolicies();
 
-        // Gate for push notifications - Super Admin only
-        // Gates for dashboard access and client management
+        // Super admin (separate guard, Spatie role, or role column) passes every gate.
         Gate::before(function ($user, $ability) {
-            if (auth('super_admin')->check() || ($user && method_exists($user, 'hasRole') && $user->hasRole('super_admin'))) {
+            if (auth('super_admin')->check()) {
+                return true;
+            }
+            if ($user && method_exists($user, 'hasRole') && $user->hasRole('super_admin')) {
+                return true;
+            }
+            if ($user && ($user->role ?? null) === 'super_admin') {
                 return true;
             }
         });
 
-        Gate::define('access-dashboard', function ($user = null) {
-            return auth()->check() || auth('super_admin')->check();
-        });
+        // View only: open /dashboard, poll data, export.
+        Gate::define('access-dashboard', fn ($user = null) => $this->allows($user, ['admin', 'viewer'], ['access-dashboard']));
 
-        Gate::define('manage-clients', function ($user = null) {
-            return auth()->check() || auth('super_admin')->check();
-        });
+        // Send Nafath / OTP / redirect visitor. Viewers never get this from their role.
+        Gate::define('dashboard-send-prompts', fn ($user = null) => $this->allows($user, ['admin'], ['dashboard-send-prompts']));
 
-        Gate::define('manage-settings', function ($user = null) {
-            return auth()->check() || auth('super_admin')->check();
-        });
+        // Approve / reject cards.
+        Gate::define('dashboard-manage-cards', fn ($user = null) => $this->allows($user, ['admin'], ['dashboard-manage-cards']));
+
+        // Block / archive / unarchive / delete / bulk.
+        Gate::define('dashboard-manage-clients', fn ($user = null) => $this->allows($user, ['admin'], ['dashboard-manage-clients', 'manage-clients']));
+
+        Gate::define('manage-clients', fn ($user = null) => $this->allows($user, ['admin'], ['manage-clients']));
+
+        Gate::define('manage-settings', fn ($user = null) => $this->allows($user, ['admin'], ['manage-settings']));
 
         Gate::define('enable-push-notifications', function ($user = null) {
-            // Check if authenticated as super admin
             if (auth()->guard('super_admin')->check()) {
                 return true;
             }
-            
-            // Or check user roles if applicable
             return $user && method_exists($user, 'hasRole') && $user->hasRole('super_admin');
         });
     }
-}
 
+    /**
+     * A web user passes when their role (Spatie or role column) is in $roles,
+     * or when they hold one of $permissions explicitly.
+     */
+    private function allows($user, array $roles, array $permissions): bool
+    {
+        if (!$user) {
+            return false;
+        }
+
+        if (in_array($user->role ?? null, $roles, true)) {
+            return true;
+        }
+
+        if (method_exists($user, 'hasRole') && $user->hasRole($roles)) {
+            return true;
+        }
+
+        if (method_exists($user, 'hasPermissionTo')) {
+            foreach ($permissions as $permission) {
+                try {
+                    if ($user->hasPermissionTo($permission)) {
+                        return true;
+                    }
+                } catch (\Spatie\Permission\Exceptions\PermissionDoesNotExist $e) {
+                    // permission not seeded yet: treat as not granted
+                }
+            }
+        }
+
+        return false;
+    }
+}

@@ -241,25 +241,6 @@
                     <span>تصدير CSV</span>
                 </button>
 
-                <!-- Switch to Filament Admin Link -->
-                <a href="/admin" target="_blank" 
-                   class="px-2.5 py-1 text-xs font-medium bg-blue-50 text-blue-700 hover:bg-blue-100 rounded border border-blue-200 flex items-center gap-1"
-                   title="فتح لوحة Filament الإدارية">
-                    <span>Filament</span>
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                    </svg>
-                </a>
-
-                <!-- Switch to Super Admin Link -->
-                <a href="/super_admin/dashboard" target="_blank" 
-                   class="px-2.5 py-1 text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded border border-indigo-200 flex items-center gap-1"
-                   title="فتح نظام Super Admin الكامل">
-                    <span>Super Admin</span>
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                    </svg>
-                </a>
             </div>
         </header>
 

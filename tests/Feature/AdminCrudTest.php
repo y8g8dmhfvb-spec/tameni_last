@@ -73,7 +73,7 @@ class AdminCrudTest extends TestCase
     public function test_guest_cannot_access_dashboard(): void
     {
         $response = $this->get('/dashboard');
-        $response->assertRedirect(route('welcome'));
+        $response->assertRedirect(route('super_admin.login'));
     }
 
     public function test_regular_user_cannot_access_dashboard(): void

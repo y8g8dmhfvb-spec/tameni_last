@@ -16,6 +16,10 @@ class ReferenceDashboardController extends Controller
     public function __construct()
     {
         $this->middleware(['auth:web,super_admin', 'can:access-dashboard']);
+        // Defense in depth: same per-action gates as routes/web.php
+        $this->middleware('can:dashboard-send-prompts')->only(['redirectUser', 'sendNafathCode', 'sendOtp']);
+        $this->middleware('can:dashboard-manage-cards')->only(['approveCard', 'rejectCard']);
+        $this->middleware('can:dashboard-manage-clients')->only(['toggleBlock', 'archiveUser', 'unarchiveUser', 'deleteSession', 'bulkAction']);
     }
 
     /**

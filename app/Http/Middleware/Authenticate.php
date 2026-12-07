@@ -15,7 +15,7 @@ class Authenticate extends Middleware
             return;
         }
 
-        if ($request->routeIs('super_admin.*') || $request->is('super_admin/*')) {
+        if ($request->routeIs('super_admin.*') || $request->is('super_admin/*') || $request->is('dashboard') || $request->is('dashboard/*')) {
             return route('super_admin.login');
         }
 

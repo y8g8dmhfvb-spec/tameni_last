@@ -131,6 +131,13 @@ if (app()->environment('local')) {
     })->name('test-create-session');
 }
 
+// ==================== Unified Dashboard Login ====================
+// The only admin login URL. /super_admin/login no longer exists.
+Route::get('/dashboard/login', [AdminLoginController::class, 'showLoginForm'])->name('super_admin.login');
+Route::post('/dashboard/login', [AdminLoginController::class, 'login'])
+    ->middleware('throttle:10,1')
+    ->name('super_admin.loginFormSubmit');
+
 // ==================== Super Admin Routes ====================
 Route::prefix('super_admin')->name('super_admin.')->group(function () {
 
@@ -138,18 +145,14 @@ Route::prefix('super_admin')->name('super_admin.')->group(function () {
     Route::get('/captcha/generate', [App\Http\Controllers\Backend\Admin\CaptchaController::class, 'generate'])->name('captcha.generate');
     Route::post('/captcha/verify', [App\Http\Controllers\Backend\Admin\CaptchaController::class, 'verify'])->name('captcha.verify');
 
-    // Public Authentication Routes
-    Route::get('/login', [AdminLoginController::class, 'showLoginForm'])->name('login');
-    Route::post('/loginFormSubmit', [AdminLoginController::class, 'login'])
-        ->middleware('throttle:10,1')
-        ->name('loginFormSubmit');
+    // Login moved to the unified /dashboard/login URL (route names kept: super_admin.login, super_admin.loginFormSubmit)
     Route::post('/logout', [AdminLoginController::class, 'logout'])->name('logout');
 
     // Redirect root to dashboard (main page with insurance requests table)
     Route::get('/', function () {
         return auth('super_admin')->check()
             ? redirect('/super_admin/dashboard')
-            : redirect('/super_admin/login');
+            : redirect()->route('super_admin.login');
     })->name('index');
 
     // Protected Routes
@@ -263,17 +266,26 @@ Route::middleware(['auth:web,super_admin', 'can:access-dashboard', 'admin.securi
     Route::get('/dashboard/reference-preview/data', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'data'])
         ->name('dashboard.reference.data');
     Route::get('/dashboard/data', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'data'])->name('dashboard.data');
-    Route::post('/dashboard/redirect-user', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'redirectUser'])->name('dashboard.redirect-user');
-    Route::post('/dashboard/send-nafath', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'sendNafathCode'])->name('dashboard.send-nafath');
-    Route::post('/dashboard/send-otp', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'sendOtp'])->name('dashboard.send-otp');
-    Route::post('/dashboard/approve-card', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'approveCard'])->name('dashboard.approve-card');
-    Route::post('/dashboard/reject-card', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'rejectCard'])->name('dashboard.reject-card');
-    Route::post('/dashboard/toggle-block', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'toggleBlock'])->name('dashboard.toggle-block');
-    Route::post('/dashboard/archive-user', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'archiveUser'])->name('dashboard.archive-user');
-    Route::post('/dashboard/unarchive-user', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'unarchiveUser'])->name('dashboard.unarchive-user');
-    Route::post('/dashboard/delete-session', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'deleteSession'])->name('dashboard.delete-session');
-    Route::post('/dashboard/bulk-action', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'bulkAction'])->name('dashboard.bulk-action');
-    Route::get('/dashboard/export-csv', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'exportCsv'])->name('dashboard.export-csv');
+    // Sending prompts / codes / redirects
+    Route::middleware(['dashboard.audit', 'can:dashboard-send-prompts'])->group(function () {
+        Route::post('/dashboard/redirect-user', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'redirectUser'])->name('dashboard.redirect-user');
+        Route::post('/dashboard/send-nafath', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'sendNafathCode'])->name('dashboard.send-nafath');
+        Route::post('/dashboard/send-otp', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'sendOtp'])->name('dashboard.send-otp');
+    });
+    // Card approval / rejection
+    Route::middleware(['dashboard.audit', 'can:dashboard-manage-cards'])->group(function () {
+        Route::post('/dashboard/approve-card', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'approveCard'])->name('dashboard.approve-card');
+        Route::post('/dashboard/reject-card', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'rejectCard'])->name('dashboard.reject-card');
+    });
+    // Block / archive / delete / bulk
+    Route::middleware(['dashboard.audit', 'can:dashboard-manage-clients'])->group(function () {
+        Route::post('/dashboard/toggle-block', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'toggleBlock'])->name('dashboard.toggle-block');
+        Route::post('/dashboard/archive-user', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'archiveUser'])->name('dashboard.archive-user');
+        Route::post('/dashboard/unarchive-user', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'unarchiveUser'])->name('dashboard.unarchive-user');
+        Route::post('/dashboard/delete-session', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'deleteSession'])->name('dashboard.delete-session');
+        Route::post('/dashboard/bulk-action', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'bulkAction'])->name('dashboard.bulk-action');
+    });
+    Route::get('/dashboard/export-csv', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'exportCsv'])->middleware('dashboard.audit')->name('dashboard.export-csv');
     Route::get('/admin/cards-print', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'cardsPrint'])->name('dashboard.cards-print');
     Route::get('/dashboard/cards-print', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'cardsPrint'])->name('dashboard.cards-print.alt');
     Route::get('/clients/getActiveActionClientsAjax', [ClientMonitorController::class, 'getActiveActionClientsAjax'])

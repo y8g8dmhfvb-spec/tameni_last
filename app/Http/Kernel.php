@@ -88,6 +88,7 @@ class Kernel extends HttpKernel
         'admin.ip.allow' => \App\Http\Middleware\AdminIpAllow::class,
         'security.headers' => \App\Http\Middleware\SecurityHeaders::class,
         'admin.security' => \App\Http\Middleware\AdminSecurityHeaders::class,
+        'dashboard.audit' => \App\Http\Middleware\AuditDashboardAction::class,
         'disable.console' => \App\Http\Middleware\DisableConsoleInProduction::class,
         'compress' => \App\Http\Middleware\CompressResponse::class,
         'cache.static' => \App\Http\Middleware\CacheStaticAssets::class,
