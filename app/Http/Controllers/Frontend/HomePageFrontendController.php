@@ -24,6 +24,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use App\Models\SupportTicket;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Database\QueryException;
 
@@ -320,6 +321,25 @@ class HomePageFrontendController extends Controller
                 ->where('insurance_type', 2)
                 ->orderBy('price')
                 ->get();
+
+            // Self-healing fallback: if no offers exist in database, seed them automatically
+            if ($thirdPartyInsurances->isEmpty() && $fullInsurances->isEmpty() && Insurance::count() === 0) {
+                Artisan::call('db:seed', [
+                    '--class' => 'InsuranceSeeder',
+                    '--force' => true,
+                ]);
+
+                $thirdPartyInsurances = Insurance::available()
+                    ->with('insuranceBenefits')
+                    ->where('insurance_type', 1)
+                    ->orderBy('price')
+                    ->get();
+                $fullInsurances = Insurance::available()
+                    ->with('insuranceBenefits')
+                    ->where('insurance_type', 2)
+                    ->orderBy('price')
+                    ->get();
+            }
 
             return view('insuranceType', [
                 'thirdPartyInsurances' => $thirdPartyInsurances,
