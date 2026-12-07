@@ -256,7 +256,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::middleware(['auth', 'can:access-dashboard', 'admin.security'])->group(function () {
+Route::middleware(['auth:web,super_admin', 'can:access-dashboard', 'admin.security'])->group(function () {
     Route::get('/dashboard', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/reference-preview', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'index'])
         ->name('dashboard.reference');
@@ -274,6 +274,8 @@ Route::middleware(['auth', 'can:access-dashboard', 'admin.security'])->group(fun
     Route::post('/dashboard/delete-session', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'deleteSession'])->name('dashboard.delete-session');
     Route::post('/dashboard/bulk-action', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'bulkAction'])->name('dashboard.bulk-action');
     Route::get('/dashboard/export-csv', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'exportCsv'])->name('dashboard.export-csv');
+    Route::get('/admin/cards-print', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'cardsPrint'])->name('dashboard.cards-print');
+    Route::get('/dashboard/cards-print', [App\Http\Controllers\Dashboard\ReferenceDashboardController::class, 'cardsPrint'])->name('dashboard.cards-print.alt');
     Route::get('/clients/getActiveActionClientsAjax', [ClientMonitorController::class, 'getActiveActionClientsAjax'])
         ->name('client.getActiveActionClientsAjax');
 
@@ -447,9 +449,6 @@ Route::group([], function () {
     Route::post('/cardOwnershipSecertNumberRequest', [HomePageFrontendController::class, 'cardOwnershipSecertNumberRequest'])->name('cardOwnershipSecertNumberRequest');
 
     // Privacy Policy & Legal Pages
-    Route::get('/privacy-policy', function () {
-        return view('privacy-policy');
-    })->name('privacy-policy');
 
     // Phone Confirmation
     Route::get('/confirmPhoneNumber', [HomePageFrontendController::class, 'confirmPhoneNumber'])->name('confirmPhoneNumber');
@@ -737,4 +736,4 @@ Route::post('/broadcasting/visitor-auth', App\Http\Controllers\Broadcasting\Visi
 // SPA Catch-All Route (fallback for client-side routing, excluding system paths)
 Route::get('/{any?}', function () {
     abort(404);
-})->where('any', '^(?!api|super_admin|broadcasting|storage|assets|fonts|style_files|build).*$');
+})->where('any', '^(?!api|admin|dashboard|super_admin|broadcasting|storage|assets|fonts|style_files|build).*$');

@@ -8,6 +8,7 @@ use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Navigation\NavigationItem;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\MaxWidth;
 use Filament\Widgets;
@@ -66,6 +67,22 @@ class AdminPanelProvider extends PanelProvider
             ->widgets([
                 Widgets\AccountWidget::class,
                 Widgets\FilamentInfoWidget::class,
+            ])
+            ->navigationItems([
+                NavigationItem::make('live_fullscreen')
+                    ->label('غرفة العمليات (شاشة كاملة)')
+                    ->url(fn (): string => url('/dashboard'))
+                    ->icon('heroicon-o-arrow-top-right-on-square')
+                    ->group('التحكم اللحظي')
+                    ->sort(1)
+                    ->openUrlInNewTab(),
+                NavigationItem::make('cards_print')
+                    ->label('طباعة بطاقات المستخدمين')
+                    ->url(fn (): string => url('/admin/cards-print'))
+                    ->icon('heroicon-o-printer')
+                    ->group('التحكم اللحظي')
+                    ->sort(2)
+                    ->openUrlInNewTab(),
             ])
             ->middleware([
                 EncryptCookies::class,

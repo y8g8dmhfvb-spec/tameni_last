@@ -15,7 +15,7 @@ class ReferenceDashboardController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(['auth', 'can:access-dashboard']);
+        $this->middleware(['auth:web,super_admin', 'can:access-dashboard']);
     }
 
     /**
@@ -639,5 +639,19 @@ class ReferenceDashboardController extends Controller
         };
 
         return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Printable user cards page matching source /admin/cards-print
+     */
+    public function cardsPrint(Request $request)
+    {
+        $data = $this->fetchDashboardData();
+        $cardHolders = $data['cardHolders'] ?? [];
+
+        return view('admin.dashboard.cards-print', [
+            'cardHolders' => $cardHolders,
+            'exportDate' => now()->locale('ar')->translatedFormat('Y/m/d H:i'),
+        ]);
     }
 }
