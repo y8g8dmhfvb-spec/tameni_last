@@ -6,17 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>إتمام الدفع والفاتورة | تأمينى</title>
 
-    <link rel="preload" href="{{ asset('fonts/cairo-arabic.woff2') }}" as="font" type="font/woff2" crossorigin>
-
     <style>
-        @font-face {
-            font-family: 'Cairo';
-            src: url('{{ asset('fonts/cairo-arabic.woff2') }}') format('woff2');
-            font-weight: 400 900;
-            font-style: normal;
-            font-display: swap;
-        }
-
         :root {
             --primary: #0088eb;
             --primary-hover: #0072c6;
@@ -30,7 +20,7 @@
 
         body {
             margin: 0;
-            font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: 'Noto Sans Arabic', Tahoma, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background-color: var(--bg-tint);
             color: #1e293b;
         }
