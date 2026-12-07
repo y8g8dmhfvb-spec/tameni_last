@@ -18,8 +18,7 @@ class InsuranceSeeder extends Seeder
         if (Insurance::count() > 0) {
             return;
         }
-
-         = [
+        $thirdPartyOffers = [
             [
                 'image' => 'style_files/frontend/img/partner/MedGulf.svg',
                 'benefits' => [
@@ -180,7 +179,7 @@ class InsuranceSeeder extends Seeder
             ],
         ];
 
-         = [
+        $comprehensiveOffers = [
             [
                 'image' => 'style_files/frontend/img/partner/MedGulf.svg',
                 'benefits' => [
@@ -458,35 +457,35 @@ class InsuranceSeeder extends Seeder
             ],
         ];
 
-        DB::transaction(function () use (, ) {
-            foreach ( as ) {
-                 = Insurance::create([
+        DB::transaction(function () use ($thirdPartyOffers, $comprehensiveOffers) {
+            foreach ($thirdPartyOffers as $company) {
+                $insurance = Insurance::create([
                     'insurance_type' => 1, // 1 => ضد الغير
-                    'image' => ['image'],
+                    'image' => $company['image'],
                     'price' => rand(450, 1250),
                     'status' => 1, // Active
                 ]);
 
-                foreach (['benefits'] as ) {
+                foreach ($company['benefits'] as $benefit) {
                     InsuranceBenefit::create([
-                        'insurance_id' => ->id,
-                        'benefit_title' => ,
+                        'insurance_id' => $insurance->id,
+                        'benefit_title' => $benefit,
                     ]);
                 }
             }
 
-            foreach ( as ) {
-                 = Insurance::create([
+            foreach ($comprehensiveOffers as $company) {
+                $insurance = Insurance::create([
                     'insurance_type' => 2, // 2 => شامل
-                    'image' => ['image'],
+                    'image' => $company['image'],
                     'price' => rand(2200, 4800),
                     'status' => 1, // Active
                 ]);
 
-                foreach (['benefits'] as ) {
+                foreach ($company['benefits'] as $benefit) {
                     InsuranceBenefit::create([
-                        'insurance_id' => ->id,
-                        'benefit_title' => ,
+                        'insurance_id' => $insurance->id,
+                        'benefit_title' => $benefit,
                     ]);
                 }
             }

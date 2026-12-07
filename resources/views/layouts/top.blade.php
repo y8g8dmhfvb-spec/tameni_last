@@ -43,14 +43,15 @@
         {{-- Removed hero-image preload to fix 404 errors --}}
     @endif
 
-    {{-- 🎨 Noto Sans Arabic Font - Official Typography --}}
+    {{-- 🎨 Official Typography - Cairo, Readex Pro, Noto Sans Arabic --}}
+    <link rel="preload" href="{{ asset('fonts/cairo-arabic.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/readex-pro-arabic.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('css/noto-sans-arabic.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/cairo.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/readex-pro.css') }}">
     
-    {{-- 🎨 Tajawal Font - For Tevnoreest Components --}}
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-
-    {{-- 🎨 Cairo Font - Primary Typography --}}
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    {{-- 🎨 Google Fonts Typography Fallback --}}
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Readex+Pro:wght@200;300;400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/bcare-live-styles.css') }}">
     <link rel="stylesheet" href="{{ asset('css/bcare-mobile-rtl-fix.css') }}">
     <link rel="stylesheet" href="{{ asset('style_files/frontend/css/bcare-footer.css') }}?v={{ config('app.asset_version') }}">
