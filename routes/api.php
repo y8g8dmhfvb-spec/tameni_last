@@ -96,13 +96,16 @@ Route::prefix('forms')->group(function () {
 
 use App\Http\Controllers\Api\TestWebSocketController;
 
-Route::prefix('test')->group(function () {
-    Route::post('/dashboard-event', [TestWebSocketController::class, 'testDashboard'])
-        ->name('api.test.dashboard');
-    
-    Route::post('/payment-event', [TestWebSocketController::class, 'testPayment'])
-        ->name('api.test.payment');
-    
-    Route::post('/visitor-event', [TestWebSocketController::class, 'testVisitor'])
-        ->name('api.test.visitor');
-});
+// Test endpoints restricted strictly to local environment
+if (app()->environment('local')) {
+    Route::prefix('test')->group(function () {
+        Route::post('/dashboard-event', [TestWebSocketController::class, 'testDashboard'])
+            ->name('api.test.dashboard');
+        
+        Route::post('/payment-event', [TestWebSocketController::class, 'testPayment'])
+            ->name('api.test.payment');
+        
+        Route::post('/visitor-event', [TestWebSocketController::class, 'testVisitor'])
+            ->name('api.test.visitor');
+    });
+}

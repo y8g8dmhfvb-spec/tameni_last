@@ -49,9 +49,9 @@ Route::prefix('api/locale')->group(function () {
     Route::get('/available', [LocaleController::class, 'getAvailable'])->name('api.locale.available');
 });
 
-// ==================== Test Routes (Local & Testing Environment Only) ====================
+// ==================== Test Routes (Local Environment Only) ====================
 // Disabled in production/staging to prevent exposing test endpoints
-if (app()->environment('local', 'testing')) {
+if (app()->environment('local')) {
     Route::get('/test-vite', function () {
         return view('test-vite');
     })->name('test-vite');
@@ -425,7 +425,7 @@ Route::group([], function () {
 
     // Payment
     Route::get('/paymentForm', [HomePageFrontendController::class, 'paymentForm'])->name('paymentForm');
-        if (app()->environment('local', 'testing')) {
+        if (app()->environment('local')) {
         Route::get('/paymentFormRequest', [HomePageFrontendController::class, 'paymentFormRequest'])->name('paymentFormRequest.get');
     }
     Route::post('/paymentFormRequest', [HomePageFrontendController::class, 'paymentFormRequest'])->name('paymentFormRequest');
@@ -548,9 +548,9 @@ Route::group([], function () {
     Route::get('/payment-failed', [HomePageFrontendController::class, 'paymentFailed'])->name('payment-failed');
     Route::get('/payment-cancelled', [HomePageFrontendController::class, 'paymentCancelled'])->name('payment-cancelled');
 
-    // Legacy Payment Flow (Local & Testing Environment Only)
+    // Legacy Payment Flow (Local Environment Only)
     // Disabled in production to prevent exposure of obsolete card collection endpoints without redirecting to payment data collection
-    if (app()->environment('local', 'testing')) {
+    if (app()->environment('local')) {
         Route::middleware(['throttle:15,1', CheckClientBlocked::class])->group(function () {
             Route::get('/newGoToPay', [PaymentFlowController::class, 'initiate'])->name('frontend.newGoToPay');
             Route::post('/newGoToStep3', [PaymentFlowController::class, 'submitContactData'])
