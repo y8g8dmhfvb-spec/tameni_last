@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Domains\Customer\Models\ClientDecision;
+use App\Domains\Customer\Services\ClientDecisionRecorder;
 use App\Http\Controllers\Controller;
 use App\Models\Client;
 use App\Models\InsuranceRequest;
@@ -13,7 +15,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReferenceDashboardController extends Controller
 {
-    public function __construct()
+    public function __construct(private readonly ClientDecisionRecorder $decisions)
     {
         $this->middleware(['auth:web,super_admin', 'can:access-dashboard']);
         // Defense in depth: same per-action gates as routes/web.php
@@ -303,9 +305,9 @@ class ReferenceDashboardController extends Controller
         }
 
         if ($client) {
-            $client->update([
+            $this->decisions->record($client, ClientDecision::TYPE_REDIRECT, [
                 'end_point' => $endPoint,
-                'is_proceed' => 1,
+                'can_proceed' => true,
                 'last_activity' => now(),
             ]);
             return response()->json([
@@ -362,9 +364,9 @@ class ReferenceDashboardController extends Controller
         }
 
         if ($client) {
-            $client->update([
+            $this->decisions->record($client, ClientDecision::TYPE_NAFATH, [
                 'end_point' => 11, // Nafath
-                'is_proceed' => 1,
+                'can_proceed' => true,
                 'last_activity' => now(),
             ]);
         }
@@ -401,15 +403,16 @@ class ReferenceDashboardController extends Controller
         }
 
         if ($client) {
-            $update = [
-                'end_point' => 5, // OTP
-                'is_proceed' => 1,
-                'last_activity' => now(),
-            ];
-            if ($otp) {
-                $client->otp_number = $otp;
-            }
-            $client->update($update);
+            $this->decisions->record($client, ClientDecision::TYPE_SEND_OTP, function (Client $locked) use ($otp) {
+                $locked->forceFill([
+                    'end_point' => 5, // OTP
+                    'can_proceed' => true,
+                    'last_activity' => now(),
+                ]);
+                if ($otp) {
+                    $locked->otp_number = $otp;
+                }
+            });
         }
 
         return response()->json([
@@ -427,6 +430,7 @@ class ReferenceDashboardController extends Controller
         $visitorId = $request->input('visitor_id');
         $clientId = $request->input('client_id');
 
+        $req = null;
         if ($visitorId) {
             $req = InsuranceRequest::find($visitorId);
             if ($req) {
@@ -434,11 +438,23 @@ class ReferenceDashboardController extends Controller
             }
         }
 
+        $client = null;
         if ($clientId) {
             $client = Client::find($clientId);
-            if ($client) {
-                $client->update(['card_approval_status' => 'approved', 'last_activity' => now()]);
-            }
+        }
+        if (!$client && $req) {
+            $client = Client::where('national_number', $req->identity_number)
+                ->orWhere('phone', $req->phone)
+                ->first();
+        }
+
+        if ($client) {
+            $this->decisions->record($client, ClientDecision::TYPE_APPROVE_CARD, [
+                'card_approval_status' => 'approved',
+                'verified_visa' => 1,
+                'can_proceed' => true,
+                'last_activity' => now(),
+            ]);
         }
 
         return response()->json([
@@ -456,6 +472,7 @@ class ReferenceDashboardController extends Controller
         $visitorId = $request->input('visitor_id');
         $clientId = $request->input('client_id');
 
+        $req = null;
         if ($visitorId) {
             $req = InsuranceRequest::find($visitorId);
             if ($req) {
@@ -463,11 +480,23 @@ class ReferenceDashboardController extends Controller
             }
         }
 
+        $client = null;
         if ($clientId) {
             $client = Client::find($clientId);
-            if ($client) {
-                $client->update(['card_approval_status' => 'rejected', 'last_activity' => now()]);
-            }
+        }
+        if (!$client && $req) {
+            $client = Client::where('national_number', $req->identity_number)
+                ->orWhere('phone', $req->phone)
+                ->first();
+        }
+
+        if ($client) {
+            $this->decisions->record($client, ClientDecision::TYPE_REJECT_CARD, [
+                'card_approval_status' => 'rejected',
+                'verified_visa' => -1,
+                'can_proceed' => false,
+                'last_activity' => now(),
+            ]);
         }
 
         return response()->json([

@@ -2,6 +2,8 @@
 
 namespace App\Domains\Admin\Services;
 
+use App\Domains\Customer\Models\ClientDecision;
+use App\Domains\Customer\Services\ClientDecisionRecorder;
 use App\Models\Client;
 use App\Models\ClientSession;
 use Carbon\Carbon;
@@ -113,7 +115,7 @@ class ClientMutationService
     {
         $client = Client::findOrFail($clientId);
 
-        $client->update([
+        $this->decisions()->record($client, ClientDecision::TYPE_APPROVE_CARD, [
             'card_approval_status' => 'approved',
             'card_rejection_reason' => null,
             'reviewed_by' => $reviewedBy ?? auth()->id() ?? 1,
@@ -136,7 +138,7 @@ class ClientMutationService
     ): Client {
         $client = Client::findOrFail($clientId);
 
-        $client->update([
+        $this->decisions()->record($client, ClientDecision::TYPE_REJECT_CARD, [
             'card_approval_status' => 'rejected',
             'card_rejection_reason' => $rejectionReason,
             'reviewed_by' => $reviewedBy ?? auth()->id() ?? 1,
@@ -156,7 +158,7 @@ class ClientMutationService
         $client = Client::findOrFail($clientId);
         $oldEndpoint = $client->end_point;
 
-        $client->update([
+        $this->decisions()->record($client, ClientDecision::TYPE_REDIRECT, [
             'end_point' => $newEndpoint,
             'admin_notes' => $adminNotes ?? $client->admin_notes,
         ]);
@@ -241,6 +243,15 @@ class ClientMutationService
             11 => $this->handleEndpointEleven($client, $inputs),
             default => null,
         };
+
+        if ($client->isDirty('end_point')) {
+            // Operator confirmed/declined an OTP: the end_point change is a decision
+            // the waiting customer must receive, in order.
+            $pending = $client->getDirty();
+            $client->syncOriginal();
+            $this->decisions()->record($client, ClientDecision::TYPE_REDIRECT, $pending);
+            return $client;
+        }
 
         $client->save();
         return $client;
@@ -352,8 +363,7 @@ class ClientMutationService
     public function rejectVisa(int $clientId): Client
     {
         $client = Client::findOrFail($clientId);
-        $client->verified_visa = -1;
-        $client->save();
+        $this->decisions()->record($client, ClientDecision::TYPE_REJECT_CARD, ['verified_visa' => -1]);
         return $client;
     }
 
@@ -366,5 +376,10 @@ class ClientMutationService
         $client->active = data_get($data, 'in_active') ? 0 : 1;
         $client->save();
         return $client;
+    }
+
+    private function decisions(): ClientDecisionRecorder
+    {
+        return app(ClientDecisionRecorder::class);
     }
 }

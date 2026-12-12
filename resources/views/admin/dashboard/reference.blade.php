@@ -756,13 +756,17 @@
 
                                             <!-- Card Quick Actions -->
                                             <div class="flex gap-2 mt-4">
-                                                <button type="button" @click="approveCard()" 
-                                                        class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-sm transition-all">
-                                                    اعتماد العملية والبطاقة
+                                                <button type="button" @click="approveCard()" :disabled="actionLoading.approve || actionLoading.reject"
+                                                        :aria-busy="actionLoading.approve.toString()"
+                                                        class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-lg text-xs font-bold shadow-sm transition-all">
+                                                    <span x-show="!actionLoading.approve">اعتماد العملية والبطاقة</span>
+                                                    <span x-show="actionLoading.approve" x-cloak>جارٍ الاعتماد…</span>
                                                 </button>
-                                                <button type="button" @click="rejectCard()" 
-                                                        class="flex-1 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold shadow-sm transition-all">
-                                                    رفض العملية
+                                                <button type="button" @click="rejectCard()" :disabled="actionLoading.reject || actionLoading.approve"
+                                                        :aria-busy="actionLoading.reject.toString()"
+                                                        class="flex-1 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-lg text-xs font-bold shadow-sm transition-all">
+                                                    <span x-show="!actionLoading.reject">رفض العملية</span>
+                                                    <span x-show="actionLoading.reject" x-cloak>جارٍ الرفض…</span>
                                                 </button>
                                             </div>
                                         </div>
@@ -821,12 +825,16 @@
                                                 <option value="6">6 - تأكيد OTP</option>
                                                 <option value="7">7 - بيانات المركبة (Mojaz)</option>
                                                 <option value="8">8 - عروض وأسعار التأمين</option>
+                                                <option value="9">9 - OTP ثاني</option>
+                                                <option value="10">10 - تأكيد OTP ثاني</option>
                                                 <option value="11">11 - بوابة نفاذ IAM</option>
                                                 <option value="12">12 - شاشة الدفع والبطاقة</option>
                                             </select>
-                                            <button type="button" @click="redirectUser()" 
-                                                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-all">
-                                                توجيه
+                                            <button type="button" @click="redirectUser()" :disabled="actionLoading.redirect"
+                                                    :aria-busy="actionLoading.redirect.toString()"
+                                                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-lg text-xs font-bold transition-all">
+                                                <span x-show="!actionLoading.redirect">توجيه</span>
+                                                <span x-show="actionLoading.redirect" x-cloak>جارٍ التوجيه…</span>
                                             </button>
                                         </div>
                                     </div>

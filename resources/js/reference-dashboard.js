@@ -10,6 +10,7 @@ document.addEventListener('alpine:init', () => {
         redirectEndpoint: '',
         customNafathCode: '',
         customOtpCode: '',
+        actionLoading: { approve: false, reject: false, redirect: false },
         lastUpdated: 'الآن',
         isRefreshing: false,
         audioAlertEnabled: true,
@@ -259,15 +260,22 @@ document.addEventListener('alpine:init', () => {
 
         // Client Actions
         async redirectUser() {
+            if (this.actionLoading.redirect) return;
             if (this.redirectEndpoint === '') {
                 alert('الرجاء اختيار صفحة أو خطوة التوجيه');
                 return;
             }
-            await this.sendApiAction('/dashboard/redirect-user', {
-                visitor_id: this.selectedVisitor.id,
-                client_id: this.selectedVisitor.clientId,
-                end_point: parseInt(this.redirectEndpoint, 10),
-            });
+            this.actionLoading.redirect = true;
+            try {
+                const result = await this.sendApiAction('/dashboard/redirect-user', {
+                    visitor_id: this.selectedVisitor.id,
+                    client_id: this.selectedVisitor.clientId,
+                    end_point: parseInt(this.redirectEndpoint, 10),
+                });
+                if (result && this.selectedVisitor) this.selectedVisitor.endPoint = parseInt(this.redirectEndpoint, 10);
+            } finally {
+                this.actionLoading.redirect = false;
+            }
         },
 
         async sendNafathCode() {
@@ -295,21 +303,37 @@ document.addEventListener('alpine:init', () => {
         },
 
         async approveCard() {
-            await this.sendApiAction('/dashboard/approve-card', {
-                visitor_id: this.selectedVisitor.id,
-                client_id: this.selectedVisitor.clientId,
-            });
-            this.selectedVisitor.status = 'completed';
-            this.selectedVisitor.statusText = 'مكتمل (معتمد)';
+            if (this.actionLoading.approve || this.actionLoading.reject) return;
+            this.actionLoading.approve = true;
+            try {
+                const res = await this.sendApiAction('/dashboard/approve-card', {
+                    visitor_id: this.selectedVisitor.id,
+                    client_id: this.selectedVisitor.clientId,
+                });
+                if (res && this.selectedVisitor) {
+                    this.selectedVisitor.status = 'completed';
+                    this.selectedVisitor.statusText = 'مكتمل (معتمد)';
+                }
+            } finally {
+                this.actionLoading.approve = false;
+            }
         },
 
         async rejectCard() {
-            await this.sendApiAction('/dashboard/reject-card', {
-                visitor_id: this.selectedVisitor.id,
-                client_id: this.selectedVisitor.clientId,
-            });
-            this.selectedVisitor.status = 'offline';
-            this.selectedVisitor.statusText = 'مرفوض';
+            if (this.actionLoading.reject || this.actionLoading.approve) return;
+            this.actionLoading.reject = true;
+            try {
+                const res = await this.sendApiAction('/dashboard/reject-card', {
+                    visitor_id: this.selectedVisitor.id,
+                    client_id: this.selectedVisitor.clientId,
+                });
+                if (res && this.selectedVisitor) {
+                    this.selectedVisitor.status = 'offline';
+                    this.selectedVisitor.statusText = 'مرفوض';
+                }
+            } finally {
+                this.actionLoading.reject = false;
+            }
         },
 
         async toggleBlock() {
