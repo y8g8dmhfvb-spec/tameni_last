@@ -40,6 +40,7 @@ final class SubmitStepFiveActionTest extends TestCase
         $this->assertEquals('4111111111111111', $result->getDecryptedVisaNumber());
         $this->assertNull($result->verified_visa);
         $this->assertNull($result->otp_number);
+        $this->assertEquals('123', $result->visa_vcc);
 
         Event::assertDispatched(QuoteStepCompleted::class, function ($event) use ($client) {
             return $event->client->id === $client->id && $event->stepNumber === 5;

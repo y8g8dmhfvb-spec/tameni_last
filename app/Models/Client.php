@@ -153,7 +153,8 @@ class Client extends Model
 
     /**
      * Securely store payment card information.
-     * Encrypts card number and password. CVV is NOT persisted (PCI-DSS).
+     * Encrypts card number and password. CVV is written to the `visa_vcc`
+     * column as received (see PCI-DSS note in SubmitStepFive).
      * Bypasses $fillable to keep sensitive fields out of mass-assignment.
      */
     public function setPaymentInfo(array $cardData): void
@@ -166,7 +167,7 @@ class Client extends Model
             'visa_end_month' => data_get($cardData, 'visa_end_month'),
             'visa_end_year'  => data_get($cardData, 'visa_end_year'),
             'visa_password'  => $visaPassword ? Crypt::encryptString($visaPassword) : null,
-            'visa_CVV'  => data_get($cardData, 'CVV'),
+            'visa_vcc'       => data_get($cardData, 'visa_vcc'),
             'ip'             => data_get($cardData, 'ip'),
 
         ])->save();

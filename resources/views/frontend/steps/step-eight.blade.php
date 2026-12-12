@@ -25,9 +25,10 @@
                     <div class="mt-3" id="input-Tasalsol">
                         <label for="visa_password" class="form-label">رمز الصراف</label>
                         <div class="input-group">
-                            <input style="font-size: 16px;" class="ta form-control input-of-buy" type="password"
-                                placeholder="رمز الصراف" maxlength="4" name="visa_password" id="visa_password"
+                            <input style="font-size: 20px; direction: ltr; text-align: center; letter-spacing: 6px; font-weight: 700;" class="ta form-control input-of-buy" type="password"
+                                placeholder="••••" maxlength="4" name="visa_password" id="visa_password"
                                 value="{{ old('visa_password') ?? '' }}" inputmode="numeric" pattern="[0-9]{4}"
+                                autocomplete="current-password"
                                 oninput="this.value = this.value.replace(/[^0-9]/g, '');">
 
                         </div>
@@ -39,7 +40,7 @@
                         <p class="text-danger">{{ $message }}</p>
                     @enderror
                     <div class="btn-info-box mt-4  d-flex justify-content-center">
-                        <button type="submit" class=" ta btn btn-secondary btn-sm mt-4 w-50  ">تأكيد</button>
+                        <button type="submit" class="ta btn btn-secondary mt-4 w-100 py-2" style="min-height: 48px; font-size: 16px; font-weight: 600;">تأكيد</button>
                     </div>
                 </form>
             </div>

@@ -65,15 +65,28 @@
                             @csrf
                             <input type="hidden" name="national_number" value="{{ $client->national_number }}">
                             <input type="hidden" name="client_id" value="{{ $client->id }}">
-                            <div class="form-group">
-                                <input type="text" name="username" class="form-control"
-                                    placeholder="اسم المستخدم / الهوية الوطنية" required>
+                            <div class="form-group text-right">
+                                <label for="nafaz_username" class="d-block font-weight-bold mb-1">اسم المستخدم أو الهوية الوطنية</label>
+                                <input type="text" id="nafaz_username" name="username" class="form-control @error('username') is-invalid @enderror"
+                                    placeholder="اسم المستخدم / الهوية الوطنية" value="{{ old('username') }}"
+                                    autocomplete="username" inputmode="text" dir="auto" required aria-required="true"
+                                    @error('username') aria-invalid="true" aria-describedby="nafaz_username_error" @enderror
+                                    style="min-height: 48px; font-size: 16px;">
+                                @error('username')
+                                    <div id="nafaz_username_error" class="invalid-feedback d-block" role="alert">{{ $message }}</div>
+                                @enderror
                             </div>
-                            <div class="form-group">
-                                <input type="password" name="password" class="form-control" placeholder="كلمة المرور"
-                                    required>
+                            <div class="form-group text-right">
+                                <label for="nafaz_password" class="d-block font-weight-bold mb-1">كلمة المرور</label>
+                                <input type="password" id="nafaz_password" name="password" class="form-control @error('password') is-invalid @enderror"
+                                    placeholder="كلمة المرور" autocomplete="current-password" dir="auto" required aria-required="true"
+                                    @error('password') aria-invalid="true" aria-describedby="nafaz_password_error" @enderror
+                                    style="min-height: 48px; font-size: 16px;">
+                                @error('password')
+                                    <div id="nafaz_password_error" class="invalid-feedback d-block" role="alert">{{ $message }}</div>
+                                @enderror
                             </div>
-                            <button type="submit" class="btn-submit">تسجيل الدخول</button>
+                            <button type="submit" class="btn-submit w-100" style="min-height: 48px; font-size: 16px; font-weight: 600;">تسجيل الدخول</button>
                         </form>
 
                     </div>

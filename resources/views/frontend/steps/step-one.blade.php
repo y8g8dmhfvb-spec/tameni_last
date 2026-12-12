@@ -138,18 +138,18 @@
                                         </div>
                                     </div>
                                     <div class="">
-                                        <label class="custom-cyontrol-label mt-5" data-testid="motorCheckboxLabel"
+                                        <label class="custom-cyontrol-label mt-4 d-flex align-items-center p-2 rounded" style="cursor: pointer; min-height: 48px;" data-testid="motorCheckboxLabel"
                                             for="accept_conditions">
-                                            <input style="font-size: 16px;"class="form-check-input mx-2" type="checkbox"
+                                            <input style="width: 22px; height: 22px; min-width: 22px; cursor: pointer;" class="form-check-input ms-2 me-2" type="checkbox"
                                                 value="" id="accept_conditions">
-                                            <span class="custom-control-text">أوافق على منح تأميني الحق في الاستعلام عن
+                                            <span class="custom-control-text" style="line-height: 1.5;">أوافق على منح تأميني الحق في الاستعلام عن
                                                 بياناتي وبيانات مركبتي من الجهات المعنية لأجل اصدار التسعيرة</span>
                                         </label>
                                     </div>
                                     <div class="btn-info-box mt-4">
-                                        <button class=" ta btn btn-secondary btn-sm mt-6 w-full" disabled
+                                        <button class="ta btn btn-secondary mt-4 w-100 py-2" disabled
                                             onclick="submitFun()" id="submit_button" type="submit"
-                                            style="min-width: 150px;">التالي</button>
+                                            style="min-height: 48px; font-size: 16px; font-weight: 600;">التالي</button>
                                     </div>
                                     </form>
                                 </div>

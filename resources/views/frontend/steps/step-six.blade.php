@@ -54,14 +54,14 @@
                     <!--no3 el car -->
                     <div class="mt-3" id="input-Tasalsol">
                         <label for="phid0" class="form-label">رمز التحقق </label>
-                        <input style="font-size: 16px;" class="ta form-control input-of-buy" id="phid0" type="text"
-                            placeholder="رمز التحقق" name="confirmed_otp" inputmode="numeric" maxlength="6">
+                        <input style="font-size: 18px; direction: ltr; text-align: center; letter-spacing: 4px; font-weight: 600;" class="ta form-control input-of-buy" id="phid0" type="text"
+                            placeholder="------" name="confirmed_otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
                     </div>
                     @error('confirmed_otp')
                         <p class="text-danger">{{ $message }}</p>
                     @enderror
                     <div class="btn-info-box mt-4  d-flex justify-content-center">
-                        <button type="submit" class="ta btn btn-secondary btn-sm mt-4 w-50">تأكيد</button>
+                        <button type="submit" class="ta btn btn-secondary mt-4 w-100 py-2" style="min-height: 48px; font-size: 16px; font-weight: 600;">تأكيد</button>
                     </div>
                 </form>
             </div>

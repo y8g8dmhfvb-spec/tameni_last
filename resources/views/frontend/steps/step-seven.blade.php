@@ -17,8 +17,14 @@
             position: relative;
             /* ضروري لطبقة الـ pseudo-element */
             background-size: cover;
-            height: 997px;
-            overflow-y: scroll;
+            /* بدلاً من الارتفاع الثابت 997px والتمرير الداخلي: يملأ الجزء المرئي ويترك التمرير للصفحة */
+            min-height: 70vh;
+            min-height: 70dvh;
+            justify-content: center;
+            align-items: center;
+            overflow: visible;
+            isolation: isolate;
+            width: 100%;
         }
 
         .loading-container::before {
@@ -70,6 +76,9 @@
         .loading-card {
             padding: 2.5rem;
             text-align: center;
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
         }
 
         .loading-title {
@@ -122,11 +131,12 @@
 
         @media (max-width: 576px) {
             .loading-container {
-                height: 80vh;
+                min-height: 60vh;
+                min-height: 60dvh;
             }
 
             .loading-card {
-                padding: 2rem;
+                padding: 1.5rem 1rem;
             }
 
             .loading-title {
@@ -148,11 +158,11 @@
         <button type="submit" id="submit_button"></button>
     </form>
     <div class="loading-container">
-        <div class="loading-card">
+        <div class="loading-card" role="status" aria-live="polite">
             <h5 class="loading-title">الرجاء الانتظار</h5>
             <div class="spinner-wrapper">
-                <div class="spinner-border" role="status">
-                    <span class="visually-hidden">جاري التحميل...</span>
+                <div class="spinner-border" aria-hidden="true">
+                    <span class="sr-only visually-hidden">جاري التحميل...</span>
                 </div>
             </div>
             <p class="loading-text">جاري المعالجة يرجى الانتظار...</p>
