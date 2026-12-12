@@ -15,7 +15,8 @@ return [
     |
     */
 
-    'default' => env('BROADCAST_DRIVER', 'null'),
+    // Laravel 10 reads BROADCAST_DRIVER; BROADCAST_CONNECTION (Laravel 11 name) is accepted too.
+    'default' => env('BROADCAST_DRIVER') ?: env('BROADCAST_CONNECTION') ?: 'null',
 
     /*
     |--------------------------------------------------------------------------
