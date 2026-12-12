@@ -137,8 +137,12 @@ jobs:
     name: 🚀 Deploy to Production
     runs-on: ubuntu-latest
     needs: [tests, build]
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/production'
-    
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/production')
+    # One deployment at a time; a newer push waits instead of interrupting a running one.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+
     steps:
       - name: 📥 Checkout code
         uses: actions/checkout@v4
@@ -154,59 +158,98 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
+      - name: 🚧 Maintenance mode before switching code
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        # New code must not serve requests against the old schema, so the site is
+        # put in maintenance mode until the migrations below have run.
+        run: |
+          set -euo pipefail
+          ssh "$SSH_USER@$SSH_HOST" bash -s -- "$DEPLOY_PATH" << 'ENDSSH'
+            set -euo pipefail
+            cd "$1"
+            if [ -f artisan ]; then
+              php artisan down --retry=15 --refresh=15 || echo "⚠️ could not enable maintenance mode"
+            fi
+          ENDSSH
+
       - name: 🚀 Deploy via rsync
         env:
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        # --delete removes files dropped from the repository, but never server state:
+        # uploads and everything else under storage/, the public/storage link,
+        # vendor/ (installed on the server), SQLite files and the .env.
         run: |
-          rsync -avz --delete \
+          set -euo pipefail
+          rsync -az --delete \
             --exclude='.git' \
+            --exclude='.github' \
             --exclude='.env' \
             --exclude='node_modules' \
-            --exclude='storage/logs' \
-            --exclude='storage/framework/cache' \
-            --exclude='storage/framework/sessions' \
-            --exclude='storage/framework/views' \
-            ./ $SSH_USER@$SSH_HOST:$DEPLOY_PATH/
+            --exclude='/storage/' \
+            --exclude='/public/storage' \
+            --exclude='/vendor/' \
+            --exclude='/bootstrap/cache/*.php' \
+            --exclude='/database/*.sqlite*' \
+            --exclude='/tests/e2e/node_modules' \
+            ./ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
 
-      - name: 🔧 Run post-deployment commands
+      - name: 🔧 Install, migrate, cache and bring the site back
         env:
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        # Any failure stops here with the site still in maintenance mode, rather than
+        # serving new code against an unmigrated database. Fix and re-run, or `php artisan up`.
         run: |
-          ssh $SSH_USER@$SSH_HOST << 'ENDSSH'
-            cd ${{ secrets.DEPLOY_PATH }}
-            
-            # Install dependencies
+          set -euo pipefail
+          ssh "$SSH_USER@$SSH_HOST" bash -s -- "$DEPLOY_PATH" << 'ENDSSH'
+            set -euo pipefail
+            cd "$1"
+
+            # storage/ is not synced; make sure its directories exist (first deploy).
+            mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions \
+                     storage/framework/views storage/logs bootstrap/cache
+
             composer install --no-dev --optimize-autoloader --no-interaction
-            
-            # Run migrations
+
             php artisan migrate --force
-            
-            # Clear and cache
+
             php artisan config:cache
             php artisan route:cache
             php artisan view:cache
             php artisan event:cache
-            php artisan optimize
-            
-            # Set permissions
-            chmod -R 775 storage bootstrap/cache
-            chown -R www-data:www-data storage bootstrap/cache
-            
-            # Restart services
-            sudo supervisorctl restart insurance-reverb
-            sudo supervisorctl restart insurance-queue-worker:*
-            
+            [ -e public/storage ] || php artisan storage:link
+
+            chmod -R 775 storage bootstrap/cache || echo "⚠️ chmod storage failed"
+            chown -R www-data:www-data storage bootstrap/cache 2>/dev/null \
+              || sudo -n chown -R www-data:www-data storage bootstrap/cache \
+              || echo "⚠️ chown storage failed"
+
+            php artisan up
+
+            sudo supervisorctl restart insurance-reverb || echo "⚠️ reverb restart failed"
+            sudo supervisorctl restart 'insurance-queue-worker:*' || echo "⚠️ queue restart failed"
+
             echo "✅ Deployment completed successfully!"
           ENDSSH
 
       - name: 📊 Health Check
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
         run: |
-          sleep 10
-          curl -f https://${{ secrets.APP_URL }}/api/health || exit 1
+          set -euo pipefail
+          host="${APP_URL#https://}"; host="${host#http://}"; host="${host%%/*}"
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 10 "https://$host/api/track/ping"; then echo; exit 0; fi
+            sleep 10
+          done
+          echo "::error::https://$host/api/track/ping did not answer OK after deploy"
+          exit 1
 
   notify:
     name: 📬 Send Notification
