@@ -61,6 +61,8 @@
         var inFlight = false;
         var stopped = false;
         var finished = false; // form submitted or redirect started: never poll again
+        var pausedByPageHide = false; // page left (pagehide): resume only if restored from bfcache
+        var currentXhr = null;
         var needsReload = false; // 403/404: retry must reload the page, not just resume polling
 
         function $(id) {
@@ -100,6 +102,21 @@
             timer = null;
         }
 
+        // The flow is over (approved, rejected or the form was submitted): stop for good.
+        function finish() {
+            finished = true;
+            stop();
+            abortInFlight();
+        }
+
+        function abortInFlight() {
+            if (currentXhr && inFlight) {
+                var xhr = currentXhr;
+                currentXhr = null;
+                xhr.abort();
+            }
+        }
+
         function schedule(delay) {
             if (stopped || finished) return;
             clearTimeout(timer);
@@ -107,16 +124,16 @@
         }
 
         function onApproved() {
-            finished = true;
-            stop();
+            if (finished) return;
+            finish();
             setWaitingUi('تمت الموافقة، جاري تحويلك...');
             var form = $('form');
             if (form) form.submit();
         }
 
         function onRejected() {
-            finished = true;
-            stop();
+            if (finished) return;
+            finish();
             showMessage('تعذّر قبول بيانات البطاقة. سيتم إعادتك لإدخال بيانات بطاقة أخرى...', {
                 error: true,
                 keepSpinner: true
@@ -151,7 +168,7 @@
             }
 
             inFlight = true;
-            jQuery.ajax({
+            var xhr = currentXhr = jQuery.ajax({
                     url: statusUrl,
                     type: 'GET',
                     dataType: 'json',
@@ -159,6 +176,8 @@
                     timeout: REQUEST_TIMEOUT_MS
                 })
                 .done(function(data) {
+                    // A late response after the flow ended or the page was left must do nothing.
+                    if (finished || stopped) return;
                     consecutiveErrors = 0;
                     var status = data ? parseInt(data.status, 10) : 0;
 
@@ -169,7 +188,9 @@
                     $('wait-feedback').hidden = true;
                     schedule(POLL_INTERVAL_MS);
                 })
-                .fail(function(xhr) {
+                .fail(function(xhr, textStatus) {
+                    // Aborted on pagehide/finish, or the flow ended meanwhile: not a network error.
+                    if (finished || stopped || textStatus === 'abort') return;
                     if (xhr.status === 403) {
                         return onFatal('انتهت جلستك أو تغيّرت. يرجى إعادة تحميل الصفحة للمتابعة.', true);
                     }
@@ -188,6 +209,7 @@
                     schedule(xhr.status === 429 ? RATE_LIMIT_DELAY_MS : POLL_INTERVAL_MS);
                 })
                 .always(function() {
+                    if (currentXhr === xhr) currentXhr = null;
                     inFlight = false;
                 });
         }
@@ -221,6 +243,30 @@
                     clearTimeout(timer);
                     poll();
                 }
+            });
+
+            // Submitting the step form (by the poller or any other way) ends the flow.
+            var form = $('form');
+            if (form) {
+                form.addEventListener('submit', function() {
+                    finish();
+                });
+            }
+
+            // Leaving the page: stop the timer and cancel the request in flight.
+            window.addEventListener('pagehide', function() {
+                if (finished || stopped) return;
+                pausedByPageHide = true;
+                stop();
+                abortInFlight();
+            });
+
+            // Back/forward cache restore: resume waiting only if the flow has not ended.
+            window.addEventListener('pageshow', function(event) {
+                if (!event.persisted || !pausedByPageHide || finished) return;
+                pausedByPageHide = false;
+                inFlight = false;
+                restart(false);
             });
 
             poll();
