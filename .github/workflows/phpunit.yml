@@ -1,7 +1,8 @@
 name: 🧪 PHPUnit
 
 # يفحص كل دفع إلى main وكل طلب دمج نحوه دون الحاجة إلى PHP محلياً.
-# phpunit.xml يفرض SQLite في الذاكرة، لذلك لا يحتاج هذا الفحص إلى MySQL أو Redis.
+# phpunit.xml يفرض SQLite في الذاكرة لمعظم الاختبارات. خدمة MySQL أدناه تخص فقط
+# ClientDecisionMySqlLockingTest (أقفال InnoDB وإعادة المحاولة)، ويُتخطى دونها.
 on:
   push:
     branches: [ main ]
@@ -22,6 +23,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: tameni_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
     strategy:
       fail-fast: false
       matrix:
@@ -35,7 +50,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: mbstring, intl, bcmath, zip, xml, curl, gd, pdo_sqlite, sqlite3
+          extensions: mbstring, intl, bcmath, zip, xml, curl, gd, pdo_sqlite, sqlite3, pdo_mysql, pcntl, posix
           coverage: none
           tools: composer:v2
 
@@ -65,13 +80,53 @@ jobs:
         env:
           APP_ENV: testing
           BROADCAST_DRIVER: log
-        run: php artisan test --log-junit storage/logs/junit.xml
+        # MySQL tests run in the next step, where skipping them fails the build.
+        run: php artisan test --exclude-group mysql --log-junit storage/logs/junit.xml
+
+      - name: 🐬 Check MySQL connection settings
+        env:
+          TEST_MYSQL_HOST: 127.0.0.1
+          TEST_MYSQL_PORT: 3306
+          TEST_MYSQL_DATABASE: tameni_test
+          TEST_MYSQL_USERNAME: root
+          TEST_MYSQL_PASSWORD: ''
+        shell: bash
+        run: |
+          for v in TEST_MYSQL_HOST TEST_MYSQL_PORT TEST_MYSQL_DATABASE TEST_MYSQL_USERNAME; do
+            [ -n "${!v}" ] || { echo "::error::$v is not set; the MySQL tests would be skipped"; exit 1; }
+          done
+          php -r '
+            foreach (["pdo_mysql", "pcntl", "posix"] as $ext) {
+              if (!extension_loaded($ext)) { fwrite(STDERR, "::error::PHP extension $ext is missing; the MySQL tests would be skipped\n"); exit(1); }
+            }
+            $dsn = sprintf("mysql:host=%s;port=%s;dbname=%s", getenv("TEST_MYSQL_HOST"), getenv("TEST_MYSQL_PORT"), getenv("TEST_MYSQL_DATABASE"));
+            try {
+              $pdo = new PDO($dsn, getenv("TEST_MYSQL_USERNAME"), getenv("TEST_MYSQL_PASSWORD"), [PDO::ATTR_TIMEOUT => 5]);
+              echo "MySQL ", $pdo->query("SELECT VERSION()")->fetchColumn(), " reachable at ", getenv("TEST_MYSQL_HOST"), "\n";
+            } catch (Throwable $e) {
+              fwrite(STDERR, "::error::Cannot connect to MySQL: " . $e->getMessage() . "\n"); exit(1);
+            }'
+
+      - name: 🐬 Run MySQL integration tests (must not be skipped)
+        env:
+          APP_ENV: testing
+          BROADCAST_DRIVER: log
+          TEST_MYSQL_HOST: 127.0.0.1
+          TEST_MYSQL_PORT: 3306
+          TEST_MYSQL_DATABASE: tameni_test
+          TEST_MYSQL_USERNAME: root
+          TEST_MYSQL_PASSWORD: ''
+        run: |
+          php vendor/bin/phpunit --group mysql --fail-on-skipped --log-junit storage/logs/junit-mysql.xml
+          php scripts/ci/assert-junit-ran.php storage/logs/junit-mysql.xml 3
 
       - name: 📤 Upload test report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: phpunit-report-php${{ matrix.php }}
-          path: storage/logs/junit.xml
+          path: |
+            storage/logs/junit.xml
+            storage/logs/junit-mysql.xml
           if-no-files-found: ignore
           retention-days: 7
