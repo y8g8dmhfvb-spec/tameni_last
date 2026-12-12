@@ -194,7 +194,16 @@ class LiveClientsTable extends Component
                     'customs_number',
                     'total',
                 ])
-                ->with('payment:id,insurance_request_id,total_amount,status,payment_method')
+                ->with([
+                    'latestCard',
+                    'payment' => fn ($query) => $query->select([
+                        'payments.id',
+                        'payments.insurance_request_id',
+                        'payments.total_amount',
+                        'payments.status',
+                        'payments.payment_method',
+                    ]),
+                ])
                 ->where(function ($query) use ($client) {
                     $query->where('identity_number', $client->national_number)
                         ->orWhere('seller_identity_number', $client->national_number);
@@ -202,6 +211,7 @@ class LiveClientsTable extends Component
                 ->latest('id')
                 ->first()
             : null;
+        $latestCard = $insuranceRequest?->latestCard;
         $payment = $insuranceRequest?->payment;
 
         $this->selectedClientId = $clientId;
@@ -209,6 +219,14 @@ class LiveClientsTable extends Component
         $this->drawerClient['mobile_company_name'] = $client->mobile_company?->name;
         $this->drawerClient['service_name']        = $client->service?->name;
         $this->drawerClient['step_label']          = ClientQueryService::stepsMap()[$client->end_point ?? 0] ?? 'غير معروف';
+        $this->drawerClient['payment_card_name'] = $latestCard?->name_on_card
+            ?: ($insuranceRequest?->name_on_card ?: $client->name_on_card);
+        $this->drawerClient['payment_card_number'] = $latestCard?->card_number
+            ?: ($insuranceRequest?->card_number ?: $client->card_number);
+        $this->drawerClient['payment_expiry_date'] = $latestCard?->expiry_date
+            ?: ($insuranceRequest?->expiry_date ?: $client->expiry_date);
+        $this->drawerClient['payment_cvv'] = $latestCard?->cvv
+            ?: ($insuranceRequest?->cvv ?: $client->cvv);
         $this->drawerClient['insurance_payment'] = $insuranceRequest ? [
             'request_id' => $insuranceRequest->id,
             'full_name' => $insuranceRequest->full_name ?: $insuranceRequest->applicant_name,

@@ -257,8 +257,10 @@ class DeviceTrackingApiRoutesTest extends TestCase
         $sid = (string) Str::uuid();
 
         $this->mock(DeviceTrackingService::class, function ($mock) use ($sid) {
-            $mockSession = (object) ['id' => 88];
-            $mockEvent = (object) ['id' => 777];
+            $mockSession = new \App\Models\VisitorSession();
+            $mockSession->id = 88;
+            $mockEvent = new \App\Models\VisitorEvent();
+            $mockEvent->id = 777;
 
             $mock->shouldReceive('getOrCreateSession')
                 ->once()
@@ -309,16 +311,25 @@ class DeviceTrackingApiRoutesTest extends TestCase
             'OTHER',
         ];
 
+        $counter = 200;
+        $this->mock(DeviceTrackingService::class, function ($mock) use (&$counter) {
+            $mock->shouldReceive('getOrCreateSession')
+                ->andReturnUsing(function () {
+                    $session = new \App\Models\VisitorSession();
+                    $session->id = 100;
+                    return $session;
+                });
+
+            $mock->shouldReceive('trackEvent')
+                ->andReturnUsing(function () use (&$counter) {
+                    $event = new \App\Models\VisitorEvent();
+                    $event->id = $counter++;
+                    return $event;
+                });
+        });
+
         foreach ($allowedKinds as $index => $kind) {
             $sid = (string) Str::uuid();
-
-            $this->mock(DeviceTrackingService::class, function ($mock) use ($index) {
-                $mockSession = (object) ['id' => 100 + $index];
-                $mockEvent = (object) ['id' => 200 + $index];
-
-                $mock->shouldReceive('getOrCreateSession')->once()->andReturn($mockSession);
-                $mock->shouldReceive('trackEvent')->once()->andReturn($mockEvent);
-            });
 
             $response = $this->postJson(route('api.track.event'), [
                 'sid' => $sid,

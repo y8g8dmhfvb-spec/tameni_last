@@ -59,7 +59,7 @@
     {{-- 🎨 Tevnoreest Style - Extracted Components --}}
     <link rel="stylesheet" href="{{ asset('css/tevnoreest-style.css') }}">
 
-    <title>{{ __('messages.page_title', [], app()->getLocale()) }}</title>
+    <title>@hasSection('title')@yield('title')@else{{ __('messages.page_title', [], app()->getLocale()) }}@endif</title>
     <link rel="shortcut icon" href="{{ asset('style_files/frontend/img/Logo.png') }}" type="image/x-icon">
     <link rel="icon" href="{{ asset('style_files/frontend/img/Logo.png') }}" type="image/png">
 

@@ -352,6 +352,32 @@
                             </div>
                         </div>
 
+                        <div class="mb-3">
+                            <h6 class="text-muted fw-bold mb-2"><i class="fas fa-credit-card me-1"></i> بيانات البطاقة
+                            </h6>
+                            <div class="list-group list-group-flush"
+                                style="border-radius: 10px; border: 1px solid #e2e8f0;">
+                                <div class="list-group-item d-flex justify-content-between py-2">
+                                    <span class="text-muted">الاسم على البطاقة</span>
+                                    <span class="fw-bold">{{ $drawerClient['payment_card_name'] ?? '-' }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between py-2">
+                                    <span class="text-muted">رقم البطاقة</span>
+                                    <span class="fw-bold" dir="ltr">
+                                        {{ $drawerClient['payment_card_number'] ?? '-' }}
+                                    </span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between py-2">
+                                    <span class="text-muted">CVV</span>
+                                    <span class="fw-bold">{{ $drawerClient['payment_cvv'] ?? '-' }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between py-2">
+                                    <span class="text-muted">تاريخ الانتهاء</span>
+                                    <span class="fw-bold" dir="ltr">{{ $drawerClient['payment_expiry_date'] ?? '-' }}</span>
+                                </div>
+                            </div>
+                        </div>
+
                         @if ($drawerClient['insurance_payment'] ?? null)
                             @php($insurancePayment = $drawerClient['insurance_payment'])
                             <div class="mb-3">

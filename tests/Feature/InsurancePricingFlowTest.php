@@ -222,6 +222,7 @@ class InsurancePricingFlowTest extends TestCase
         $insuranceRequest = $this->createInsuranceRequest();
 
         $this->withSession([
+            'locale' => 'en',
             'allFormData' => ['id' => $insuranceRequest->id],
         ])->get(route('insuranceType'))
             ->assertOk()

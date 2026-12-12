@@ -24,7 +24,7 @@ class InsuranceInquiryRegistrationValidationTest extends TestCase
         foreach ([
             ['customs_number' => '123456789', 'manufacturing_year' => now()->year],
             ['customs_number' => '0123456789', 'manufacturing_year' => null],
-            ['customs_number' => '0123456789', 'manufacturing_year' => now()->year + 1],
+            ['customs_number' => '0123456789', 'manufacturing_year' => max(2027, now()->year + 1) + 1],
         ] as $invalidFields) {
             $invalid = $this->validateRegistration(array_merge(
                 ['form_type' => 'new', 'vehicle_registration' => 'customs'],

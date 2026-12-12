@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use App\Models\UserDevice;
+use Illuminate\Database\QueryException;
 use Symfony\Component\HttpFoundation\Response;
 
 class TrackDevice
@@ -19,22 +20,28 @@ class TrackDevice
         $ipAddress = $request->ip();
         $fingerprint = md5($userAgent . $ipAddress);
 
-        // Find or create device record
-        $device = UserDevice::firstOrCreate(
-            ['fingerprint' => $fingerprint],
-            [
-                'fingerprint' => $fingerprint,
-                'user_agent' => $userAgent,
-                'ip_address' => $ipAddress,
-                'last_seen_at' => now(),  // Use last_seen_at instead of last_seen
-            ]
-        );
+        // Device tracking must never break the page itself: if the tracking
+        // store is unavailable, report the error and continue the request.
+        try {
+            $device = UserDevice::firstOrCreate(
+                ['fingerprint' => $fingerprint],
+                [
+                    'fingerprint' => $fingerprint,
+                    'user_agent' => $userAgent,
+                    'ip_address' => $ipAddress,
+                    'last_seen_at' => now(),
+                ]
+            );
 
-        // Update last seen
-        $device->update(['last_seen_at' => now()]);
+            if (! $device->wasRecentlyCreated) {
+                $device->update(['last_seen_at' => now()]);
+            }
 
-        // Store device_id in request for later use
-        $request->merge(['device_id' => $device->id]);
+            // Store device_id in request for later use
+            $request->merge(['device_id' => $device->id]);
+        } catch (QueryException $e) {
+            report($e);
+        }
 
         return $next($request);
     }

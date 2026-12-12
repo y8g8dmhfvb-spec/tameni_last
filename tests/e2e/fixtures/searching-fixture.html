@@ -251,7 +251,6 @@
         .loader-building-track,
         .loader-clouds {
             will-change: transform;
-            transform: translateZ(0);
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
         }
@@ -519,21 +518,27 @@
         let rotationTimer = null;
         function startRotation() {
             if (rotationTimer || isReducedMotion) return;
-            rotationTimer = setInterval(() => {
+            rotationTimer = setInterval(async () => {
+                if (!logoEl || !nameEl) return;
+
                 logoIndex = (logoIndex + 1) % ROTATING_INSURERS.length;
-                const insurer = ROTATING_INSURERS[logoIndex];
-                if (logoEl && nameEl) {
-                    if (!isReducedMotion) {
-                        logoEl.classList.remove('animate-fade-in');
-                        void logoEl.offsetWidth; // إعادة تشغيل الحركة
-                    }
-                    logoEl.src = insurer.src;
-                    logoEl.alt = insurer.alt;
-                    if (!isReducedMotion) {
-                        logoEl.classList.add('animate-fade-in');
-                    }
-                    nameEl.textContent = insurer.alt;
+                const nextIndex = logoIndex;
+                const insurer = ROTATING_INSURERS[nextIndex];
+                const nextLogo = new Image();
+                nextLogo.src = insurer.src;
+
+                try {
+                    await nextLogo.decode();
+                } catch {
+                    return;
                 }
+
+                if (isReducedMotion || !rotationTimer || logoIndex !== nextIndex) return;
+
+                logoEl.classList.remove('animate-fade-in');
+                logoEl.src = insurer.src;
+                logoEl.alt = insurer.alt;
+                nameEl.textContent = insurer.alt;
             }, 1200);
         }
 

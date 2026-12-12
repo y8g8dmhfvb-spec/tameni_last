@@ -322,8 +322,8 @@ class HomePageFrontendController extends Controller
                 ->orderBy('price')
                 ->get();
 
-            // Self-healing fallback: if no offers exist in database, seed them automatically
-            if ($thirdPartyInsurances->isEmpty() && $fullInsurances->isEmpty() && Insurance::count() === 0) {
+            // Self-healing fallback: if no offers exist in database, seed them automatically (production/local only)
+            if (!app()->environment('testing') && $thirdPartyInsurances->isEmpty() && $fullInsurances->isEmpty() && Insurance::count() === 0) {
                 Artisan::call('db:seed', [
                     '--class' => 'InsuranceSeeder',
                     '--force' => true,

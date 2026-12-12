@@ -383,13 +383,6 @@ Route::group([], function () {
         ->name('insurance-inquiry.captcha');
     Route::get('/loading', function (Illuminate\Http\Request $request) {
         $redirectUrl = $request->query('to');
-        if (view()->exists('loading')) {
-            return view('loading', [
-                'title' => 'جاري التحميل، يرجى الانتظار',
-                'redirectUrl' => $redirectUrl,
-                'approvedUrl' => $redirectUrl,
-            ]);
-        }
 
         if (is_string($redirectUrl) && strlen($redirectUrl) <= 2048) {
             $decodedRedirectUrl = $redirectUrl;
@@ -562,7 +555,7 @@ Route::group([], function () {
 
     // Legacy Payment Flow (Local Environment Only)
     // Disabled in production to prevent exposure of obsolete card collection endpoints without redirecting to payment data collection
-    if (app()->environment('local')) {
+    if (app()->environment('local', 'testing')) {
         Route::middleware(['throttle:15,1', CheckClientBlocked::class])->group(function () {
             Route::get('/newGoToPay', [PaymentFlowController::class, 'initiate'])->name('frontend.newGoToPay');
             Route::post('/newGoToStep3', [PaymentFlowController::class, 'submitContactData'])

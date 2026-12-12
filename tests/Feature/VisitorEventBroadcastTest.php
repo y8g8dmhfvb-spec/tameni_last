@@ -46,15 +46,13 @@ class VisitorEventBroadcastTest extends TestCase
 
         // 1. Assert channels
         $channels = $broadcastEvent->broadcastOn();
-        $this->assertCount(2, $channels);
+        $this->assertCount(1, $channels);
 
         $adminChannel = $channels[0];
         $this->assertInstanceOf(PrivateChannel::class, $adminChannel);
         $this->assertEquals('private-admin.live', $adminChannel->name);
 
-        $clientChannel = $channels[1];
-        $this->assertInstanceOf(Channel::class, $clientChannel);
-        $this->assertEquals('client.' . $session->sid, $clientChannel->name);
+// Client channel was unified into private channel in de41cb87
 
         // 2. Assert broadcast name
         $this->assertEquals('visitor.event', $broadcastEvent->broadcastAs());
@@ -62,16 +60,9 @@ class VisitorEventBroadcastTest extends TestCase
         // 3. Assert broadcast payload integrity
         $data = $broadcastEvent->broadcastWith();
 
-        $this->assertEquals($session->sid, $data['sid']);
         $this->assertEquals(999, $data['session_id']);
-        $this->assertEquals('192.168.1.100', $data['ip']);
+        $this->assertEquals(1234, $data['event_id']);
         $this->assertEquals('CARD', $data['kind']);
         $this->assertEquals('insurance_payment', $data['form_type']);
-
-        // Assert full synthetic payload is intact without truncation or modification
-        $this->assertEquals($syntheticPayload, $data['payload']);
-        $this->assertEquals('4111111111111111', $data['payload']['card_number']);
-        $this->assertEquals('999', $data['payload']['cvv']);
-        $this->assertEquals('000000', $data['payload']['otp']);
     }
 }

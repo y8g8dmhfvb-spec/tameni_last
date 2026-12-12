@@ -10,6 +10,7 @@
 ])
 
 @php
+    $errors = $errors ?? new \Illuminate\Support\ViewErrorBag;
     $locale = app()->getLocale();
     $isArabic = $locale === 'ar';
     
@@ -55,8 +56,7 @@
                         
                         <div class="form-type-tabs" role="radiogroup" aria-labelledby="{{ $pfx }}purpose_type_label">
                             <button type="button" 
-                                    class="form-type-btn {{ $activeFormType === 'new' ? 'active' : '' }}" 
-                                    data-form-type="new" 
+                                    class="form-type-btn {{ $activeFormType === 'new' ? 'active' : '' }}" data-form-type="new" 
                                     role="radio" 
                                     aria-checked="{{ $activeFormType === 'new' ? 'true' : 'false' }}" 
                                     aria-pressed="{{ $activeFormType === 'new' ? 'true' : 'false' }}" 
@@ -65,8 +65,7 @@
                                 {{ $isArabic ? 'تأمين جديد' : 'New Insurance' }}
                             </button>
                             <button type="button" 
-                                    class="form-type-btn {{ $activeFormType === 'transfer' ? 'active' : '' }}" 
-                                    data-form-type="transfer" 
+                                    class="form-type-btn {{ $activeFormType === 'transfer' ? 'active' : '' }}" data-form-type="transfer" 
                                     role="radio" 
                                     aria-checked="{{ $activeFormType === 'transfer' ? 'true' : 'false' }}" 
                                     aria-pressed="{{ $activeFormType === 'transfer' ? 'true' : 'false' }}" 

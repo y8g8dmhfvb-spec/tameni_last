@@ -25,6 +25,8 @@ class CurrentPaymentFlowTest extends TestCase
         parent::setUp();
 
         app()->setLocale('ar');
+        $this->withHeader('Accept-Language', 'ar-SA,ar;q=0.9');
+        $this->withSession(['locale' => 'ar']);
     }
 
     // ─── 1. Success Outcome Tests ─────────────────────────────────
