@@ -32,6 +32,12 @@ function buildWaitPollingHtml() {
         JSON.stringify('/getEndPoint/42')
     );
     partialCode = partialCode.replace(
+        /@json\(route\('client\.decisionStream',\s*\$client->id\)\)/g,
+        JSON.stringify('/client-events/42')
+    );
+    // These specs cover the polling fallback: hide EventSource so the page polls.
+    partialCode = '<script>window.EventSource = undefined;</script>' + partialCode;
+    partialCode = partialCode.replace(
         /@json\(route\('stepFiveView',\s*\[.*?\]\)\)/g,
         JSON.stringify('/5/42/1098765432')
     );

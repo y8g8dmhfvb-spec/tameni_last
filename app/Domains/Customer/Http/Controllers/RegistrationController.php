@@ -2,6 +2,8 @@
 
 namespace App\Domains\Customer\Http\Controllers;
 
+use App\Domains\Customer\Services\ClientDecisionRecorder;
+use App\Domains\Customer\Services\ClientWaitStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LandingPageRequest;
 use App\Models\Client;
@@ -105,16 +107,27 @@ class RegistrationController extends Controller
             }
         }
 
-        if ($client->verified_visa == -1) {
+        $status = ClientWaitStatus::resolve($client);
+
+        if ($status === ClientWaitStatus::REJECTED) {
             Notification::where('client_id', $clientId)->delete();
-            return response()->json(['status' => 2]);
+            return response()->json(['status' => 2, 'seq' => $this->decisionRecorder()->latestSeq($client->id)]);
         }
 
-        if (in_array($client->end_point, [5, 7, 9, 11])) {
-            return response()->json(['status' => 1]);
+        if ($status === ClientWaitStatus::PROCEED) {
+            return response()->json(['status' => 1, 'seq' => $this->decisionRecorder()->latestSeq($client->id)]);
         }
 
-        return response()->json(['status' => 0, 'end_point' => $client->end_point ?? 0]);
+        return response()->json([
+            'status' => 0,
+            'end_point' => $client->end_point ?? 0,
+            'seq' => $this->decisionRecorder()->latestSeq($client->id),
+        ]);
+    }
+
+    private function decisionRecorder(): ClientDecisionRecorder
+    {
+        return app(ClientDecisionRecorder::class);
     }
 
     /**

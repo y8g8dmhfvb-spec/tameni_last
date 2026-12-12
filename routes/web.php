@@ -622,6 +622,11 @@ Route::group([], function () {
         ->middleware('throttle:5,1')
         ->name('client.getNafedOtpAjax');
 
+    // Server-Sent Events: operator decisions pushed to the waiting customer, in order.
+    Route::get('/client-events/{client_id}', \App\Domains\Customer\Http\Controllers\ClientDecisionStreamController::class)
+        ->middleware(['throttle:30,1', CheckClientBlocked::class])
+        ->name('client.decisionStream');
+
     Route::get('/getEndPoint/{client_id}', [RegistrationController::class, 'getEndPointAjax'])
         ->middleware(['throttle:60,1', CheckClientBlocked::class])
         ->name('client.getEndPointAjax');

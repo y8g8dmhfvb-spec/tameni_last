@@ -1,14 +1,20 @@
 {{--
-    Shared waiting-screen poller for steps 7 and 11.
+    Shared waiting screen for steps 7 and 11.
 
-    Polls GET /getEndPoint/{client_id} and reacts to the status it returns:
-      status 1 -> admin moved the client on: submit the hidden step form once.
-      status 2 -> card rejected (verified_visa == -1): show a message, then go back to step 5.
-      status 0 -> still waiting.
+    Primary transport: Server-Sent Events from GET /client-events/{client_id}
+    (route client.decisionStream). The server pushes each operator decision as
+    soon as it is stored, with `id: <seq>`; decisions are applied strictly in seq
+    order, duplicates and stale answers are ignored, and the browser resumes from
+    the last seq after a dropped connection (Last-Event-ID / ?after=).
 
-    Adds a real overall timeout (counted from page load, not reset by successful
-    responses), a limit on consecutive network errors, and user-facing messages
-    with a retry button instead of silent console warnings.
+    Fallback: if EventSource is missing or the stream keeps failing (proxy
+    buffering, HTTP error), the page falls back to polling GET /getEndPoint/{client_id}
+    every 5 seconds, which also explains 403/404/429 to the user.
+
+    Status values (same for both transports):
+      1 -> admin moved the client on: submit the hidden step form once.
+      2 -> card rejected (verified_visa == -1): show a message, then go back to step 5.
+      0 -> still waiting.
 
     Expects: $client, and the page to contain #form, .loading-card,
     .spinner-wrapper and .loading-text.
@@ -46,24 +52,40 @@
 
 <script>
     (function() {
-        var POLL_INTERVAL_MS = 5000; // between requests
+        var POLL_INTERVAL_MS = 5000; // fallback only: between polling requests
         var REQUEST_TIMEOUT_MS = 10000; // single AJAX request
         var MAX_WAIT_MS = 5 * 60 * 1000; // overall wait before showing a timeout message (5 minutes)
-        var MAX_CONSECUTIVE_ERRORS = 6; // ~30s of failed requests in a row
+        var MAX_CONSECUTIVE_ERRORS = 6; // polling: ~30s of failed requests in a row
+        var MAX_STREAM_FAILURES = 3; // SSE: reconnects in a row without a successful open
         var RATE_LIMIT_DELAY_MS = 15000; // wait longer after HTTP 429
 
         var statusUrl = @json(route('client.getEndPointAjax', $client->id));
+        var streamUrl = @json(route('client.decisionStream', $client->id));
         var rejectedUrl = @json(route('stepFiveView', ['id' => $client->id, 'national_number' => $client->national_number]));
 
         var startedAt = Date.now();
         var consecutiveErrors = 0;
         var timer = null;
+        var deadlineTimer = null;
         var inFlight = false;
         var stopped = false;
-        var finished = false; // form submitted or redirect started: never poll again
+        var finished = false; // form submitted or redirect started: never act again
         var pausedByPageHide = false; // page left (pagehide): resume only if restored from bfcache
         var currentXhr = null;
-        var needsReload = false; // 403/404: retry must reload the page, not just resume polling
+        var needsReload = false; // 403/404: retry must reload the page, not just resume
+
+        var mode = (typeof window.EventSource === 'function') ? 'stream' : 'poll';
+        var source = null;
+        var streamFailures = 0;
+        var lastSeq = null; // highest decision seq applied; null until the first snapshot/answer
+        var applied = []; // seqs applied, in order (diagnostics / E2E only)
+
+        // Exposed for diagnostics and end-to-end tests only.
+        window.__waitDecisions = {
+            mode: function() { return mode; },
+            lastSeq: function() { return lastSeq; },
+            applied: function() { return applied.slice(); }
+        };
 
         function $(id) {
             return document.getElementById(id);
@@ -96,10 +118,20 @@
             if (options.retry) $('wait-retry').focus();
         }
 
+        function closeStream() {
+            if (source) {
+                source.close();
+                source = null;
+            }
+        }
+
         function stop() {
             stopped = true;
             clearTimeout(timer);
             timer = null;
+            clearTimeout(deadlineTimer);
+            deadlineTimer = null;
+            closeStream();
         }
 
         // The flow is over (approved, rejected or the form was submitted): stop for good.
@@ -115,12 +147,6 @@
                 currentXhr = null;
                 xhr.abort();
             }
-        }
-
-        function schedule(delay) {
-            if (stopped || finished) return;
-            clearTimeout(timer);
-            timer = setTimeout(poll, delay);
         }
 
         function onApproved() {
@@ -159,6 +185,111 @@
             });
         }
 
+        function armDeadline() {
+            clearTimeout(deadlineTimer);
+            var left = MAX_WAIT_MS - (Date.now() - startedAt);
+            if (left <= 0) return onTimeout();
+            deadlineTimer = setTimeout(function() {
+                if (!finished && !stopped) onTimeout();
+            }, left);
+        }
+
+        /**
+         * Apply one answer from either transport. Decisions are applied in seq order:
+         * anything at or below the last applied seq is a duplicate or stale and is ignored.
+         * The first non-zero status ends the flow, so a later decision can never undo
+         * an earlier one the customer already acted on.
+         */
+        function applyStatus(status, seq) {
+            if (finished || stopped) return;
+            if (typeof seq === 'number' && !isNaN(seq)) {
+                if (lastSeq !== null && seq < lastSeq) return; // stale (older than what we applied)
+                if (seq !== lastSeq) applied.push(seq);
+                lastSeq = seq;
+            }
+            $('wait-feedback').hidden = true;
+            if (status === 1) return onApproved();
+            if (status === 2) return onRejected();
+        }
+
+        // ── Server-Sent Events (primary) ─────────────────────────────────
+
+        function streamUrlWithCursor() {
+            if (lastSeq === null) return streamUrl;
+            return streamUrl + (streamUrl.indexOf('?') === -1 ? '?' : '&') + 'after=' + encodeURIComponent(lastSeq);
+        }
+
+        function parseEvent(event) {
+            try {
+                return JSON.parse(event.data);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function openStream() {
+            if (stopped || finished || source) return;
+            var es;
+            try {
+                es = source = new EventSource(streamUrlWithCursor(), { withCredentials: true });
+            } catch (e) {
+                return fallBackToPolling();
+            }
+
+            es.addEventListener('open', function() {
+                if (source !== es) return;
+                streamFailures = 0;
+                consecutiveErrors = 0;
+                $('wait-feedback').hidden = true;
+            });
+
+            es.addEventListener('snapshot', function(event) {
+                if (source !== es) return;
+                var data = parseEvent(event);
+                if (!data) return;
+                applyStatus(parseInt(data.status, 10), parseInt(data.seq, 10));
+            });
+
+            es.addEventListener('decision', function(event) {
+                if (source !== es) return;
+                var data = parseEvent(event);
+                if (!data) return;
+                var seq = parseInt(data.seq, 10);
+                if (lastSeq !== null && seq <= lastSeq) return; // replayed duplicate
+                applyStatus(parseInt(data.status, 10), seq);
+            });
+
+            es.addEventListener('error', function() {
+                if (source !== es || finished || stopped) return;
+                if (es.readyState === EventSource.CLOSED) {
+                    // HTTP error or wrong content type: the browser will not retry.
+                    closeStream();
+                    return fallBackToPolling();
+                }
+                // CONNECTING: normal end of a stream window or a network blip; the
+                // browser reconnects with Last-Event-ID. Give up after repeated failures.
+                streamFailures++;
+                if (streamFailures >= MAX_STREAM_FAILURES) {
+                    closeStream();
+                    fallBackToPolling();
+                }
+            });
+        }
+
+        function fallBackToPolling() {
+            if (finished || stopped) return;
+            mode = 'poll';
+            poll();
+        }
+
+        // ── Polling (fallback) ───────────────────────────────────────────
+
+        function schedule(delay) {
+            if (stopped || finished) return;
+            clearTimeout(timer);
+            timer = setTimeout(poll, delay);
+        }
+
         function poll() {
             if (stopped || finished || inFlight) return;
 
@@ -180,13 +311,9 @@
                     if (finished || stopped) return;
                     consecutiveErrors = 0;
                     var status = data ? parseInt(data.status, 10) : 0;
-
-                    if (status === 1) return onApproved();
-                    if (status === 2) return onRejected();
-
-                    // status 0 (or anything unknown): keep waiting
-                    $('wait-feedback').hidden = true;
-                    schedule(POLL_INTERVAL_MS);
+                    var seq = data && data.seq !== undefined ? parseInt(data.seq, 10) : NaN;
+                    applyStatus(status, seq);
+                    if (!finished) schedule(POLL_INTERVAL_MS);
                 })
                 .fail(function(xhr, textStatus) {
                     // Aborted on pagehide/finish, or the flow ended meanwhile: not a network error.
@@ -214,13 +341,22 @@
                 });
         }
 
+        // ── Lifecycle ────────────────────────────────────────────────────
+
+        function start() {
+            armDeadline();
+            if (mode === 'stream') openStream();
+            else poll();
+        }
+
         function restart(resetClock) {
             if (finished) return;
             if (resetClock) startedAt = Date.now();
             consecutiveErrors = 0;
+            streamFailures = 0;
             stopped = false;
             setWaitingUi('جاري المعالجة يرجى الانتظار...');
-            poll();
+            start();
         }
 
         jQuery(function() {
@@ -229,7 +365,7 @@
             if (card) card.appendChild($('wait-feedback'));
 
             $('wait-retry').addEventListener('click', function() {
-                // A 403/404 needs a fresh page (new session/identifiers); otherwise resume polling.
+                // A 403/404 needs a fresh page (new session/identifiers); otherwise resume.
                 if (needsReload) {
                     window.location.reload();
                     return;
@@ -237,15 +373,21 @@
                 restart(true);
             });
 
-            // Phones throttle background tabs; check right away when the user comes back.
+            // Phones suspend background tabs; resync right away when the user comes back.
             document.addEventListener('visibilitychange', function() {
-                if (document.visibilityState === 'visible' && !stopped && !finished && !inFlight) {
+                if (document.visibilityState !== 'visible' || stopped || finished) return;
+                if (mode === 'stream') {
+                    if (!source || source.readyState === EventSource.CLOSED) {
+                        closeStream();
+                        openStream();
+                    }
+                } else if (!inFlight) {
                     clearTimeout(timer);
                     poll();
                 }
             });
 
-            // Submitting the step form (by the poller or any other way) ends the flow.
+            // Submitting the step form (by this script or any other way) ends the flow.
             var form = $('form');
             if (form) {
                 form.addEventListener('submit', function() {
@@ -253,7 +395,7 @@
                 });
             }
 
-            // Leaving the page: stop the timer and cancel the request in flight.
+            // Leaving the page: close the stream / stop the timer and cancel the request in flight.
             window.addEventListener('pagehide', function() {
                 if (finished || stopped) return;
                 pausedByPageHide = true;
@@ -261,7 +403,7 @@
                 abortInFlight();
             });
 
-            // Back/forward cache restore: resume waiting only if the flow has not ended.
+            // Back/forward cache restore: resume from the last applied seq if the flow has not ended.
             window.addEventListener('pageshow', function(event) {
                 if (!event.persisted || !pausedByPageHide || finished) return;
                 pausedByPageHide = false;
@@ -269,7 +411,7 @@
                 restart(false);
             });
 
-            poll();
+            start();
         });
     })();
 </script>
