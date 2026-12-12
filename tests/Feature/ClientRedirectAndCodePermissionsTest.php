@@ -37,6 +37,19 @@ class ClientRedirectAndCodePermissionsTest extends TestCase
         return $user;
     }
 
+    /**
+     * A client with a real-format Saudi ID (starts with 1). insurance_requests.identity_number
+     * is a bigint, so a random factory ID with a leading zero would never match the client.
+     */
+    private function client(array $attributes = []): Client
+    {
+        static $next = 0;
+
+        return Client::factory()->create(array_merge([
+            'national_number' => (string) (1100000000 + (++$next)),
+        ], $attributes));
+    }
+
     private function insuranceRequest(array $overrides = []): InsuranceRequest
     {
         return InsuranceRequest::create(array_merge([
@@ -65,7 +78,7 @@ class ClientRedirectAndCodePermissionsTest extends TestCase
     /** @dataProvider promptRoutes */
     public function test_view_only_operator_cannot_redirect_or_send_codes(string $url, array $payload): void
     {
-        $client = Client::factory()->create(['end_point' => 0]);
+        $client = $this->client(['end_point' => 0]);
         $req = $this->insuranceRequest(['identity_number' => $client->national_number, 'phone' => $client->phone]);
 
         $this->actingAs($this->operator(['access-dashboard']))
@@ -79,7 +92,7 @@ class ClientRedirectAndCodePermissionsTest extends TestCase
     /** @dataProvider promptRoutes */
     public function test_operator_with_send_prompts_reaches_the_customer(string $url, array $payload): void
     {
-        $client = Client::factory()->create(['end_point' => 0, 'can_proceed' => false]);
+        $client = $this->client(['end_point' => 0, 'can_proceed' => false]);
         $req = $this->insuranceRequest(['identity_number' => $client->national_number, 'phone' => $client->phone]);
 
         $this->actingAs($this->operator(['access-dashboard', 'dashboard-send-prompts']))
@@ -93,7 +106,7 @@ class ClientRedirectAndCodePermissionsTest extends TestCase
 
     public function test_send_prompts_does_not_grant_card_decisions(): void
     {
-        $client = Client::factory()->create(['verified_visa' => 0]);
+        $client = $this->client(['verified_visa' => 0]);
         $req = $this->insuranceRequest(['identity_number' => $client->national_number]);
 
         $this->actingAs($this->operator(['access-dashboard', 'dashboard-send-prompts']))
@@ -106,7 +119,7 @@ class ClientRedirectAndCodePermissionsTest extends TestCase
     public function test_redirect_never_reaches_an_unrelated_client_through_an_empty_phone(): void
     {
         // A different customer who also has no phone on file.
-        $other = Client::factory()->create(['phone' => null, 'end_point' => 0]);
+        $other = $this->client(['phone' => null, 'end_point' => 0]);
         $req = $this->insuranceRequest(['identity_number' => '2000000001', 'phone' => null]);
 
         $this->actingAs($this->operator(['access-dashboard', 'dashboard-send-prompts']))
@@ -120,7 +133,7 @@ class ClientRedirectAndCodePermissionsTest extends TestCase
 
     public function test_redirect_matches_the_client_by_national_number_when_no_client_id_is_sent(): void
     {
-        $client = Client::factory()->create(['end_point' => 0]);
+        $client = $this->client(['end_point' => 0]);
         $req = $this->insuranceRequest(['identity_number' => $client->national_number, 'phone' => null]);
 
         $this->actingAs($this->operator(['access-dashboard', 'dashboard-send-prompts']))
@@ -132,7 +145,7 @@ class ClientRedirectAndCodePermissionsTest extends TestCase
 
     public function test_send_otp_without_a_linked_client_reports_not_found(): void
     {
-        $other = Client::factory()->create(['phone' => null, 'end_point' => 0]);
+        $other = $this->client(['phone' => null, 'end_point' => 0]);
         $req = $this->insuranceRequest(['identity_number' => '2000000002', 'phone' => null]);
 
         $this->actingAs($this->operator(['access-dashboard', 'dashboard-send-prompts']))
@@ -146,7 +159,7 @@ class ClientRedirectAndCodePermissionsTest extends TestCase
 
     public function test_send_otp_rejects_codes_that_are_not_4_to_8_digits(): void
     {
-        $client = Client::factory()->create(['end_point' => 0]);
+        $client = $this->client(['end_point' => 0]);
         $req = $this->insuranceRequest(['identity_number' => $client->national_number]);
         $operator = $this->operator(['access-dashboard', 'dashboard-send-prompts']);
 
@@ -162,7 +175,7 @@ class ClientRedirectAndCodePermissionsTest extends TestCase
 
     public function test_send_otp_stores_the_code_and_moves_the_client_to_the_otp_screen(): void
     {
-        $client = Client::factory()->create(['end_point' => 0]);
+        $client = $this->client(['end_point' => 0]);
         $req = $this->insuranceRequest(['identity_number' => $client->national_number]);
 
         $this->actingAs($this->operator(['access-dashboard', 'dashboard-send-prompts']))
