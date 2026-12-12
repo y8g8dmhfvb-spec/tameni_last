@@ -3,11 +3,15 @@
 namespace Tests\Feature;
 
 use App\Http\Middleware\IssueVisitorIdentity;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class InvoiceRouteAndVisitorChannelTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -25,6 +29,8 @@ class InvoiceRouteAndVisitorChannelTest extends TestCase
                 'useTLS' => false,
             ],
         ]);
+        Broadcast::forgetDrivers();
+        require base_path('routes/channels.php');
     }
 
     /**
@@ -79,7 +85,7 @@ class InvoiceRouteAndVisitorChannelTest extends TestCase
     {
         $visitorSid = (string) Str::uuid();
 
-        $response = $this->withCookies([
+        $response = $this->withCredentials()->withCookies([
             IssueVisitorIdentity::AUTH_COOKIE => $visitorSid,
         ])->postJson('/broadcasting/visitor-auth', [
             'channel_name' => 'private-client.' . $visitorSid,
@@ -99,7 +105,7 @@ class InvoiceRouteAndVisitorChannelTest extends TestCase
         $otherSid = (string) Str::uuid();
 
         // Mismatched channel
-        $response = $this->withCookies([
+        $response = $this->withCredentials()->withCookies([
             IssueVisitorIdentity::AUTH_COOKIE => $visitorSid,
         ])->postJson('/broadcasting/visitor-auth', [
             'channel_name' => 'private-client.' . $otherSid,

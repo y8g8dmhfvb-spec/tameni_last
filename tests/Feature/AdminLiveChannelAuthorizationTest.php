@@ -29,6 +29,8 @@ class AdminLiveChannelAuthorizationTest extends TestCase
                 'useTLS' => false,
             ],
         ]);
+        \Illuminate\Support\Facades\Broadcast::forgetDrivers();
+        require base_path('routes/channels.php');
     }
 
     /**

@@ -284,6 +284,7 @@ class AuthenticationTest extends TestCase
             'broadcasting.connections.pusher.app_id' => 'test-app-id',
         ]);
         Broadcast::forgetDrivers();
+        require base_path('routes/channels.php');
 
         $this->actingAs($user, 'web')
             ->postJson('/broadcasting/auth', [

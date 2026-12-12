@@ -37,9 +37,9 @@ class DashboardAuthorizationAndAuditTest extends TestCase
         }
 
         $this->viewer = $this->makeUser('viewer', ['access-dashboard']);
-        $this->cardManager = $this->makeUser('staff', ['access-dashboard', 'dashboard-manage-cards']);
-        $this->promptSender = $this->makeUser('staff', ['access-dashboard', 'dashboard-send-prompts']);
-        $this->clientManager = $this->makeUser('staff', ['access-dashboard', 'dashboard-manage-clients']);
+        $this->cardManager = $this->makeUser('user', ['access-dashboard', 'dashboard-manage-cards']);
+        $this->promptSender = $this->makeUser('user', ['access-dashboard', 'dashboard-send-prompts']);
+        $this->clientManager = $this->makeUser('user', ['access-dashboard', 'dashboard-manage-clients']);
         $this->superAdmin = $this->makeUser('super_admin', []);
     }
 

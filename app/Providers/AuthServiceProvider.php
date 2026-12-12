@@ -47,7 +47,7 @@ class AuthServiceProvider extends ServiceProvider
 
         Gate::define('manage-clients', fn ($user = null) => $this->allows($user, ['admin'], ['manage-clients']));
 
-        Gate::define('manage-settings', fn ($user = null) => $this->allows($user, ['admin'], ['manage-settings']));
+        Gate::define('manage-settings', fn ($user = null) => $this->allows($user, [], ['manage-settings']));
 
         Gate::define('enable-push-notifications', function ($user = null) {
             if (auth()->guard('super_admin')->check()) {

@@ -745,7 +745,3 @@ Route::post('/broadcasting/visitor-auth', App\Http\Controllers\Broadcasting\Visi
     ->middleware('throttle:60,1')
     ->name('broadcasting.visitor-auth');
 
-// SPA Catch-All Route (fallback for client-side routing, excluding system paths)
-Route::get('/{any?}', function () {
-    abort(404);
-})->where('any', '^(?!api|admin|dashboard|super_admin|broadcasting|storage|assets|fonts|style_files|build).*$');

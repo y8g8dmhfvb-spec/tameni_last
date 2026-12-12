@@ -40,7 +40,7 @@ class AdminDashboardStatusSyncTest extends TestCase
             ->assertSee('Dashboard Status Test')
             ->assertSee('Corolla')
             ->assertSee('ملخص الدفع')
-            ->assertSee('setInterval(refreshDashboardRequests, 5000)', false)
+            ->assertSee('setInterval(refreshDashboardRequests, 15000)', false)
             ->assertDontSee('TEST_CARD_SECRET')
             ->assertDontSee('TEST_CVV')
             ->assertDontSee('TEST_VERIFICATION_CODE');
