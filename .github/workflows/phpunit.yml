@@ -47,7 +47,7 @@ jobs:
           restore-keys: composer-${{ runner.os }}-php${{ matrix.php }}-
 
       - name: 📦 Install Composer dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress --ignore-platform-req=php
+        run: composer install --prefer-dist --no-interaction --no-progress --ignore-platform-req=php --ignore-platform-req=php-64bit
 
       - name: 🔎 Lint PHP syntax
         shell: bash
