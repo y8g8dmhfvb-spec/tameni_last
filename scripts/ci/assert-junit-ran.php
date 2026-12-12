@@ -7,7 +7,8 @@
  *
  * Fails when the report is missing or unreadable, ran fewer than <min-tests>
  * tests, or has any skipped, failed or errored test. Used to make sure the
- * MySQL integration tests were not silently skipped for lack of a connection.
+ * MySQL integration tests and the SSE-behind-proxy browser tests were not
+ * silently skipped for lack of a database or server.
  */
 
 [$script, $file, $min] = $argv + [null, null, '1'];
@@ -55,7 +56,7 @@ if ($totals['failures'] + $totals['errors'] > 0) {
 }
 
 if ($problems !== []) {
-    fwrite(STDERR, "❌ MySQL integration tests did not run cleanly:\n" . implode("\n", $problems) . "\n");
+    fwrite(STDERR, "❌ Tests in {$file} did not run cleanly:\n" . implode("\n", $problems) . "\n");
     exit(1);
 }
 

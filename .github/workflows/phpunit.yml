@@ -130,3 +130,91 @@ jobs:
             storage/logs/junit-mysql.xml
           if-no-files-found: ignore
           retention-days: 7
+
+  sse-proxy:
+    name: SSE behind Nginx + PHP-FPM (production proxy config)
+    # Ubuntu 24.04 like production: PHP 8.3-FPM and Nginx from the distro packages.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🐘 Setup PHP 8.3 with FPM
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, bcmath, zip, xml, curl, gd, pdo_sqlite, sqlite3
+          coverage: none
+          tools: composer:v2
+
+      - name: 🌐 Install Nginx and PHP-FPM
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q nginx php8.3-fpm
+          # Only the binaries are used; start.sh runs its own unprivileged instances.
+          sudo systemctl stop nginx php8.3-fpm || true
+
+      - name: 📦 Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ runner.os }}-php8.3-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-php8.3-
+
+      - name: 📦 Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress --ignore-platform-req=php --ignore-platform-req=php-64bit
+
+      - name: 🟢 Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 🎭 Install Playwright and Chromium
+        working-directory: tests/e2e
+        run: |
+          npm install --no-save --no-package-lock
+          npx playwright install --with-deps chromium
+
+      - name: 🚀 Start app behind the production Nginx server block
+        env:
+          SSE_WORK: ${{ runner.temp }}/sse-proxy
+          PHP_FPM_BIN: /usr/sbin/php-fpm8.3
+          NGINX_BIN: /usr/sbin/nginx
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          bash scripts/ci/sse-proxy/start.sh
+
+      - name: 🧪 Run SSE proxy tests (must not be skipped)
+        working-directory: tests/e2e
+        env:
+          SSE_WORK: ${{ runner.temp }}/sse-proxy
+          REQUIRE_SSE_PROXY: '1'
+          PLAYWRIGHT_JUNIT_OUTPUT_NAME: ${{ runner.temp }}/junit-sse-proxy.xml
+        run: |
+          npx playwright test sse-proxy.spec.js --reporter=list,junit
+          php ../../scripts/ci/assert-junit-ran.php "$PLAYWRIGHT_JUNIT_OUTPUT_NAME" 5
+
+      - name: 📋 Proxy logs on failure
+        if: failure()
+        env:
+          SSE_WORK: ${{ runner.temp }}/sse-proxy
+        run: |
+          tail -n 100 "$SSE_WORK/nginx-error.log" "$SSE_WORK/nginx-access.log" "$SSE_WORK/php-fpm.log" storage/logs/*.log 2>/dev/null || true
+
+      - name: 🛑 Stop proxy
+        if: always()
+        env:
+          SSE_WORK: ${{ runner.temp }}/sse-proxy
+        run: bash scripts/ci/sse-proxy/stop.sh
+
+      - name: 📤 Upload SSE proxy report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sse-proxy-report
+          path: ${{ runner.temp }}/junit-sse-proxy.xml
+          if-no-files-found: ignore
+          retention-days: 7
