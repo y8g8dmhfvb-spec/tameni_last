@@ -107,8 +107,7 @@ class HomePageFrontendController extends Controller
             DB::transaction(function () use ($request, $created_data) {
                 $insuranceRequest = InsuranceRequest::create($created_data);
 
-                // Fire real-time event for admin dashboard
-                event(new \App\Events\NewInsuranceRequestCreated($insuranceRequest));
+                // The admin dashboard is notified by InsuranceRequestObserver after commit.
 
                 // Save form data to session
                 $created_data['id'] = $insuranceRequest->id;
@@ -673,7 +672,7 @@ class HomePageFrontendController extends Controller
             ]);
 
             try {
-                event(new \App\Events\DashboardUpdated(
+                \App\Support\LiveBroadcast::send(new \App\Events\DashboardUpdated(
                     eventType: 'form_submission',
                     data: [
                         'form_type' => 'payment',

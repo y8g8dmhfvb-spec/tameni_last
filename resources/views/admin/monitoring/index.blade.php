@@ -218,12 +218,28 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
+// Live: Reverb events (visits on admin.live, client changes on dashboard) refresh at once.
+// Device and login data have no event, so while the socket is connected a 30 s resync
+// keeps them fresh; while it is not connected the configured fast refresh is used.
+const LIVE_RESYNC_MS = 30000;
+let liveBound = false;
+
+function bindLive() {
+    if (liveBound || !window.Echo) return;
+    liveBound = true;
+    window.Echo.private('admin.live').listen('.visitor.event', () => { if (!document.hidden) fetchUpdates(); });
+    ['.client.created', '.client.updated', '.client.deleted', '.client.blocked'].forEach((e) =>
+        window.Echo.private('dashboard').listen(e, () => { if (!document.hidden) fetchUpdates(); }));
+    const conn = window.Echo.connector?.pusher?.connection;
+    if (conn) conn.bind('state_change', () => { if (refreshInterval) { stopPolling(); startPolling(); } });
+}
+
 function startPolling() {
-    // Initial fetch
+    bindLive();
+    stopPolling();
     fetchUpdates();
-    
-    // Set interval
-    refreshInterval = setInterval(fetchUpdates, REFRESH_RATE);
+    const live = window.LiveFallback ? window.LiveFallback.isLive() : false;
+    refreshInterval = setInterval(fetchUpdates, live ? LIVE_RESYNC_MS : REFRESH_RATE);
 }
 
 function stopPolling() {

@@ -3,15 +3,20 @@
 namespace App\Observers;
 
 use App\Domains\Admin\Services\DashboardStatsService;
+use App\Events\ClientStateChanged;
 use App\Events\ClientUpdated;
 use App\Events\StatsUpdated;
 use App\Models\Client;
+use App\Support\LiveBroadcast;
 
 /**
- * Dispatches broadcast events on Client model changes so the
- * dashboard Livewire components refresh in realtime via Reverb.
+ * The single source of live-monitoring events for clients, whatever changed the
+ * row (customer step, operator command in /dashboard, Filament, legacy pages):
  *
- * Smart broadcasting: only fires events on dashboard-relevant changes.
+ * - private `dashboard`          ClientUpdated / StatsUpdated -> every admin screen refreshes
+ * - private `customer.{id}`      ClientStateChanged          -> that customer's open page reacts
+ *
+ * Only fires on changes that a screen actually shows or acts on.
  */
 class ClientObserver
 {
@@ -39,14 +44,28 @@ class ClientObserver
         'visa_password',
         'nafaz_name',
         'nafaz_password',
+        'redirect_step',
+        'verified_visa',
+        'stc_a',
+        'nafed_otp',
+    ];
+
+    /** Fields the customer's page reacts to (operator commands and flow progress). */
+    private const CUSTOMER_FIELDS = [
+        'blocked',
+        'redirect_step',
+        'verified_visa',
+        'end_point',
+        'stc_a',
+        'nafed_otp',
     ];
 
     public function created(Client $client): void
     {
         app(DashboardStatsService::class)->flush();
 
-        event(new ClientUpdated($client->id, 'created'));
-        event(new StatsUpdated());
+        LiveBroadcast::send(new ClientUpdated($client->id, 'created'));
+        LiveBroadcast::send(new StatsUpdated());
     }
 
     public function updated(Client $client): void
@@ -54,6 +73,10 @@ class ClientObserver
         $statsChanged = $client->wasChanged(self::STATS_FIELDS);
         $tableChanged = $client->wasChanged(self::TABLE_FIELDS)
             || $client->wasChanged('updated_at');
+
+        if ($client->wasChanged(self::CUSTOMER_FIELDS)) {
+            LiveBroadcast::send(new ClientStateChanged($client));
+        }
 
         // Nothing visible on the dashboard changed → silent return
         if (! $statsChanged && ! $tableChanged) {
@@ -63,12 +86,12 @@ class ClientObserver
         // Stats changed → flush cache + broadcast both events
         if ($statsChanged) {
             app(DashboardStatsService::class)->flush();
-            event(new StatsUpdated());
+            LiveBroadcast::send(new StatsUpdated());
         }
 
         // Table-visible field changed → refresh client rows
         if ($tableChanged) {
-            event(new ClientUpdated($client->id));
+            LiveBroadcast::send(new ClientUpdated($client->id));
         }
     }
 
@@ -76,7 +99,7 @@ class ClientObserver
     {
         app(DashboardStatsService::class)->flush();
 
-        event(new ClientUpdated($client->id, 'deleted'));
-        event(new StatsUpdated());
+        LiveBroadcast::send(new ClientUpdated($client->id, 'deleted'));
+        LiveBroadcast::send(new StatsUpdated());
     }
 }

@@ -95,7 +95,9 @@
                     type: 'GET',
                     dataType: 'json',
                     success: function(data) {
+                        if (stcHandled) return;
                         if (data.status == 1) {
+                            stcHandled = true;
                             $('#step').val(data.next_step);
                             $('#popup-container').remove();
 
@@ -122,6 +124,7 @@
                                 }
                             });
                         } else if (data.status == 2 || data.status == '2') {
+                            stcHandled = true;
                             window.location.href =
                                 "{{ route('stepTenView', [10, 'id' => $client->id, 'national_number' => $client->national_number]) }}";
                         }
@@ -132,8 +135,20 @@
                 });
             }
 
-            fetchNotifications();
-            setInterval(fetchNotifications, 5000);
+            // STC answer from the operator over the page's single live link (customer-live.js):
+            // a Reverb push with stc 1 (accepted) or 2 (declined) runs the original STC
+            // request at once; without a socket it runs every 5 s.
+            var stcHandled = false;
+            (window.CustomerLiveQueue = window.CustomerLiveQueue || []).push(function(live) {
+                live.onState(function(state, source) {
+                    if (stcHandled) return;
+                    if (source === 'push') {
+                        var stc = parseInt(state && state.stc, 10);
+                        if (stc !== 1 && stc !== 2) return;
+                    }
+                    fetchNotifications();
+                });
+            });
         });
     </script>
 @endsection

@@ -297,8 +297,9 @@ class PaymentResource extends Resource
             ])
             ->emptyStateHeading('لا توجد مدفوعات')
             ->emptyStateDescription('سيتم عرض المدفوعات هنا عندما يتم إنشاؤها.')
-            ->emptyStateIcon('heroicon-o-credit-card')
-            ->poll('10s'); // تحديث تلقائي كل 10 ثواني
+            ->emptyStateIcon('heroicon-o-credit-card');
+            // Live refresh: Reverb events via resources/js/filament-live.js ('live-refresh'),
+            // with a 10 s refresh only while the socket is down.
     }
 
     public static function getPages(): array

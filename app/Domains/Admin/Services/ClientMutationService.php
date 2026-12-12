@@ -2,8 +2,6 @@
 
 namespace App\Domains\Admin\Services;
 
-use App\Domains\Customer\Models\ClientDecision;
-use App\Domains\Customer\Services\ClientDecisionRecorder;
 use App\Models\Client;
 use App\Models\ClientSession;
 use Carbon\Carbon;
@@ -115,7 +113,7 @@ class ClientMutationService
     {
         $client = Client::findOrFail($clientId);
 
-        $this->decisions()->record($client, ClientDecision::TYPE_APPROVE_CARD, [
+        $this->applyLocked($client, [
             'card_approval_status' => 'approved',
             'card_rejection_reason' => null,
             'reviewed_by' => $reviewedBy ?? auth()->id() ?? 1,
@@ -138,7 +136,7 @@ class ClientMutationService
     ): Client {
         $client = Client::findOrFail($clientId);
 
-        $this->decisions()->record($client, ClientDecision::TYPE_REJECT_CARD, [
+        $this->applyLocked($client, [
             'card_approval_status' => 'rejected',
             'card_rejection_reason' => $rejectionReason,
             'reviewed_by' => $reviewedBy ?? auth()->id() ?? 1,
@@ -158,7 +156,7 @@ class ClientMutationService
         $client = Client::findOrFail($clientId);
         $oldEndpoint = $client->end_point;
 
-        $this->decisions()->record($client, ClientDecision::TYPE_REDIRECT, [
+        $this->applyLocked($client, [
             'end_point' => $newEndpoint,
             'admin_notes' => $adminNotes ?? $client->admin_notes,
         ]);
@@ -245,11 +243,11 @@ class ClientMutationService
         };
 
         if ($client->isDirty('end_point')) {
-            // Operator confirmed/declined an OTP: the end_point change is a decision
-            // the waiting customer must receive, in order.
+            // Operator confirmed/declined an OTP: applied under the row lock;
+            // ClientObserver pushes the new state to the waiting customer.
             $pending = $client->getDirty();
             $client->syncOriginal();
-            $this->decisions()->record($client, ClientDecision::TYPE_REDIRECT, $pending);
+            $this->applyLocked($client, $pending);
             return $client;
         }
 
@@ -363,7 +361,7 @@ class ClientMutationService
     public function rejectVisa(int $clientId): Client
     {
         $client = Client::findOrFail($clientId);
-        $this->decisions()->record($client, ClientDecision::TYPE_REJECT_CARD, ['verified_visa' => -1]);
+        $this->applyLocked($client, ['verified_visa' => -1]);
         return $client;
     }
 
@@ -378,8 +376,24 @@ class ClientMutationService
         return $client;
     }
 
-    private function decisions(): ClientDecisionRecorder
+    /**
+     * The one way an operator command changes a client row, used by every admin screen
+     * (operations room, Filament, legacy client pages). The row is locked so two
+     * operators acting together are serialised; ClientObserver broadcasts the committed
+     * state to the dashboard and to the customer's page.
+     *
+     * @param  array|callable(Client):void  $changes
+     */
+    public function applyLocked(Client $client, array|callable $changes): Client
     {
-        return app(ClientDecisionRecorder::class);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($client, $changes) {
+            /** @var Client $locked */
+            $locked = Client::whereKey($client->getKey())->lockForUpdate()->firstOrFail();
+            is_callable($changes) ? $changes($locked) : $locked->forceFill($changes);
+            $locked->save();
+            $client->setRawAttributes($locked->getAttributes(), true);
+        });
+
+        return $client;
     }
 }

@@ -318,15 +318,18 @@
                     }
                 }, 1000);
 
+                var otpShown = false;
+
                 function pollOTP() {
+                    if (otpShown) return;
                     $.ajax({
                         url: '{{ route('client.getNafedOtpAjax', $client->id) }}',
                         type: 'GET',
                         dataType: 'json',
                         success: function(data) {
-                            if (data.status == 1) {
+                            if (data.status == 1 && !otpShown) {
+                                otpShown = true;
                                 $('#nafed_otp_popup').text(data.nafed_otp);
-                                clearInterval(pollInterval);
 
                                 // Smooth transition between views
                                 initialView.classList.add('fade-out');
@@ -343,14 +346,20 @@
                     });
                 }
 
-                // Initial poll and setup interval
-                pollOTP();
-                const pollInterval = setInterval(pollOTP, 5000);
+                // The Nafath code is read over the page's single live link (customer-live.js):
+                // a Reverb push says the operator entered it (nafath_ready), then the code
+                // itself is fetched from the session-protected endpoint (it never travels
+                // over the socket). Without a socket the check runs every 5 s.
+                (window.CustomerLiveQueue = window.CustomerLiveQueue || []).push(function(live) {
+                    live.onState(function(state, source) {
+                        if (source === 'push' && !(state && state.nafath_ready)) return;
+                        pollOTP();
+                    });
+                });
 
                 // Cleanup on page unload
-                $(window).on('unload', function() {
+                $(window).on('pagehide', function() {
                     clearInterval(timer);
-                    clearInterval(pollInterval);
                 });
             });
         </script>

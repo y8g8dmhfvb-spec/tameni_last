@@ -38,7 +38,7 @@ class LiveDashboardController extends Controller
         SecurityService $security
     ) {
         $this->middleware('auth');
-        $this->middleware('role:super_admin');
+        $this->middleware('auth:super_admin'); // was 'role:super_admin', an alias this app never registered (every request 500'd)
 
         $this->deviceTracking = $deviceTracking;
         $this->sessionManagement = $sessionManagement;
@@ -433,10 +433,10 @@ class LiveDashboardController extends Controller
         ];
 
         // Broadcast to the visitor's private channel (client.{uuid})
-        broadcast(new LiveDashboardEvent("client.{$data['uuid']}", 'chat.message', $msg));
+        \App\Support\LiveBroadcast::send(new LiveDashboardEvent("client.{$data['uuid']}", 'chat.message', $msg));
 
         // Broadcast to other connected admins
-        broadcast(new LiveDashboardEvent('admin.live', 'chat.message', $msg));
+        \App\Support\LiveBroadcast::send(new LiveDashboardEvent('admin.live', 'chat.message', $msg));
 
         return response()->json(['ok' => true, 'message' => $msg]);
     }

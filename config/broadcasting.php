@@ -44,6 +44,13 @@ return [
             'client_options' => [
                 // Guzzle client options: https://docs.guzzlephp.org/en/stable/request-options.html
             ],
+            // What the browser uses to reach Reverb (public address). Printed into pages as
+            // window.REVERB_CONFIG so Echo connects even when the Vite build had no VITE_REVERB_*.
+            'browser' => [
+                'host' => env('VITE_REVERB_HOST', env('REVERB_HOST')),
+                'port' => env('VITE_REVERB_PORT', env('REVERB_PORT', 443)),
+                'scheme' => env('VITE_REVERB_SCHEME', env('REVERB_SCHEME', 'https')),
+            ],
         ],
 
         'pusher' => [

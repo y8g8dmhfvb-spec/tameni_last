@@ -3,13 +3,13 @@
 namespace App\Events;
 
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 
 /**
  * Broadcast whenever a Client is created, updated, blocked, or deleted.
  * Dashboard Livewire components listen via echo-private:dashboard,client.updated.
  */
-class ClientUpdated implements ShouldBroadcast
+class ClientUpdated implements ShouldBroadcastNow
 {
     public function __construct(
         public readonly int $clientId,

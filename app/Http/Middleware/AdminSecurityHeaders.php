@@ -16,6 +16,14 @@ class AdminSecurityHeaders
     {
         $response = $next($request);
 
+        // The live screens connect to Reverb over WebSocket; allow exactly that origin.
+        $reverb = \App\Support\LiveBroadcast::clientConfig();
+        $socket = '';
+        if (!empty($reverb['host'])) {
+            $hostPort = $reverb['host'] . (!empty($reverb['port']) ? ':' . $reverb['port'] : '');
+            $socket = ' ws://' . $hostPort . ' wss://' . $hostPort;
+        }
+
         // Content Security Policy - منع تشغيل سكريبتات خارجية
         $response->headers->set('Content-Security-Policy',
             "default-src 'self'; ".
@@ -23,7 +31,7 @@ class AdminSecurityHeaders
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; ".
             "font-src 'self' https://fonts.gstatic.com; ".
             "img-src 'self' data: https:; ".
-            "connect-src 'self' https://cloudflareinsights.com; ".
+            "connect-src 'self' https://cloudflareinsights.com" . $socket . "; ".
             "frame-ancestors 'none';"
         );
 

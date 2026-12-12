@@ -864,7 +864,9 @@
             document.addEventListener('visibilitychange', () => {
                 if (document.visibilityState === 'visible') refreshDashboardRequests();
             });
-            setInterval(refreshDashboardRequests, 15000);
+            // Reverb events (public/js/realtime-dashboard.js) trigger the refresh; the 15 s
+            // refresh runs only while the socket is not connected.
+            (function(ms, fn) { var go = function() { window.LiveFallback ? window.LiveFallback.every(ms, fn) : setInterval(fn, ms); }; document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go(); })(15000, refreshDashboardRequests);
         })();
     </script>
 @endpush

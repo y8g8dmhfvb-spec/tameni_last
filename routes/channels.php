@@ -54,3 +54,12 @@ Broadcast::channel('client.{sid}', function ($user, $sid) {
         && is_string($user->visitor_sid ?? null)
         && hash_equals($user->visitor_sid, (string) $sid);
 });
+
+// Private customer channel for the motor wizard: operator commands and state changes
+// (ClientStateChanged). Authorized only via /broadcasting/visitor-auth, which takes the
+// client id exclusively from the server-side session (`current_client_id`).
+Broadcast::channel('customer.{clientId}', function ($user, $clientId) {
+    return $user instanceof \Illuminate\Auth\GenericUser
+        && ($user->customer_client_id ?? null) !== null
+        && (string) $user->customer_client_id === (string) $clientId;
+});

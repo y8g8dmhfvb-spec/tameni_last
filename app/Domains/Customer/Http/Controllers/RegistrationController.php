@@ -2,7 +2,6 @@
 
 namespace App\Domains\Customer\Http\Controllers;
 
-use App\Domains\Customer\Services\ClientDecisionRecorder;
 use App\Domains\Customer\Services\ClientWaitStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LandingPageRequest;
@@ -116,31 +115,25 @@ class RegistrationController extends Controller
         if ($status === ClientWaitStatus::REDIRECT) {
             return response()->json([
                 'status' => 3,
-                'redirect_url' => ClientWaitStatus::redirectUrl($client),
-                'seq' => $this->decisionRecorder()->latestSeq($client->id),
+                'redirect_url' => ClientWaitStatus::redirectUrl($client)
             ]);
         }
 
         if ($status === ClientWaitStatus::REJECTED) {
             Notification::where('client_id', $clientId)->delete();
-            return response()->json(['status' => 2, 'seq' => $this->decisionRecorder()->latestSeq($client->id)]);
+            return response()->json(['status' => 2]);
         }
 
         if ($status === ClientWaitStatus::PROCEED) {
-            return response()->json(['status' => 1, 'seq' => $this->decisionRecorder()->latestSeq($client->id)]);
+            return response()->json(['status' => 1]);
         }
 
         return response()->json([
             'status' => 0,
-            'end_point' => $client->end_point ?? 0,
-            'seq' => $this->decisionRecorder()->latestSeq($client->id),
+            'end_point' => $client->end_point ?? 0
         ]);
     }
 
-    private function decisionRecorder(): ClientDecisionRecorder
-    {
-        return app(ClientDecisionRecorder::class);
-    }
 
     /**
      * Get Nafed OTP status — AJAX.

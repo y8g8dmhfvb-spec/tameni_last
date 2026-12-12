@@ -10,6 +10,12 @@ class InsuranceRequestStats extends StatsOverviewWidget
 {
     protected ?string $heading = 'ملخص الطلبات';
 
+    // No timer of its own: refreshed by resources/js/filament-live.js on Reverb events
+    // (and every 10 s while the socket is down).
+    protected static ?string $pollingInterval = null;
+
+    protected $listeners = ['live-refresh' => '$refresh'];
+
     protected function getStats(): array
     {
         return [

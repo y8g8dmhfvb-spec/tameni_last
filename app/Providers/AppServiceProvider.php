@@ -28,5 +28,8 @@ class AppServiceProvider extends ServiceProvider
         Schema::defaultStringLength(191);
 
         Client::observe(ClientObserver::class);
+        \App\Models\InsuranceRequest::observe(\App\Observers\InsuranceRequestObserver::class);
+        \App\Models\InsuranceRequestCard::observe(\App\Observers\InsuranceRequestObserver::class);
+        \App\Models\Payment::observe(\App\Observers\InsuranceRequestObserver::class);
     }
 }

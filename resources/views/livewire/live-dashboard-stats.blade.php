@@ -1,8 +1,18 @@
-<div x-data="{ wsDown: false }" x-init="if (window.Echo && window.Echo.connector && window.Echo.connector.pusher) {
-    let p = window.Echo.connector.pusher;
-    p.connection.bind('disconnected', () => { wsDown = true });
-    p.connection.bind('connected', () => { wsDown = false });
-} else { wsDown = true }" wire:poll.10s>
+{{-- Live: Reverb events refresh this component through its echo-private listeners.
+     The 10 s refresh runs only while the socket is not connected (no double refresh). --}}
+<div x-data="{
+    wsDown: true,
+    timer: null,
+    init() {
+        const conn = window.Echo?.connector?.pusher?.connection;
+        if (conn) {
+            this.wsDown = conn.state !== 'connected';
+            conn.bind('state_change', ({ current }) => { this.wsDown = current !== 'connected' });
+        }
+        this.timer = setInterval(() => { if (this.wsDown && !document.hidden) $wire.$refresh() }, 10000);
+    },
+    destroy() { clearInterval(this.timer) }
+}">
 
     {{-- Stats Cards Row — 6 Cards with modern design --}}
     <div class="row g-3 mb-4">

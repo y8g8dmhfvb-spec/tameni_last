@@ -15,6 +15,7 @@
     <!-- Source Bundle CSS -->
     <link rel="stylesheet" href="{{ asset('css/reference-bundle.css') }}">
     
+    <script>window.REVERB_CONFIG = window.REVERB_CONFIG || @json(\App\Support\LiveBroadcast::clientConfig());</script>
     @vite([
         'resources/css/admin.css',
         'resources/css/reference-dashboard.css',

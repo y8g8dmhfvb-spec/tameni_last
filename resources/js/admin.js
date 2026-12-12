@@ -6,35 +6,8 @@
 
 import '@tabler/core/dist/js/tabler.min.js'
 
-import Echo from 'laravel-echo'
-import Pusher from 'pusher-js'
-
-// Suppress Pusher-js internal retry logging (prevents console spam)
-Pusher.logToConsole = false
-
-window.Pusher = Pusher
-
-const _reverbKey = import.meta.env.VITE_REVERB_APP_KEY
-
-if ( _reverbKey ) {
-    window.Echo = new Echo( {
-        broadcaster: 'reverb',
-        key: _reverbKey,
-        wsHost: import.meta.env.VITE_REVERB_HOST || window.location.hostname,
-        wsPort: Number( import.meta.env.VITE_REVERB_PORT || 8080 ),
-        wssPort: Number( import.meta.env.VITE_REVERB_PORT || 8080 ),
-        forceTLS: ( import.meta.env.VITE_REVERB_SCHEME || 'http' ) === 'https',
-        enabledTransports: [ 'ws', 'wss' ],
-        authEndpoint: '/broadcasting/auth',
-        auth: {
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector( 'meta[name="csrf-token"]' )?.content || '',
-            },
-        },
-    } )
-} else {
-    console.warn( '[Echo] VITE_REVERB_APP_KEY not set — realtime disabled, using polling fallback.' )
-}
+// The single Echo client (Reverb), shared by every bundle on the page.
+import './echo'
 
 // ── Dashboard composables ────────────────────────────────────
 // Registered on `window` so Alpine x-data="useFormatters()" works in Blade.

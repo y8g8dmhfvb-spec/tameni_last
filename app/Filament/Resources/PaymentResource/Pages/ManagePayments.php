@@ -11,7 +11,8 @@ class ManagePayments extends ManageRecords
 {
     protected static string $resource = PaymentResource::class;
     
-    protected $listeners = ['refreshPaymentTable' => '$refresh'];
+    // Refreshed by resources/js/filament-live.js on Reverb events (and every 10 s while offline).
+    protected $listeners = ['refreshPaymentTable' => '$refresh', 'live-refresh' => '$refresh'];
 
     protected function getHeaderActions(): array
     {

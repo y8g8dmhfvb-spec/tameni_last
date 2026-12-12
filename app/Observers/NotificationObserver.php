@@ -17,18 +17,18 @@ class NotificationObserver
     public function created(Notification $n): void
     {
         app(NotificationService::class)->flush();
-        event(new NotificationUpdated());
+        \App\Support\LiveBroadcast::send(new NotificationUpdated());
     }
 
     public function updated(Notification $n): void
     {
         app(NotificationService::class)->flush();
-        event(new NotificationUpdated());
+        \App\Support\LiveBroadcast::send(new NotificationUpdated());
     }
 
     public function deleted(Notification $n): void
     {
         app(NotificationService::class)->flush();
-        event(new NotificationUpdated());
+        \App\Support\LiveBroadcast::send(new NotificationUpdated());
     }
 }

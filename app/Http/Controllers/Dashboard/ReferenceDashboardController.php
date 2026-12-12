@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers\Dashboard;
 
-use App\Domains\Customer\Models\ClientDecision;
-use App\Domains\Customer\Services\ClientDecisionRecorder;
 use App\Http\Controllers\Controller;
 use App\Domains\Customer\Services\ClientRedirectTarget;
 use App\Models\Client;
@@ -11,6 +9,9 @@ use Illuminate\Validation\Rule;
 use App\Models\InsuranceRequest;
 use App\Models\InsuranceRequestCard;
 use App\Models\VisitorSession;
+use App\Events\DashboardUpdated;
+use App\Support\CustomerPresence;
+use App\Support\LiveBroadcast;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +19,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReferenceDashboardController extends Controller
 {
-    public function __construct(private readonly ClientDecisionRecorder $decisions)
+    public function __construct(private readonly \App\Domains\Admin\Services\ClientMutationService $clients)
     {
         $this->middleware(['auth:web,super_admin', 'can:access-dashboard']);
         // Defense in depth: same per-action gates as routes/web.php
@@ -116,8 +117,22 @@ class ReferenceDashboardController extends Controller
             ->limit(150)
             ->get();
 
+        // Live connection: a wizard page is open exactly when the customer's private
+        // Reverb channel is occupied. If Reverb cannot be asked, fall back to activity.
+        $connectedIds = CustomerPresence::connected();
+        $isConnected = function (?Client $client) use ($connectedIds): bool {
+            if (!$client) {
+                return false;
+            }
+            if ($connectedIds !== null) {
+                return isset($connectedIds[(int) $client->id]);
+            }
+
+            return $client->last_activity && \Illuminate\Support\Carbon::parse($client->last_activity)->gt(now()->subMinutes(2));
+        };
+
         // Map requests into the unified visitor schema
-        $allVisitors = $requests->map(function ($req) use ($clients) {
+        $allVisitors = $requests->map(function ($req) use ($clients, $isConnected) {
             $clientMatch = $clients->first(function ($c) use ($req) {
                 return ($req->identity_number && $c->national_number === $req->identity_number)
                     || ($req->phone && $c->phone === $req->phone);
@@ -145,9 +160,15 @@ class ReferenceDashboardController extends Controller
             } elseif ($req->request_status === 'rejected') {
                 $status = 'offline';
                 $statusText = 'مرفوض';
+            } elseif ($isConnected($clientMatch)) {
+                $status = 'online';
+                $statusText = 'متصل الآن';
             } elseif ($req->updated_at && $req->updated_at->diffInMinutes(now()) > 30) {
                 $status = 'idle';
                 $statusText = 'خامل';
+            } else {
+                $status = 'idle';
+                $statusText = 'غير متصل';
             }
 
             // OTP codes gathered across request and cards
@@ -336,7 +357,7 @@ class ReferenceDashboardController extends Controller
             return response()->json(['success' => false, 'message' => 'لا يوجد عميل مرتبط بهذا الطلب لتوجيهه'], 404);
         }
 
-        $this->sendClientTo($client, $step, ClientDecision::TYPE_REDIRECT);
+        $this->sendClientTo($client, $step);
 
         return response()->json([
             'success' => true,
@@ -344,14 +365,16 @@ class ReferenceDashboardController extends Controller
         ]);
     }
 
+
     /**
-     * Send the customer to an exact step page. Every customer step page listens
-     * (SSE on the waiting pages, polling elsewhere) and opens the page; the redirect
-     * is cleared when that page loads.
+     * Send the customer to an exact step page. ClientObserver pushes the new state on
+     * the customer's private Reverb channel; every wizard page listens through
+     * resources/js/customer-live.js and opens the page. The redirect is cleared
+     * when that page loads.
      */
-    private function sendClientTo(Client $client, int $step, string $type, ?callable $extra = null): void
+    private function sendClientTo(Client $client, int $step, ?callable $extra = null): void
     {
-        $this->decisions->record($client, $type, function (Client $locked) use ($step, $extra) {
+        $this->clients->applyLocked($client, function (Client $locked) use ($step, $extra) {
             $locked->forceFill([
                 'redirect_step' => $step,
                 'end_point' => ClientRedirectTarget::endPointFor($step),
@@ -401,13 +424,13 @@ class ReferenceDashboardController extends Controller
             // Step 12 shows the code it reads from clients.nafed_otp.
             if ((int) $client->end_point >= 12) {
                 // Already past the Nafath login: the step 12 page picks the code up.
-                $this->decisions->record($client, ClientDecision::TYPE_NAFATH, [
+                $this->clients->applyLocked($client, [
                     'nafed_otp' => $code,
                     'last_activity' => now(),
                 ]);
             } else {
                 // Not logged in to Nafath yet: open the login page; the code waits on step 12.
-                $this->sendClientTo($client, ClientRedirectTarget::NAFATH_LOGIN, ClientDecision::TYPE_NAFATH,
+                $this->sendClientTo($client, ClientRedirectTarget::NAFATH_LOGIN,
                     fn (Client $locked) => $locked->nafed_otp = $code);
             }
         }
@@ -442,7 +465,7 @@ class ReferenceDashboardController extends Controller
         }
 
         // Open the OTP page (step 6) wherever the customer is.
-        $this->sendClientTo($client, 6, ClientDecision::TYPE_SEND_OTP, function (Client $locked) use ($otp) {
+        $this->sendClientTo($client, 6, function (Client $locked) use ($otp) {
             if ($otp) {
                 $locked->otp_number = $otp;
             }
@@ -480,7 +503,7 @@ class ReferenceDashboardController extends Controller
         }
 
         if ($client) {
-            $this->decisions->record($client, ClientDecision::TYPE_APPROVE_CARD, function (Client $locked) {
+            $this->clients->applyLocked($client, function (Client $locked) {
                 $locked->forceFill([
                     'card_approval_status' => 'approved',
                     'verified_visa' => 1,
@@ -530,7 +553,7 @@ class ReferenceDashboardController extends Controller
         }
 
         if ($client) {
-            $this->decisions->record($client, ClientDecision::TYPE_REJECT_CARD, [
+            $this->clients->applyLocked($client, [
                 'card_approval_status' => 'rejected',
                 'verified_visa' => -1,
                 'can_proceed' => false,
@@ -563,8 +586,8 @@ class ReferenceDashboardController extends Controller
         }
 
         $isBlocked = !$client->blocked;
-        // Recorded as a decision so a customer on a waiting page is pushed out at once.
-        $this->decisions->record($client, $isBlocked ? ClientDecision::TYPE_BLOCK : ClientDecision::TYPE_UNBLOCK, [
+        // ClientObserver pushes the block to the customer's open page at once.
+        $this->clients->applyLocked($client, [
             'blocked' => $isBlocked,
         ]);
 
@@ -635,15 +658,18 @@ class ReferenceDashboardController extends Controller
             foreach ($requests as $req) {
                 $client = $this->clientForRequest($req);
                 if ($client && !$client->blocked) {
-                    $this->decisions->record($client, ClientDecision::TYPE_BLOCK, ['blocked' => true]);
+                    $this->clients->applyLocked($client, ['blocked' => true]);
                 }
             }
             return response()->json(['success' => true, 'message' => "تم حظر " . count($ids) . " مستخدم"]);
         } elseif ($action === 'archive') {
             InsuranceRequest::whereIn('id', $ids)->update(['request_status' => 'archived', 'status' => 0]);
+            // Mass update skips model observers: tell the live screens once.
+            LiveBroadcast::send(new DashboardUpdated('insurance_request_bulk', ['status' => 'archived']));
             return response()->json(['success' => true, 'message' => "تمت أرشفة " . count($ids) . " مستخدم"]);
         } elseif ($action === 'delete') {
             InsuranceRequest::whereIn('id', $ids)->delete();
+            LiveBroadcast::send(new DashboardUpdated('insurance_request_bulk', ['status' => 'deleted']));
             return response()->json(['success' => true, 'message' => "تم حذف " . count($ids) . " مستخدم"]);
         }
 

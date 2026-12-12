@@ -3,7 +3,6 @@
 namespace App\Livewire;
 
 use App\Domains\Admin\Services\ClientQueryService;
-use App\Events\ClientUpdated;
 use App\Models\Client;
 use App\Models\InsuranceRequest;
 use Carbon\Carbon;
@@ -18,7 +17,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  *
  * Clients table with search, advanced filters, detail drawer, CSV export.
  * Primary refresh: Echo events via Reverb WebSocket (instant).
- * Fallback: wire:poll.10s in the view (safety net if WS drops).
+ * Fallback: a 10 s refresh only while the Reverb socket is down (see the view).
  *
  * Query results are cached for 10 seconds (keyed by filter state + page)
  * to avoid redundant DB queries during polling / rapid re-renders.
@@ -141,8 +140,6 @@ class LiveClientsTable extends Component
         $client->blocked = !$client->blocked;
         $client->save();
 
-        broadcast(new ClientUpdated($clientId, 'updated'))->toOthers();
-
         $this->flushTableCache();
 
         $status = $client->blocked ? 'تم حظر العميل' : 'تم إلغاء حظر العميل';
@@ -157,8 +154,6 @@ class LiveClientsTable extends Component
         Gate::authorize('manage-clients');
 
         Client::findOrFail($clientId)->delete();
-
-        broadcast(new ClientUpdated($clientId, 'deleted'))->toOthers();
 
         $this->flushTableCache();
 

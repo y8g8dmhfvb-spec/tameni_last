@@ -88,7 +88,7 @@ class TrackVisitor
         // Broadcast to dashboard if visitor was just created (new visitor)
         if ($visitor->wasRecentlyCreated) {
             try {
-                event(new DashboardUpdated(
+                \App\Support\LiveBroadcast::send(new DashboardUpdated(
                     eventType: 'visitor_online',
                     data: [
                         'session_id' => $sessionId,

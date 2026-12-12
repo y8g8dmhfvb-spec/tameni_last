@@ -33,8 +33,8 @@ class TrackClientActivity
 
                 // بث مباشر — raw query لا يُفعّل Observer، لذا نبث يدوياً
                 app(DashboardStatsService::class)->flush();
-                event(new ClientUpdated((int) $clientId));
-                event(new StatsUpdated());
+                \App\Support\LiveBroadcast::send(new ClientUpdated((int) $clientId));
+                \App\Support\LiveBroadcast::send(new StatsUpdated());
             }
         }
 

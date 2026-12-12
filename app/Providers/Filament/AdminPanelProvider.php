@@ -98,6 +98,10 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ])
+            ->renderHook(
+                \Filament\View\PanelsRenderHook::BODY_END,
+                fn (): \Illuminate\Contracts\View\View => view('filament.hooks.realtime-scripts'),
+            )
             ->viteTheme('resources/css/filament/admin/theme.css');
     }
 }

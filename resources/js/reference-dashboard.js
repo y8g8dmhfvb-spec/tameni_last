@@ -1,4 +1,21 @@
 import Alpine from 'alpinejs';
+import { ensureEcho, echoConnection } from './echo';
+
+// Every server event on the private `dashboard` channel that changes what this screen shows.
+const DASHBOARD_EVENTS = [
+    '.dashboard.updated',
+    '.insurance-request.created',
+    '.client.created',
+    '.client.updated',
+    '.client.deleted',
+    '.client.blocked',
+    '.stats.updated',
+    '.notification.updated',
+    '.otp.submitted',
+    '.card.submitted',
+];
+const OFFLINE_REFRESH_MS = 6000; // socket down: refresh like before
+const PRESENCE_REFRESH_MS = 30000; // socket up: only to age online/offline presence
 
 document.addEventListener('alpine:init', () => {
     Alpine.data('referenceDashboard', () => ({
@@ -15,6 +32,7 @@ document.addEventListener('alpine:init', () => {
         permissions: { sendPrompts: false, manageCards: false, manageClients: false },
         lastUpdated: 'الآن',
         isRefreshing: false,
+        wsConnected: false,
         audioAlertEnabled: true,
         previousVisitorCount: 0,
         previousCardCount: 0,
@@ -59,17 +77,68 @@ document.addEventListener('alpine:init', () => {
                 }
             }
 
-            // Start live polling every 6 seconds
-            this.startPolling();
+            this.startLive();
         },
 
-        startPolling() {
-            setInterval(() => {
+        /**
+         * Live updates over Reverb (the single Echo client). Each event on the private
+         * `dashboard` channel triggers one reload of /dashboard/data; bursts are merged
+         * into one request. A periodic reload runs only to age presence (30 s) or, while
+         * the socket is not connected, as the fallback every 6 s.
+         */
+        startLive() {
+            if (this._liveStarted) return; // Alpine may re-run init: never subscribe twice
+            this._liveStarted = true;
+            this.wsConnected = false;
+
+            const echo = ensureEcho();
+            if (echo) {
+                const channel = echo.private('dashboard');
+                DASHBOARD_EVENTS.forEach((event) => channel.listen(event, () => this.queueRefresh()));
+                if (typeof channel.subscribed === 'function') {
+                    channel.subscribed(() => this.setLive(true));
+                }
+                if (typeof channel.error === 'function') {
+                    channel.error(() => this.setLive(false));
+                }
+                const conn = echoConnection();
+                if (conn && typeof conn.bind === 'function') {
+                    conn.bind('state_change', ({ current }) => {
+                        if (current !== 'connected') this.setLive(false);
+                    });
+                }
+                window.addEventListener('beforeunload', () => window.Echo?.leave('dashboard'));
+            }
+            this.armRefreshTimer();
+        },
+
+        setLive(connected) {
+            const was = this.wsConnected;
+            this.wsConnected = connected;
+            if (connected && !was) this.fetchData(false); // resync what happened while offline
+            this.armRefreshTimer();
+        },
+
+        armRefreshTimer() {
+            clearInterval(this._refreshTimer);
+            this._refreshTimer = setInterval(
+                () => this.fetchData(false),
+                this.wsConnected ? PRESENCE_REFRESH_MS : OFFLINE_REFRESH_MS
+            );
+        },
+
+        queueRefresh() {
+            if (this._refreshQueued) return;
+            this._refreshQueued = true;
+            setTimeout(() => {
+                this._refreshQueued = false;
                 this.fetchData(false);
-            }, 6000);
+            }, 250);
         },
 
         async fetchData(manual = false) {
+            if (this._fetching) { this._fetchAgain = true; return; }
+            this._fetching = true;
             if (manual) this.isRefreshing = true;
             try {
                 const res = await fetch('/dashboard/data', {
@@ -107,8 +176,13 @@ document.addEventListener('alpine:init', () => {
             } catch (err) {
                 console.warn('Error fetching live dashboard data:', err);
             } finally {
+                this._fetching = false;
                 if (manual) {
                     setTimeout(() => { this.isRefreshing = false; }, 400);
+                }
+                if (this._fetchAgain) {
+                    this._fetchAgain = false;
+                    this.fetchData(false);
                 }
             }
         },

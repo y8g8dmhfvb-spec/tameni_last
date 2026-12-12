@@ -11,6 +11,9 @@ class RecentInsuranceRequests extends TableWidget
 {
     protected int|string|array $columnSpan = 'full';
 
+    // Refreshed by resources/js/filament-live.js on Reverb events (and every 10 s while offline).
+    protected $listeners = ['live-refresh' => '$refresh'];
+
     public function table(Table $table): Table
     {
         return $table
@@ -64,7 +67,6 @@ class RecentInsuranceRequests extends TableWidget
             ])
             ->defaultSort('created_at', 'desc')
             ->paginated([5, 10, 25])
-            ->poll('30s')
             ->emptyStateHeading('لا توجد طلبات بعد')
             ->emptyStateDescription('ستظهر الطلبات الجديدة هنا.');
     }

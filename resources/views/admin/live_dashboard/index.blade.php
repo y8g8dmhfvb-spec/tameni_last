@@ -505,17 +505,21 @@
 <script>
 let sessionsTable;
 
-if (window.Echo) {
+document.addEventListener('DOMContentLoaded', function() {
+  if (window.Echo) {
     window.Echo.private('admin.live').listen('.visitor.event', function(payload) {
         if (sessionsTable) {
             sessionsTable.ajax.reload(null, false);
         }
         window.dispatchEvent(new CustomEvent('visitor-event', { detail: payload }));
     });
-}
+  }
+});
 
 $(document).ready(function() {
-    const textRenderer = $.fn.dataTable.render.text();
+    // render.text() only exists in newer DataTables; escape by hand otherwise.
+    // One escaping function, used both as a column renderer and directly.
+    const textRenderer = function(d) { return d == null ? '' : $('<div>').text(String(d)).html(); };
 
     sessionsTable = $('#usersTable').DataTable({
         processing: true,
@@ -566,11 +570,10 @@ $(document).ready(function() {
         }
     });
 
-    setInterval(function() {
-        if (!document.hidden) {
-            sessionsTable.ajax.reload(null, false);
-        }
-    }, 10000);
+    // Reverb '.visitor.event' reloads the table; the 10 s reload runs only while offline.
+    (function(ms, fn) { var go = function() { window.LiveFallback ? window.LiveFallback.every(ms, fn) : setInterval(fn, ms); }; document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go(); })(10000, function() {
+        sessionsTable.ajax.reload(null, false);
+    });
 });
 
 function updateStatistics(data) {

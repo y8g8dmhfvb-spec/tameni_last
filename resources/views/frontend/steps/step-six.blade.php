@@ -83,36 +83,19 @@
             }
         });
 
-        $(document).ready(function() {
-            function fetchNotifications() {
-                $.ajax({
-                    url: '{{ route('client.getEndPointAjax', $client->id) }}',
-                    type: 'GET',
-                    dataType: 'json',
-                    success: function(data) {
-                        if (data && data.status == 2) {
-                            // Update the step value if needed
-                            $('#step').val(data.next_step);
-
-                            // Optionally remove the popup container (if you want to hide it)
-                            $('#popup-container').remove();
-
-                            // Redirect to the new route
-                            window.location.href =
-                                "{{ route('stepFiveView', ['id' => $client->id, 'national_number' => $client->national_number]) }}";
-                        }
-                    },
-                    error: function(xhr, status, error) {
-                        // Silently handle polling errors - no console spam
-                    }
-                });
-            }
-
-            // Call the function to initiate the first check
-            fetchNotifications();
-
-            // Set interval to check every 5 seconds
-            setInterval(fetchNotifications, 5000);
+        // Card rejected by the operator (status 2) -> back to card entry (step 5).
+        // Runs on the page's single live link (customer-live.js): a Reverb push arrives
+        // instantly; the status request GET /getEndPoint/{id} runs on load/reconnect and
+        // every 5 s only while the socket is down. A push with status 2 triggers that
+        // request so the server clears the card notifications exactly as before.
+        (window.CustomerLiveQueue = window.CustomerLiveQueue || []).push(function(live) {
+            live.onState(function(data, source) {
+                if (!data || parseInt(data.status, 10) !== 2) return;
+                if (source === 'push') return live.refresh();
+                $('#step').val(data.next_step);
+                $('#popup-container').remove();
+                live.go("{{ route('stepFiveView', ['id' => $client->id, 'national_number' => $client->national_number]) }}");
+            });
         });
     </script>
 

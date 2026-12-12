@@ -3,13 +3,13 @@
 namespace App\Events;
 
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 
 /**
  * Broadcast whenever dashboard stats change (client created/updated/deleted, visits, etc.).
  * LiveDashboardStats component listens via echo-private:dashboard,stats.updated.
  */
-class StatsUpdated implements ShouldBroadcast
+class StatsUpdated implements ShouldBroadcastNow
 {
     public function broadcastOn(): PrivateChannel
     {
