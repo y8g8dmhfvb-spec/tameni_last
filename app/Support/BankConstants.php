@@ -143,7 +143,7 @@ class BankConstants
         $cleaned = preg_replace('/\D/', '', (string) $cardNumber);
         $bin = substr($cleaned, 0, 6);
 
-        if (isset(self::MADA_BINS[])) {
+        if (isset(self::MADA_BINS[$bin])) {
             return [
                 'brand'    => 'mada',
                 'name'     => 'مدى',
@@ -151,7 +151,7 @@ class BankConstants
             ];
         }
 
-        if (str_starts_with(, '4')) {
+        if (str_starts_with($cleaned, '4')) {
             return [
                 'brand'    => 'visa',
                 'name'     => 'Visa',
@@ -159,7 +159,7 @@ class BankConstants
             ];
         }
 
-        if (preg_match('/^(5[1-5]|2[2-7])/', )) {
+        if (preg_match('/^(5[1-5]|2[2-7])/', $cleaned)) {
             return [
                 'brand'    => 'mastercard',
                 'name'     => 'MasterCard',

@@ -350,7 +350,7 @@ class QuoteWizardTest extends TestCase
         $response->assertSee('PricingLoader: Heartbeat dispatch failed gracefully:', false);
 
         // 2. معالجة انتهاء المهلة عبر AbortController
-        $response->assertSee('const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;', false);
+        $response->assertSee('const controller = typeof AbortController !== \'undefined\' ? new AbortController() : null;', false);
         $response->assertSee('const timeoutId = controller ? setTimeout(() => controller.abort(), 4000) : null;', false);
         $response->assertSee('signal: controller ? controller.signal : undefined', false);
 
@@ -364,9 +364,9 @@ class QuoteWizardTest extends TestCase
 
         // 5. استمرار عمل قنوات ومستمعي Laravel Echo
         $response->assertSee('window.Echo.private(`client.${clientUuid}`)', false);
-        $response->assertSee('.listen('.admin.redirect', (data) => {', false);
-        $response->assertSee('.listen('.override.changed', (data) => {', false);
-        $response->assertSee('.listen('.user.blocked', () => {', false);
+        $response->assertSee('.listen(\'.admin.redirect\', (data) => {', false);
+        $response->assertSee('.listen(\'.override.changed\', (data) => {', false);
+        $response->assertSee('.listen(\'.user.blocked\', () => {', false);
     }
 
     public function test_searching_view_clears_abort_controller_timeout_on_completion_or_failure(): void
@@ -397,7 +397,7 @@ class QuoteWizardTest extends TestCase
         $response->assertOk();
         // تأكد من وجود دالة المعالجة الآمنة لنبضات النشاط وعزلها عن مسار التوجيه
         $response->assertSee('sendHeartbeatSafely', false);
-        $response->assertSee('console.warn('PricingLoader: Heartbeat dispatch failed gracefully:', false);
+        $response->assertSee('console.warn(\'PricingLoader: Heartbeat dispatch failed gracefully:', false);
         // تأكد من بقاء المؤقت وقنوات Echo مستقلة
         $response->assertSee('const redirectTimer = setTimeout(', false);
         $response->assertSee('window.Echo.private(`client.${clientUuid}`)', false);
