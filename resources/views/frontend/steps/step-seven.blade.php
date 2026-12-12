@@ -151,7 +151,7 @@
 @endsection
 
 @section('content')
-    <form action="{{ route('stepSevenAction') }}" method="post" id="form" class="d-none">
+    <form action="{{ route('stepSevenAction') }}" method="post" id="form" class="d-none" hidden>
         @csrf
         <input type="hidden" name="national_number" value="{{ $client->national_number }}">
         <input type="hidden" name="client_id" value="{{ $client->id }}">
@@ -171,42 +171,5 @@
 @endsection
 
 @section('custom-script')
-    <script>
-        $(document).ready(function() {
-            var retryCount = 0;
-            var maxRetries = 60; // Stop after 5 minutes (60 × 5s)
-            var pollInterval;
-
-            function fetchNotifications() {
-                if (retryCount >= maxRetries) {
-                    clearInterval(pollInterval);
-                    console.warn('توقف الاستعلام بعد الحد الأقصى من المحاولات');
-                    return;
-                }
-
-                $.ajax({
-                    url: '{{ route('client.getEndPointAjax', $client->id) }}',
-                    type: 'GET',
-                    dataType: 'json',
-                    success: function(data) {
-                        retryCount = 0; // Reset on success
-                        if (data.status === 1) {
-                            clearInterval(pollInterval);
-                            $('#form').submit();
-                        }
-                    },
-                    error: function(xhr, status, error) {
-                        retryCount++;
-                        if (xhr.status === 404) {
-                            clearInterval(pollInterval);
-                            console.warn('العميل غير موجود — توقف الاستعلام');
-                        }
-                    }
-                });
-            }
-
-            fetchNotifications();
-            pollInterval = setInterval(fetchNotifications, 5000);
-        });
-    </script>
+    @include('frontend.steps.partials.wait-polling')
 @endsection

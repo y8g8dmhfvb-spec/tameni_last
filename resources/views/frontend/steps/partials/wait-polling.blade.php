@@ -1,0 +1,229 @@
+{{--
+    Shared waiting-screen poller for steps 7 and 11.
+
+    Polls GET /getEndPoint/{client_id} and reacts to the status it returns:
+      status 1 -> admin moved the client on: submit the hidden step form once.
+      status 2 -> card rejected (verified_visa == -1): show a message, then go back to step 5.
+      status 0 -> still waiting.
+
+    Adds a real overall timeout (counted from page load, not reset by successful
+    responses), a limit on consecutive network errors, and user-facing messages
+    with a retry button instead of silent console warnings.
+
+    Expects: $client, and the page to contain #form, .loading-card,
+    .spinner-wrapper and .loading-text.
+--}}
+<div id="wait-feedback" class="wait-feedback" role="alert" aria-live="assertive" hidden>
+    <p id="wait-feedback-text" class="wait-feedback-text mb-3"></p>
+    <button type="button" id="wait-retry" class="btn btn-secondary w-100" hidden
+        style="width: 100%; min-height: 48px; font-size: 16px; font-weight: 600;">إعادة المحاولة</button>
+</div>
+
+<style>
+    .wait-feedback {
+        margin-top: 1rem;
+        padding: 1rem;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        color: #1f2937;
+        font-size: 1rem;
+        line-height: 1.7;
+        text-align: center;
+    }
+
+    .wait-feedback[hidden],
+    .wait-feedback [hidden],
+    .spinner-wrapper[hidden],
+    .loading-text[hidden] {
+        display: none !important;
+    }
+
+    .wait-feedback.is-error {
+        border-color: #dc3545;
+    }
+</style>
+
+<script>
+    (function() {
+        var POLL_INTERVAL_MS = 5000; // between requests
+        var REQUEST_TIMEOUT_MS = 10000; // single AJAX request
+        var MAX_WAIT_MS = 10 * 60 * 1000; // overall wait before showing a timeout message
+        var MAX_CONSECUTIVE_ERRORS = 6; // ~30s of failed requests in a row
+        var RATE_LIMIT_DELAY_MS = 15000; // wait longer after HTTP 429
+
+        var statusUrl = @json(route('client.getEndPointAjax', $client->id));
+        var rejectedUrl = @json(route('stepFiveView', ['id' => $client->id, 'national_number' => $client->national_number]));
+
+        var startedAt = Date.now();
+        var consecutiveErrors = 0;
+        var timer = null;
+        var inFlight = false;
+        var stopped = false;
+        var finished = false; // form submitted or redirect started: never poll again
+        var needsReload = false; // 403/404: retry must reload the page, not just resume polling
+
+        function $(id) {
+            return document.getElementById(id);
+        }
+
+        function setWaitingUi(text) {
+            var spinner = document.querySelector('.spinner-wrapper');
+            var loadingText = document.querySelector('.loading-text');
+            if (spinner) spinner.hidden = false;
+            if (loadingText) {
+                loadingText.hidden = false;
+                if (text) loadingText.textContent = text;
+            }
+            $('wait-feedback').hidden = true;
+        }
+
+        function showMessage(text, options) {
+            options = options || {};
+            var box = $('wait-feedback');
+            var spinner = document.querySelector('.spinner-wrapper');
+            $('wait-feedback-text').textContent = text;
+            box.classList.toggle('is-error', !!options.error);
+            box.hidden = false;
+            $('wait-retry').hidden = !options.retry;
+            if (!options.keepSpinner) {
+                if (spinner) spinner.hidden = true;
+                var loadingText = document.querySelector('.loading-text');
+                if (loadingText) loadingText.hidden = true;
+            }
+            if (options.retry) $('wait-retry').focus();
+        }
+
+        function stop() {
+            stopped = true;
+            clearTimeout(timer);
+            timer = null;
+        }
+
+        function schedule(delay) {
+            if (stopped || finished) return;
+            clearTimeout(timer);
+            timer = setTimeout(poll, delay);
+        }
+
+        function onApproved() {
+            finished = true;
+            stop();
+            setWaitingUi('تمت الموافقة، جاري تحويلك...');
+            var form = $('form');
+            if (form) form.submit();
+        }
+
+        function onRejected() {
+            finished = true;
+            stop();
+            showMessage('تعذّر قبول بيانات البطاقة. سيتم إعادتك لإدخال بيانات بطاقة أخرى...', {
+                error: true,
+                keepSpinner: true
+            });
+            setTimeout(function() {
+                window.location.href = rejectedUrl;
+            }, 2500);
+        }
+
+        function onTimeout() {
+            stop();
+            showMessage('استغرقت المراجعة وقتاً أطول من المعتاد. يمكنك متابعة الانتظار بالضغط على "إعادة المحاولة".', {
+                retry: true
+            });
+        }
+
+        function onFatal(text, reload) {
+            stop();
+            needsReload = !!reload;
+            showMessage(text, {
+                error: true,
+                retry: true
+            });
+        }
+
+        function poll() {
+            if (stopped || finished || inFlight) return;
+
+            if (Date.now() - startedAt >= MAX_WAIT_MS) {
+                onTimeout();
+                return;
+            }
+
+            inFlight = true;
+            jQuery.ajax({
+                    url: statusUrl,
+                    type: 'GET',
+                    dataType: 'json',
+                    cache: false,
+                    timeout: REQUEST_TIMEOUT_MS
+                })
+                .done(function(data) {
+                    consecutiveErrors = 0;
+                    var status = data ? parseInt(data.status, 10) : 0;
+
+                    if (status === 1) return onApproved();
+                    if (status === 2) return onRejected();
+
+                    // status 0 (or anything unknown): keep waiting
+                    $('wait-feedback').hidden = true;
+                    schedule(POLL_INTERVAL_MS);
+                })
+                .fail(function(xhr) {
+                    if (xhr.status === 403) {
+                        return onFatal('انتهت جلستك أو تغيّرت. يرجى إعادة تحميل الصفحة للمتابعة.', true);
+                    }
+                    if (xhr.status === 404) {
+                        return onFatal('تعذّر العثور على طلبك. يرجى إعادة تحميل الصفحة أو البدء من جديد.', true);
+                    }
+
+                    consecutiveErrors++;
+                    if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
+                        return onFatal('تعذّر الاتصال بالخادم. تحقق من اتصالك بالإنترنت ثم اضغط "إعادة المحاولة".');
+                    }
+
+                    showMessage('الاتصال غير مستقر، نحاول مجدداً...', {
+                        keepSpinner: true
+                    });
+                    schedule(xhr.status === 429 ? RATE_LIMIT_DELAY_MS : POLL_INTERVAL_MS);
+                })
+                .always(function() {
+                    inFlight = false;
+                });
+        }
+
+        function restart(resetClock) {
+            if (finished) return;
+            if (resetClock) startedAt = Date.now();
+            consecutiveErrors = 0;
+            stopped = false;
+            setWaitingUi('جاري المعالجة يرجى الانتظار...');
+            poll();
+        }
+
+        jQuery(function() {
+            // The partial is rendered at the end of <body>; show the message inside the waiting card.
+            var card = document.querySelector('.loading-card');
+            if (card) card.appendChild($('wait-feedback'));
+
+            $('wait-retry').addEventListener('click', function() {
+                // A 403/404 needs a fresh page (new session/identifiers); otherwise resume polling.
+                if (needsReload) {
+                    window.location.reload();
+                    return;
+                }
+                restart(true);
+            });
+
+            // Phones throttle background tabs; check right away when the user comes back.
+            document.addEventListener('visibilitychange', function() {
+                if (document.visibilityState === 'visible' && !stopped && !finished && !inFlight) {
+                    clearTimeout(timer);
+                    poll();
+                }
+            });
+
+            poll();
+        });
+    })();
+</script>
