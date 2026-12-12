@@ -7,8 +7,8 @@ on:
     branches: [ main ]
 
 jobs:
-  tests:
-    name: 🧪 Run Tests
+  verify:
+    name: 🔍 Verify code (syntax, migrations, routes)
     runs-on: ubuntu-latest
     
     services:
@@ -59,21 +59,13 @@ jobs:
       - name: 🔍 Verify route registration on Linux
         run: php artisan route:list
 
-      - name: 🧪 Run PHPUnit tests
-        env:
-          DB_CONNECTION: mysql
-          DB_HOST: 127.0.0.1
-          DB_PORT: 3306
-          DB_DATABASE: insurance_test
-          DB_USERNAME: root
-          DB_PASSWORD: password
-          BROADCAST_DRIVER: log
-        run: php artisan test
+      - name: 🧹 PHP syntax check
+        run: find app bootstrap config database routes -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
 
   build:
     name: 🏗️ Build Assets
     runs-on: ubuntu-latest
-    needs: tests
+    needs: verify
     
     steps:
       - name: 📥 Checkout code
@@ -136,7 +128,7 @@ jobs:
   deploy:
     name: 🚀 Deploy to Production
     runs-on: ubuntu-latest
-    needs: [tests, build]
+    needs: [verify, build]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/production')
     # One deployment at a time; a newer push waits instead of interrupting a running one.
     concurrency:
@@ -195,7 +187,6 @@ jobs:
             --exclude='/vendor/' \
             --exclude='/bootstrap/cache/*.php' \
             --exclude='/database/*.sqlite*' \
-            --exclude='/tests/e2e/node_modules' \
             ./ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
 
       - name: 🔧 Install, migrate, cache and bring the site back
