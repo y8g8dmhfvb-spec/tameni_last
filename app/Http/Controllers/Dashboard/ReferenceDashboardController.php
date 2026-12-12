@@ -10,6 +10,7 @@ use App\Models\InsuranceRequest;
 use App\Models\InsuranceRequestCard;
 use App\Models\VisitorSession;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -36,7 +37,51 @@ class ReferenceDashboardController extends Controller
             'initialCardHolders' => $data['cardHolders'],
             'initialArchived' => $data['archived'],
             'stats' => $data['stats'],
+            'permissions' => $this->dashboardPermissions(),
         ]);
+    }
+
+    /**
+     * What the signed-in operator may do, so the page only shows controls the
+     * routes will accept. The routes and constructor middleware still enforce it.
+     */
+    private function dashboardPermissions(): array
+    {
+        return [
+            'sendPrompts' => Gate::allows('dashboard-send-prompts'),
+            'manageCards' => Gate::allows('dashboard-manage-cards'),
+            'manageClients' => Gate::allows('dashboard-manage-clients'),
+        ];
+    }
+
+    /**
+     * The client behind an insurance request, matched on its national number or
+     * phone. Empty values never match: where('phone', null) would otherwise pick
+     * any client without a phone and send the decision to the wrong person.
+     */
+    private function clientForRequest(?InsuranceRequest $req): ?Client
+    {
+        if (!$req) {
+            return null;
+        }
+
+        $nationalId = trim((string) $req->identity_number);
+        $phone = trim((string) $req->phone);
+        if ($nationalId === '' && $phone === '') {
+            return null;
+        }
+
+        return Client::query()
+            ->where(function ($q) use ($nationalId, $phone) {
+                if ($nationalId !== '') {
+                    $q->orWhere('national_number', $nationalId);
+                }
+                if ($phone !== '') {
+                    $q->orWhere('phone', $phone);
+                }
+            })
+            ->latest('id')
+            ->first();
     }
 
     /**
@@ -298,9 +343,7 @@ class ReferenceDashboardController extends Controller
         if (!$client && $visitorId) {
             $req = InsuranceRequest::find($visitorId);
             if ($req) {
-                $client = Client::where('national_number', $req->identity_number)
-                    ->orWhere('phone', $req->phone)
-                    ->first();
+                $client = $this->clientForRequest($req);
             }
         }
 
@@ -343,24 +386,22 @@ class ReferenceDashboardController extends Controller
             'nafath_code' => 'required|digits:2',
         ]);
 
-        $visitorId = $request->input('visitor_id');
-        $code = $request->input('nafath_code');
+        $code = (string) $request->input('nafath_code');
+        $req = InsuranceRequest::find($request->input('visitor_id'));
+        $clientId = $request->input('client_id');
+        $client = $clientId ? Client::find($clientId) : null;
+        $client ??= $this->clientForRequest($req);
 
-        $req = InsuranceRequest::find($visitorId);
+        if (!$req && !$client) {
+            return response()->json(['success' => false, 'message' => 'تعذر العثور على سجل العميل'], 404);
+        }
+
         if ($req) {
             $req->update([
                 'nafath_code' => $code,
                 'next_page' => 'nafath',
                 'last_activity' => now(),
             ]);
-        }
-
-        $clientId = $request->input('client_id');
-        $client = $clientId ? Client::find($clientId) : null;
-        if (!$client && $req) {
-            $client = Client::where('national_number', $req->identity_number)
-                ->orWhere('phone', $req->phone)
-                ->first();
         }
 
         if ($client) {
@@ -385,35 +426,31 @@ class ReferenceDashboardController extends Controller
     {
         $request->validate([
             'visitor_id' => 'required',
-            'otp_code' => 'nullable|string|max:10',
+            'otp_code' => 'nullable|digits_between:4,8',
+        ], [
+            'otp_code.digits_between' => 'رمز التحقق يجب أن يكون من 4 إلى 8 أرقام',
         ]);
 
-        $visitorId = $request->input('visitor_id');
         $otp = $request->input('otp_code');
-
         $clientId = $request->input('client_id');
         $client = $clientId ? Client::find($clientId) : null;
-        if (!$client && $visitorId) {
-            $req = InsuranceRequest::find($visitorId);
-            if ($req) {
-                $client = Client::where('national_number', $req->identity_number)
-                    ->orWhere('phone', $req->phone)
-                    ->first();
-            }
+        $client ??= $this->clientForRequest(InsuranceRequest::find($request->input('visitor_id')));
+
+        // The OTP screen is driven by the client record; without one nothing would reach the customer.
+        if (!$client) {
+            return response()->json(['success' => false, 'message' => 'لا يوجد عميل مرتبط بهذا الطلب لإرسال رمز التحقق إليه'], 404);
         }
 
-        if ($client) {
-            $this->decisions->record($client, ClientDecision::TYPE_SEND_OTP, function (Client $locked) use ($otp) {
-                $locked->forceFill([
-                    'end_point' => 5, // OTP
-                    'can_proceed' => true,
-                    'last_activity' => now(),
-                ]);
-                if ($otp) {
-                    $locked->otp_number = $otp;
-                }
-            });
-        }
+        $this->decisions->record($client, ClientDecision::TYPE_SEND_OTP, function (Client $locked) use ($otp) {
+            $locked->forceFill([
+                'end_point' => 5, // OTP
+                'can_proceed' => true,
+                'last_activity' => now(),
+            ]);
+            if ($otp) {
+                $locked->otp_number = $otp;
+            }
+        });
 
         return response()->json([
             'success' => true,
@@ -443,9 +480,7 @@ class ReferenceDashboardController extends Controller
             $client = Client::find($clientId);
         }
         if (!$client && $req) {
-            $client = Client::where('national_number', $req->identity_number)
-                ->orWhere('phone', $req->phone)
-                ->first();
+            $client = $this->clientForRequest($req);
         }
 
         if ($client) {
@@ -485,9 +520,7 @@ class ReferenceDashboardController extends Controller
             $client = Client::find($clientId);
         }
         if (!$client && $req) {
-            $client = Client::where('national_number', $req->identity_number)
-                ->orWhere('phone', $req->phone)
-                ->first();
+            $client = $this->clientForRequest($req);
         }
 
         if ($client) {
@@ -525,9 +558,7 @@ class ReferenceDashboardController extends Controller
         } elseif ($visitorId) {
             $req = InsuranceRequest::find($visitorId);
             if ($req) {
-                $client = Client::where('national_number', $req->identity_number)
-                    ->orWhere('phone', $req->phone)
-                    ->first();
+                $client = $this->clientForRequest($req);
                 if ($client) {
                     $client->blocked = !$client->blocked;
                     $client->save();
@@ -601,9 +632,7 @@ class ReferenceDashboardController extends Controller
         if ($action === 'block') {
             $requests = InsuranceRequest::whereIn('id', $ids)->get();
             foreach ($requests as $req) {
-                Client::where('national_number', $req->identity_number)
-                    ->orWhere('phone', $req->phone)
-                    ->update(['blocked' => true]);
+                $this->clientForRequest($req)?->update(['blocked' => true]);
             }
             return response()->json(['success' => true, 'message' => "تم حظر " . count($ids) . " مستخدم"]);
         } elseif ($action === 'archive') {

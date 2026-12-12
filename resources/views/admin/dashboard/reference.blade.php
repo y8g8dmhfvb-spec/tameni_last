@@ -135,6 +135,7 @@
          data-visitors="{{ json_encode($initialVisitors ?? []) }}"
          data-cardholders="{{ json_encode($initialCardHolders ?? []) }}"
          data-archived="{{ json_encode($initialArchived ?? []) }}"
+         data-permissions="{{ json_encode($permissions ?? ['sendPrompts' => false, 'manageCards' => false, 'manageClients' => false]) }}"
          data-stats="{{ json_encode($stats ?? ['totalVisitors' => 0, 'liveOnline' => 0, 'cardsCount' => 0, 'otpCount' => 0]) }}"
          style="display: none;"></div>
 
@@ -321,6 +322,7 @@
                 </div>
 
                 <!-- Bulk Actions Bar (Visible when items selected) -->
+                @can('dashboard-manage-clients')
                 <div x-show="multiSelectMode && selectedIds.length > 0" x-cloak
                      class="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-3 flex items-center justify-between gap-3 animate-fadeIn">
                     <span class="text-xs font-bold text-blue-900" x-text="'تم اختيار ' + selectedIds.length + ' زائر'"></span>
@@ -339,6 +341,7 @@
                         </button>
                     </div>
                 </div>
+                @endcan
 
                 <!-- Visitors Table -->
                 <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
@@ -545,10 +548,12 @@
                                     <td class="py-3 px-4 font-mono" x-text="v.phone"></td>
                                     <td class="py-3 px-4 text-xs text-gray-600" x-text="v.vehicleModel"></td>
                                     <td class="py-3 px-4 text-center">
+                                        @can('dashboard-manage-clients')
                                         <button type="button" @click="unarchiveVisitor(v)" 
                                                 class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-xs font-medium shadow-sm transition-all">
                                             استعادة من الأرشيف
                                         </button>
+                                        @endcan
                                     </td>
                                 </tr>
                             </template>
@@ -606,6 +611,7 @@
                                 </div>
 
                                 <!-- Action Buttons in Header -->
+                                @can('dashboard-manage-clients')
                                 <div class="flex items-center gap-1.5 text-xs">
                                     <button type="button" @click="toggleBlock()" 
                                             class="px-2.5 py-1 rounded font-semibold transition-all"
@@ -621,6 +627,7 @@
                                         حذف
                                     </button>
                                 </div>
+                                @endcan
                             </div>
 
                             <!-- Drawer Navigation Tabs -->
@@ -755,6 +762,7 @@
                                             </div>
 
                                             <!-- Card Quick Actions -->
+                                            @can('dashboard-manage-cards')
                                             <div class="flex gap-2 mt-4">
                                                 <button type="button" @click="approveCard()" :disabled="actionLoading.approve || actionLoading.reject"
                                                         :aria-busy="actionLoading.approve.toString()"
@@ -769,6 +777,7 @@
                                                     <span x-show="actionLoading.reject" x-cloak>جارٍ الرفض…</span>
                                                 </button>
                                             </div>
+                                            @endcan
                                         </div>
                                     </template>
 
@@ -810,6 +819,12 @@
 
                                 <!-- Tab 4: Live Control & Actions -->
                                 <div x-show="drawerTab === 'control'" class="space-y-4">
+                                    @cannot('dashboard-send-prompts')
+                                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center text-xs text-gray-500">
+                                        ليست لديك صلاحية توجيه العملاء أو إرسال رموز التحقق
+                                    </div>
+                                    @endcannot
+                                    @can('dashboard-send-prompts')
                                     <!-- Transfer User to Step -->
                                     <div class="bg-blue-50/50 p-4 rounded-xl border border-blue-200">
                                         <h4 class="font-bold text-xs text-blue-900 mb-2">توجيه العميل لصفحة أو خطوة محددة</h4>
@@ -843,11 +858,13 @@
                                     <div class="bg-purple-50/50 p-4 rounded-xl border border-purple-200">
                                         <h4 class="font-bold text-xs text-purple-900 mb-2">إرسال رمز نفاذ جديد للعميل</h4>
                                         <div class="flex gap-2">
-                                            <input type="text" maxlength="2" x-model="customNafathCode" placeholder="رقمين (مثال: 45)"
+                                            <input type="text" inputmode="numeric" maxlength="2" x-model="customNafathCode" placeholder="رقمين (مثال: 45)"
                                                    class="w-32 text-center font-mono font-bold text-sm bg-white border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-purple-500">
-                                            <button type="button" @click="sendNafathCode()" 
-                                                    class="flex-1 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-xs font-bold transition-all">
-                                                إرسال لنفاذ
+                                            <button type="button" @click="sendNafathCode()" :disabled="actionLoading.nafath"
+                                                    :aria-busy="actionLoading.nafath.toString()"
+                                                    class="flex-1 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-lg text-xs font-bold transition-all">
+                                                <span x-show="!actionLoading.nafath">إرسال لنفاذ</span>
+                                                <span x-show="actionLoading.nafath" x-cloak>جارٍ الإرسال…</span>
                                             </button>
                                         </div>
                                     </div>
@@ -856,14 +873,17 @@
                                     <div class="bg-emerald-50/50 p-4 rounded-xl border border-emerald-200">
                                         <h4 class="font-bold text-xs text-emerald-900 mb-2">طلب رمز تحقق (OTP)</h4>
                                         <div class="flex gap-2">
-                                            <input type="text" x-model="customOtpCode" placeholder="كود اختياري"
+                                            <input type="text" inputmode="numeric" maxlength="8" x-model="customOtpCode" placeholder="كود اختياري (4–8 أرقام)"
                                                    class="flex-1 text-xs bg-white border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500">
-                                            <button type="button" @click="sendOtpCode()" 
-                                                    class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all">
-                                                طلب OTP
+                                            <button type="button" @click="sendOtpCode()" :disabled="actionLoading.otp"
+                                                    :aria-busy="actionLoading.otp.toString()"
+                                                    class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-lg text-xs font-bold transition-all">
+                                                <span x-show="!actionLoading.otp">طلب OTP</span>
+                                                <span x-show="actionLoading.otp" x-cloak>جارٍ الإرسال…</span>
                                             </button>
                                         </div>
                                     </div>
+                                    @endcan
                                 </div>
                             </div>
                         </div>

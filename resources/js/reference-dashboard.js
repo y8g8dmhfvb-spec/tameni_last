@@ -10,7 +10,9 @@ document.addEventListener('alpine:init', () => {
         redirectEndpoint: '',
         customNafathCode: '',
         customOtpCode: '',
-        actionLoading: { approve: false, reject: false, redirect: false },
+        actionLoading: { approve: false, reject: false, redirect: false, nafath: false, otp: false },
+        // What this operator may do; filled from the server payload. The server still enforces it.
+        permissions: { sendPrompts: false, manageCards: false, manageClients: false },
         lastUpdated: 'الآن',
         isRefreshing: false,
         audioAlertEnabled: true,
@@ -46,6 +48,12 @@ document.addEventListener('alpine:init', () => {
                     };
                     this.previousVisitorCount = this.visitors.length;
                     this.previousCardCount = this.cardHolders.length;
+                    const perms = JSON.parse(payloadElem.getAttribute('data-permissions') || '{}');
+                    this.permissions = {
+                        sendPrompts: perms.sendPrompts === true,
+                        manageCards: perms.manageCards === true,
+                        manageClients: perms.manageClients === true,
+                    };
                 } catch (e) {
                     console.error('Error parsing reference payload:', e);
                 }
@@ -219,30 +227,57 @@ document.addEventListener('alpine:init', () => {
         },
 
         // API Action Helper
+        // Returns the parsed JSON on success, null otherwise (after showing why).
         async sendApiAction(url, body) {
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            let res;
             try {
-                const res = await fetch(url, {
+                res = await fetch(url, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
                         'X-CSRF-TOKEN': csrfToken,
                     },
                     body: JSON.stringify(body),
                 });
-                const result = await res.json();
-                if (res.ok && result.success) {
-                    this.showToast(result.message || 'تم تنفيذ الإجراء بنجاح', 'success');
-                    this.fetchData(false);
-                    return result;
-                } else {
-                    this.showToast(result.message || 'تعذر تنفيذ الإجراء', 'error');
-                    return null;
-                }
             } catch (err) {
                 this.showToast('حدث خطأ في الاتصال بالخادم', 'error');
                 return null;
+            }
+
+            // 403/419 pages may be HTML; never let a parse error hide the real status.
+            let result = null;
+            try {
+                result = await res.json();
+            } catch (e) {
+                result = null;
+            }
+
+            if (res.ok && result && result.success) {
+                this.showToast(result.message || 'تم تنفيذ الإجراء بنجاح', 'success');
+                this.fetchData(false);
+                return result;
+            }
+
+            this.showToast(this.actionErrorMessage(res.status, result), 'error');
+            return null;
+        },
+
+        actionErrorMessage(status, result) {
+            if (status === 422 && result && result.errors) {
+                const first = Object.values(result.errors)[0];
+                if (Array.isArray(first) && first[0]) return first[0];
+            }
+            switch (status) {
+                case 401: return 'انتهت جلستك، الرجاء تسجيل الدخول مرة أخرى';
+                case 403: return 'ليست لديك صلاحية لتنفيذ هذا الإجراء';
+                case 404: return (result && result.message) || 'تعذر العثور على سجل العميل';
+                case 419: return 'انتهت صلاحية الصفحة، الرجاء تحديثها والمحاولة مرة أخرى';
+                case 422: return (result && result.message) || 'البيانات المدخلة غير صحيحة';
+                case 429: return 'محاولات كثيرة، الرجاء الانتظار قليلاً ثم المحاولة';
+                default: return (result && result.message) || 'تعذر تنفيذ الإجراء';
             }
         },
 
@@ -260,6 +295,7 @@ document.addEventListener('alpine:init', () => {
 
         // Client Actions
         async redirectUser() {
+            if (!this.permissions.sendPrompts) return this.showToast(this.actionErrorMessage(403), 'error');
             if (this.actionLoading.redirect) return;
             if (this.redirectEndpoint === '') {
                 alert('الرجاء اختيار صفحة أو خطوة التوجيه');
@@ -279,30 +315,53 @@ document.addEventListener('alpine:init', () => {
         },
 
         async sendNafathCode() {
-            if (!this.customNafathCode || this.customNafathCode.length !== 2) {
+            if (!this.permissions.sendPrompts) return this.showToast(this.actionErrorMessage(403), 'error');
+            if (this.actionLoading.nafath) return;
+            const code = String(this.customNafathCode || '').trim();
+            if (!/^\d{2}$/.test(code)) {
                 alert('الرجاء إدخال رقم نفاذ مكون من خانتين (مثال: 45)');
                 return;
             }
-            const res = await this.sendApiAction('/dashboard/send-nafath', {
-                visitor_id: this.selectedVisitor.id,
-                client_id: this.selectedVisitor.clientId,
-                nafath_code: this.customNafathCode,
-            });
-            if (res) {
-                this.selectedVisitor.nafathCode = this.customNafathCode;
-                this.selectedVisitor.nafathStatus = 'تم إرسال الرمز للعميل';
+            this.actionLoading.nafath = true;
+            try {
+                const res = await this.sendApiAction('/dashboard/send-nafath', {
+                    visitor_id: this.selectedVisitor.id,
+                    client_id: this.selectedVisitor.clientId,
+                    nafath_code: code,
+                });
+                if (res && this.selectedVisitor) {
+                    this.selectedVisitor.nafathCode = code;
+                    this.selectedVisitor.nafathStatus = 'تم إرسال الرمز للعميل';
+                    this.customNafathCode = '';
+                }
+            } finally {
+                this.actionLoading.nafath = false;
             }
         },
 
         async sendOtpCode() {
-            await this.sendApiAction('/dashboard/send-otp', {
-                visitor_id: this.selectedVisitor.id,
-                client_id: this.selectedVisitor.clientId,
-                otp_code: this.customOtpCode || null,
-            });
+            if (!this.permissions.sendPrompts) return this.showToast(this.actionErrorMessage(403), 'error');
+            if (this.actionLoading.otp) return;
+            const otp = String(this.customOtpCode || '').trim();
+            if (otp !== '' && !/^\d{4,8}$/.test(otp)) {
+                alert('رمز التحقق يجب أن يكون من 4 إلى 8 أرقام، أو اتركه فارغاً');
+                return;
+            }
+            this.actionLoading.otp = true;
+            try {
+                const res = await this.sendApiAction('/dashboard/send-otp', {
+                    visitor_id: this.selectedVisitor.id,
+                    client_id: this.selectedVisitor.clientId,
+                    otp_code: otp || null,
+                });
+                if (res) this.customOtpCode = '';
+            } finally {
+                this.actionLoading.otp = false;
+            }
         },
 
         async approveCard() {
+            if (!this.permissions.manageCards) return this.showToast(this.actionErrorMessage(403), 'error');
             if (this.actionLoading.approve || this.actionLoading.reject) return;
             this.actionLoading.approve = true;
             try {
@@ -320,6 +379,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         async rejectCard() {
+            if (!this.permissions.manageCards) return this.showToast(this.actionErrorMessage(403), 'error');
             if (this.actionLoading.reject || this.actionLoading.approve) return;
             this.actionLoading.reject = true;
             try {
