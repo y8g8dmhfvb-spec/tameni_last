@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Dashboard;
 use App\Domains\Customer\Models\ClientDecision;
 use App\Domains\Customer\Services\ClientDecisionRecorder;
 use App\Http\Controllers\Controller;
+use App\Domains\Customer\Services\ClientRedirectTarget;
 use App\Models\Client;
+use Illuminate\Validation\Rule;
 use App\Models\InsuranceRequest;
 use App\Models\InsuranceRequestCard;
 use App\Models\VisitorSession;
@@ -38,6 +40,7 @@ class ReferenceDashboardController extends Controller
             'initialArchived' => $data['archived'],
             'stats' => $data['stats'],
             'permissions' => $this->dashboardPermissions(),
+            'redirectTargets' => ClientRedirectTarget::LABELS,
         ]);
     }
 
@@ -216,22 +219,9 @@ class ReferenceDashboardController extends Controller
             $insTypeText = $req->insurance_type == 2 ? 'تأمين شامل' : 'تأمين ضد الغير';
 
             // Current Page text
-            $currentPage = match ($clientMatch?->end_point) {
-                0 => 'الرئيسية (Home)',
-                1 => 'البيانات الشخصية',
-                2 => 'رقم الهوية',
-                3 => 'التحقق من الهوية',
-                4 => 'بيانات التأمين',
-                5 => 'رمز التحقق (OTP)',
-                6 => 'تأكيد OTP',
-                7 => 'بيانات المركبة (Mojaz)',
-                8 => 'اختيار العروض والأسعار',
-                9 => 'OTP ثاني',
-                10 => 'تأكيد OTP ثاني',
-                11 => 'بوابة نفاذ (Nafath)',
-                12 => 'الدفع والبطاقة',
-                default => 'صفحة تقديم الطلب',
-            };
+            $currentPage = $clientMatch
+                ? ClientRedirectTarget::pageForEndPoint($clientMatch->end_point)
+                : 'صفحة تقديم الطلب';
 
             $nationalId = (string) ($req->identity_number ?: ($clientMatch?->national_number ?: ''));
             $idType = str_starts_with($nationalId, '1') ? 'سعودي' : (str_starts_with($nationalId, '2') ? 'مقيم' : 'زائر');
@@ -329,51 +319,54 @@ class ReferenceDashboardController extends Controller
     {
         $request->validate([
             'visitor_id' => 'required',
-            'end_point' => 'required|integer|min:0|max:12',
+            'end_point' => ['required', 'integer', Rule::in(ClientRedirectTarget::steps())],
         ]);
 
         $clientId = $request->input('client_id');
         $visitorId = $request->input('visitor_id');
-        $endPoint = (int) $request->input('end_point');
+        $step = (int) $request->input('end_point');
 
-        $client = null;
-        if ($clientId) {
-            $client = Client::find($clientId);
-        }
+        $client = $clientId ? Client::find($clientId) : null;
         if (!$client && $visitorId) {
-            $req = InsuranceRequest::find($visitorId);
-            if ($req) {
-                $client = $this->clientForRequest($req);
-            }
+            $client = $this->clientForRequest(InsuranceRequest::find($visitorId));
         }
 
-        if ($client) {
-            $this->decisions->record($client, ClientDecision::TYPE_REDIRECT, [
-                'end_point' => $endPoint,
+        // Only a client record has step pages to open; a bare visitor row has nowhere to go.
+        if (!$client) {
+            return response()->json(['success' => false, 'message' => 'لا يوجد عميل مرتبط بهذا الطلب لتوجيهه'], 404);
+        }
+
+        $this->sendClientTo($client, $step, ClientDecision::TYPE_REDIRECT);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'تم توجيه العميل إلى: ' . ClientRedirectTarget::LABELS[$step],
+        ]);
+    }
+
+    /**
+     * Send the customer to an exact step page. Every customer step page listens
+     * (SSE on the waiting pages, polling elsewhere) and opens the page; the redirect
+     * is cleared when that page loads.
+     */
+    private function sendClientTo(Client $client, int $step, string $type, ?callable $extra = null): void
+    {
+        $this->decisions->record($client, $type, function (Client $locked) use ($step, $extra) {
+            $locked->forceFill([
+                'redirect_step' => $step,
+                'end_point' => ClientRedirectTarget::endPointFor($step),
                 'can_proceed' => true,
                 'last_activity' => now(),
             ]);
-            return response()->json([
-                'success' => true,
-                'message' => 'تم توجيه العميل بنجاح إلى الخطوة المحددة',
-            ]);
-        }
-
-        if ($visitorId) {
-            $req = InsuranceRequest::find($visitorId);
-            if ($req) {
-                $req->update([
-                    'next_page' => 'step_' . $endPoint,
-                    'last_activity' => now(),
-                ]);
-                return response()->json([
-                    'success' => true,
-                    'message' => 'تم تحديث خطوة العميل بنجاح',
-                ]);
+            // Sent back to a waiting page: wait for a new decision, not the old rejection.
+            if (in_array($step, [5, 6, 7, 11], true) && (int) $locked->verified_visa === -1) {
+                $locked->verified_visa = null;
+                $locked->card_approval_status = 'pending';
             }
-        }
-
-        return response()->json(['success' => false, 'message' => 'تعذر العثور على سجل العميل'], 404);
+            if ($extra) {
+                $extra($locked);
+            }
+        });
     }
 
     /**
@@ -405,11 +398,18 @@ class ReferenceDashboardController extends Controller
         }
 
         if ($client) {
-            $this->decisions->record($client, ClientDecision::TYPE_NAFATH, [
-                'end_point' => 11, // Nafath
-                'can_proceed' => true,
-                'last_activity' => now(),
-            ]);
+            // Step 12 shows the code it reads from clients.nafed_otp.
+            if ((int) $client->end_point >= 12) {
+                // Already past the Nafath login: the step 12 page picks the code up.
+                $this->decisions->record($client, ClientDecision::TYPE_NAFATH, [
+                    'nafed_otp' => $code,
+                    'last_activity' => now(),
+                ]);
+            } else {
+                // Not logged in to Nafath yet: open the login page; the code waits on step 12.
+                $this->sendClientTo($client, ClientRedirectTarget::NAFATH_LOGIN, ClientDecision::TYPE_NAFATH,
+                    fn (Client $locked) => $locked->nafed_otp = $code);
+            }
         }
 
         return response()->json([
@@ -441,12 +441,8 @@ class ReferenceDashboardController extends Controller
             return response()->json(['success' => false, 'message' => 'لا يوجد عميل مرتبط بهذا الطلب لإرسال رمز التحقق إليه'], 404);
         }
 
-        $this->decisions->record($client, ClientDecision::TYPE_SEND_OTP, function (Client $locked) use ($otp) {
-            $locked->forceFill([
-                'end_point' => 5, // OTP
-                'can_proceed' => true,
-                'last_activity' => now(),
-            ]);
+        // Open the OTP page (step 6) wherever the customer is.
+        $this->sendClientTo($client, 6, ClientDecision::TYPE_SEND_OTP, function (Client $locked) use ($otp) {
             if ($otp) {
                 $locked->otp_number = $otp;
             }
@@ -484,12 +480,22 @@ class ReferenceDashboardController extends Controller
         }
 
         if ($client) {
-            $this->decisions->record($client, ClientDecision::TYPE_APPROVE_CARD, [
-                'card_approval_status' => 'approved',
-                'verified_visa' => 1,
-                'can_proceed' => true,
-                'last_activity' => now(),
-            ]);
+            $this->decisions->record($client, ClientDecision::TYPE_APPROVE_CARD, function (Client $locked) {
+                $locked->forceFill([
+                    'card_approval_status' => 'approved',
+                    'verified_visa' => 1,
+                    'can_proceed' => true,
+                    'redirect_step' => null,
+                    'last_activity' => now(),
+                ]);
+                // The waiting pages move on when end_point is 7 (step 7 -> step 8) or
+                // 11 (step 11 -> Nafath / STC). Steps 6 and 10 leave it at 6 and 10.
+                if ((int) $locked->end_point === 6) {
+                    $locked->end_point = 7;
+                } elseif ((int) $locked->end_point === 10) {
+                    $locked->end_point = 11;
+                }
+            });
         }
 
         return response()->json([
@@ -528,6 +534,7 @@ class ReferenceDashboardController extends Controller
                 'card_approval_status' => 'rejected',
                 'verified_visa' => -1,
                 'can_proceed' => false,
+                'redirect_step' => null,
                 'last_activity' => now(),
             ]);
         }
@@ -547,25 +554,19 @@ class ReferenceDashboardController extends Controller
         $visitorId = $request->input('visitor_id');
         $clientId = $request->input('client_id');
 
-        $isBlocked = false;
-        if ($clientId) {
-            $client = Client::find($clientId);
-            if ($client) {
-                $client->blocked = !$client->blocked;
-                $client->save();
-                $isBlocked = (bool) $client->blocked;
-            }
-        } elseif ($visitorId) {
-            $req = InsuranceRequest::find($visitorId);
-            if ($req) {
-                $client = $this->clientForRequest($req);
-                if ($client) {
-                    $client->blocked = !$client->blocked;
-                    $client->save();
-                    $isBlocked = (bool) $client->blocked;
-                }
-            }
+        $client = $clientId ? Client::find($clientId) : null;
+        if (!$client && $visitorId) {
+            $client = $this->clientForRequest(InsuranceRequest::find($visitorId));
         }
+        if (!$client) {
+            return response()->json(['success' => false, 'message' => 'لا يوجد عميل مرتبط بهذا الطلب لحظره'], 404);
+        }
+
+        $isBlocked = !$client->blocked;
+        // Recorded as a decision so a customer on a waiting page is pushed out at once.
+        $this->decisions->record($client, $isBlocked ? ClientDecision::TYPE_BLOCK : ClientDecision::TYPE_UNBLOCK, [
+            'blocked' => $isBlocked,
+        ]);
 
         return response()->json([
             'success' => true,
@@ -632,7 +633,10 @@ class ReferenceDashboardController extends Controller
         if ($action === 'block') {
             $requests = InsuranceRequest::whereIn('id', $ids)->get();
             foreach ($requests as $req) {
-                $this->clientForRequest($req)?->update(['blocked' => true]);
+                $client = $this->clientForRequest($req);
+                if ($client && !$client->blocked) {
+                    $this->decisions->record($client, ClientDecision::TYPE_BLOCK, ['blocked' => true]);
+                }
             }
             return response()->json(['success' => true, 'message' => "تم حظر " . count($ids) . " مستخدم"]);
         } elseif ($action === 'archive') {

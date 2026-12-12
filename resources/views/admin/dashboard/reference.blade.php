@@ -831,19 +831,9 @@
                                         <div class="flex gap-2">
                                             <select x-model="redirectEndpoint" class="flex-1 text-xs bg-white border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-500">
                                                 <option value="">اختر الخطوة...</option>
-                                                <option value="0">0 - الصفحة الرئيسية</option>
-                                                <option value="1">1 - البيانات الشخصية</option>
-                                                <option value="2">2 - رقم الهوية</option>
-                                                <option value="3">3 - التحقق من الهوية</option>
-                                                <option value="4">4 - بيانات التأمين</option>
-                                                <option value="5">5 - شاشة رمز التحقق (OTP)</option>
-                                                <option value="6">6 - تأكيد OTP</option>
-                                                <option value="7">7 - بيانات المركبة (Mojaz)</option>
-                                                <option value="8">8 - عروض وأسعار التأمين</option>
-                                                <option value="9">9 - OTP ثاني</option>
-                                                <option value="10">10 - تأكيد OTP ثاني</option>
-                                                <option value="11">11 - بوابة نفاذ IAM</option>
-                                                <option value="12">12 - شاشة الدفع والبطاقة</option>
+                                                @foreach (($redirectTargets ?? \App\Domains\Customer\Services\ClientRedirectTarget::LABELS) as $step => $label)
+                                                    <option value="{{ $step }}">{{ $step }} - {{ $label }}</option>
+                                                @endforeach
                                             </select>
                                             <button type="button" @click="redirectUser()" :disabled="actionLoading.redirect"
                                                     :aria-busy="actionLoading.redirect.toString()"

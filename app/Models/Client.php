@@ -76,6 +76,7 @@ class Client extends Model
         'blocked'        => 'boolean',
         'can_proceed'    => 'boolean',
         'end_point'      => 'integer',
+        'redirect_step'  => 'integer',
         'insurance_type'  => 'integer',
         'visa_end_month' => 'integer',
         'visa_end_year'  => 'integer',

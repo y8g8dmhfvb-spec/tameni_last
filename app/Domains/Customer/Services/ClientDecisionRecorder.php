@@ -96,6 +96,7 @@ class ClientDecisionRecorder
             'type' => $type,
             'status' => ClientWaitStatus::resolve($locked),
             'end_point' => $locked->end_point,
+            'target_step' => $locked->redirect_step,
         ]);
 
         $client->setRawAttributes($locked->getAttributes(), true);

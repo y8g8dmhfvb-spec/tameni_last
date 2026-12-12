@@ -36,6 +36,16 @@ class CheckClientBlocked
             session()->invalidate();
             session()->regenerateToken();
 
+            // AJAX polling and the SSE stream cannot follow a redirect to an HTML page:
+            // answer with a status the page script turns into leaving the flow.
+            if ($request->expectsJson() || $request->ajax() || str_contains((string) $request->header('Accept'), 'text/event-stream')) {
+                return response()->json([
+                    'status' => 4,
+                    'blocked' => true,
+                    'redirect_url' => route('landing'),
+                ], 423);
+            }
+
             return redirect()
                 ->route('landing')
                 ->with('blocked', 'تم إيقاف حسابك. يرجى التواصل مع الدعم الفني.');

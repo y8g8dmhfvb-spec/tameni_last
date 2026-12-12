@@ -2,6 +2,7 @@
 
 namespace App\Domains\Motor\Services;
 
+use App\Domains\Customer\Services\ClientRedirectTarget;
 use App\Models\Client;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -32,7 +33,29 @@ class StepOrchestrator
             'current_national_number' => $client->national_number,
         ]);
 
+        $this->consumeOperatorRedirect($client);
+
         return $client;
+    }
+
+    /**
+     * The customer opened the page the operator sent them to: the redirect is done.
+     * Any other page leaves it pending, so the page script still sends them there.
+     */
+    private function consumeOperatorRedirect(Client $client): void
+    {
+        if ($client->redirect_step === null) {
+            return;
+        }
+        if (ClientRedirectTarget::stepOfCurrentRequest() !== (int) $client->redirect_step) {
+            return;
+        }
+
+        Client::whereKey($client->id)
+            ->where('redirect_step', $client->redirect_step)
+            ->update(['redirect_step' => null]);
+        $client->redirect_step = null;
+        $client->syncOriginalAttribute('redirect_step');
     }
 
     /**

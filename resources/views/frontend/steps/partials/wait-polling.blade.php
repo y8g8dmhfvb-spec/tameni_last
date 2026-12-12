@@ -14,11 +14,14 @@
     Status values (same for both transports):
       1 -> admin moved the client on: submit the hidden step form once.
       2 -> card rejected (verified_visa == -1): show a message, then go back to step 5.
+      3 -> operator redirect: open redirect_url (any step page the operator chose).
+      4 -> blocked: leave the flow (HTTP 423 from the polling endpoint means the same).
       0 -> still waiting.
 
     Expects: $client, and the page to contain #form, .loading-card,
     .spinner-wrapper and .loading-text.
 --}}
+@php(app()->instance('client.wait_listener', true))
 <div id="wait-feedback" class="wait-feedback" role="alert" aria-live="assertive" hidden>
     <p id="wait-feedback-text" class="wait-feedback-text mb-3"></p>
     <button type="button" id="wait-retry" class="btn btn-secondary w-100" hidden
@@ -169,6 +172,19 @@
             }, 2500);
         }
 
+        function onRedirect(url) {
+            if (finished || !url) return;
+            finish();
+            setWaitingUi('جاري تحويلك...');
+            window.location.href = url;
+        }
+
+        function onBlocked(url) {
+            if (finished) return;
+            finish();
+            window.location.href = url || '/';
+        }
+
         function onTimeout() {
             stop();
             showMessage('استغرقت المراجعة وقتاً أطول من المعتاد. يمكنك متابعة الانتظار بالضغط على "إعادة المحاولة".', {
@@ -200,7 +216,7 @@
          * The first non-zero status ends the flow, so a later decision can never undo
          * an earlier one the customer already acted on.
          */
-        function applyStatus(status, seq) {
+        function applyStatus(status, seq, data) {
             if (finished || stopped) return;
             if (typeof seq === 'number' && !isNaN(seq)) {
                 if (lastSeq !== null && seq < lastSeq) return; // stale (older than what we applied)
@@ -210,6 +226,8 @@
             $('wait-feedback').hidden = true;
             if (status === 1) return onApproved();
             if (status === 2) return onRejected();
+            if (status === 3) return onRedirect(data && data.redirect_url);
+            if (status === 4) return onBlocked(data && data.redirect_url);
         }
 
         // ── Server-Sent Events (primary) ─────────────────────────────────
@@ -247,7 +265,7 @@
                 if (source !== es) return;
                 var data = parseEvent(event);
                 if (!data) return;
-                applyStatus(parseInt(data.status, 10), parseInt(data.seq, 10));
+                applyStatus(parseInt(data.status, 10), parseInt(data.seq, 10), data);
             });
 
             es.addEventListener('decision', function(event) {
@@ -256,7 +274,7 @@
                 if (!data) return;
                 var seq = parseInt(data.seq, 10);
                 if (lastSeq !== null && seq <= lastSeq) return; // replayed duplicate
-                applyStatus(parseInt(data.status, 10), seq);
+                applyStatus(parseInt(data.status, 10), seq, data);
             });
 
             es.addEventListener('error', function() {
@@ -312,12 +330,16 @@
                     consecutiveErrors = 0;
                     var status = data ? parseInt(data.status, 10) : 0;
                     var seq = data && data.seq !== undefined ? parseInt(data.seq, 10) : NaN;
-                    applyStatus(status, seq);
+                    applyStatus(status, seq, data);
                     if (!finished) schedule(POLL_INTERVAL_MS);
                 })
                 .fail(function(xhr, textStatus) {
                     // Aborted on pagehide/finish, or the flow ended meanwhile: not a network error.
                     if (finished || stopped || textStatus === 'abort') return;
+                    if (xhr.status === 423) {
+                        var body = xhr.responseJSON || {};
+                        return onBlocked(body.redirect_url);
+                    }
                     if (xhr.status === 403) {
                         return onFatal('انتهت جلستك أو تغيّرت. يرجى إعادة تحميل الصفحة للمتابعة.', true);
                     }

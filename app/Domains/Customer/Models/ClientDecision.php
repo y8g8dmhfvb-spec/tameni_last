@@ -15,14 +15,17 @@ class ClientDecision extends Model
     public const TYPE_REDIRECT = 'redirect';
     public const TYPE_SEND_OTP = 'send_otp';
     public const TYPE_NAFATH = 'nafath';
+    public const TYPE_BLOCK = 'block';
+    public const TYPE_UNBLOCK = 'unblock';
 
-    protected $fillable = ['client_id', 'seq', 'type', 'status', 'end_point'];
+    protected $fillable = ['client_id', 'seq', 'type', 'status', 'end_point', 'target_step'];
 
     protected $casts = [
         'client_id' => 'integer',
         'seq' => 'integer',
         'status' => 'integer',
         'end_point' => 'integer',
+        'target_step' => 'integer',
     ];
 
     public function client(): BelongsTo
@@ -31,13 +34,22 @@ class ClientDecision extends Model
     }
 
     /** Payload sent to the customer's browser: no card or personal data. */
-    public function toStreamPayload(): array
+    public function toStreamPayload(?Client $client = null): array
     {
-        return [
+        $payload = [
             'seq' => $this->seq,
             'type' => $this->type,
             'status' => $this->status,
             'end_point' => $this->end_point,
         ];
+
+        if ($this->status === \App\Domains\Customer\Services\ClientWaitStatus::REDIRECT && $this->target_step !== null && $client) {
+            $payload['redirect_url'] = \App\Domains\Customer\Services\ClientRedirectTarget::url($client, $this->target_step);
+        }
+        if ($this->status === \App\Domains\Customer\Services\ClientWaitStatus::BLOCKED) {
+            $payload['redirect_url'] = route('landing');
+        }
+
+        return $payload;
     }
 }

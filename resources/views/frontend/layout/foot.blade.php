@@ -51,6 +51,10 @@
 
 @yield('custom-script')
 
+@if (isset($client) && $client instanceof \App\Models\Client && !app()->bound('client.wait_listener') && (string) session('current_client_id') === (string) $client->id)
+    @include('frontend.steps.partials.operator-commands')
+@endif
+
     @include('partials.loading-screen')
 
 </body>

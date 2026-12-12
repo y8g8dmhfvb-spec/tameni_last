@@ -109,6 +109,18 @@ class RegistrationController extends Controller
 
         $status = ClientWaitStatus::resolve($client);
 
+        if ($status === ClientWaitStatus::BLOCKED) {
+            return response()->json(['status' => 4, 'blocked' => true, 'redirect_url' => route('landing')], 423);
+        }
+
+        if ($status === ClientWaitStatus::REDIRECT) {
+            return response()->json([
+                'status' => 3,
+                'redirect_url' => ClientWaitStatus::redirectUrl($client),
+                'seq' => $this->decisionRecorder()->latestSeq($client->id),
+            ]);
+        }
+
         if ($status === ClientWaitStatus::REJECTED) {
             Notification::where('client_id', $clientId)->delete();
             return response()->json(['status' => 2, 'seq' => $this->decisionRecorder()->latestSeq($client->id)]);
@@ -135,6 +147,12 @@ class RegistrationController extends Controller
      */
     public function getNafedOtpAjax(string $client_id): JsonResponse
     {
+        // Only the customer who owns this session may read their Nafath code.
+        $sessionClientId = session('current_client_id');
+        if (!$sessionClientId || (string) $sessionClientId !== (string) $client_id) {
+            return response()->json(['status' => 0, 'nafed_otp' => null, 'error' => 'Unauthorized'], 403);
+        }
+
         $client = Client::where('id', $client_id)->first();
 
         if (!$client) {

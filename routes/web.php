@@ -362,6 +362,10 @@ Route::get('/favicon.ico', function () {
 Route::group([], function () {
     // Home Page - Redirect to Arabic version
     Route::get('/', function () {
+        // An operator redirect to the home page is done once the customer lands here.
+        if ($clientId = session('current_client_id')) {
+            \App\Models\Client::whereKey($clientId)->where('redirect_step', 0)->update(['redirect_step' => null]);
+        }
         return redirect('/ar');
     })->name('landing');
 
@@ -619,7 +623,7 @@ Route::group([], function () {
     });
 
     Route::get('/getOtp/{id}', [RegistrationController::class, 'getNafedOtpAjax'])
-        ->middleware('throttle:5,1')
+        ->middleware(['throttle:20,1', CheckClientBlocked::class])
         ->name('client.getNafedOtpAjax');
 
     // Server-Sent Events: operator decisions pushed to the waiting customer, in order.

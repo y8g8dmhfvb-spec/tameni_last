@@ -95,15 +95,24 @@ class ClientDecisionStreamController extends Controller
                 return;
             }
             $status = ClientWaitStatus::resolve($client);
-            $this->event('snapshot', $cursor, [
+            $snapshot = [
                 'seq' => $cursor,
                 'status' => $status,
                 'end_point' => $client->end_point,
-            ]);
+            ];
+            if ($status === ClientWaitStatus::REDIRECT) {
+                $snapshot['redirect_url'] = ClientWaitStatus::redirectUrl($client);
+            } elseif ($status === ClientWaitStatus::BLOCKED) {
+                $snapshot['redirect_url'] = route('landing');
+            }
+            $this->event('snapshot', $cursor, $snapshot);
             if ($status !== ClientWaitStatus::WAITING) {
                 return; // the page acts on it and stops listening
             }
         }
+
+        // Identifiers for redirect URLs (id + national number); never sent on their own.
+        $owner = Client::find($clientId);
 
         $deadline = microtime(true) + max(0, (int) config('client_events.stream_seconds', 25));
         $intervalUs = max(100, (int) config('client_events.check_interval_ms', 500)) * 1000;
@@ -118,7 +127,7 @@ class ClientDecisionStreamController extends Controller
 
             $terminal = false;
             foreach ($decisions as $decision) {
-                $this->event('decision', $decision->seq, $decision->toStreamPayload());
+                $this->event('decision', $decision->seq, $decision->toStreamPayload($owner));
                 $cursor = $decision->seq;
                 $terminal = $terminal || $decision->status !== ClientWaitStatus::WAITING;
                 $lastWrite = microtime(true);
