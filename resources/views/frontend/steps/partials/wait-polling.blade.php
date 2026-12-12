@@ -48,7 +48,7 @@
     (function() {
         var POLL_INTERVAL_MS = 5000; // between requests
         var REQUEST_TIMEOUT_MS = 10000; // single AJAX request
-        var MAX_WAIT_MS = 10 * 60 * 1000; // overall wait before showing a timeout message
+        var MAX_WAIT_MS = 5 * 60 * 1000; // overall wait before showing a timeout message (5 minutes)
         var MAX_CONSECUTIVE_ERRORS = 6; // ~30s of failed requests in a row
         var RATE_LIMIT_DELAY_MS = 15000; // wait longer after HTTP 429
 
