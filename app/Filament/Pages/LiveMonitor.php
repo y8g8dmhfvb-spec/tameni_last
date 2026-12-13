@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Widgets\LiveOperationsStats;
 use Filament\Pages\Page;
 
 class LiveMonitor extends Page
@@ -17,6 +18,13 @@ class LiveMonitor extends Page
     protected static ?int $navigationSort = 0;
 
     protected static string $view = 'filament.pages.live-monitor';
+
+    protected function getHeaderWidgets(): array
+    {
+        return [
+            LiveOperationsStats::class,
+        ];
+    }
 
     public function getViewData(): array
     {

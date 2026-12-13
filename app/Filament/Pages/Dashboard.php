@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Widgets\InsuranceRequestStats;
+use App\Filament\Widgets\LiveOperationsStats;
 use App\Filament\Widgets\RecentInsuranceRequests;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Filament\Widgets\Widget;
@@ -21,6 +22,7 @@ class Dashboard extends BaseDashboard
     public function getWidgets(): array
     {
         return [
+            LiveOperationsStats::class,
             InsuranceRequestStats::class,
             RecentInsuranceRequests::class,
         ];
