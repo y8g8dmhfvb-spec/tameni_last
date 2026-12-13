@@ -79,6 +79,7 @@ jobs:
           sed -i 's/REVERB_ALLOWED_ORIGINS=.*/REVERB_ALLOWED_ORIGINS=localhost,127.0.0.1/' .env
           php artisan reverb:start --host=127.0.0.1 --port=8080 > /tmp/reverb.log 2>&1 &
           sleep 3
+          npm run test:controller
           npm run test:reverb
 
   build:

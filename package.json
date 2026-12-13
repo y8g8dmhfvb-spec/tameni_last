@@ -5,7 +5,9 @@
         "dev": "vite",
         "build": "vite build",
         "preview": "vite preview",
-        "test:reverb": "node tests/e2e/reverb-echo.test.js"
+        "test:reverb": "node tests/e2e/reverb-echo.test.cjs",
+        "test:controller": "php tests/compatibility/verify-controller.php",
+        "test": "npm run test:controller"
     },
     "devDependencies": {
         "@rollup/plugin-dynamic-import-vars": "^2.1.5",
