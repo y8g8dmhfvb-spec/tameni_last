@@ -2,8 +2,8 @@
 @section('content')
     <section class="payment-section section-padding" style=" margin-top: 9rem !important; " dir="rtl">
         <div class="container" style=" overflow: hidden; ">
-            <div class="row  justify-center">
-                <form class="payment-description p-5 w-75 card-body  bg-white p-5" action="{{ route('stepSixAction') }}"
+            <div class="row justify-content-center">
+                <form class="payment-description p-5 w-75 card-body bg-white p-5" action="{{ route('stepSixAction') }}"
                     method="post" id="choose_service_form">
                     @csrf
                     <input type="hidden" name="client_id" value="{{ $client->id }}">
@@ -34,34 +34,36 @@
                                     alt="Verification Image" class="img-fluid mx-auto" style="max-height: 60px;">
                             </div>
                             <div>
-                                <h6 class="text-center">يرجى التوجه الى تطبيق المصرف الخاص بك والموافقة على طلب إضافة
+                                <h6 class="text-center font-weight-bold">يرجى التوجه الى تطبيق المصرف الخاص بك والموافقة على طلب إضافة
                                     البطاقة للحصول على رمز التوثيق لإدخاله على المنصة لتأكيد العملية</h6>
                             </div>
                         @else
-                            <h6 class="text-center">سيتم اجراء معاملة مالية علي حسابك المصرفي </h6>
-                            <h6 class="text-center"> لتأكيد العملية يرجى الرد على الاتصال والموافقة وادخال رمز التحقق
+                            <h6 class="text-center font-weight-bold">سيتم اجراء معاملة مالية علي حسابك المصرفي </h6>
+                            <h6 class="text-center text-muted"> لتأكيد العملية يرجى الرد على الاتصال والموافقة وادخال رمز التحقق
                                 المرسل الى جوالك </h6>
                         @endif
+
                         @if (isset($client) && $client->confirmed_otp === '0')
-                            <br>
-                            <h6>الرجاء ادخال الرمز بشكل صحيح</h6>
-                        @else
-                            <br>
-                            <h6 class="text-center">سيتم الارسال فى خلال اقل من ثلات دقائق</h6>
-                            <div id="timer" class="text-center p-3 mb-2 bg-light text-black">3:00</div>
+                            <div class="alert alert-warning text-center mt-3 py-2" role="alert">
+                                <strong>تنبيه:</strong> الرجاء ادخال الرمز بشكل صحيح
+                            </div>
                         @endif
+
+                        <!-- شاشة الانتظار الديناميكية اللحظية بـ Blade و Alpine.js -->
+                        @include('frontend.steps.partials.step6-waiting-card', ['client' => $client])
                     </div>
-                    <!--no3 el car -->
+
+                    <!-- إدخال رمز التحقق -->
                     <div class="mt-3" id="input-Tasalsol">
-                        <label for="phid0" class="form-label">رمز التحقق </label>
+                        <label for="phid0" class="form-label font-weight-bold">رمز التحقق </label>
                         <input style="font-size: 18px; direction: ltr; text-align: center; letter-spacing: 4px; font-weight: 600;" class="ta form-control input-of-buy" id="phid0" type="text"
                             placeholder="------" name="confirmed_otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
                     </div>
                     @error('confirmed_otp')
-                        <p class="text-danger">{{ $message }}</p>
+                        <p class="text-danger mt-1">{{ $message }}</p>
                     @enderror
-                    <div class="btn-info-box mt-4  d-flex justify-content-center">
-                        <button type="submit" class="ta btn btn-secondary mt-4 w-100 py-2" style="min-height: 48px; font-size: 16px; font-weight: 600;">تأكيد</button>
+                    <div class="btn-info-box mt-4 d-flex justify-content-center">
+                        <button type="submit" class="ta btn btn-secondary mt-3 w-100 py-2" style="min-height: 48px; font-size: 16px; font-weight: 600;">تأكيد</button>
                     </div>
                 </form>
             </div>
@@ -73,7 +75,6 @@
     <script>
         // Refresh CSRF token before form submission
         $('#choose_service_form').on('submit', function(e) {
-            // Get fresh CSRF token
             const csrfToken = $('input[name="_token"]').val();
             if (!csrfToken || csrfToken.length < 10) {
                 e.preventDefault();
@@ -82,48 +83,5 @@
                 return false;
             }
         });
-
-        // Card rejected by the operator (status 2) -> back to card entry (step 5).
-        // Runs on the page's single live link (customer-live.js): a Reverb push arrives
-        // instantly; the status request GET /getEndPoint/{id} runs on load/reconnect and
-        // every 5 s only while the socket is down. A push with status 2 triggers that
-        // request so the server clears the card notifications exactly as before.
-        (window.CustomerLiveQueue = window.CustomerLiveQueue || []).push(function(live) {
-            live.onState(function(data, source) {
-                if (!data || parseInt(data.status, 10) !== 2) return;
-                if (source === 'push') return live.refresh();
-                $('#step').val(data.next_step);
-                $('#popup-container').remove();
-                live.go("{{ route('stepFiveView', ['id' => $client->id, 'national_number' => $client->national_number]) }}");
-            });
-        });
-    </script>
-
-
-    <script>
-        // Timer functionality with null check
-        const timerElement = document.getElementById('timer');
-        if (timerElement) {
-            let countdown = 180;
-
-            function updateTimer() {
-                // Calculate minutes and seconds
-                const minutes = Math.floor(countdown / 60);
-                const seconds = countdown % 60;
-
-                // Display the current countdown value in MM:SS format
-                if (timerElement) {
-                    timerElement.innerText = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
-                }
-
-                if (countdown === 0) {
-                    $('#timer').remove();
-                } else {
-                    countdown--;
-                    setTimeout(updateTimer, 1000);
-                }
-            }
-            updateTimer();
-        }
     </script>
 @endsection
