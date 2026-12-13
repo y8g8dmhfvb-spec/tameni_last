@@ -25,6 +25,17 @@ trait CreatesApplication
             );
         }
 
+        // Provide test Vite manifest during test execution if assets have not been built yet (e.g. in CI verify job)
+        if (! file_exists(public_path('build/manifest.json'))) {
+            @mkdir(public_path('build'), 0755, true);
+            file_put_contents(public_path('build/manifest.json'), json_encode([
+                'resources/css/app.css' => ['file' => 'assets/css/app.css', 'src' => 'resources/css/app.css'],
+                'resources/js/app.js' => ['file' => 'assets/js/app.js', 'src' => 'resources/js/app.js'],
+                'resources/js/vendor/jquery-asset.js' => ['file' => 'assets/js/jquery-asset.js', 'src' => 'resources/js/vendor/jquery-asset.js'],
+                'node_modules/jquery/dist/jquery.min.js' => ['file' => 'assets/js/jquery.min.js', 'src' => 'node_modules/jquery/dist/jquery.min.js'],
+            ]));
+        }
+
         return $app;
     }
 }

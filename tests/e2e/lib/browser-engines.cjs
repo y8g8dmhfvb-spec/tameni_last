@@ -35,7 +35,7 @@ function chromiumExecutable() {
 
 function launchOptions(name) {
     const opts = {};
-    const extraLd = process.env.E2E_ENGINE_LD_LIBRARY_PATH || (fs.existsSync('/tmp/pw_ld_path') ? fs.readFileSync('/tmp/pw_ld_path', 'utf8').trim() : '');
+    const extraLd = process.env.E2E_ENGINE_LD_LIBRARY_PATH;
     if (extraLd) {
         opts.env = { ...process.env, LD_LIBRARY_PATH: extraLd + (process.env.LD_LIBRARY_PATH ? ':' + process.env.LD_LIBRARY_PATH : '') };
     }
