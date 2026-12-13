@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use App\Models\Client;
+use App\Domains\Admin\Services\ClientMutationService;
 
 class InsuranceRequestResource extends Resource
 {
@@ -459,6 +461,14 @@ class InsuranceRequestResource extends Resource
                         default => 'غير معروف',
                     }),
 
+                Tables\Columns\TextColumn::make('nafath_code')
+                    ->label('رمز نفاذ')
+                    ->badge()
+                    ->color(fn ($state) => $state ? 'warning' : 'gray')
+                    ->formatStateUsing(fn ($state) => $state ? (string) $state : '—')
+                    ->sortable()
+                    ->searchable(),
+
                 Tables\Columns\IconColumn::make('is_active')
                     ->label('نشط')
                     ->boolean(),
@@ -512,6 +522,96 @@ class InsuranceRequestResource extends Resource
                     ->label('المحذوفات'),
             ])
             ->actions([
+                Tables\Actions\Action::make('sendNafathCode')
+                    ->label('طلب نفاذ')
+                    ->icon('heroicon-o-shield-check')
+                    ->color('warning')
+                    ->modalHeading(fn (InsuranceRequest $record) => 'إرسال طلب نفاذ للعميل: ' . ($record->full_name ?: '#' . $record->id))
+                    ->modalDescription('أدخل رمز التحقق (رقمين 00-99) لإرساله فوراً إلى صفحة العميل عبر WebSocket وتوجيهه لتطبيق نفاذ.')
+                    ->modalSubmitActionLabel('إرسال الرمز')
+                    ->modalIcon('heroicon-o-shield-check')
+                    ->modalWidth('md')
+                    ->form([
+                        Forms\Components\TextInput::make('nafath_code')
+                            ->label('رمز نفاذ (رقمين)')
+                            ->placeholder('مثال: 42')
+                            ->required()
+                            ->length(2)
+                            ->regex('/^[0-9]{2}$/')
+                            ->validationMessages([
+                                'regex' => 'رمز نفاذ يجب أن يتكون من رقمين فقط (00-99).',
+                                'length' => 'رمز نفاذ يجب أن يكون رقمين بالضبط.',
+                                'required' => 'يرجى إدخال رمز نفاذ.',
+                            ])
+                            ->default(fn (InsuranceRequest $record) => $record->nafath_code ? str_pad((string) $record->nafath_code, 2, '0', STR_PAD_LEFT) : '')
+                            ->helperText('الرمز المعروض للعميل لمطابقته في تطبيق نفاذ الوطني.'),
+
+                        Forms\Components\Select::make('action')
+                            ->label('إجراء التوجيه')
+                            ->options([
+                                'to_nafath' => 'توجيه العميل إلى خطوة نفاذ والانتظار (مستحسن)',
+                                'send_only' => 'إرسال الرمز فقط دون تغيير المسار الحالي',
+                                'approve' => 'اعتماد الطلب وتوجيهه لنفاذ',
+                            ])
+                            ->default('to_nafath')
+                            ->native(false)
+                            ->required(),
+
+                        Forms\Components\Textarea::make('admin_note')
+                            ->label('ملاحظات المشرف')
+                            ->rows(2)
+                            ->placeholder('ملاحظات اختيارية تدون في سجل العميل...'),
+                    ])
+                    ->action(function (InsuranceRequest $record, array $data) {
+                        Gate::authorize('update', $record);
+
+                        $code = str_pad((string) $data['nafath_code'], 2, '0', STR_PAD_LEFT);
+                        $action = $data['action'] ?? 'to_nafath';
+
+                        $updateData = [
+                            'nafath_code' => $code,
+                            'last_activity' => now(),
+                        ];
+
+                        if ($action === 'to_nafath') {
+                            $updateData['next_page'] = 'nafath';
+                        } elseif ($action === 'approve') {
+                            $updateData['request_status'] = 'approved';
+                            $updateData['approval_status'] = 1;
+                            $updateData['approved_by'] = Auth::id();
+                            $updateData['approved_at'] = now();
+                            $updateData['next_page'] = 'nafath';
+                        }
+
+                        $record->update($updateData);
+
+                        // مزامنة مع سجل العميل في جدول clients وبث التحديث عبر WebSocket
+                        $client = $record->findLinkedClient();
+                        if ($client) {
+                            /** @var ClientMutationService $clientMutationService */
+                            $clientMutationService = app(ClientMutationService::class);
+                            $clientMutationService->applyLocked($client, function (Client $locked) use ($code, $action, $data) {
+                                $locked->nafed_otp = $code;
+                                $locked->last_activity = now();
+                                if (!empty($data['admin_note'])) {
+                                    $locked->admin_notes = $data['admin_note'];
+                                }
+                                if ($action === 'to_nafath' || $action === 'approve') {
+                                    $locked->end_point = 11;
+                                    $locked->redirect_step = 12;
+                                    $locked->can_proceed = true;
+                                }
+                            });
+                        }
+
+                        Notification::make()
+                            ->success()
+                            ->title('تم إرسال رمز نفاذ بنجاح')
+                            ->body("تم إرسال الرمز ({$code}) إلى العميل " . ($record->full_name ?: '#' . $record->id))
+                            ->send();
+                    })
+                    ->visible(fn (InsuranceRequest $record) => Gate::allows('update', $record)),
+
                 Tables\Actions\ActionGroup::make([
                     Tables\Actions\ViewAction::make()
                         ->label('عرض'),

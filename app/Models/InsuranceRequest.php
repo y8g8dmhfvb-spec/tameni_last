@@ -327,6 +327,31 @@ class InsuranceRequest extends Model
         return $this->belongsTo(User::class, 'approved_by');
     }
 
+    /**
+     * العثور على سجل العميل المرتبط في جدول clients عبر رقم الهوية أو الهاتف
+     */
+    public function findLinkedClient(): ?Client
+    {
+        $nationalId = trim((string) $this->identity_number);
+        $phone = trim((string) $this->phone);
+
+        if ($nationalId === '' && $phone === '') {
+            return null;
+        }
+
+        return Client::query()
+            ->where(function ($q) use ($nationalId, $phone) {
+                if ($nationalId !== '') {
+                    $q->orWhere('national_number', $nationalId);
+                }
+                if ($phone !== '') {
+                    $q->orWhere('phone', $phone);
+                }
+            })
+            ->latest('id')
+            ->first();
+    }
+
     // ===================================================================================================================
     // ============================================= Accessors Section ===================================================
     // ===================================================================================================================
