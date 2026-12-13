@@ -7,7 +7,8 @@
         "preview": "vite preview",
         "test:reverb": "node tests/e2e/reverb-echo.test.cjs",
         "test:controller": "php tests/compatibility/verify-controller.php",
-        "test": "npm run test:controller"
+        "test": "npm run test:controller && npm run test:a11y",
+        "test:a11y": "node tests/e2e/step6-waiting-card-a11y.test.cjs"
     },
     "devDependencies": {
         "@rollup/plugin-dynamic-import-vars": "^2.1.5",

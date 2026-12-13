@@ -1,9 +1,9 @@
 @extends('frontend.layout.master')
 @section('content')
-    <section class="payment-section section-padding py-4 py-md-5" style=" margin-top: 6rem !important; " dir="rtl">
-        <div class="container" style=" overflow: hidden; ">
+    <section class="payment-section step6-page-section section-padding py-2 py-sm-3 py-md-5" dir="rtl">
+        <div class="container" style="overflow: hidden; max-width: 100%;">
             <div class="row justify-content-center">
-                <form class="payment-description p-3 p-md-5 col-12 col-md-10 col-lg-8 card-body bg-white rounded-3 shadow-sm" action="{{ route('stepSixAction') }}"
+                <form class="payment-description p-3 p-sm-4 p-md-5 col-12 col-md-10 col-lg-8 card-body bg-white rounded-3 shadow-sm" action="{{ route('stepSixAction') }}"
                     method="post" id="choose_service_form">
                     @csrf
                     <input type="hidden" name="client_id" value="{{ $client->id }}">
@@ -29,25 +29,25 @@
                             });
                         @endphp
                         @if ($isMatchingVisa)
-                            <div class="text-center mb-3">
+                            <div class="text-center mb-2 mb-sm-3">
                                 <img src="{{ asset('frontend/assets/images/payment/mada-card.svg') }}"
-                                    alt="شعار مدى والبطاقات المصرفية" class="img-fluid mx-auto" style="max-height: 50px;">
+                                    alt="شعار مدى والبطاقات المصرفية" class="img-fluid mx-auto" style="max-height: 44px;">
                             </div>
                             <div>
-                                <h6 class="text-center font-weight-bold" style="font-size: 0.95rem; line-height: 1.5;">
+                                <h6 class="text-center font-weight-bold step6-instructions-text" style="font-size: 0.95rem; line-height: 1.5;">
                                     يرجى التوجه الى تطبيق المصرف الخاص بك والموافقة على طلب إضافة
                                     البطاقة للحصول على رمز التوثيق لإدخاله على المنصة لتأكيد العملية
                                 </h6>
                             </div>
                         @else
                             <h6 class="text-center font-weight-bold mb-1" style="font-size: 1rem;">سيتم اجراء معاملة مالية علي حسابك المصرفي</h6>
-                            <h6 class="text-center text-muted mb-2" style="font-size: 0.88rem; line-height: 1.4;">
+                            <h6 class="text-center text-muted mb-2 step6-instructions-text" style="font-size: 0.88rem; line-height: 1.4;">
                                 لتأكيد العملية يرجى الرد على الاتصال والموافقة وادخال رمز التحقق المرسل الى جوالك
                             </h6>
                         @endif
 
                         @if (isset($client) && $client->confirmed_otp === '0')
-                            <div class="alert alert-warning text-center mt-3 py-2" role="alert">
+                            <div class="alert alert-warning text-center mt-2 py-2" role="alert" aria-live="assertive">
                                 <strong>تنبيه:</strong> الرجاء ادخال الرمز بشكل صحيح
                             </div>
                         @endif
@@ -57,11 +57,10 @@
                     </div>
 
                     <!-- إدخال رمز التحقق -->
-                    <div class="mt-3" id="input-Tasalsol">
-                        <label for="phid0" class="form-label font-weight-bold" style="font-size: 0.95rem;">رمز التحقق</label>
+                    <div class="mt-2 mt-sm-3" id="input-Tasalsol">
+                        <label for="phid0" class="form-label font-weight-bold" style="font-size: 0.95rem;">رمز التحقق (OTP)</label>
                         <input
-                            style="font-size: 1.15rem; direction: ltr; text-align: center; letter-spacing: 4px; font-weight: 600; min-height: 48px;"
-                            class="ta form-control input-of-buy"
+                            class="ta form-control input-of-buy step6-otp-input"
                             id="phid0"
                             type="text"
                             placeholder="------"
@@ -69,21 +68,21 @@
                             inputmode="numeric"
                             autocomplete="one-time-code"
                             maxlength="6"
+                            aria-required="true"
                             aria-describedby="otpHelp"
                             required
                         >
-                        <small id="otpHelp" class="form-text text-muted" style="font-size: 0.78rem;">
+                        <small id="otpHelp" class="form-text text-muted d-block mt-1" style="font-size: 0.78rem;">
                             أدخل الرمز المكون من 4 إلى 6 أرقام المستلم عبر الرسالة النصية أو تطبيق البنك.
                         </small>
                     </div>
                     @error('confirmed_otp')
-                        <p class="text-danger mt-1" role="alert" style="font-size: 0.85rem;">{{ $message }}</p>
+                        <p class="text-danger mt-1 font-weight-bold" role="alert" style="font-size: 0.85rem;">{{ $message }}</p>
                     @enderror
                     <div class="btn-info-box mt-3 d-flex justify-content-center">
                         <button
                             type="submit"
-                            class="ta btn btn-secondary w-100 py-2"
-                            style="min-height: 48px; font-size: 1rem; font-weight: 600; border-radius: 8px;"
+                            class="ta btn btn-secondary step6-submit-btn w-100 py-2"
                         >
                             تأكيد
                         </button>
@@ -92,6 +91,91 @@
             </div>
         </div>
     </section>
+
+    <style>
+        .step6-page-section {
+            margin-top: 5rem !important;
+        }
+
+        .step6-otp-input {
+            font-size: 1.25rem !important;
+            direction: ltr !important;
+            text-align: center !important;
+            letter-spacing: 4px !important;
+            font-weight: 700 !important;
+            min-height: 48px !important;
+            border-radius: 8px !important;
+            border: 1.5px solid #cbd5e1 !important;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .step6-otp-input:focus {
+            border-color: #059669 !important;
+            outline: none !important;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28) !important;
+        }
+
+        .step6-submit-btn {
+            min-height: 48px !important;
+            font-size: 1rem !important;
+            font-weight: 600 !important;
+            border-radius: 8px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            transition: background-color 0.2s, box-shadow 0.2s;
+        }
+
+        .step6-submit-btn:focus-visible {
+            outline: 3px solid #059669 !important;
+            outline-offset: 2px !important;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25) !important;
+        }
+
+        @media (max-width: 575.98px) {
+            .step6-page-section {
+                margin-top: 3.5rem !important;
+            }
+            .payment-description {
+                padding: 1rem 0.85rem !important;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .step6-page-section {
+                margin-top: 2.75rem !important;
+            }
+            .step6-otp-input {
+                font-size: 1.1rem !important;
+                letter-spacing: 2.5px !important;
+            }
+            .step6-instructions-text {
+                font-size: 0.82rem !important;
+            }
+        }
+
+        @media (max-height: 520px) and (orientation: landscape) {
+            .step6-page-section {
+                margin-top: 1.25rem !important;
+                padding-top: 0.5rem !important;
+                padding-bottom: 0.5rem !important;
+            }
+            .payment-description {
+                padding: 0.75rem 1rem !important;
+            }
+            .step6-instructions-text {
+                font-size: 0.8rem !important;
+                margin-bottom: 0.25rem !important;
+            }
+            .step6-otp-input {
+                min-height: 44px !important;
+                font-size: 1.1rem !important;
+            }
+            .step6-submit-btn {
+                min-height: 44px !important;
+            }
+        }
+    </style>
 @endsection
 @section('custom-script')
     <script src="{{ asset('frontend/assets/js/pop-up.js') }}"></script>
