@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\IpUtils;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -21,39 +22,39 @@ class GeoIpService
     protected array $runtimeCache = [];
 
     /**
-     * Extract real client IP taking proxies and Cloudflare into account
+     * Extract the real client IP.
+     *
+     * CF-Connecting-IP is trusted only when the direct peer (REMOTE_ADDR) is a
+     * Cloudflare edge listed in geoip.cloudflare_proxies. X-Forwarded-For is
+     * honoured only through Laravel's TrustProxies (TRUSTED_PROXIES), so a
+     * visitor cannot spoof their IP by sending these headers directly.
      */
     public function resolveIp(?Request $request = null): string
     {
         $req = $request ?: request();
 
-        // 1. Cloudflare header
-        $cfIp = $req->header('CF-Connecting-IP');
-        if (!empty($cfIp) && filter_var($cfIp, FILTER_VALIDATE_IP)) {
-            return trim($cfIp);
-        }
-
-        // 2. X-Forwarded-For header (first valid public or proxy IP)
-        $xff = $req->header('X-Forwarded-For');
-        if (!empty($xff)) {
-            $ips = explode(',', $xff);
-            foreach ($ips as $ip) {
-                $trimmed = trim($ip);
-                if (filter_var($trimmed, FILTER_VALIDATE_IP)) {
-                    return $trimmed;
-                }
+        if ($this->isFromCloudflare($req)) {
+            $cfIp = trim((string) $req->header('CF-Connecting-IP'));
+            if ($cfIp !== '' && filter_var($cfIp, FILTER_VALIDATE_IP)) {
+                return $cfIp;
             }
         }
 
-        // 3. X-Real-IP
-        $xRealIp = $req->header('X-Real-IP');
-        if (!empty($xRealIp) && filter_var($xRealIp, FILTER_VALIDATE_IP)) {
-            return trim($xRealIp);
-        }
+        $ip = $req->ip();
 
-        // 4. Fallback to Laravel's standard request IP
-        $directIp = $req->ip();
-        return filter_var($directIp, FILTER_VALIDATE_IP) ? $directIp : '127.0.0.1';
+        return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '127.0.0.1';
+    }
+
+    /**
+     * Whether the direct peer of this request is a trusted Cloudflare edge.
+     */
+    public function isFromCloudflare(?Request $request = null): bool
+    {
+        $req = $request ?: request();
+        $peer = (string) $req->server('REMOTE_ADDR', '');
+        $ranges = array_values(array_filter((array) config('geoip.cloudflare_proxies', [])));
+
+        return $peer !== '' && $ranges !== [] && IpUtils::checkIp($peer, $ranges);
     }
 
     /**
@@ -107,7 +108,9 @@ class GeoIpService
 
         // 2. Fast Cloudflare CF-IPCountry header check if available
         $req = $request ?: request();
-        $cfCountry = strtoupper(trim((string) $req->header('CF-IPCountry')));
+        $cfCountry = $this->isFromCloudflare($req)
+            ? strtoupper(trim((string) $req->header('CF-IPCountry')))
+            : '';
         if (!empty($cfCountry) && strlen($cfCountry) === 2 && $cfCountry !== 'XX') {
             $result = [
                 'ip' => $ip,
