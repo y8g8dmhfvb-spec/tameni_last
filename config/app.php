@@ -200,7 +200,6 @@ return [
 
         // Custom Layth Al-Dwairi (L.R.A) :
         Spatie\Permission\PermissionServiceProvider::class,
-        Barryvdh\Snappy\ServiceProvider::class,
     ],
 
     /*
@@ -218,8 +217,6 @@ return [
         // 'ExampleClass' => App\Example\ExampleClass::class,
         'Vite' => \Illuminate\Support\Facades\Vite::class,
 
-        'PDF' => Barryvdh\Snappy\Facades\SnappyPdf::class,
-        'SnappyImage' => Barryvdh\Snappy\Facades\SnappyImage::class,
     ])->toArray(),
 
     /*
