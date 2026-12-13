@@ -2,7 +2,11 @@
     {{-- @vite is already loaded in top.blade.php --}}
     
     {{-- 📦 jQuery - Required BEFORE main.js --}}
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+        <script>
+        if (typeof window.jQuery === 'undefined') {
+            document.write('<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"><\/script>');
+        }
+    </script>
 
     {{-- ⚡ Performance Optimizer --}}
     <script src="{{ asset('js/performance-optimizer.js') }}"></script>
@@ -35,7 +39,7 @@
     </script>
 
     {{--📦 Defer heavy libraries to improve FCP/LCP --}}
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+    {{-- SweetAlert2 is loaded via Vite bundle (resources/js/app.js) with both window.SWal and window.Swal exposed --}}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/js/all.min.js" defer></script>
 
     {{-- 🎯 Main.js after Vite bundle --}}

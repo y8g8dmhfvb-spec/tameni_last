@@ -17,8 +17,14 @@
             position: relative;
             /* ضروري لطبقة الـ pseudo-element */
             background-size: cover;
-            height: 997px;
-            overflow-y: scroll;
+            /* بدلاً من الارتفاع الثابت 997px والتمرير الداخلي: يملأ الجزء المرئي ويترك التمرير للصفحة */
+            min-height: 70vh;
+            min-height: 70dvh;
+            justify-content: center;
+            align-items: center;
+            overflow: visible;
+            isolation: isolate;
+            width: 100%;
         }
 
         .loading-container::before {

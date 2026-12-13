@@ -124,18 +124,19 @@ Alpine.start();
 
 // ========== SweetAlert2 ==========
 // 1) Pre-load shim: queue early Swal.fire() calls until real library is ready
-if (!window.SWal) {
+if (!window.SWal && !window.Swal) {
 	const __queue = [];
 	window.__swalQueue = __queue;
-	window.SWal = {
-		fire: (...args) => __queue.push(args),
-	};
+	const shim = { fire: (...args) => __queue.push(args) };
+	window.SWal = shim;
+	window.Swal = shim;
 }
 
 // 2) Load SweetAlert2 via Vite and expose globally
 import Swal from 'sweetalert2';
 import 'sweetalert2/dist/sweetalert2.min.css';
 window.SWal = Swal;
+window.Swal = Swal;
 
 // 3) Drain any queued calls once real Swal is ready
 if (Array.isArray(window.__swalQueue) && window.__swalQueue.length) {
