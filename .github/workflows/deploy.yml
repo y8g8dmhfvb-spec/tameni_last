@@ -110,8 +110,9 @@ jobs:
           fi
           nginx -v
 
+      # nginx -t opens the listen sockets (80/443), so it needs root on the runner.
       - name: 🔍 nginx -t on deploy/nginx/*.conf
-        run: bash deploy/nginx/check-config.sh
+        run: sudo bash deploy/nginx/check-config.sh
 
   build:
     name: 🏗️ Build Assets

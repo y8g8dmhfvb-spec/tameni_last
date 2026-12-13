@@ -3,6 +3,7 @@
 # without touching /etc/nginx. Used by CI (job "nginx-config") and runnable locally:
 #   bash deploy/nginx/check-config.sh            # uses `nginx` from PATH
 #   NGINX_BIN=/path/to/nginx bash deploy/nginx/check-config.sh
+# Run as root (sudo): `nginx -t` binds the listen ports 80/443 while testing.
 #
 # Site files are http-context includes that reference the production Let's Encrypt
 # certificate and log files under /var/www. For the check only, certificate paths are
