@@ -50,4 +50,18 @@ return [
         'min_score' => (float) env('RECAPTCHA_V3_MIN_SCORE', env('RECAPTCHA_MIN_SCORE', 0.5)),
     ],
 
+    // Payment gateway and identity adapters (bound in IntegrationServiceProvider)
+    'hyperpay' => [
+        'url' => env('HYPERPAY_URL', ''),
+        'entity_id' => env('HYPERPAY_ENTITY_ID', ''),
+        'access_token' => env('HYPERPAY_ACCESS_TOKEN', ''),
+        'payment_page_url' => env('HYPERPAY_PAYMENT_PAGE_URL', '/payment'),
+    ],
+
+    'nafeth' => [
+        'url' => env('NAFETH_URL', ''),
+        'api_key' => env('NAFETH_API_KEY', ''),
+        'timeout' => (int) env('NAFETH_TIMEOUT', 30),
+    ],
+
 ];

@@ -23,9 +23,9 @@ final class HyperpayAdapter implements PaymentGatewayContract
 
     public function __construct()
     {
-        $this->baseUrl = config('services.hyperpay.url');
-        $this->entityId = config('services.hyperpay.entity_id');
-        $this->accessToken = config('services.hyperpay.access_token');
+        $this->baseUrl = (string) config('services.hyperpay.url');
+        $this->entityId = (string) config('services.hyperpay.entity_id');
+        $this->accessToken = (string) config('services.hyperpay.access_token');
     }
 
     public function initiate(PaymentRequestDTO $request): PaymentResponseDTO

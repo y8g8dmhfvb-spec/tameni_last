@@ -21,9 +21,9 @@ final class NafethAdapter implements IdentityVerificationContract
 
     public function __construct()
     {
-        $this->baseUrl = config('services.nafeth.url');
-        $this->apiKey = config('services.nafeth.api_key');
-        $this->timeout = config('services.nafeth.timeout', 30);
+        $this->baseUrl = (string) config('services.nafeth.url');
+        $this->apiKey = (string) config('services.nafeth.api_key');
+        $this->timeout = (int) config('services.nafeth.timeout', 30);
     }
 
     public function authenticate(string $nationalId, string $birthDate): array
