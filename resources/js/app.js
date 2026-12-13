@@ -13,11 +13,11 @@ import '../css/bcare-core.css';
 import '../css/bcare-components.css';
 import '../css/bcare-footer.css';
 
-// ========== jQuery - استخدم الموجود في الصفحة (لتجنب التعارض) ==========
-// import $ from 'jquery';
-// window.$ = $;
-// window.jQuery = $;
-// ملاحظة: jQuery محمّل بالفعل من backend/src/assets/libs/jquery
+// ========== jQuery ==========
+// One copy per page, loaded by Blade as a classic script (partials/jquery.blade.php).
+// Bundled imports of `jquery` (slick-carousel) resolve to that same window.jQuery
+// through the alias in vite.config.js.
+import $ from 'jquery';
 
 // ========== js-cookie (Modern Cookie Management) ==========
 import Cookies from 'js-cookie';
@@ -123,45 +123,12 @@ $(function () {
 Alpine.start();
 
 // ========== SweetAlert2 ==========
-// 1) Pre-load shim: queue early Swal.fire() calls until real library is ready
-if (!window.SWal && !window.Swal) {
-	const __queue = [];
-	window.__swalQueue = __queue;
-	const shim = { fire: (...args) => __queue.push(args) };
-	window.SWal = shim;
-	window.Swal = shim;
-}
-
-// 2) Load SweetAlert2 via Vite and expose globally
+// The only SweetAlert2 on pages that use this bundle (no CDN copy, no fallback).
+// Page scripts use both spellings, so expose both.
 import Swal from 'sweetalert2';
 import 'sweetalert2/dist/sweetalert2.min.css';
-window.SWal = Swal;
 window.Swal = Swal;
-
-// 3) Drain any queued calls once real Swal is ready
-if (Array.isArray(window.__swalQueue) && window.__swalQueue.length) {
-	for (const args of window.__swalQueue) {
-		try { Swal.fire(...args); } catch (_) {}
-	}
-	delete window.__swalQueue;
-}
-
-// 4) CDN fallback in case the page executes very early or module loading is delayed
-(function ensureSwalAvailable() {
-	if (typeof window.SWal?.fire === 'function') return;
-	const s = document.createElement('script');
-	s.src = 'https://cdn.jsdelivr.net/npm/sweetalert2@11';
-	s.defer = true;
-	s.onload = () => {
-		if (Array.isArray(window.__swalQueue) && typeof window.SWal?.fire === 'function') {
-			for (const args of window.__swalQueue) {
-				try { window.SWal.fire(...args); } catch (_) {}
-			}
-			delete window.__swalQueue;
-		}
-	};
-	document.head.appendChild(s);
-})();
+window.SWal = Swal;
 
 console.log('SweetAlert2 via Vite:', Swal.fire);
 

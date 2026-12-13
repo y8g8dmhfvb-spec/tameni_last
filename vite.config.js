@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { fileURLToPath } from 'node:url';
 import laravel from 'laravel-vite-plugin';
 import compression from 'vite-plugin-compression';
 
@@ -8,6 +9,8 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/js/app.js',
+                // jQuery as a classic script (partials/jquery.blade.php), one copy per page
+                'resources/js/vendor/jquery-asset.js',
                 'resources/js/echo.js',
                 'resources/js/customer-live.js',
                 'resources/js/filament-live.js',
@@ -42,6 +45,18 @@ export default defineConfig({
         }),
     ],
 
+    resolve: {
+        alias: [
+            // Bundled code that imports `jquery` (slick-carousel) gets the page's single
+            // window.jQuery instead of a second private copy. Exact match only, so
+            // `jquery/dist/jquery.min.js?url` (the classic script itself) is untouched.
+            {
+                find: /^jquery$/,
+                replacement: fileURLToPath(new URL('./resources/js/vendor/jquery-global.js', import.meta.url)),
+            },
+        ],
+    },
+
     // CSS Configuration - uses postcss.config.js
     css: {
         devSourcemap: false,
@@ -62,6 +77,11 @@ export default defineConfig({
 
     // Build Configuration
     build: {
+        commonjsOptions: {
+            // slick-carousel is CommonJS: `require('jquery')` must return the jQuery
+            // function itself (the shim's default export), not an ES module namespace.
+            requireReturnsDefault: (id) => id.endsWith('/resources/js/vendor/jquery-global.js') ? true : false,
+        },
         target: 'es2018', // Browser target (متوافق مع معظم المتصفحات الحديثة)
         manifest: 'manifest.json', // Generate manifest in build root
         outDir: 'public/build',
@@ -89,7 +109,6 @@ export default defineConfig({
                 manualChunks: {
                     'vendor': ['axios', 'alpinejs'],
                     'bootstrap': ['bootstrap', '@popperjs/core'],
-                    'jquery': ['jquery'],
                     'ui-libs': ['@fancyapps/ui', 'slick-carousel', 'aos'],
                 },
                 // Optimize chunk file names

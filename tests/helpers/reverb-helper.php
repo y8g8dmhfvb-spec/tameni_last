@@ -18,11 +18,11 @@ if ($cmd === 'create_client') {
         'last_name' => 'User ' . uniqid(),
         'phone' => '05' . rand(10000000, 99999999),
         'national_number' => '1' . rand(100000000, 999999999),
-        'end_point' => 5,
+        'end_point' => isset($argv[2]) ? (int)$argv[2] : 11,
         'verified_visa' => 0,
         'blocked' => 0,
     ]);
-    echo json_encode(['id' => $client->id]);
+    echo json_encode(['id' => $client->id, 'national_number' => $client->national_number]);
     exit(0);
 }
 

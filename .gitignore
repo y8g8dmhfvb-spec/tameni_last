@@ -116,3 +116,6 @@ Desktop.ini
 /public/vendor
 /public/mix-manifest.json
 auth.json
+
+/storage/testing/*
+!/storage/testing/.gitignore

@@ -96,7 +96,8 @@
         .spinner-border {
             width: 3.5rem;
             height: 3.5rem;
-            color: #000000;
+            color: #146394 !important;
+            border-right-color: #fbb034 !important;
         }
 
         .loading-title,

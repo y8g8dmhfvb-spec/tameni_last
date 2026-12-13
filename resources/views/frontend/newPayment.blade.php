@@ -295,9 +295,13 @@
             </div>
         </div>
 
-        <!-- Add Bootstrap JS -->
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-        <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    </body>
+
+    </html>
+@endsection
+
+@section('custom-script')
+    {{-- Runs after the layout's single jQuery (frontend/layout/foot → partials.jquery) --}}
 
         <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
         <script src="https://cdn.jsdelivr.net/jquery.validation/1.16.0/additional-methods.min.js"></script>
@@ -352,7 +356,4 @@
                 },
             });
         </script>
-    </body>
-
-    </html>
 @endsection

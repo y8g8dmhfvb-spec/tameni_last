@@ -537,30 +537,6 @@
             }
         });
 
-        // jQuery fallback
-        (function ensureJQuery(){
-            if (window.jQuery) return;
-            var s = document.createElement('script');
-            s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js';
-            s.defer = true;
-            s.onload = function(){
-                window.$ = window.jQuery;
-                console.log('jQuery fallback loaded');
-                initInsuranceTypePage();
-            };
-            document.head.appendChild(s);
-        })();
-
-        // SweetAlert2 fallback
-        (function ensureSwal() {
-            if (typeof window.Swal?.fire === 'function') return;
-            const s = document.createElement('script');
-            s.src = 'https://cdn.jsdelivr.net/npm/sweetalert2@11';
-            s.defer = true;
-            s.onload = function() {
-                console.log('SweetAlert2 fallback loaded');
-            };
-            document.head.appendChild(s);
-        })();
+        // jQuery (partials.jquery in <head>) and SweetAlert2 (Vite app.js) come from the layout: no CDN fallbacks.
     </script>
 @endsection

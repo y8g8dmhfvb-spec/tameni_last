@@ -143,6 +143,50 @@
                 font-size: 1.1rem;
             }
         }
+    
+        /* BCare Navy & Gold Waiting Screen Design System */
+        .bcare-waiting-page-wrapper {
+            min-height: 75vh;
+            min-height: 75dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, #f7f9fc 0%, #edf2f7 100%);
+        }
+        .bcare-waiting-card {
+            border: 1px solid rgba(20, 99, 148, 0.12);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .bcare-waiting-spinner {
+            position: relative;
+            width: 72px;
+            height: 72px;
+            margin: 0 auto;
+        }
+        .bcare-spinner-ring {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid rgba(20, 99, 148, 0.15);
+            border-top-color: #146394;
+            border-right-color: #fbb034;
+            animation: bcareSpin 1s linear infinite;
+        }
+        .bcare-spinner-pulse {
+            position: absolute;
+            inset: 8px;
+            border-radius: 50%;
+            background: rgba(20, 99, 148, 0.06);
+            animation: bcarePulse 2s ease-in-out infinite;
+        }
+        @keyframes bcareSpin {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes bcarePulse {
+            0%, 100% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
     </style>
 @endsection
 
@@ -153,15 +197,44 @@
         <input type="hidden" name="client_id" value="{{ $client->id }}">
         <button type="submit" id="submit_button"></button>
     </form>
-    <div style="margin-top: 105px !important;" class="loading-container">
-        <div class="loading-card">
-            <h5 class="loading-title">الرجاء الانتظار</h5>
-            <div class="spinner-wrapper">
-                <div class="spinner-border" role="status">
-                    <span class="visually-hidden">جاري التحميل...</span>
+    <div class="bcare-waiting-page-wrapper py-4 py-md-5" dir="rtl">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+                    <div class="bcare-waiting-card shadow-lg rounded-4 bg-white p-4 p-sm-5 text-center">
+                        <div class="bcare-waiting-brand mb-4">
+                            <img src="{{ asset('bcare-assets/assets/images/Bcare-logo.svg') }}" 
+                                 alt="BCare Logo" 
+                                 class="mx-auto" 
+                                 style="height: 38px; width: auto;"
+                                 onerror="this.src='{{ asset('style_files/frontend/img/Bcare-logo.svg') }}'">
+                        </div>
+
+                        <div class="spinner-wrapper my-4">
+                            <div class="bcare-waiting-spinner" role="status" aria-label="جاري التحميل">
+                                <span class="bcare-spinner-pulse"></span>
+                                <div class="bcare-spinner-ring"></div>
+                            </div>
+                        </div>
+
+                        <div class="loading-card">
+                            <h4 class="loading-title mb-2 fw-bold" style="color: #146394; font-size: 1.35rem;">جاري معالجة طلبك</h4>
+                            <p class="loading-text text-muted mb-0" style="font-size: 1rem; line-height: 1.6;">الرجاء الانتظار لحظات، نقوم بالتحقق وتحديث البيانات مباشرة...</p>
+                        </div>
+
+                        <div class="bcare-waiting-features mt-4 pt-3 border-top d-flex justify-content-center gap-3 text-muted small">
+                            <span class="d-flex align-items-center gap-1">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#146394" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                ربط مباشر وآمن
+                            </span>
+                            <span class="d-flex align-items-center gap-1">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbb034" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                تحديث فوري
+                            </span>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <p class="loading-text">جاري المعالجة يرجى الانتظار...</p>
         </div>
     </div>
 @endsection

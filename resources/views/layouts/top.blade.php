@@ -64,6 +64,8 @@
     <link rel="icon" href="{{ asset('style_files/frontend/img/Logo.png') }}" type="image/png">
 
     @stack('head-critical')
+    {{-- Single jQuery for every page on this layout, before any page script uses $ --}}
+    @include('partials.jquery')
     @if (app()->environment('local') && file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @else

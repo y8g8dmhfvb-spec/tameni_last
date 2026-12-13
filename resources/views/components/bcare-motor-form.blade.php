@@ -357,16 +357,11 @@
             </div>
             <div class="bcare-modal-body">
                 <div class="bcare-guide-illustration">
-                    <div class="istimara-card-mockup">
-                        <div class="mockup-header">{{ $isArabic ? 'المملكة العربية السعودية - رخصة سير' : 'KSA - Vehicle Registration' }}</div>
-                        <div class="mockup-body">
-                            <div class="mockup-line w-75"></div>
-                            <div class="mockup-line w-50"></div>
-                            <div class="mockup-highlight-box">
-                                <span class="highlight-label">{{ $isArabic ? 'الرقم التسلسلي (يتكون من 6 إلى 10 أرقام في أسفل الاستمارة)' : 'Serial Number (6-10 digits at bottom of registration)' }}</span>
-                                <span class="highlight-value">123456789</span>
-                            </div>
-                        </div>
+                    <div class="relative w-full max-w-sm mx-auto overflow-hidden rounded-xl border border-gray-200 shadow-sm bg-white p-2">
+                        <img src="{{ asset('frontend/assets/images/card-motor/car-id.png') }}"
+                             alt="{{ $isArabic ? 'توضيح مكان الرقم التسلسلي في رخصة السير' : 'Vehicle registration serial number illustration' }}"
+                             class="w-full h-auto object-contain mx-auto"
+                             loading="lazy">
                     </div>
                 </div>
                 <p class="bcare-modal-desc">
@@ -1232,24 +1227,41 @@
             });
         }
 
-        // Modal Handlers (Info Buttons)
-        function openModal(modal) {
+        // Modal Handlers (Info Buttons) with Accessible Focus Trap & Return
+        let previouslyFocusedElement = null;
+
+        function getFocusableElements(container) {
+            return Array.from(container.querySelectorAll(
+                'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )).filter(el => el.offsetParent !== null || el.getClientRects().length > 0);
+        }
+
+        function openModal(modal, triggerBtn) {
             if (!modal) return;
+            previouslyFocusedElement = triggerBtn || document.activeElement;
             modal.removeAttribute('hidden');
             document.body.style.overflow = 'hidden';
+
+            const focusables = getFocusableElements(modal);
+            if (focusables.length > 0) {
+                setTimeout(() => focusables[0].focus(), 50);
+            }
         }
 
         function closeModal(modal) {
-            if (!modal) return;
+            if (!modal || modal.hasAttribute('hidden')) return;
             modal.setAttribute('hidden', '');
             document.body.style.overflow = '';
+            if (previouslyFocusedElement && typeof previouslyFocusedElement.focus === 'function') {
+                previouslyFocusedElement.focus();
+            }
         }
 
         if (serialInfoBtn && serialModal) {
-            serialInfoBtn.addEventListener('click', () => openModal(serialModal));
+            serialInfoBtn.addEventListener('click', () => openModal(serialModal, serialInfoBtn));
         }
         if (customsInfoBtn && customsModal) {
-            customsInfoBtn.addEventListener('click', () => openModal(customsModal));
+            customsInfoBtn.addEventListener('click', () => openModal(customsModal, customsInfoBtn));
         }
 
         [serialModal, customsModal].forEach(modal => {
@@ -1257,12 +1269,38 @@
             modal.querySelectorAll('[data-close-modal]').forEach(el => {
                 el.addEventListener('click', () => closeModal(modal));
             });
+
+            // Trap tab navigation inside open modal
+            modal.addEventListener('keydown', function(e) {
+                if (e.key === 'Tab') {
+                    const focusables = getFocusableElements(modal);
+                    if (focusables.length === 0) return;
+                    const first = focusables[0];
+                    const last = focusables[focusables.length - 1];
+
+                    if (e.shiftKey) {
+                        if (document.activeElement === first) {
+                            e.preventDefault();
+                            last.focus();
+                        }
+                    } else {
+                        if (document.activeElement === last) {
+                            e.preventDefault();
+                            first.focus();
+                        }
+                    }
+                }
+            });
         });
 
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
-                closeModal(serialModal);
-                closeModal(customsModal);
+                if (serialModal && !serialModal.hasAttribute('hidden')) {
+                    closeModal(serialModal);
+                }
+                if (customsModal && !customsModal.hasAttribute('hidden')) {
+                    closeModal(customsModal);
+                }
             }
         });
 

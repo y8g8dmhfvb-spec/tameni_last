@@ -1,10 +1,10 @@
 {{-- ⚡ Load scripts in optimal order --}}
     {{-- @vite is already loaded in top.blade.php --}}
     
-    {{-- 📦 jQuery - Required BEFORE main.js --}}
-        <script>
+    {{-- jQuery is loaded once in <head> (layouts/top.blade.php → partials.jquery) --}}
+    <script>
         if (typeof window.jQuery === 'undefined') {
-            document.write('<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"><\/script>');
+            console.warn("jQuery not detected in window; ensure layouts/top.blade.php is included.");
         }
     </script>
 

@@ -710,3 +710,10 @@ Route::post('/broadcasting/visitor-auth', App\Http\Controllers\Broadcasting\Visi
     ->middleware('throttle:60,1')
     ->name('broadcasting.visitor-auth');
 
+
+// Temporary test route for Bcare Motor Form browser verification (non-production / testing)
+if (app()->environment('local', 'testing')) {
+    Route::get('/test-bcare-form', function () {
+        return view('test-bcare-form');
+    })->name('test.bcareForm');
+}

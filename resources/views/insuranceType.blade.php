@@ -367,18 +367,7 @@
     </script>
 
 
-    <script>
-      (function ensureSwal() {
-        if (typeof window.Swal?.fire === 'function') return;
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/sweetalert2@11';
-        s.defer = true;
-        s.onload = function() {
-          console.log('SweetAlert2 fallback loaded');
-        };
-        document.head.appendChild(s);
-      })();
-    </script>
+    {{-- SweetAlert2 comes from the layout's Vite bundle (resources/js/app.js); no CDN fallback --}}
 @endsection
 
 <style>

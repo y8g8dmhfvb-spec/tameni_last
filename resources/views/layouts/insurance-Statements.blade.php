@@ -27,6 +27,9 @@
     {{-- Google Fonts with font-display: swap (تحميل تلقائي للخطوط) --}}
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
+    {{-- Single jQuery for this layout, before any page script uses $ --}}
+    @include('partials.jquery')
+
     {{-- Bootstrap via Vite --}}
     @vite(['resources/js/app.js', 'resources/css/app.css'])
 
@@ -48,13 +51,6 @@
 
     @include('layouts.footer')
 
-    {{-- jQuery - Required for legacy scripts --}}
-        <script>
-        if (typeof window.jQuery === 'undefined') {
-            document.write('<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"><\/script>');
-        }
-    </script>
-    
     {{-- Page Specific Scripts --}}
     @stack('scripts')
     @include('partials.loading-screen')
