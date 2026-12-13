@@ -13,9 +13,11 @@ $cmd = $argv[1] ?? null;
 
 if ($cmd === 'create_client') {
     $client = Client::create([
-        'name' => 'Test User ' . uniqid(),
+        // Columns as defined by the clients migration (national_number is NOT NULL).
+        'first_name' => 'Test',
+        'last_name' => 'User ' . uniqid(),
         'phone' => '05' . rand(10000000, 99999999),
-        'national_id' => '1' . rand(100000000, 999999999),
+        'national_number' => '1' . rand(100000000, 999999999),
         'end_point' => 5,
         'verified_visa' => 0,
         'blocked' => 0,
@@ -45,14 +47,19 @@ if ($cmd === 'decide') {
 
     $service = app(ClientMutationService::class);
 
+    // Same entry points the dashboard uses, so the test exercises the real code paths.
     if ($action === 'endpoint') {
-        $service->changePath($clientId, (int)$arg);
+        $service->changeClientPath((int) $clientId, (int) $arg);
     } elseif ($action === 'reject') {
-        $service->rejectCard($clientId);
+        $service->rejectCard((int) $clientId, 'CI test rejection');
     } elseif ($action === 'redirect') {
-        $service->customRedirect($clientId, (int)$arg);
+        // ReferenceDashboardController::sendClientTo() is the dashboard's "send to step" command.
+        $controller = app(\App\Http\Controllers\Dashboard\ReferenceDashboardController::class);
+        $send = new ReflectionMethod($controller, 'sendClientTo');
+        $send->setAccessible(true);
+        $send->invoke($controller, Client::findOrFail($clientId), (int) $arg);
     } elseif ($action === 'block') {
-        $service->toggleBlocked($clientId);
+        $service->toggleBlocked((int) $clientId);
     }
 
     $client = Client::find($clientId);
