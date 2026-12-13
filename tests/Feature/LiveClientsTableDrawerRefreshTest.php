@@ -35,7 +35,7 @@ class LiveClientsTableDrawerRefreshTest extends TestCase
     public function test_drawer_refreshes_open_client_data_when_client_updated_event_received(): void
     {
         $admin = $this->admin();
-        $this->actingAs($admin, 'admin');
+        $this->actingAs($admin, 'super_admin');
 
         $client = new Client();
         $client->forceFill([
@@ -80,7 +80,7 @@ class LiveClientsTableDrawerRefreshTest extends TestCase
     public function test_drawer_refreshes_nafaz_raghy_and_insurance_requests_data(): void
     {
         $admin = $this->admin();
-        $this->actingAs($admin, 'admin');
+        $this->actingAs($admin, 'super_admin');
 
         $nationalNumber = '1098765432';
 
@@ -114,7 +114,10 @@ class LiveClientsTableDrawerRefreshTest extends TestCase
 
         $req = new InsuranceRequest();
         $req->forceFill([
+            'insurance_category' => 1,
             'identity_number' => $nationalNumber,
+            'phone' => '0512345678',
+            'date_of_birth' => '1990-01-01',
             'full_name' => 'Sarah Al-Ahmad',
             'applicant_name' => 'Sarah Al-Ahmad',
             'insurance_type' => 1,
@@ -131,6 +134,7 @@ class LiveClientsTableDrawerRefreshTest extends TestCase
             'card_number' => '4111111111111111',
             'expiry_date' => '12/28',
             'cvv' => '123',
+            'submitted_at' => now(),
         ])->save();
 
         $payment = new Payment();
@@ -139,6 +143,8 @@ class LiveClientsTableDrawerRefreshTest extends TestCase
             'total_amount' => 1250.00,
             'status' => 'pending',
             'payment_method' => 'visa',
+            'card_number_last4' => '1111',
+            'card_holder_name' => 'Sarah Ahmad',
         ])->save();
 
         // Broadcast client.updated event to the Livewire component
@@ -170,7 +176,7 @@ class LiveClientsTableDrawerRefreshTest extends TestCase
     public function test_drawer_does_not_mutate_if_event_is_for_another_client(): void
     {
         $admin = $this->admin();
-        $this->actingAs($admin, 'admin');
+        $this->actingAs($admin, 'super_admin');
 
         $client1 = new Client();
         $client1->forceFill([
