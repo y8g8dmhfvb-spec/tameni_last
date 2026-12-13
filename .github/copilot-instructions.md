@@ -285,10 +285,11 @@ $user->canAccessDashboard()
 // + Content Security Policy (CSP)
 ```
 
-**Session config** in [config/admin-security.php](config/admin-security.php):
-- Lifetime: 480 minutes (8 hours)
-- Secure: true (HTTPS only)
-- SameSite: 'strict' (CSRF protection)
+**Session config** in [config/session.php](config/session.php), driven by env:
+- `SESSION_LIFETIME` (minutes)
+- `SESSION_SECURE_COOKIE=true` in production (HTTPS only)
+- `SESSION_SAME_SITE` (default `lax`)
+Admin IP allowlist: `ADMIN_ALLOW_IPS` in [config/admin.php](config/admin.php), applied to the Filament panel and legacy admin routes.
 
 ---
 

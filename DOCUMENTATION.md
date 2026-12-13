@@ -214,8 +214,8 @@ Seeders run in this order:
 
 | File | Purpose |
 |------|---------|
-| `config/admin-security.php` | Session, CSP, rate limit settings |
-| `config/admin-client-control.php` | Client control panel config |
+| `config/admin.php` | Legacy admin prefix, IP allowlist (`ADMIN_ALLOW_IPS`) |
+| `config/session.php` | Session lifetime, secure cookie, SameSite |
 | `config/reverb.php` | WebSocket (Reverb) config |
 | `config/services.php` | External API keys/endpoints |
 
