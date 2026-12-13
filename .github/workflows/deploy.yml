@@ -96,11 +96,40 @@ jobs:
           npm run test:controller
           npm run test:reverb
 
+  nginx-config:
+    name: 🌐 Nginx config syntax (nginx -t)
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 📦 Ensure nginx is installed
+        run: |
+          if ! command -v nginx >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq nginx-core
+          fi
+          nginx -v
+
+      - name: 🔍 nginx -t on deploy/nginx/*.conf
+        run: bash deploy/nginx/check-config.sh
+
   build:
     name: 🏗️ Build Assets
     runs-on: ubuntu-latest
-    needs: verify
-    
+    needs: [verify, nginx-config]
+
+    # Vite build-time values. A repository/environment Secret wins over a Variable of the
+    # same name; a Variable is used only when the Secret is missing or empty, then the
+    # legacy fallbacks. Reverb's app key is public (it ships inside the JS bundle), so a
+    # Variable is acceptable for it; REVERB_APP_SECRET must never be put in Variables.
+    env:
+      VITE_REVERB_APP_KEY: ${{ secrets.VITE_REVERB_APP_KEY || vars.VITE_REVERB_APP_KEY || secrets.REVERB_APP_KEY }}
+      VITE_REVERB_HOST: ${{ secrets.VITE_REVERB_HOST || vars.VITE_REVERB_HOST || secrets.REVERB_HOST || secrets.APP_URL }}
+      VITE_REVERB_PORT: ${{ secrets.VITE_REVERB_PORT || secrets.REVERB_PORT || '443' }}
+      VITE_REVERB_SCHEME: ${{ secrets.VITE_REVERB_SCHEME || secrets.REVERB_SCHEME || 'https' }}
+      VITE_PUSHER_APP_KEY: ${{ secrets.VITE_PUSHER_APP_KEY || secrets.PUSHER_APP_KEY }}
+      VITE_PUSHER_APP_CLUSTER: ${{ secrets.VITE_PUSHER_APP_CLUSTER || secrets.PUSHER_APP_CLUSTER || 'ap2' }}
+
     steps:
       - name: 📥 Checkout code
         uses: actions/checkout@v4
@@ -124,32 +153,25 @@ jobs:
       - name: 📥 Install dependencies
         run: npm ci
 
-      - name: 🔍 Validate VITE build environment secrets
-        env:
-          VITE_REVERB_APP_KEY: ${{ secrets.VITE_REVERB_APP_KEY || secrets.REVERB_APP_KEY }}
-          VITE_PUSHER_APP_KEY: ${{ secrets.VITE_PUSHER_APP_KEY || secrets.PUSHER_APP_KEY }}
+      - name: 🔍 Validate VITE build environment (Secrets or Variables)
         run: |
           echo "🔍 Validating broadcasting build configuration..."
           if [ -z "$VITE_REVERB_APP_KEY" ] && [ -z "$VITE_PUSHER_APP_KEY" ]; then
-            echo "❌ Error: Neither VITE_REVERB_APP_KEY nor VITE_PUSHER_APP_KEY is configured in GitHub secrets."
+            echo "❌ Error: Neither VITE_REVERB_APP_KEY nor VITE_PUSHER_APP_KEY is configured in GitHub Secrets or Variables."
             echo "At least one WebSocket broadcasting provider (Reverb or Pusher) key is required to build client assets."
             exit 1
           fi
           if [ -n "$VITE_REVERB_APP_KEY" ]; then
             echo "✅ Reverb configuration key is present."
+            if [ -z "$VITE_REVERB_HOST" ]; then
+              echo "⚠️ VITE_REVERB_HOST is empty: the browser falls back to window.REVERB_CONFIG, then the page's own host."
+            fi
           fi
           if [ -n "$VITE_PUSHER_APP_KEY" ]; then
             echo "✅ Pusher configuration key is present."
           fi
 
       - name: 🏗️ Build production assets
-        env:
-          VITE_REVERB_APP_KEY: ${{ secrets.VITE_REVERB_APP_KEY || secrets.REVERB_APP_KEY }}
-          VITE_REVERB_HOST: ${{ secrets.VITE_REVERB_HOST || secrets.REVERB_HOST || secrets.APP_URL }}
-          VITE_REVERB_PORT: ${{ secrets.VITE_REVERB_PORT || secrets.REVERB_PORT || '443' }}
-          VITE_REVERB_SCHEME: ${{ secrets.VITE_REVERB_SCHEME || secrets.REVERB_SCHEME || 'https' }}
-          VITE_PUSHER_APP_KEY: ${{ secrets.VITE_PUSHER_APP_KEY || secrets.PUSHER_APP_KEY }}
-          VITE_PUSHER_APP_CLUSTER: ${{ secrets.VITE_PUSHER_APP_CLUSTER || secrets.PUSHER_APP_CLUSTER || 'ap2' }}
         run: npm run build
 
       - name: 📤 Upload build artifacts
