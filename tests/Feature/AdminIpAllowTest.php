@@ -7,6 +7,13 @@ use Tests\TestCase;
 /** ADMIN_ALLOW_IPS guards the Filament panel as well as the legacy admin routes. */
 class AdminIpAllowTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // CI runs PHPUnit before `npm run build`; the panel's Vite theme has no manifest there.
+        $this->withoutVite();
+    }
+
     public function test_panel_open_when_allowlist_empty(): void
     {
         config(['admin.allow_ips' => []]);
