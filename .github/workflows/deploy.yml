@@ -5,12 +5,25 @@ on:
     branches: [ main, production ]
   pull_request:
     branches: [ main ]
+  # Production deploys are manual only until the Vite/Reverb secrets have been reviewed.
+  # Run from Actions -> "Deploy Insurance Project" -> Run workflow, on main or production.
+  workflow_dispatch:
 
 jobs:
   verify:
     name: 🔍 Verify code (syntax, migrations, routes, reverb)
     runs-on: ubuntu-latest
-    
+
+    # One source of truth for the CI database, read by every step (migrations,
+    # compatibility suite, Reverb suite). Real env vars take precedence over .env.
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: insurance_test
+      DB_USERNAME: root
+      DB_PASSWORD: password
+
     services:
       mysql:
         image: mysql:8.0
@@ -47,13 +60,6 @@ jobs:
           php artisan key:generate
 
       - name: 🗄️ Run migrations
-        env:
-          DB_CONNECTION: mysql
-          DB_HOST: 127.0.0.1
-          DB_PORT: 3306
-          DB_DATABASE: insurance_test
-          DB_USERNAME: root
-          DB_PASSWORD: password
         run: php artisan migrate --force
 
       - name: 🔍 Verify route registration on Linux
@@ -63,7 +69,11 @@ jobs:
         run: find app bootstrap config database routes tests -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
 
       - name: 🔐 Reverb channel authorization tests (PHPUnit, real HTTP kernel)
-        # phpunit.xml forces SQLite in memory, array sessions and the reverb broadcaster.
+        # The job-level DB_* (MySQL) would override phpunit.xml; this suite must stay on
+        # in-memory SQLite because RefreshDatabase wipes the database it runs against.
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
         run: vendor/bin/phpunit --testdox
 
       - name: 📦 Setup Node.js
@@ -153,7 +163,8 @@ jobs:
     name: 🚀 Deploy to Production
     runs-on: ubuntu-latest
     needs: [verify, build]
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/production')
+    # Auto-deploy on push is disabled on purpose: only a manual run may deploy.
+    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/production')
     # One deployment at a time; a newer push waits instead of interrupting a running one.
     concurrency:
       group: deploy-production
@@ -270,7 +281,7 @@ jobs:
     name: 📬 Send Notification
     runs-on: ubuntu-latest
     needs: deploy
-    if: always() && github.event_name == 'push' && needs.deploy.result != 'skipped'
+    if: always() && needs.deploy.result != 'skipped'
     env:
       ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
       MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
