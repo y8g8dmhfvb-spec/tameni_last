@@ -8,7 +8,7 @@ on:
 
 jobs:
   verify:
-    name: 🔍 Verify code (syntax, migrations, routes)
+    name: 🔍 Verify code (syntax, migrations, routes, reverb)
     runs-on: ubuntu-latest
     
     services:
@@ -35,7 +35,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: mbstring, mysql, redis, xml, curl
+          extensions: mbstring, mysql, redis, xml, curl, pcntl
           coverage: none
 
       - name: 📦 Install Composer dependencies
@@ -60,7 +60,26 @@ jobs:
         run: php artisan route:list
 
       - name: 🧹 PHP syntax check
-        run: find app bootstrap config database routes -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+        run: find app bootstrap config database routes tests -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+
+      - name: 📦 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 📥 Install npm dependencies for test runner
+        run: npm install --no-audit
+
+      - name: 📡 Configure and run Reverb/Echo verification suite
+        run: |
+          sed -i 's/BROADCAST_DRIVER=.*/BROADCAST_DRIVER=reverb/' .env
+          sed -i 's/REVERB_APP_KEY=.*/REVERB_APP_KEY=test_key/' .env
+          sed -i 's/REVERB_APP_SECRET=.*/REVERB_APP_SECRET=test_secret/' .env
+          sed -i 's/REVERB_APP_ID=.*/REVERB_APP_ID=12345/' .env
+          sed -i 's/REVERB_ALLOWED_ORIGINS=.*/REVERB_ALLOWED_ORIGINS=localhost,127.0.0.1/' .env
+          php artisan reverb:start --host=127.0.0.1 --port=8080 > /tmp/reverb.log 2>&1 &
+          sleep 3
+          npm run test:reverb
 
   build:
     name: 🏗️ Build Assets
