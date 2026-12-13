@@ -8,7 +8,6 @@ use App\Domains\Payment\Http\Controllers\PaymentFlowController;
 use App\Http\Controllers\Dashboard\ClientAdminController;
 use App\Http\Controllers\Dashboard\ClientController;
 use App\Http\Controllers\Dashboard\ClientEventController;
-use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\FeatureController;
 use App\Http\Controllers\Dashboard\MaintenanceController;
 use App\Http\Controllers\Dashboard\ServiceController;

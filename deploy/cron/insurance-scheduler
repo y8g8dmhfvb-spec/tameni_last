@@ -1,0 +1,5 @@
+# Laravel scheduler (app/Console/Kernel.php: visitors:cleanup daily at 02:00).
+# Install: sudo cp deploy/cron/insurance-scheduler /etc/cron.d/insurance-scheduler
+#          sudo chmod 644 /etc/cron.d/insurance-scheduler
+# Adjust the user and path if the app is not in /var/www/insurance_project.
+* * * * * www-data cd /var/www/insurance_project && php artisan schedule:run >> /dev/null 2>&1
