@@ -46,6 +46,8 @@ class ClientQueryService
         'active',
         'blocked',
         'admin_notes',
+        'nafaz_name',
+        'raghy_name',
         'created_at',
         'updated_at',
     ];
