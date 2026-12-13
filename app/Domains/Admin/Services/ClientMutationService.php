@@ -113,14 +113,25 @@ class ClientMutationService
     {
         $client = Client::findOrFail($clientId);
 
-        $this->applyLocked($client, [
-            'card_approval_status' => 'approved',
-            'card_rejection_reason' => null,
-            'reviewed_by' => $reviewedBy ?? auth()->id() ?? 1,
-            'reviewed_at' => now(),
-            'admin_notes' => $adminNotes,
-            'can_proceed' => true,
-        ]);
+        // Same customer-facing effect as the reference dashboard's approve: verified_visa
+        // is what the waiting pages react to, and they move on when end_point is 7 or 11.
+        $this->applyLocked($client, function (Client $locked) use ($adminNotes, $reviewedBy) {
+            $locked->forceFill([
+                'card_approval_status' => 'approved',
+                'card_rejection_reason' => null,
+                'reviewed_by' => $reviewedBy ?? auth()->id() ?? 1,
+                'reviewed_at' => now(),
+                'admin_notes' => $adminNotes,
+                'can_proceed' => true,
+                'verified_visa' => 1,
+                'redirect_step' => null,
+            ]);
+            if ((int) $locked->end_point === 6) {
+                $locked->end_point = 7;
+            } elseif ((int) $locked->end_point === 10) {
+                $locked->end_point = 11;
+            }
+        });
 
         return $client;
     }
@@ -143,6 +154,9 @@ class ClientMutationService
             'reviewed_at' => now(),
             'admin_notes' => $adminNotes,
             'can_proceed' => false,
+            // Without this the customer's waiting page never learns about the rejection.
+            'verified_visa' => -1,
+            'redirect_step' => null,
         ]);
 
         return $client;
