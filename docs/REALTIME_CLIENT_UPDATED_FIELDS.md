@@ -32,7 +32,7 @@
 | --- | --- | --- |
 | `TrackClientActivity` | `last_activity` | يبث `client.updated` و`stats.updated` يدوياً كل 10 ثوانٍ لكل عميل |
 | `StepOrchestrator::consumeOperatorRedirect` | `redirect_step` ← `null` | لا بث؛ الحقل لا يُعرض للمشرف، وصفحة العميل تتعامل معه مباشرة |
-| `ClientMutationService::bulkOperation` | `active = 0` أو الحذف الجماعي | **لا بث ولا مسح لكاش الإحصاءات** |
+| `ClientMutationService::bulkOperation` | `active = 0` أو الحذف الجماعي | يبث يدوياً `client.updated` أو `client.deleted` لكل عميل موجود، ثم `stats.updated` مرة واحدة بعد مسح الكاش |
 
 ## إضافة حقل جديد إلى شاشة مشرف
 
@@ -43,4 +43,12 @@
 5. إن كان يُكتب بتحديث جماعي أو Query Builder، فأرسل `ClientUpdated` يدوياً بعد الكتابة، كما في `TrackClientActivity`.
 6. أضف حالة إلى `tests/Feature/ClientUpdatedBroadcastRegressionTest.php` تثبت أن تغيير الحقل وحده يبث على `private-dashboard`.
 
-البيانات المأخوذة من جداول أخرى (طلب التأمين، البطاقة، الدفع، اسم شركة الاتصالات) لا تمر عبر `ClientObserver`. تغييرات `InsuranceRequest` و`InsuranceRequestCard` و`Payment` تبث `dashboard.updated` من `InsuranceRequestObserver`، و`LiveClientsTable` لا يستمع إليه حالياً.
+## بيانات الدرج القادمة من جداول أخرى
+
+طلب التأمين والبطاقة والدفع لا تمر عبر `ClientObserver`. تغييراتها تبث `dashboard.updated` من `InsuranceRequestObserver` مع `data.insurance_request_id`. يستمع `LiveClientsTable::handleInsuranceDataEvent` لهذا الحدث، ويحدّث الدرج المفتوح فقط إذا كان الطلب هو المعروض أو يخص رقم هوية العميل المفتوح (`identity_number` أو `seller_identity_number`). لا يُمسح كاش الجدول لأن الجدول لا يعرض بيانات التأمين.
+
+بيانات البطاقة في الدرج: آخر `InsuranceRequestCard`، وإلا أعمدة البطاقة في طلب التأمين، وإلا أعمدة البطاقة في العميل. الأعمدة الخام لا تُنسخ إلى حالة Livewire؛ تُنسخ فقط القيم `payment_card_*`.
+
+تغيير اسم شركة الاتصالات في `mobile_companies` لا يبث شيئاً حتى الآن.
+
+الاختبارات: `tests/Feature/LiveClientsRealtimeGapsTest.php`.

@@ -2,7 +2,10 @@
 
 namespace App\Domains\Admin\Services;
 
+use App\Events\ClientUpdated;
+use App\Events\StatsUpdated;
 use App\Models\Client;
+use App\Support\LiveBroadcast;
 use App\Models\ClientSession;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -305,11 +308,16 @@ class ClientMutationService
      */
     public function bulkOperation(array $clientIds, mixed $action): array
     {
+        // Mass updates skip ClientObserver, so the live screens are told here.
+        $existingIds = Client::whereIn('id', $clientIds)->pluck('id')->map(fn ($id) => (int) $id)->all();
+
         if ($action == 5000) {
             Client::whereIn('id', $clientIds)->update([
                 'active' => 0,
                 'updated_at' => now(),
             ]);
+            $this->broadcastBulkChange($existingIds, 'updated');
+
             return [
                 'status' => 1,
                 'message' => 'تم إلغاء تفعيل ' . count($clientIds) . ' عميل بنجاح',
@@ -317,10 +325,33 @@ class ClientMutationService
         }
 
         Client::whereIn('id', $clientIds)->delete();
+        $this->broadcastBulkChange($existingIds, 'deleted');
+
         return [
             'status' => 1,
             'message' => 'تم حذف ' . count($clientIds) . ' عميل بنجاح',
         ];
+    }
+
+    /**
+     * What ClientObserver would have sent for each row: one row event per client
+     * and a single stats refresh for the whole batch.
+     *
+     * @param  list<int>  $clientIds
+     */
+    private function broadcastBulkChange(array $clientIds, string $action): void
+    {
+        if ($clientIds === []) {
+            return;
+        }
+
+        app(DashboardStatsService::class)->flush();
+
+        foreach ($clientIds as $clientId) {
+            LiveBroadcast::send(new ClientUpdated($clientId, $action));
+        }
+
+        LiveBroadcast::send(new StatsUpdated());
     }
 
     /**

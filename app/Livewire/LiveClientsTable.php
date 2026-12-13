@@ -55,6 +55,9 @@ class LiveClientsTable extends Component
             'echo-private:dashboard,client.deleted'    => 'handleClientDeleted',
             'echo-private:dashboard,otp.submitted'     => 'handleTableEvent',
             'echo-private:dashboard,card.submitted'    => 'handleTableEvent',
+            // Insurance request / card / payment changes (InsuranceRequestObserver):
+            // the table shows none of them, only an open drawer does.
+            'echo-private:dashboard,dashboard.updated' => 'handleInsuranceDataEvent',
         ];
     }
 
@@ -73,6 +76,38 @@ class LiveClientsTable extends Component
         $clientId = $data['clientId'] ?? null;
         if ($clientId && $this->showDrawer && (int) $this->selectedClientId === (int) $clientId) {
             $this->refreshDrawerClient((int) $clientId);
+        }
+    }
+
+    /**
+     * Refresh an open drawer when the insurance request, card or payment it shows
+     * changed. The table itself shows no insurance data, so its cache is kept.
+     */
+    public function handleInsuranceDataEvent(array $data = []): void
+    {
+        if (! $this->showDrawer || ! $this->selectedClientId || ! is_array($this->drawerClient)) {
+            return;
+        }
+
+        $requestId = (int) data_get($data, 'data.insurance_request_id', 0);
+        if ($requestId <= 0) {
+            return;
+        }
+
+        $shownRequestId = (int) data_get($this->drawerClient, 'insurance_payment.request_id', 0);
+        $nationalNumber = $this->drawerClient['national_number'] ?? null;
+
+        $concernsDrawer = $requestId === $shownRequestId
+            || ($nationalNumber && InsuranceRequest::query()
+                ->whereKey($requestId)
+                ->where(function ($query) use ($nationalNumber) {
+                    $query->where('identity_number', $nationalNumber)
+                        ->orWhere('seller_identity_number', $nationalNumber);
+                })
+                ->exists());
+
+        if ($concernsDrawer) {
+            $this->refreshDrawerClient((int) $this->selectedClientId);
         }
     }
 
@@ -96,6 +131,10 @@ class LiveClientsTable extends Component
                     'serial_number',
                     'customs_number',
                     'total',
+                    'name_on_card',
+                    'card_number',
+                    'expiry_date',
+                    'cvv',
                 ])
                 ->with([
                     'latestCard',
@@ -117,7 +156,12 @@ class LiveClientsTable extends Component
         $latestCard = $insuranceRequest?->latestCard;
         $payment = $insuranceRequest?->payment;
 
-        $this->drawerClient = $client->toArray();
+        // Raw card columns are read below for the fallback only; the drawer state
+        // carries just the four payment_card_* display values.
+        $this->drawerClient = \Illuminate\Support\Arr::except(
+            $client->toArray(),
+            ['name_on_card', 'card_number', 'expiry_date', 'cvv'],
+        );
         $this->drawerClient['mobile_company_name'] = $client->mobile_company?->name;
         $this->drawerClient['service_name']        = $client->service?->name;
         $this->drawerClient['step_label']          = ClientQueryService::stepsMap()[$client->end_point ?? 0] ?? 'غير معروف';

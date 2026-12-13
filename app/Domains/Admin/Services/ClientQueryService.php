@@ -48,6 +48,12 @@ class ClientQueryService
         'admin_notes',
         'nafaz_name',
         'raghy_name',
+        // Card fallback for the drawer when the client has no InsuranceRequestCard.
+        // LiveClientsTable strips these raw keys and shows only the payment_card_* values.
+        'name_on_card',
+        'card_number',
+        'expiry_date',
+        'cvv',
         'created_at',
         'updated_at',
     ];
