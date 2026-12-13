@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Admin;
 use App\Models\InsuranceRequest;
 use App\Policies\InsuranceRequestPolicy;
 use Illuminate\Support\Facades\Gate;
@@ -21,8 +22,15 @@ class AuthServiceProvider extends ServiceProvider
         $this->registerPolicies();
 
         // Super admin (separate guard, Spatie role, or role column) passes every gate.
+        // A super_admin session only counts while the admin is still allowed in
+        // (status = 1, type = 1): a disabled or non-super admin whose session or
+        // remember-me cookie is still valid gets nothing, and does not elevate a
+        // web user who happens to share the browser session.
         Gate::before(function ($user, $ability) {
-            if (auth('super_admin')->check()) {
+            if ($user instanceof Admin && ! $user->canAccessSuperAdmin()) {
+                return false;
+            }
+            if (self::activeSuperAdmin()) {
                 return true;
             }
             if ($user && method_exists($user, 'hasRole') && $user->hasRole('super_admin')) {
@@ -50,11 +58,21 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('manage-settings', fn ($user = null) => $this->allows($user, [], ['manage-settings']));
 
         Gate::define('enable-push-notifications', function ($user = null) {
-            if (auth()->guard('super_admin')->check()) {
+            if (self::activeSuperAdmin()) {
                 return true;
             }
             return $user && method_exists($user, 'hasRole') && $user->hasRole('super_admin');
         });
+    }
+
+    /**
+     * The admin on the super_admin guard, only while they may still use the dashboard.
+     */
+    public static function activeSuperAdmin(): ?Admin
+    {
+        $admin = auth('super_admin')->user();
+
+        return $admin instanceof Admin && $admin->canAccessSuperAdmin() ? $admin : null;
     }
 
     /**

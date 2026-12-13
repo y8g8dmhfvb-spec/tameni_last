@@ -60,14 +60,18 @@ app/
 1. **`private-customer.{id}`**:
    - **Audience:** Customer's browser / active wizard session.
    - **Events:** Status updates, remote redirects (`end_point`), OTP prompts, Nafath authorization, card approval/rejection.
-   - **Auth:** Session ownership (`session('client_id') == $id` or authenticated admin).
+   - **Auth:** Only via `POST /broadcasting/visitor-auth`; the id comes exclusively from the server session (`current_client_id`), never from request input. Admins do not subscribe to it.
 2. **`private-dashboard`**:
    - **Audience:** Operators and administrators.
    - **Events:** Live card arrivals, customer step transitions, form submissions.
-   - **Auth:** Super admin / staff role with `can:access-dashboard`.
+   - **Auth:** `POST /broadcasting/auth`. An *active* super admin (`Admin::canAccessSuperAdmin()`: status = 1, type = 1) or a web user with `access-dashboard`. A disabled or non-super admin session is refused and never elevates a web user.
 3. **`private-admin.live`**:
    - **Audience:** Live traffic monitor.
    - **Events:** Active visitor pings, heartbeat, online/offline transitions.
+   - **Auth:** Same rule as `private-dashboard` (shared callback in `routes/channels.php`).
+4. **`private-client.{sid}`**: anonymous visitor, via `/broadcasting/visitor-auth` with the encrypted HttpOnly `bcare_vid` cookie.
+
+No event may broadcast on a public `Channel`: public channels are joined with the app key alone (shipped in the JS bundle). `tests/Feature/ReverbAuthSecurityTest.php` enforces this.
 
 ### Mutation Pipeline
 All operator commands pass through `ClientMutationService::applyLocked` with row-level locking (`SELECT ... FOR UPDATE`) to prevent race conditions, then trigger `LiveBroadcast` over Reverb.
@@ -85,6 +89,9 @@ npm run test:controller
 
 # 2. Reverb & Echo E2E WebSocket Suite
 npm run test:reverb
+
+# 2b. Channel authorization over HTTP (guests, visitors, customers, roles, IDOR)
+vendor/bin/phpunit --testdox
 
 # 3. Project-wide PHP Syntax Linting
 find app bootstrap config database routes tests -name '*.php' -print0 | xargs -0 -n1 -P4 php -l

@@ -199,8 +199,6 @@ class InsuranceRequest extends Model
         'applicant_name',
         'phone',
         'date_of_birth',
-        'visitor_ip',
-        'visitor_first_visit',
 
         // Step 2 insuranceStatements :
         'full_name',

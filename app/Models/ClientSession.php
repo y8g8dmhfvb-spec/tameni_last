@@ -22,7 +22,6 @@ class ClientSession extends Model
 
     protected $casts = [
         'last_seen' => 'datetime',
-        'last_activity' => 'datetime',
     ];
 
     public function scopeActive(Builder $query): Builder

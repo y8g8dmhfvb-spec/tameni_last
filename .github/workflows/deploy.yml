@@ -35,7 +35,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: mbstring, mysql, redis, xml, curl, pcntl
+          extensions: mbstring, mysql, redis, xml, curl, pcntl, pdo_sqlite, sqlite3
           coverage: none
 
       - name: 📦 Install Composer dependencies
@@ -61,6 +61,10 @@ jobs:
 
       - name: 🧹 PHP syntax check
         run: find app bootstrap config database routes tests -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+
+      - name: 🔐 Reverb channel authorization tests (PHPUnit, real HTTP kernel)
+        # phpunit.xml forces SQLite in memory, array sessions and the reverb broadcaster.
+        run: vendor/bin/phpunit --testdox
 
       - name: 📦 Setup Node.js
         uses: actions/setup-node@v4

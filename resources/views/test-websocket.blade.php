@@ -24,7 +24,6 @@
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
             <div class="flex justify-between items-center mb-3">
                 <h2 class="text-sm font-bold text-slate-800">الأحداث المستقبلة:</h2>
-                <a href="{{ route('send-test-event') }}" target="_blank" class="text-xs bg-sky-700 text-white px-3 py-1.5 rounded-lg hover:bg-sky-800 font-bold">إرسال حدث تجريبي</a>
             </div>
             <div id="log-box" class="bg-slate-900 text-emerald-400 font-mono text-xs p-4 rounded-xl min-h-[220px] max-h-[350px] overflow-auto">
                 > تم تحميل الأداة، في انتظار الاتصال...

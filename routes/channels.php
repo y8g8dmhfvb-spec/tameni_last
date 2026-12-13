@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\User;
-use App\Models\Admin;
+use App\Providers\AuthServiceProvider;
 use Illuminate\Support\Facades\Broadcast;
 
 /*
@@ -19,15 +19,23 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
     return (int) $user->id === (int) $id;
 });
 
-Broadcast::channel('dashboard', function ($user) {
-    if ($user instanceof User) {
-        return $user->can('access-dashboard');
+/*
+| Dashboard channels (`dashboard`, `admin.live`): an active super admin
+| (status = 1, type = 1) on the super_admin guard, or a web user holding
+| `access-dashboard`. A disabled or non-super admin is refused, and their
+| session does not stand in for the web user's own permission.
+*/
+$canWatchDashboard = function ($user = null): bool {
+    if (AuthServiceProvider::activeSuperAdmin()) {
+        return true;
     }
 
-    $admin = auth('super_admin')->user();
+    $web = $user instanceof User ? $user : auth('web')->user();
 
-    return $admin instanceof Admin && $admin->canAccessSuperAdmin();
-}, ['guards' => ['web', 'super_admin']]);
+    return $web instanceof User && $web->can('access-dashboard');
+};
+
+Broadcast::channel('dashboard', $canWatchDashboard, ['guards' => ['web', 'super_admin']]);
 
 /*
 |--------------------------------------------------------------------------
@@ -35,17 +43,8 @@ Broadcast::channel('dashboard', function ($user) {
 |--------------------------------------------------------------------------
 */
 
-// Admin live monitoring channel - restricted to authenticated super admins or users with dashboard access
-Broadcast::channel('admin.live', function ($user = null) {
-    $admin = auth('super_admin')->user();
-    if ($admin instanceof Admin && $admin->canAccessSuperAdmin()) {
-        return true;
-    }
-    if ($user && method_exists($user, 'can') && $user->can('access-dashboard')) {
-        return true;
-    }
-    return false;
-}, ['guards' => ['super_admin', 'web']]);
+// Admin live monitoring channel: same rule as `dashboard`.
+Broadcast::channel('admin.live', $canWatchDashboard, ['guards' => ['super_admin', 'web']]);
 
 // Private visitor channel - authorized only via /broadcasting/visitor-auth, which
 // resolves the visitor from the encrypted HttpOnly `bcare_vid` cookie.

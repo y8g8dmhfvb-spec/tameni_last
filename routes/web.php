@@ -68,45 +68,14 @@ if (app()->environment('local')) {
         return view('test-realtime');
     })->name('test-realtime');
 
-    // اختبار إرسال حدث WebSocket
-    Route::get('/send-test-event', function () {
-        $message = request('message', 'رسالة اختبار من Laravel Reverb في ' . now()->format('H:i:s'));
-        event(new \App\Events\TestWebSocketEvent($message));
-        return response()->json([
-            'success' => true,
-            'message' => 'تم إرسال الحدث بنجاح',
-            'timestamp' => now()->format('Y-m-d H:i:s')
-        ]);
-    })->name('send-test-event');
-
     // Realtime Forms Route
     Route::get('/realtime-forms', [\App\Http\Controllers\RealtimeFormController::class, 'index'])
         ->name('realtime-forms');
-
-    Route::get('/test-broadcast', function () {
-        // Create a test insurance request event
-        $fake = (object)[
-            'id' => 123,
-            'full_name' => 'محمد أحمد',
-            'phone' => '0501234567',
-            'insurance_type' => 'تأمين طبي',
-            'created_at' => now(),
-        ];
-
-        event(new \App\Events\NewInsuranceRequestEvent($fake));
-
-        return response()->json(['ok' => true, 'message' => 'Event broadcasted successfully']);
-    });
 
     // Test Pusher Broadcasting
     Route::get('/test-pusher', function () {
         return view('test-pusher');
     })->name('test-pusher');
-
-    Route::get('/test-broadcast-pusher', function () {
-        event(new \App\Events\TestBroadcastEvent('Hello from Laravel!'));
-        return 'Event broadcast sent! Check your Pusher dashboard.';
-    });
 
     Route::get('/test-cookies', function () {
         return view('cookie-test');
