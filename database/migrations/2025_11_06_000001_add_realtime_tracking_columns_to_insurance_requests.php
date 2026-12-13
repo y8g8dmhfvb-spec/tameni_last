@@ -74,9 +74,7 @@ return new class extends Migration
         // Add indexes in separate statement
         Schema::table('insurance_requests', function (Blueprint $table) {
             // Indexes for performance - skip foreign key for now
-            $indexNames = Schema::getConnection()
-                ->getDoctrineSchemaManager()
-                ->listTableIndexes('insurance_requests');
+            $indexNames = array_flip(Schema::getIndexListing('insurance_requests'));
             
             if (!isset($indexNames['insurance_requests_is_active_index']) && Schema::hasColumn('insurance_requests', 'is_active')) {
                 $table->index('is_active');

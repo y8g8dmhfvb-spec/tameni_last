@@ -103,7 +103,7 @@ php artisan serve
 ## 🛠️ التقنيات المستخدمة
 
 ### Backend
-- **Laravel 10.x** - PHP Framework
+- **Laravel 12.x** - PHP Framework
 - **MySQL 8.0** - Database
 - **Spatie Permissions** - Role Management
 - **Laravel Sanctum** - API Authentication

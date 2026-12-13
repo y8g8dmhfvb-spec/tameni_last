@@ -27,7 +27,7 @@ class TrackClientActivity
             $lastTouch = session($cacheKey);
 
             // تحديث كل 10 ثوانٍ + بث مباشر للداشبورد
-            if (!$lastTouch || now()->diffInSeconds($lastTouch) >= self::THROTTLE_SECONDS) {
+            if (!$lastTouch || abs(now()->diffInSeconds($lastTouch)) >= self::THROTTLE_SECONDS) {
                 Client::where('id', $clientId)->update(['last_activity' => now()]);
                 session()->put($cacheKey, now());
 

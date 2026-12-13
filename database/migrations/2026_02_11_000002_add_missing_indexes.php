@@ -147,9 +147,6 @@ return new class extends Migration
      */
     private function indexExists(string $table, string $indexName): bool
     {
-        $sm = Schema::getConnection()->getDoctrineSchemaManager();
-        $indexes = $sm->listTableIndexes($table);
-
-        return isset($indexes[$indexName]);
+        return Schema::hasIndex($table, $indexName);
     }
 };

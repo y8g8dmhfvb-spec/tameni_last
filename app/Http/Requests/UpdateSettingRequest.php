@@ -27,7 +27,7 @@ class UpdateSettingRequest extends FormRequest
             'footer_desc'=>'required|string|max:1000',
             'seo_title'=>'required|string|max:255',
             'seo_desc'=>'required|string|max:500',
-            'logo'=>'sometimes|image|mimes:png,jpg,jpeg,gif,svg|max:2048'
+            'logo'=>'sometimes|image|mimes:png,jpg,jpeg,gif|max:2048'
         ];
     }
 }

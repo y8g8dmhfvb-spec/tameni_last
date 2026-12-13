@@ -148,7 +148,7 @@
                                     <p class="text-muted d-inline">
                                         @if (isset($projectSubscription->started_from) && isset($projectSubscription->due_date))
                                             <strong>
-                                                {{ \Carbon\Carbon::parse($projectSubscription->due_date)->diffInDays(\Carbon\Carbon::parse($projectSubscription->started_from)) }}
+                                                {{ (int) \Carbon\Carbon::parse($projectSubscription->due_date)->diffInDays(\Carbon\Carbon::parse($projectSubscription->started_from), true) }}
                                                 Days
                                             </strong>
                                         @else
@@ -310,7 +310,7 @@
                                                     <td>
                                                         @if (isset($projectSubscription->started_from) && isset($projectSubscription->due_date))
                                                             <strong>
-                                                                {{ \Carbon\Carbon::parse($projectSubscription->due_date)->diffInDays(\Carbon\Carbon::parse($projectSubscription->started_from)) }}
+                                                                {{ (int) \Carbon\Carbon::parse($projectSubscription->due_date)->diffInDays(\Carbon\Carbon::parse($projectSubscription->started_from), true) }}
                                                                 Days
                                                             </strong>
                                                         @else

@@ -364,7 +364,7 @@ class SessionManagementService
             'rejection_reason' => $override->rejection_reason,
             'pending_since' => $override->pending_since?->toIso8601String(),
             'timeout_at' => $override->timeout_at?->toIso8601String(),
-            'seconds_remaining' => $override->timeout_at ? max(0, now()->diffInSeconds($override->timeout_at, false)) : null,
+            'seconds_remaining' => $override->timeout_at ? max(0, (int) now()->diffInSeconds($override->timeout_at, false)) : null,
         ];
 
         // Cache for 3 seconds

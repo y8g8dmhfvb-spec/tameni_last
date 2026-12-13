@@ -119,7 +119,7 @@ class Quote extends Model
             return null;
         }
 
-        $seconds = now()->diffInSeconds($this->expires_at, false);
+        $seconds = (int) now()->diffInSeconds($this->expires_at, false);
         return $seconds > 0 ? $seconds : 0;
     }
 

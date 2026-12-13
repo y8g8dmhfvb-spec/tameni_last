@@ -6,7 +6,7 @@ Welcome to the **Taminkom (BCare KSA)** vehicle insurance platform. This guide p
 
 ## 1. Stack & Architecture Overview
 
-- **Backend Framework:** Laravel 10 (PHP 8.3)
+- **Backend Framework:** Laravel 12 (PHP 8.3), legacy (non-slim) app structure: app/Http/Kernel.php and app/Console/Kernel.php remain the entry points
 - **Administration & Ops:** Filament v3 (Unified Admin Panel)
 - **Real-time Engine:** Laravel Reverb (Standalone WebSocket Server on port 8080)
 - **WebSocket Client:** Laravel Echo (`resources/js/echo.js`)

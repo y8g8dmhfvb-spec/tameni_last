@@ -14,7 +14,7 @@ This file is the primary engineering guide for day-to-day development on the Mot
 
 ## 1) Tech Stack
 
-Backend is **Laravel 10.50.0** with **PHP 8.1+**.  
+Backend is **Laravel 12** with **PHP 8.2+** (CI and production target PHP 8.3).  
 Frontend uses **Blade + Livewire 3.2** and **Vite 7.3.1**.  
 Admin UI is **Tabler 1.4.0**. **Metronic is not allowed.**  
 Styling uses **TailwindCSS 3.1**; **Alpine.js 3.4.2** is allowed for UI-only behavior (no AJAX).  

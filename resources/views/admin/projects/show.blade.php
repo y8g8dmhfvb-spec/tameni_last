@@ -2190,7 +2190,7 @@
 
                                                     <td>
                                                         @if (isset($subscription->started_from) && isset($subscription->due_date))
-                                                            {{ \Carbon\Carbon::now()->isBetween(\Carbon\Carbon::parse($subscription->started_from), \Carbon\Carbon::parse($subscription->due_date)) && \Carbon\Carbon::parse($subscription->due_date)->isFuture() ? \Carbon\Carbon::now()->diffInDays(\Carbon\Carbon::parse($subscription->due_date)) : 0 }}
+                                                            {{ \Carbon\Carbon::now()->isBetween(\Carbon\Carbon::parse($subscription->started_from), \Carbon\Carbon::parse($subscription->due_date)) && \Carbon\Carbon::parse($subscription->due_date)->isFuture() ? (int) \Carbon\Carbon::now()->diffInDays(\Carbon\Carbon::parse($subscription->due_date), true) : 0 }}
 
 
 

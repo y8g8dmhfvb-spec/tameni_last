@@ -240,7 +240,7 @@ class SecurityService
         }
 
         // Check 3: Session age vs activity (bot pattern)
-        $sessionAgeMinutes = $session->first_seen_at->diffInMinutes(now());
+        $sessionAgeMinutes = (int) $session->first_seen_at->diffInMinutes(now());
         $eventsPerMinute = $sessionAgeMinutes > 0 ? $session->total_events / $sessionAgeMinutes : 0;
 
         if ($eventsPerMinute > 10) {

@@ -125,7 +125,7 @@ class QuoteResultDTO
             return null;
         }
 
-        $seconds = now()->diffInSeconds($this->expiresAt, false);
+        $seconds = (int) now()->diffInSeconds($this->expiresAt, false);
         return $seconds > 0 ? $seconds : 0;
     }
 

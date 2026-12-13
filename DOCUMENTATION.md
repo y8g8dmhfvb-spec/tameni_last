@@ -4,7 +4,7 @@
 
 **Taminnn** is a motor insurance quoting and purchasing platform for the Saudi Arabian market. It provides a 12-step wizard for customers to get insurance quotes from 15+ providers and an admin dashboard for managing clients, services, and approvals.
 
-**Tech Stack:** Laravel 10.50 · PHP 8.1+ · Livewire 3.2 · Vite 7.3 · TailwindCSS 3.1 · Alpine.js 3.4 · Laravel Reverb (WebSocket) · Redis
+**Tech Stack:** Laravel 12 · PHP 8.2+ · Livewire 3.2 · Vite 7.3 · TailwindCSS 3.1 · Alpine.js 3.4 · Laravel Reverb (WebSocket) · Redis
 
 ---
 
