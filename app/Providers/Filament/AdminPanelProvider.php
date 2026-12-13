@@ -94,6 +94,8 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
+                // ADMIN_ALLOW_IPS (config/admin.php); no-op while the list is empty.
+                \App\Http\Middleware\AdminIpAllow::class,
             ])
             ->authMiddleware([
                 Authenticate::class,

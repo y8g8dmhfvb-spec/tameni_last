@@ -12,7 +12,7 @@ return [
     |
     */
 
-    'secret_path' => env('ADMIN_SECRET_PATH', 'x-admin-9bcd'),
+    'secret_path' => env('ADMIN_SECRET_PATH') ?: 'x-admin-9bcd', // empty value must not mount admin at /
 
     /*
     |--------------------------------------------------------------------------
