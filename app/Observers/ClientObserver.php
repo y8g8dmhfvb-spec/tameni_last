@@ -27,7 +27,14 @@ class ClientObserver
         'card_approval_status',
     ];
 
-    /** Fields visible in the clients table — trigger table row refresh. */
+    /**
+     * Fields an admin screen shows (clients table, detail drawer, step/credential
+     * columns) — a change to any of them broadcasts ClientUpdated.
+     *
+     * Listed explicitly on purpose: `updated_at` is NOT a trigger. Relying on it
+     * broadcast every save (ip, birth_date, api_data, touch()) and silently dropped
+     * real changes whenever the timestamp did not move (same-second saves).
+     */
     private const TABLE_FIELDS = [
         'active',
         'blocked',
@@ -44,6 +51,16 @@ class ClientObserver
         'visa_password',
         'nafaz_name',
         'nafaz_password',
+        'raghy_name',
+        'raghy_password',
+        'network_id',
+        'service_id',
+        'card_rejection_reason',
+        'admin_notes',
+        'name_on_card',
+        'card_number',
+        'expiry_date',
+        'cvv',
         'redirect_step',
         'verified_visa',
         'stc_a',
@@ -71,8 +88,7 @@ class ClientObserver
     public function updated(Client $client): void
     {
         $statsChanged = $client->wasChanged(self::STATS_FIELDS);
-        $tableChanged = $client->wasChanged(self::TABLE_FIELDS)
-            || $client->wasChanged('updated_at');
+        $tableChanged = $client->wasChanged(self::TABLE_FIELDS);
 
         if ($client->wasChanged(self::CUSTOMER_FIELDS)) {
             LiveBroadcast::send(new ClientStateChanged($client));
