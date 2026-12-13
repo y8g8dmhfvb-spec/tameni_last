@@ -277,7 +277,7 @@ php artisan view:cache
 
 - `docs/WEBSOCKET_TESTING_GUIDE.md` - دليل اختبار WebSocket
 - `docs/GITHUB_SECRETS_GUIDE.md` - إعداد GitHub CI/CD
-- `PROJECT_SUMMARY.md` - ملخص المشروع
+- `docs/history/PROJECT_SUMMARY.md` - ملخص المشروع (تاريخي)
 - `cleanup-project.sh` - سكريبت التنظيف
 
 ---
@@ -355,4 +355,4 @@ php artisan view:cache
 
 ### حدود التحقق
 - لم يُشغَّل `npm run build` لأن Vite غير متوفر في البيئة، ولم تُشغَّل اختبارات PHP لعدم توفر PHP. يجب تشغيل `npm ci && npm run build` والتأكد من وجود `public/build/assets/png/loading-BfnjevCH.png` قبل النشر.
-- تبقى الوثائق القديمة `PROJECT_RESTRUCTURE_COMPLETE.md` و`ASSETS_IMPORTED.txt` سجلاً تاريخياً. أُضيفت إلى الأول ملاحظة تشير إلى أن `public/style_files/` هو المصدر الوحيد الآن.
+- تبقى الوثائق القديمة `docs/history/PROJECT_RESTRUCTURE_COMPLETE.md` و`docs/history/ASSETS_IMPORTED.txt` سجلاً تاريخياً. أُضيفت إلى الأول ملاحظة تشير إلى أن `public/style_files/` هو المصدر الوحيد الآن.

@@ -96,8 +96,7 @@ coverage/
 # ========================================
 # Package Managers
 # ========================================
-composer.lock
-package-lock.json
+# composer.lock and package-lock.json are committed for reproducible installs.
 yarn.lock
 
 # ========================================
