@@ -10,7 +10,7 @@
     {{-- Structured Data (JSON-LD) for SEO --}}
     <script type="application/ld+json">
     {
-        "@context": "https://schema.org",
+        "@@context": "https://schema.org",
         "@type": "InsuranceAgency",
         "name": "BCare Insurance",
         "alternateName": "عناية للتأمين",

@@ -1016,7 +1016,7 @@
         <!-- Structured Data for SEO -->
         <script type="application/ld+json">
         {
-            "@context": "https://schema.org",
+            "@@context": "https://schema.org",
             "@type": "WebPage",
             "name": "{{ __('auth.login_title') }}",
             "description": "{{ __('auth.login_description') }}",
