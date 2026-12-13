@@ -127,7 +127,7 @@ class GeoIpService
 
         // 3. Persistent Cache Check (e.g. 24 hours)
         $cacheKey = 'geoip_' . md5($ip);
-        $ttl = now()->addMinutes(config('geoip.cache_ttl_minutes', 1440));
+        $ttl = now()->addMinutes((int) config('geoip.cache_ttl_minutes', 1440));
 
         $result = Cache::remember($cacheKey, $ttl, function () use ($ip) {
             // A. Try Local MaxMind MMDB if file exists and extension/reader loaded

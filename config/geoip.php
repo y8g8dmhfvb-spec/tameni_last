@@ -30,7 +30,7 @@ return [
     'mobile_only' => env('GEOIP_MOBILE_ONLY', false),
 
     // Cache duration for IP lookup results in minutes (default 24 hours)
-    'cache_ttl_minutes' => env('GEOIP_CACHE_TTL', 1440),
+    'cache_ttl_minutes' => (int) env('GEOIP_CACHE_TTL', 1440),
 
     // Path to local MaxMind GeoLite2-City.mmdb database
     'maxmind_db_path' => env('GEOIP_MAXMIND_DB', storage_path('app/geoip/GeoLite2-City.mmdb')),
