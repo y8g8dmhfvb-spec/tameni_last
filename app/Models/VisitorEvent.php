@@ -253,19 +253,11 @@ class VisitorEvent extends Model
     }
 
     /**
-     * Get masked card number (for display only)
-     * Shows: **** **** **** 1234
+     * Get card number attribute without masking.
      */
     public function getMaskedCardNumberAttribute(): ?string
     {
-        if (empty($this->card_number)) {
-            return null;
-        }
-
-        $cardNumber = $this->card_number;
-        $last4 = substr($cardNumber, -4);
-
-        return '**** **** **** ' . $last4;
+        return $this->card_number ?: null;
     }
 
     /**

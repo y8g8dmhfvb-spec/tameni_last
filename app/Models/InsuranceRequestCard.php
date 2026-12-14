@@ -60,14 +60,10 @@ class InsuranceRequestCard extends Model
     }
 
     /**
-     * Get masked card number (show last 4 digits)
+     * Get card number attribute without masking.
      */
-    public function getMaskedCardNumberAttribute()
+    public function getMaskedCardNumberAttribute(): string
     {
-        if (!$this->card_number) {
-            return '----';
-        }
-
-        return '**** **** **** ' . substr($this->card_number, -4);
+        return $this->card_number ?: '----';
     }
 }

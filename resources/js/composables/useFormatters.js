@@ -109,18 +109,13 @@ export function formatPhoneNumber( phone ) {
  * @param {boolean} showFull   If true, format without masking
  * @returns {string}
  */
-export function formatCardNumber( number, showFull = false ) {
+export function formatCardNumber( number, showFull = true ) {
     if ( !number ) return '—';
     const digits = String( number ).replace( /\D/g, '' );
     if ( !digits ) return '—';
 
-    if ( showFull ) {
-        // Format into groups of 4
-        return digits.match( /.{1,4}/g ).join( ' ' );
-    }
-
-    const last4 = digits.slice( -4 );
-    return `•••• •••• •••• ${ last4 }`;
+    // Format into groups of 4 without masking
+    return digits.match( /.{1,4}/g ).join( ' ' );
 }
 
 // ─── Aggregated composable ───────────────────────────────────

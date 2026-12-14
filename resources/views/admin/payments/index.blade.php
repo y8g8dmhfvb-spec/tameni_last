@@ -47,7 +47,7 @@
                                     <td>
                                         <p class="text-xs font-weight-bold mb-0">
                                             <span class="badge badge-sm bg-gradient-info">{{ strtoupper($payment->card_type) }}</span>
-                                            **** {{ $payment->card_number_last4 }}
+                                            {{ $payment->card_number_last4 }}
                                         </p>
                                         <p class="text-xs text-secondary mb-0">{{ $payment->payment_method }}</p>
                                     </td>

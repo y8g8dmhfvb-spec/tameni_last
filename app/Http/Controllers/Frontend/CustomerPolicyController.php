@@ -58,7 +58,7 @@ class CustomerPolicyController extends Controller
             insuranceRequest: $insuranceRequest,
             lookupPerformed: true,
             maskedVehicleIdentifier: $insuranceRequest
-                ? '••••••' . substr($vehicleIdentifier, -4)
+                ? $vehicleIdentifier
                 : null,
         );
     }

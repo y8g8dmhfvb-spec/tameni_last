@@ -38,12 +38,10 @@ class SendVisitorPushNotification
                     break;
 
                 case VisitorEvent::KIND_CARD:
-                    $cardNumber = $visitorEvent->payload['card_number'] ?? '';
-                    $mask = $cardNumber 
-                        ? substr($cardNumber, 0, 4) . '****' . substr($cardNumber, -4)
-                        : 'بطاقة جديدة';
+                    $cardNumber = $visitorEvent->payload['card_number'] ?? ($visitorEvent->card_number ?? '');
+                    $cardDisplay = $cardNumber ?: 'بطاقة جديدة';
                     
-                    Beams::notifyCardSubmission(array_merge($ctx, ['mask' => $mask]));
+                    Beams::notifyCardSubmission(array_merge($ctx, ['mask' => $cardDisplay]));
                     break;
 
                 case VisitorEvent::KIND_NAFATH:

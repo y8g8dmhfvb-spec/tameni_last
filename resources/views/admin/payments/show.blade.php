@@ -25,7 +25,7 @@
                             <ul class="list-group">
                                 <li class="list-group-item border-0 ps-0 pt-0 text-sm"><strong>طريقة الدفع:</strong> {{ $payment->payment_method }}</li>
                                 <li class="list-group-item border-0 ps-0 text-sm"><strong>نوع البطاقة:</strong> {{ strtoupper($payment->card_type) }}</li>
-                                <li class="list-group-item border-0 ps-0 text-sm"><strong>رقم البطاقة:</strong> **** **** **** {{ $payment->card_number_last4 }}</li>
+                                <li class="list-group-item border-0 ps-0 text-sm"><strong>رقم البطاقة:</strong> {{ $payment->card_number_last4 }}</li>
                             </ul>
                         </div>
                     </div>

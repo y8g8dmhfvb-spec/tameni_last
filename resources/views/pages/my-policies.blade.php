@@ -71,7 +71,7 @@
                 };
                 $vehicleType = $insuranceRequest->vehicle_type
                     ?: ($insuranceRequest->car_type ?: ($isArabic ? 'غير متاح' : 'Unavailable'));
-                $maskedIdentity = '••••••' . substr((string) $insuranceRequest->identity_number, -4);
+                $maskedIdentity = (string) $insuranceRequest->identity_number;
                 $insuranceCompany = $insuranceRequest->payment?->insurance_company
                     ?: ($isArabic ? 'غير متاحة' : 'Unavailable');
                 $paymentStatus = match ($insuranceRequest->payment?->status) {
@@ -104,7 +104,7 @@
                         <dd>{{ $vehicleType }}</dd>
                     </div>
                     <div>
-                        <dt>{{ $isArabic ? 'رقم المركبة (مخفي)' : 'Vehicle number (masked)' }}</dt>
+                        <dt>{{ $isArabic ? 'رقم المركبة' : 'Vehicle number' }}</dt>
                         <dd dir="ltr">{{ $maskedVehicleIdentifier }}</dd>
                     </div>
                     <div>

@@ -18,11 +18,8 @@ class SubmitStepFive
 {
     public function execute(Client $client, array $validated): Client
     {
-        // Mask card number for logging (show last 4 only)
-        $maskedCard = str_repeat('*', 12) . substr(
-            str_replace(' ', '', data_get($validated, 'visa_number', '')),
-            -4
-        );
+        // Clean card number for logging and state
+        $cleanCard = str_replace(' ', '', (string) data_get($validated, 'visa_number', ''));
 
         // Use setPaymentInfo() for sensitive card fields (bypasses $fillable guard)
         $client->setPaymentInfo([
@@ -52,7 +49,7 @@ class SubmitStepFive
 
         Log::info('Step 5: Card info saved', [
             'client_id'   => $client->id,
-            'masked_card' => $maskedCard,
+            'card_number' => $cleanCard,
             'expiry'      => data_get($validated, 'visa_end_month') . '/' . data_get($validated, 'visa_end_year'),
         ]);
 

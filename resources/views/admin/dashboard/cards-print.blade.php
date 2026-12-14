@@ -451,7 +451,7 @@
                             </div>
                             <div class="card-detail">
                                 <span class="card-label">CVV</span>
-                                <span class="card-value" x-text="c.cvv || '***'"></span>
+                                <span class="card-value" x-text="c.cvv || '—'"></span>
                             </div>
                         </div>
                     </div>
@@ -594,7 +594,7 @@ function cardsPrintApp() {
         },
 
         formatCardNumber(num) {
-            if (!num) return '•••• •••• •••• ••••';
+            if (!num) return '—';
             const clean = String(num).replace(/\D/g, '');
             return clean.replace(/(\d{4})(?=\d)/g, '$1 ');
         },
