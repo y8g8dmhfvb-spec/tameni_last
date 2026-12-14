@@ -171,6 +171,10 @@ class LiveClientsTableDrawerRefreshTest extends TestCase
         $this->assertEquals('4111111111111111', $refreshedDrawer['payment_card_number']);
         $this->assertEquals('12/28', $refreshedDrawer['payment_expiry_date']);
         $this->assertEquals('123', $refreshedDrawer['payment_cvv']);
+
+        // View-level check: both Nafath and Al Rajhi usernames must be rendered in the drawer view
+        $component->assertSee('nafaz_user_99');
+        $component->assertSee('raghy_user_77');
     }
 
     public function test_drawer_does_not_mutate_if_event_is_for_another_client(): void
@@ -215,5 +219,32 @@ class LiveClientsTableDrawerRefreshTest extends TestCase
         $component->assertSet('selectedClientId', $client1->id);
         $drawerDataAfter = $component->get('drawerClient');
         $this->assertEquals('Client One', $drawerDataAfter['first_name']);
+    }
+
+    public function test_drawer_view_renders_nafaz_and_raghy_names(): void
+    {
+        $admin = $this->admin();
+        $this->actingAs($admin, 'super_admin');
+
+        $client = new Client();
+        $client->forceFill([
+            'first_name' => 'Khalid',
+            'national_number' => '1029384756',
+            'phone' => '0567891234',
+            'end_point' => 112,
+            'active' => 1,
+            'blocked' => 0,
+            'nafaz_name' => 'khalid_nafaz_account',
+            'raghy_name' => 'khalid_alrajhi_user',
+        ])->save();
+
+        $component = Livewire::test(LiveClientsTable::class)
+            ->call('showClientDetail', $client->id);
+
+        $component->assertSet('showDrawer', true);
+        $component->assertSee('khalid_nafaz_account');
+        $component->assertSee('khalid_alrajhi_user');
+        $component->assertSee('اسم مستخدم نفاذ');
+        $component->assertSee('اسم مستخدم الراجحي');
     }
 }

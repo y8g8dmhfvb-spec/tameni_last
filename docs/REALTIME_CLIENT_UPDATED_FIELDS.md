@@ -49,6 +49,8 @@
 
 بيانات البطاقة في الدرج: آخر `InsuranceRequestCard`، وإلا أعمدة البطاقة في طلب التأمين، وإلا أعمدة البطاقة في العميل. الأعمدة الخام لا تُنسخ إلى حالة Livewire؛ تُنسخ فقط القيم `payment_card_*`.
 
-تغيير اسم شركة الاتصالات في `mobile_companies` لا يبث شيئاً حتى الآن.
+تغيير اسم شركة الاتصالات في `mobile_companies` يطلق حدث `client.updated` لكل عميل مرتبط بها عبر `MobileCompanyObserver::updated()`، مما يحدّث شبكة المشغل تلقائياً في جدول العملاء ودرج التفاصيل المفتوح.
 
-الاختبارات: `tests/Feature/LiveClientsRealtimeGapsTest.php`.
+بيانات نفاذ والراجحي: يُعرض اسما المستخدم (`nafaz_name` و`raghy_name`) في قسم خاص ببيانات نفاذ والراجحي داخل درج تفاصيل العميل، ويُحدّثان لحظياً عند استقبال `client.updated`.
+
+الاختبارات: `tests/Feature/LiveClientsRealtimeGapsTest.php` و`tests/Feature/MobileCompanyRenameBroadcastTest.php` و`tests/Feature/LiveClientsTableDrawerRefreshTest.php`.
